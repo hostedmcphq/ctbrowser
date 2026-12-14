@@ -88,6 +88,34 @@ cargo tauri build                     # a release package for this OS
 
 More in [apps/desktop/README.md](apps/desktop/README.md).
 
+#### Mac App Store release
+
+One universal app (Apple silicon and Intel) in the App Sandbox. `tool/build_mas.sh <version>
+<build>` builds, signs and packages it; `tool/asc_mac.py mac-release` uploads it and sends it to
+review. CI does both: a pushed tag `desktop-v<version>` runs `.github/workflows/desktop-release.yml`
+(GitHub environment `store`, tags `desktop-v*` only), and a manual run of the same workflow builds the
+app unsigned after `tool/check.sh desktop`. Design: docs/superpowers/specs/2026-12-14-desktop-mas-design.md.
+
+Release checklist (the owner's word starts step 3):
+
+1. Full e2e green on this Mac, outside and inside the sandbox:
+   `tool/desktop_e2e.sh <modes>` and `CT_E2E_SANDBOX=1 tool/desktop_e2e.sh <modes>` (both arches,
+   `CT_E2E_ARCH=x86_64` for Intel).
+2. A CHANGELOG entry, and from the second version on `docs/marketing/app-store/<locale>/whats_new.txt`
+   in every listing locale.
+3. Push the tag `desktop-v<version>`.
+4. Watch the workflow run until the version is "Waiting for Review".
+
+The listing (texts in `description_mac.txt` and `promotional_text_mac.txt`, screenshots from
+`tool/mac_store_shots.sh`) goes up with `python3 -I tool/asc.py listing --platform mac --screenshots
+web/store/mac --commit`.
+
+Signing material lives outside the repo in `~/.appstoreconnect/ctbrowser-mas/` and in the `store`
+environment's secrets. The certificates and the profile expire on 14 December 2027. Thirty days
+before, `python3 -I tool/asc_mac.py mac-signing --commit` makes new ones and a new profile; then set
+`APPLE_DIST_P12_BASE64`, `APPLE_DIST_P12_PASSWORD`, `APPLE_INSTALLER_P12_BASE64` and
+`APPLE_INSTALLER_P12_PASSWORD` again with `gh secret set --env store`.
+
 ### Website
 
 ```sh

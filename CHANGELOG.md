@@ -14,6 +14,11 @@ Notable changes per release. Dates are UTC. The format follows
   large files wait for Wi-Fi, reading list, first-run page.
 - macOS: Dock menu, incognito lock with Touch ID or the login password, voice search.
 - Share diagnostics from About.
+- macOS: Mac App Store packaging, one universal app (Apple silicon and Intel) in the App Sandbox,
+  with the permission texts in 13 languages; a `desktop-v<version>` tag builds, signs, uploads and
+  sends it to review.
+- macOS: pages over `http://` load again in the bundled app (App Transport Security), and offline
+  copies open inside the App Sandbox.
 
 ## [1.0.0] - 2026-12-14
 
