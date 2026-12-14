@@ -2,6 +2,7 @@
 //! page downloads goes to the system Downloads folder under a safe, unused name; the core keeps
 //! its record, and the chrome of the tab's window shows how it went.
 use std::collections::{HashMap, VecDeque};
+#[cfg(not(target_os = "macos"))]
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::sync::{LazyLock, Mutex};
@@ -106,12 +107,11 @@ pub fn engine_name(destination: &Path) -> Option<String> {
     Some(name)
 }
 
-/// The program and arguments that show `path` in the system's file manager: selected on macOS
-/// and Windows, its folder on Linux (xdg-open cannot select a file).
+/// The program and arguments that show `path` in the system's file manager: selected on Windows,
+/// its folder on Linux (xdg-open cannot select a file). macOS uses NSWorkspace (`reveal_path`).
+#[cfg(not(target_os = "macos"))]
 pub fn reveal_command(path: &Path) -> (&'static str, Vec<OsString>) {
-    if cfg!(target_os = "macos") {
-        ("open", vec!["-R".into(), path.into()])
-    } else if cfg!(windows) {
+    if cfg!(windows) {
         ("explorer", vec!["/select,".into(), path.into()])
     } else {
         let folder = path.parent().unwrap_or(Path::new("/"));
@@ -119,11 +119,10 @@ pub fn reveal_command(path: &Path) -> (&'static str, Vec<OsString>) {
     }
 }
 
-/// How the OS opens a file with its default app.
+/// How Windows and Linux open a file with its default app. macOS uses NSWorkspace (`open_file`).
+#[cfg(not(target_os = "macos"))]
 pub fn open_command(path: &Path) -> (&'static str, Vec<OsString>) {
-    let program = if cfg!(target_os = "macos") {
-        "open"
-    } else if cfg!(windows) {
+    let program = if cfg!(windows) {
         "explorer"
     } else {
         "xdg-open"
@@ -157,12 +156,40 @@ pub fn open(app: &AppHandle, n: u32, id: i64) -> Result<(), String> {
     if crate::offline::is_copy(&record.file_name, record.mime_type.as_deref()) {
         return app.state::<Tabs>().open_offline(app, n, &path).map(|_| ());
     }
-    let (program, args) = open_command(&path);
+    open_file(&path)
+}
+
+/// A file with its default app. macOS asks NSWorkspace in process: the Mac App Store build runs in
+/// the App Sandbox, where starting /usr/bin/open is not something to rely on.
+#[cfg(target_os = "macos")]
+fn open_file(path: &Path) -> Result<(), String> {
+    let url = file_url(path)?;
+    if objc2_app_kit::NSWorkspace::sharedWorkspace().openURL(&url) {
+        Ok(())
+    } else {
+        Err(format!("{}: no app opens it", path.display()))
+    }
+}
+
+#[cfg(not(target_os = "macos"))]
+fn open_file(path: &Path) -> Result<(), String> {
+    let (program, args) = open_command(path);
     std::process::Command::new(program)
         .args(args)
         .spawn()
         .map(|_| ())
         .map_err(|e| e.to_string())
+}
+
+/// `path` as a file URL for NSWorkspace.
+#[cfg(target_os = "macos")]
+fn file_url(path: &Path) -> Result<objc2::rc::Retained<objc2_foundation::NSURL>, String> {
+    let text = path
+        .to_str()
+        .ok_or(format!("{}: not UTF-8", path.display()))?;
+    Ok(objc2_foundation::NSURL::fileURLWithPath(
+        &objc2_foundation::NSString::from_str(text),
+    ))
 }
 
 /// Takes download `id` off the list; with `delete_file`, its file goes too (Delete file).
@@ -179,7 +206,17 @@ pub fn reveal(id: i64) -> Result<(), String> {
     reveal_path(&saved_file(id)?)
 }
 
-/// The file at `path` in its folder, selected where the OS can.
+/// The file at `path` in its folder, selected where the OS can. macOS: Finder through NSWorkspace,
+/// in process (see `open_file`).
+#[cfg(target_os = "macos")]
+pub fn reveal_path(path: &Path) -> Result<(), String> {
+    let url = file_url(path)?;
+    let urls = objc2_foundation::NSArray::from_retained_slice(&[url]);
+    objc2_app_kit::NSWorkspace::sharedWorkspace().activateFileViewerSelectingURLs(&urls);
+    Ok(())
+}
+
+#[cfg(not(target_os = "macos"))]
 pub fn reveal_path(path: &Path) -> Result<(), String> {
     let (program, args) = reveal_command(path);
     std::process::Command::new(program)
@@ -203,7 +240,12 @@ static GOING: LazyLock<Mutex<HashMap<String, VecDeque<Going>>>> = LazyLock::new(
 /// Whether tab `id` has a download on its way: its webview must stay until it ends (Tabs kept in
 /// memory), since the engine's download goes with the webview that started it.
 pub fn running_in(id: u32) -> bool {
-    GOING.lock().unwrap().values().flatten().any(|g| g.tab == id)
+    GOING
+        .lock()
+        .unwrap()
+        .values()
+        .flatten()
+        .any(|g| g.tab == id)
 }
 
 /// Bytes on disk so far of each download on its way, by core id (the downloads panel's progress:
@@ -494,12 +536,20 @@ mod tests {
     }
 
     #[test]
+    #[cfg(target_os = "macos")]
+    fn macos_files_go_to_nsworkspace_as_file_urls() {
+        // NSWorkspace in process: the App Sandbox build cannot rely on starting /usr/bin/open.
+        let url = file_url(std::path::Path::new("/d/a b.pdf")).unwrap();
+        assert!(url.isFileURL());
+        assert_eq!(url.path().unwrap().to_string(), "/d/a b.pdf");
+    }
+
+    #[test]
+    #[cfg(not(target_os = "macos"))]
     fn reveal_selects_the_file_in_its_folder() {
         let path = std::path::Path::new("/d/a b.pdf");
         let (program, args) = reveal_command(path);
-        if cfg!(target_os = "macos") {
-            assert_eq!((program, args), ("open", vec!["-R".into(), path.into()]));
-        } else if cfg!(windows) {
+        if cfg!(windows) {
             assert_eq!(
                 (program, args),
                 ("explorer", vec!["/select,".into(), path.into()])
@@ -513,12 +563,11 @@ mod tests {
     }
 
     #[test]
+    #[cfg(not(target_os = "macos"))]
     fn open_command_per_os() {
         let path = std::path::Path::new("/d/a b.pdf");
         let (program, args) = open_command(path);
-        let want = if cfg!(target_os = "macos") {
-            "open"
-        } else if cfg!(windows) {
+        let want = if cfg!(windows) {
             "explorer"
         } else {
             "xdg-open"

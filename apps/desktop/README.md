@@ -55,7 +55,10 @@ each in order on one `CT_DESKTOP_DATA` (sessions are saved only in `session*` mo
 `session-off` then `session-norestore`. Each prints `CT_DESKTOP {json}` with `"pass"`. With `CT_DESKTOP_CHECK` set
 the windows stay hidden and the app has no Dock icon; downloads go to `CT_DESKTOP_DOWNLOADS`.
 `tool/desktop_e2e.sh <modes>` runs several in a row on one temporary data folder, with downloads
-in its `downloads/`.
+in its `downloads/`. `CT_E2E_SANDBOX=1` runs them inside the App Sandbox, as the Mac App
+Store build runs (an ad hoc signed `CTBrowser e2e.app`, id `com.ctbrowser.e2e`, with
+`Entitlements.plist` plus access to `$TMPDIR`); `CT_E2E_ARCH=x86_64` builds for Intel and runs under
+Rosetta.
 
 Page logic shared by the three engines (scripts, the main-frame decision, `ct` messages) is in
 `src-tauri/src/pagekit.rs`; how each OS plugs it in is in docs/09 §3.8.
