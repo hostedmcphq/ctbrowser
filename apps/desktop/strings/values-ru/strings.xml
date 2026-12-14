@@ -3,6 +3,7 @@
 <resources>
     <string name="actual_size">Фактический размер</string>
     <string name="address_and_search">Адрес и поиск</string>
+    <string name="camera_usage_desktop">Сайты, которым вы разрешите, могут использовать камеру, например для видеозвонков.</string>
     <string name="close_window">Закрыть окно</string>
     <string name="copy">Копировать</string>
     <string name="ctbrowser_could_not_start">Не удалось запустить CTBrowser: %1$s</string>

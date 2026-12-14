@@ -3,6 +3,7 @@
 <resources>
     <string name="actual_size">Kích thước thực</string>
     <string name="address_and_search">Địa chỉ và tìm kiếm</string>
+    <string name="camera_usage_desktop">Các trang web bạn cho phép có thể dùng máy ảnh, ví dụ cho cuộc gọi video.</string>
     <string name="close_window">Đóng cửa sổ</string>
     <string name="copy">Sao chép</string>
     <string name="ctbrowser_could_not_start">Không thể khởi động CTBrowser: %1$s</string>

@@ -1,0 +1,3 @@
+"NSCameraUsageDescription" = "İzin verdiğiniz siteler kamerayı kullanabilir, örneğin görüntülü aramalar için.";
+"NSMicrophoneUsageDescription" = "İzin verdiğiniz siteler mikrofonu kullanabilir, örneğin aramalar ve sesli arama için.";
+"NSSpeechRecognitionUsageDescription" = "Sesle aradığınızda söylediklerinizi aramaya dönüştürür.";

@@ -3,6 +3,7 @@
 <resources>
     <string name="actual_size">वास्तविक आकार</string>
     <string name="address_and_search">पता और खोज</string>
+    <string name="camera_usage_desktop">जिन साइटों को आप अनुमति देते हैं वे कैमरा इस्तेमाल कर सकती हैं, जैसे वीडियो कॉल के लिए।</string>
     <string name="close_window">विंडो बंद करें</string>
     <string name="copy">कॉपी करें</string>
     <string name="ctbrowser_could_not_start">CTBrowser शुरू नहीं हो सका: %1$s</string>

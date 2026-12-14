@@ -3,6 +3,7 @@
 <resources>
     <string name="actual_size">Tamaño real</string>
     <string name="address_and_search">Dirección y búsqueda</string>
+    <string name="camera_usage_desktop">Los sitios que permitas pueden usar la cámara, por ejemplo, para videollamadas.</string>
     <string name="close_window">Cerrar ventana</string>
     <string name="copy">Copiar</string>
     <string name="ctbrowser_could_not_start">CTBrowser no pudo iniciarse: %1$s</string>

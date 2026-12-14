@@ -1,0 +1,3 @@
+"NSCameraUsageDescription" = "허용한 사이트는 영상 통화 등에 카메라를 사용할 수 있습니다.";
+"NSMicrophoneUsageDescription" = "허용한 사이트는 통화 및 음성 검색 등에 마이크를 사용할 수 있습니다.";
+"NSSpeechRecognitionUsageDescription" = "음성으로 검색할 때 말한 내용을 검색어로 바꿉니다.";

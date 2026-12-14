@@ -1,0 +1,3 @@
+"NSCameraUsageDescription" = "Los sitios que permitas pueden usar la cámara, por ejemplo, para videollamadas.";
+"NSMicrophoneUsageDescription" = "Los sitios que permitas pueden usar el micrófono, por ejemplo, para llamadas y búsqueda por voz.";
+"NSSpeechRecognitionUsageDescription" = "Convierte lo que dices en una búsqueda cuando buscas por voz.";

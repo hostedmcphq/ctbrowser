@@ -1,0 +1,3 @@
+"NSCameraUsageDescription" = "Các trang web bạn cho phép có thể dùng máy ảnh, ví dụ cho cuộc gọi video.";
+"NSMicrophoneUsageDescription" = "Các trang web bạn cho phép có thể dùng micrô, ví dụ cho cuộc gọi và tìm kiếm bằng giọng nói.";
+"NSSpeechRecognitionUsageDescription" = "Chuyển lời bạn nói thành tìm kiếm khi bạn tìm kiếm bằng giọng nói.";

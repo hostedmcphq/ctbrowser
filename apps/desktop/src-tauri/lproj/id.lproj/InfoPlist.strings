@@ -1,0 +1,3 @@
+"NSCameraUsageDescription" = "Situs yang Anda izinkan dapat memakai kamera, misalnya untuk panggilan video.";
+"NSMicrophoneUsageDescription" = "Situs yang Anda izinkan dapat memakai mikrofon, misalnya untuk panggilan dan pencarian suara.";
+"NSSpeechRecognitionUsageDescription" = "Mengubah ucapan Anda menjadi pencarian saat Anda mencari dengan suara.";

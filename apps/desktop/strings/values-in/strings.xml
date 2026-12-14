@@ -3,6 +3,7 @@
 <resources>
     <string name="actual_size">Ukuran sebenarnya</string>
     <string name="address_and_search">Alamat dan penelusuran</string>
+    <string name="camera_usage_desktop">Situs yang Anda izinkan dapat memakai kamera, misalnya untuk panggilan video.</string>
     <string name="close_window">Tutup jendela</string>
     <string name="copy">Salin</string>
     <string name="ctbrowser_could_not_start">CTBrowser tidak dapat dimulai: %1$s</string>

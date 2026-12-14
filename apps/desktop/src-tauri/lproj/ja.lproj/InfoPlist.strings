@@ -1,0 +1,3 @@
+"NSCameraUsageDescription" = "許可したサイトはビデオ通話などでカメラを使用できます。";
+"NSMicrophoneUsageDescription" = "許可したサイトは通話や音声検索などでマイクを使用できます。";
+"NSSpeechRecognitionUsageDescription" = "音声で検索するとき、話した内容を検索語に変換します。";

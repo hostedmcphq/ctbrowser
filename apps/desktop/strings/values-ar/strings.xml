@@ -3,6 +3,7 @@
 <resources>
     <string name="actual_size">الحجم الفعلي</string>
     <string name="address_and_search">العنوان والبحث</string>
+    <string name="camera_usage_desktop">يمكن للمواقع التي تسمح لها استخدام الكاميرا، مثلًا لمكالمات الفيديو.</string>
     <string name="close_window">إغلاق النافذة</string>
     <string name="copy">نسخ</string>
     <string name="ctbrowser_could_not_start">تعذّر بدء CTBrowser: %1$s</string>

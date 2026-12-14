@@ -3,6 +3,7 @@
 <resources>
     <string name="actual_size">Gerçek boyut</string>
     <string name="address_and_search">Adres ve arama</string>
+    <string name="camera_usage_desktop">İzin verdiğiniz siteler kamerayı kullanabilir, örneğin görüntülü aramalar için.</string>
     <string name="close_window">Pencereyi kapat</string>
     <string name="copy">Kopyala</string>
     <string name="ctbrowser_could_not_start">CTBrowser başlatılamadı: %1$s</string>

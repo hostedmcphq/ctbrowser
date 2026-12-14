@@ -3,6 +3,7 @@
 <resources>
     <string name="actual_size">実際のサイズ</string>
     <string name="address_and_search">アドレスと検索</string>
+    <string name="camera_usage_desktop">許可したサイトはビデオ通話などでカメラを使用できます。</string>
     <string name="close_window">ウインドウを閉じる</string>
     <string name="copy">コピー</string>
     <string name="ctbrowser_could_not_start">CTBrowserを起動できませんでした: %1$s</string>

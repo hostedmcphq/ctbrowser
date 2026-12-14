@@ -3,6 +3,7 @@
 <resources>
     <string name="actual_size">Actual size</string>
     <string name="address_and_search">Address and search</string>
+    <string name="camera_usage_desktop">Sites you allow can use the camera, for example for video calls.</string>
     <string name="close_window">Close window</string>
     <string name="copy">Copy</string>
     <string name="ctbrowser_could_not_start">CTBrowser could not start: %1$s</string>

@@ -10,12 +10,41 @@
   },
   "app": {
     "windows": [],
-    "security": { "csp": "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src ipc: http://ipc.localhost" }
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src ipc: http://ipc.localhost"
+    }
   },
   "bundle": {
     "active": true,
-    "targets": ["dmg", "deb", "msi"],
-    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
-    "macOS": { "minimumSystemVersion": "14.0" }
+    "targets": [
+      "dmg",
+      "deb",
+      "msi"
+    ],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "macOS": {
+      "minimumSystemVersion": "14.0",
+      "files": {
+        "Resources/ar.lproj/InfoPlist.strings": "lproj/ar.lproj/InfoPlist.strings",
+        "Resources/de.lproj/InfoPlist.strings": "lproj/de.lproj/InfoPlist.strings",
+        "Resources/en.lproj/InfoPlist.strings": "lproj/en.lproj/InfoPlist.strings",
+        "Resources/es-419.lproj/InfoPlist.strings": "lproj/es-419.lproj/InfoPlist.strings",
+        "Resources/fr.lproj/InfoPlist.strings": "lproj/fr.lproj/InfoPlist.strings",
+        "Resources/hi.lproj/InfoPlist.strings": "lproj/hi.lproj/InfoPlist.strings",
+        "Resources/id.lproj/InfoPlist.strings": "lproj/id.lproj/InfoPlist.strings",
+        "Resources/ja.lproj/InfoPlist.strings": "lproj/ja.lproj/InfoPlist.strings",
+        "Resources/ko.lproj/InfoPlist.strings": "lproj/ko.lproj/InfoPlist.strings",
+        "Resources/pt-BR.lproj/InfoPlist.strings": "lproj/pt-BR.lproj/InfoPlist.strings",
+        "Resources/ru.lproj/InfoPlist.strings": "lproj/ru.lproj/InfoPlist.strings",
+        "Resources/tr.lproj/InfoPlist.strings": "lproj/tr.lproj/InfoPlist.strings",
+        "Resources/vi.lproj/InfoPlist.strings": "lproj/vi.lproj/InfoPlist.strings"
+      }
+    }
   }
 }
