@@ -6,6 +6,10 @@
     python3 -I tool/asc.py listing [--screenshots web/store/ios] [--commit]
         # docs/marketing/app-store/<locale>/ texts (name, subtitle, keywords, promotional text,
         # description, URLs), the category and version 1.0.0; with --screenshots the 6.9" and 6.1" sets
+    python3 -I tool/asc.py listing --platform mac [--screenshots web/store/mac] [--commit]
+        # the macOS version (made on --commit when there is none): description_mac.txt and
+        # promotional_text_mac.txt, the iOS keywords and URLs, the APP_DESKTOP set; never the app
+        # info (name, subtitle, category), which the iOS listing owns
     python3 -I tool/asc.py upload <ipa> [--commit]  # the build, through altool with the same key
     python3 -I tool/asc.py duo web/store/ios [--commit]
         # iPhone Duo screenshots (inner screen open, then outer screen closed) per locale, through
@@ -50,6 +54,8 @@ COPYRIGHT = "2026 PT Billion Jaya Group"
 CATEGORIES = ("UTILITIES", "PRODUCTIVITY")  # docs/marketing/app-store-listing.md §3
 # Screenshot folders of tool/make_store_shots.py --ios per App Store display type.
 SETS = {"APP_IPHONE_67": "ios_phone", "APP_IPHONE_61": "ios_phone_61"}
+# tool/make_store_shots.py --mac writes web/store/mac/<locale>/{1..5}.jpg (2880 x 1800).
+MAC_SETS = {"APP_DESKTOP": "."}
 # Locales without screenshots of their own use another's (en-GB shows the en-US set).
 SHOTS_OF = {"en-GB": "en-US"}
 # Creative assets (App Asset Library reference data, read 8 December 2026): one per placement type
@@ -162,20 +168,37 @@ def cmd_bundle_ids(args):
         print(f"{ident}: registered ({made['data']['id']})")
 
 
-def texts(locale: str) -> dict:
+def texts(locale: str, platform: str = "IOS") -> dict:
     folder = LISTING / locale
     read = lambda name: (folder / name).read_text(encoding="utf-8").strip()
+    mac = "_mac" if platform == "MAC_OS" else ""
     return {"name": read("name.txt"), "subtitle": read("subtitle.txt"), "keywords": read("keywords.txt"),
-            "promotionalText": read("promotional_text.txt"), "description": read("description.txt"),
+            "promotionalText": read(f"promotional_text{mac}.txt"), "description": read(f"description{mac}.txt"),
             "supportUrl": read("support_url.txt"), "marketingUrl": read("marketing_url.txt"),
             "privacyPolicyUrl": read("privacy_url.txt")}
 
 
-def editable_version(commit: bool) -> str:
-    vers = call("GET", f"/v1/apps/{APP}/appStoreVersions?filter[platform]=IOS&limit=10")["data"]
+def editable_version(commit: bool, platform: str = "IOS") -> str | None:
+    """The editable version's id. The macOS one is made on commit when the app has no macOS version
+    yet (None in a dry run), and its version string is left alone: mac-release names it per tag."""
+    vers = call("GET", f"/v1/apps/{APP}/appStoreVersions?filter[platform]={platform}&limit=10")["data"]
     ver = next((v for v in vers if v["attributes"]["appStoreState"] in EDITABLE), None)
+    if ver is None and platform == "MAC_OS" and not vers:
+        print(f"would create macOS version {VERSION}" + ("" if commit else "; dry run"))
+        if not commit:
+            return None
+        return call("POST", "/v1/appStoreVersions", {"data": {"type": "appStoreVersions", "attributes": {
+            "platform": "MAC_OS", "versionString": VERSION, "copyright": COPYRIGHT, "releaseType": "AFTER_APPROVAL"},
+            "relationships": {"app": {"data": {"type": "apps", "id": APP}}}}})["data"]["id"]
     if ver is None:
-        sys.exit("no editable iOS version in App Store Connect")
+        sys.exit(f"no editable {platform} version in App Store Connect")
+    if platform == "MAC_OS":
+        if ver["attributes"].get("copyright") != COPYRIGHT:
+            print(f"copyright {COPYRIGHT}" + ("" if commit else "; dry run"))
+            if commit:
+                call("PATCH", f"/v1/appStoreVersions/{ver['id']}", {"data": {"type": "appStoreVersions", "id": ver["id"],
+                     "attributes": {"copyright": COPYRIGHT}}})
+        return ver["id"]
     if ver["attributes"]["versionString"] != VERSION or ver["attributes"].get("copyright") != COPYRIGHT:
         print(f"version {ver['attributes']['versionString']} -> {VERSION}, copyright {COPYRIGHT}" + ("" if commit else "; dry run"))
         if commit:
@@ -223,15 +246,16 @@ def replace_set(localization_id: str, display: str, files: list) -> None:
 
 
 def cmd_listing(args):
+    platform = "MAC_OS" if getattr(args, "platform", "ios") == "mac" else "IOS"
     locales = sorted(p.name for p in LISTING.iterdir() if p.is_dir())
     app = call("GET", f"/v1/apps/{APP}")["data"]["attributes"]
     print(f"app {APP}: primary locale {app['primaryLocale']}, {len(locales)} listing locales")
-    vid = editable_version(args.commit)
-    have = {l["attributes"]["locale"]: l["id"] for l in
+    vid = editable_version(args.commit, platform)
+    have = {} if vid is None else {l["attributes"]["locale"]: l["id"] for l in
             call("GET", f"/v1/appStoreVersions/{vid}/appStoreVersionLocalizations?limit=50")["data"]}
-    print(f"version {VERSION}:")
+    print(f"{'macOS' if platform == 'MAC_OS' else 'iOS'} version:")
     for loc in locales:
-        t = texts(loc)
+        t = texts(loc, platform)
         upsert("appStoreVersionLocalizations", "appStoreVersion", vid, have, loc,
                {k: t[k] for k in ("description", "keywords", "promotionalText", "supportUrl", "marketingUrl")}, args.commit)
     if args.screenshots:
@@ -240,13 +264,16 @@ def cmd_listing(args):
             have = {l["attributes"]["locale"]: l["id"] for l in
                     call("GET", f"/v1/appStoreVersions/{vid}/appStoreVersionLocalizations?limit=50")["data"]}
         for loc in locales:
-            for display, folder in SETS.items():
+            for display, folder in (MAC_SETS if platform == "MAC_OS" else SETS).items():
                 files = sorted((root / SHOTS_OF.get(loc, loc) / folder).glob("*.jpg"))
                 if len(files) != 5:
                     sys.exit(f"{root / SHOTS_OF.get(loc, loc) / folder}: {len(files)} screenshots, want 5")
                 print(f"  screenshots {loc} {display}: {len(files)} from {SHOTS_OF.get(loc, loc)}/{folder}" + ("" if args.commit else "; dry run"))
                 if args.commit:
                     replace_set(have[loc], display, files)
+    if platform == "MAC_OS":  # the app info (name, subtitle, category) is shared and set by the iOS listing
+        print("committed" if args.commit else "dry run: nothing changed in App Store Connect")
+        return
     infos = call("GET", f"/v1/apps/{APP}/appInfos")["data"]
     info = next((i for i in infos if i["attributes"].get("state") not in ("READY_FOR_DISTRIBUTION", "REPLACED_WITH_NEW_INFO")), None)
     if info is None:
@@ -384,6 +411,7 @@ def main():
     b.set_defaults(run=cmd_bundle_ids)
     li = sub.add_parser("listing")
     li.add_argument("--screenshots")
+    li.add_argument("--platform", choices=("ios", "mac"), default="ios")
     li.add_argument("--commit", action="store_true")
     li.set_defaults(run=cmd_listing)
     du = sub.add_parser("duo")

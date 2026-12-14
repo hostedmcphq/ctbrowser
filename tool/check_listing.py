@@ -11,6 +11,8 @@ Play's metadata policy or docs/marketing/play-listing.md §1 rule out. The App S
 the fastlane `deliver` layout (name.txt, subtitle.txt, keywords.txt, promotional_text.txt,
 description.txt): Apple's limits, the same name rule, keywords without spaces, repeats of the name
 or subtitle or other apps' names, the same bullets as the English source, and no Android words.
+The Mac listing adds description_mac.txt and promotional_text_mac.txt per locale: the same limits
+and rules, and no iPhone words (iPhone, iPad, Face ID, iOS).
 """
 import pathlib
 import re
@@ -32,6 +34,8 @@ ASC_LIMITS = {"name.txt": 30, "subtitle.txt": 30, "keywords.txt": 100, "promotio
 NOT_IOS = re.compile(r"Android|Google Play|fbclid|WebView", re.I)
 # Apple's keywords: no other apps or brands (App Review Guidelines 2.3.7).
 ASC_KEYWORD_BRANDS = re.compile(r"(?<!\w)(safari|google|bing|duckduckgo|edge|samsung|apple|iphone|ios)(?!\w)", re.I)
+# The Mac listing (description_mac.txt, promotional_text_mac.txt): no phone words.
+NOT_MAC = re.compile(r"(?<!\w)(iPhone|iPad|Face ID|iOS)(?!\w)")
 TITLE_ONLY = re.compile(r"(?<!\w)(free|gratis|kostenlos|gratuit|бесплатн\w*|ücretsiz|無料|무료|मुफ़्त|miễn phí|مجاني)(?!\w)", re.I)
 
 
@@ -157,6 +161,37 @@ def app_store() -> list[str]:
         for url in ("privacy_url.txt", "support_url.txt"):
             if not (folder / url).read_text(encoding="utf-8").startswith("https://ctbrowser.com") if (folder / url).exists() else True:
                 problems.append(f"app-store/{loc}/{url}: missing or not on ctbrowser.com")
+    return problems + mac_texts(ASC, ASC_LOCALES)
+
+
+def mac_texts(root: pathlib.Path, locales: list[str]) -> list[str]:
+    """The Mac App Store texts: name, subtitle, keywords and URLs are the iOS files (one app record),
+    the description and promotional text have their own Mac files."""
+    problems = []
+    source = root / "en-US" / "description_mac.txt"
+    want = bullets(source.read_text(encoding="utf-8")) if source.exists() else None
+    for loc in locales:
+        for name, limit in (("description_mac.txt", 4000), ("promotional_text_mac.txt", 170)):
+            path = root / loc / name
+            if not path.exists():
+                problems.append(f"app-store/{loc}/{name}: missing")
+                continue
+            raw = path.read_text(encoding="utf-8")
+            text = raw.strip()
+            if name == "promotional_text_mac.txt" and (raw != text or "\n" in text):
+                problems.append(f"app-store/{loc}/{name}: one line, no outer whitespace")
+            if len(text) > limit:
+                problems.append(f"app-store/{loc}/{name}: {len(text)} characters, limit {limit}")
+            if "—" in text:
+                problems.append(f"app-store/{loc}/{name}: em dash")
+            for rule, why in ((FORBIDDEN, "is not allowed"), (NOT_IOS, "is Android"), (NOT_MAC, "is iPhone, not Mac")):
+                if m := rule.search(text):
+                    problems.append(f"app-store/{loc}/{name}: '{m.group(0)}' {why}")
+            if name == "description_mac.txt":
+                if want is not None and bullets(text) != want:
+                    problems.append(f"app-store/{loc}/{name}: {bullets(text)} bullets, en-US has {want}")
+                if "CTBrowser" not in text or SUPPORT not in text:
+                    problems.append(f"app-store/{loc}/{name}: needs 'CTBrowser' and {SUPPORT}")
     return problems
 
 

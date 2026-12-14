@@ -1,0 +1,28 @@
+CTBrowser, Mac için reklam engelleyicili, reklamsız ve gizli bir tarayıcıdır. Reklamları, izleyicileri ve açılır reklam pencerelerini yüklenmeden durdurur; sayfa yalnızca açtığınız içeriği gösterir. Engellenen istekler hiç indirilmez, bu yüzden verinizi harcamaz.
+
+Hafif bir tarayıcı: sayfaları macOS'te yerleşik olan WebKit motoru gösterir; bu yüzden CTBrowser kendi tarayıcı motorunu taşımaz.
+
+Mac'te reklamları kaldırma, gezinirken: siteleri CTBrowser'da açın. Açılır reklamları ve web sayfalarındaki reklamları engeller. Diğer uygulamaların içindeki reklamlar etkilenmez.
+
+Reklamları engelleme
+• EasyList ve EasyPrivacy dahil topluluk filtre listeleri, ayrıca dilinize veya ülkenize göre otomatik seçilen bölgesel liste (Türkçe için AdGuard Turkish)
+• Standard seviyesi ya da Maximum; Maximum sosyal medya widget'larını, bülten açılır pencerelerini ve diğer rahatsız edici öğeleri de gizler
+• Çerez bildirimlerini ve reklamlardan kalan boş alanları gizler
+• Açılır reklam sekmelerini kapatır ve okuduğunuz sayfada kalmanızı sağlar
+• Kalkan simgesi sayfada kaç isteğin engellendiğini gösterir
+• Bir site bozulursa engellemeyi yalnızca o site için kapatın
+
+Gizli tarayıcı
+• Gizli sekmeler geçmiş kaydetmez; çerezleri son gizli sekmeyi kapattığınızda silinir
+• Gizli sekmeleri kilitleyin, Touch ID veya parolanızla yeniden açın
+• Seçtiğiniz sağlayıcıyla güvenli DNS (DNS over HTTPS)
+• Varsayılan arama motoru DuckDuckGo; Google, Bing ve diğerlerine geçebilirsiniz
+• Hesap yok, analiz yok. Geçmişiniz, yer işaretleriniz ve ayarlarınız Mac'inizde kalır
+
+Günlük kullanım
+• Sekmeler, sekme grupları ve sekme arama
+• HTML içe ve dışa aktarmalı yer işaretleri, geçmiş ve okuma listesi
+• Okumak için sade görünüm, sayfada bul, yakınlaştırma
+• Sayfaları çevrimdışı okumak için kaydetme, indirmeler, yazdırma
+
+Sorunuz mu var, ya da bir site çalışmıyor mu? support@billiongroup.net

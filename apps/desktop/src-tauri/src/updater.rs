@@ -107,13 +107,15 @@ pub fn run(app: &AppHandle, force: bool) -> Result<Report, String> {
         }
         state.0 = true;
     }
-    // e2e: https://e2e.test/ is the fixture server; the real lists' hosts are never reached.
+    // e2e: https://e2e.test/ is the fixture server; the real lists' hosts are reached only by the
+    // store screenshots (`shots`).
     #[cfg(feature = "e2e")]
     let get = |url: &str, h: &[(&str, &str)]| match (
         url.strip_prefix("https://e2e.test/"),
         crate::e2e::fixture_base(),
     ) {
         (Some(path), Some(base)) => fetch::get(&format!("{base}/{path}"), h),
+        _ if crate::e2e::online() => fetch::get(url, h),
         _ => Err("e2e: offline".to_string()),
     };
     #[cfg(not(feature = "e2e"))]

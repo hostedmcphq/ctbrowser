@@ -85,6 +85,7 @@ for part in "${parts[@]}"; do
     docs)
       python3 -I "$HOME/.claude/skills/project-blueprint/scripts/audit_docs.py" .
       python3 -I tool/check_listing.py   # Play listing texts, docs/marketing/play-listing.md
+      python3 -I tool/test_check_listing.py  # the Mac listing checks
       python3 -I tool/check_brand.py     # no word of the old brand (docs/decisions/2026-12-07-rebrand-ctbrowser.md §8)
       ;;
     *) echo "unknown part: $part" >&2; exit 2 ;;

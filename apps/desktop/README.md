@@ -57,8 +57,10 @@ the windows stay hidden and the app has no Dock icon; downloads go to `CT_DESKTO
 `tool/desktop_e2e.sh <modes>` runs several in a row on one temporary data folder, with downloads
 in its `downloads/`. `CT_E2E_SANDBOX=1` runs them inside the App Sandbox, as the Mac App
 Store build runs (an ad hoc signed `CTBrowser e2e.app`, id `com.ctbrowser.e2e`, with
-`Entitlements.plist` plus access to `$TMPDIR`); `CT_E2E_ARCH=x86_64` builds for Intel and runs under
-Rosetta.
+`Entitlements.plist` plus access to `$TMPDIR`, and the app's own `Info.plist`); `CT_E2E_ARCH=x86_64`
+builds for Intel and runs under Rosetta. The mode `shots` (`src/e2e/shots.rs`) is not a check but
+the Mac App Store screenshots: `tool/mac_store_shots.sh <raw dir>` runs it per language
+(docs/marketing/store-shots.md).
 
 Page logic shared by the three engines (scripts, the main-frame decision, `ct` messages) is in
 `src-tauri/src/pagekit.rs`; how each OS plugs it in is in docs/09 §3.8.

@@ -6,10 +6,15 @@
     python3 -I tool/make_store_shots.py <raw dir> --ios --brand-font SpaceGrotesk.ttf [--only en-US,id]
     # App Store: writes web/store/ios/<App Store locale>/ios_phone/{1..5}.jpg (6.9", 1290×2796),
     # ios_phone_61/{1..5}.jpg (6.1", 1206×2622), creative/search.png (3840×2560) and header.png (3840×1646), PNG without alpha
+    python3 -I tool/make_store_shots.py <raw dir> --mac --brand-font SpaceGrotesk.ttf [--only en-US,id]
+    # Mac App Store: writes web/store/mac/<App Store locale>/{1..5}.jpg (2880×1800)
 
 <raw dir> holds what StoreShotsTest (Android, 1080×2400) or StoreShotsTests through
 tool/ios_store_shots.sh (iOS, 1320×2868) saved, one folder per app language: 1_shield, 2_clean,
-3_ads, 4_tabs, 5_incognito, 6_adblock. Texts come from docs/marketing/store-shots.json; on iOS its
+3_ads, 4_tabs, 5_incognito, 6_adblock. On the Mac it holds what the desktop app's e2e mode `shots`
+saved (CT_DESKTOP_SHOTS=<raw dir>/<app language>, a hidden 1440×900 window): per scene 1_shield,
+2a_off, 2b_on, 3_tabs, 4_incognito, 5_adblock one PNG per webview at 2× and frames.json, from which
+the window is laid out again. Texts come from docs/marketing/store-shots.json; on iOS and the Mac its
 "ios" texts take the place of the size claim, since no App Store download size is measured yet.
 Each slide is an HTML page drawn by Chrome headless and saved as JPEG (no alpha, which Play
 refuses): phone screenshots 1080×1920 (Play allows at most 2:1), feature graphic 1024×500.
@@ -209,6 +214,83 @@ def render(doc: str, size: tuple[int, int], out: pathlib.Path, tmp: pathlib.Path
                    check=True, capture_output=True)
 
 
+# Mac App Store (App Store Connect screenshot specifications: 2880×1800, 16:10), drawn at 2× from a
+# 1440×900 page: the scenes of the e2e mode `shots` and their palettes.
+MAC_SCENES = [(["1_shield"], "dark"), (["2a_off", "2b_on"], "light"), (["3_tabs"], "dark"),
+              (["4_incognito"], "light"), (["5_adblock"], "dark")]
+MAC_STYLE = """
+.mark{top:44px;inset-inline-start:64px;gap:14px;font-size:24px}
+.mark img{width:44px;height:44px;border-radius:11px}
+.mark svg{height:22px}
+h1{top:104px;inset-inline:140px;text-align:center;font-size:60px}
+.sub{inset-inline:200px;text-align:center;font-size:26px}
+.wins{position:absolute;inset-inline:0;display:flex;justify-content:center;gap:36px}
+.slot{position:relative}
+.win{position:absolute;left:0;top:0;overflow:hidden;border-radius:12px;background:#fff;transform-origin:0 0;direction:ltr;
+box-shadow:0 0 0 1px rgba(15,26,43,.22),0 28px 70px rgba(7,11,18,.38)}
+.win img{position:absolute;display:block}
+.win img.overlay{border-radius:12px;box-shadow:0 0 0 1px rgba(15,26,43,.12),0 10px 32px rgba(7,11,18,.22)}
+.lights{position:absolute;left:14px;top:12px;display:flex;gap:8px}
+.lights i{width:12px;height:12px;border-radius:50%;background:#FF5F57;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.2)}
+.lights i+i{background:#FEBC2E}.lights i+i+i{background:#28C840}
+.slot .label{top:-64px;font-size:22px;padding:8px 22px}
+"""
+# The title takes two lines at most; the windows go under it (a pair leaves room for its labels).
+MAC_FIT = """<script>
+document.fonts.ready.then(()=>{
+const h=document.querySelector('h1'),s=document.querySelector('.sub'),w=document.querySelector('.wins');
+let f=60;while(h.offsetHeight>f*1.08*2+4&&f>36){f-=2;h.style.fontSize=f+'px'}
+let bottom=h.offsetTop+h.offsetHeight;
+if(s){s.style.top=(bottom+18)+'px';let g=26;while(s.offsetHeight>g*1.35*2+4&&g>18){g-=1;s.style.fontSize=g+'px'}bottom=s.offsetTop+s.offsetHeight}
+let top=bottom+(w.dataset.pair?104:44);
+if(w.dataset.pair){const free=innerHeight-top-w.offsetHeight-40;if(free>0)top+=free/2}
+w.style.top=top+'px';
+});
+</script>"""
+
+
+def mac_window(scene: pathlib.Path, width: float) -> tuple[str, int]:
+    """The window of one scene, laid out from frames.json and scaled to `width` CSS px."""
+    frames = json.loads((scene / "frames.json").read_text(encoding="utf-8"))
+    w, h = frames["window"]
+    k = width / w
+    views = "".join(f'<img class="{v["name"]}" src="{(scene / (v["name"] + ".png")).as_uri()}" alt="" '
+                    f'style="left:{v["x"]}px;top:{v["y"]}px;width:{v["w"]}px;height:{v["h"]}px">'
+                    for v in frames["views"] if not v.get("missing"))
+    return (f'<div class="win" style="width:{w}px;height:{h}px;transform:scale({k})">{views}'
+            f'<span class="lights"><i></i><i></i><i></i></span></div>'), round(h * k)
+
+
+def mac_slide(text: dict, scenes: list[pathlib.Path], theme: str, lang: str) -> str:
+    """One Mac screenshot: the title over the window, or over two windows with their labels."""
+    mark = f'<div class="mark"><img src="{ICON.as_uri()}" alt="">{wordmark()}</div>'
+    title = f"<h1>{accent(text['title'])}</h1>"
+    sub = f'<p class="sub">{html.escape(text["sub"], quote=False)}</p>' if text.get("sub") else ""
+    width = 670 if len(scenes) == 2 else 1080
+    slots = []
+    for i, scene in enumerate(scenes):
+        win, height = mac_window(scene, width)
+        label = (f'<span class="label{" on" if i else ""}">{html.escape(text["labels"][i])}</span>'
+                 if len(scenes) == 2 else "")
+        slots.append(f'<div class="slot" style="width:{width}px;height:{height}px">{label}{win}</div>')
+    pair = ' data-pair="1"' if len(scenes) == 2 else ""
+    body = f'{mark}{title}{sub}<div class="wins"{pair}>{"".join(slots)}</div>{MAC_FIT}'
+    rtl = ' dir="rtl"' if lang == "ar" else ""
+    style = STYLE % {"font": FONT.as_uri(), "brand": BRAND_FONT.as_uri(), "w": 0, "r": 0, "ri": 0}
+    return (f'<!doctype html><html lang="{lang}"{rtl}><head><meta charset="utf-8"><style>{style}{MAC_STYLE}'
+            f'html,body{{width:1440px;height:900px}}</style></head><body class="{theme}">{body}</body></html>')
+
+
+def mac_store(text: dict, shots: pathlib.Path, lang: str, tmp: pathlib.Path):
+    """The Mac App Store set of one language: five 2880×1800 slides."""
+    words = [dict(w) for w in text["shots"]]
+    words[4]["sub"] = text["ios"]["sub5"]
+    out = OUT / "mac" / text["ios"]["asc"]
+    for i, ((names, theme), slide_words) in enumerate(zip(MAC_SCENES, words), 1):
+        doc = mac_slide(slide_words, [shots / n for n in names], theme, lang)
+        render(doc, (1440, 900), out / f"{i}.jpg", tmp, (2880, 1800))
+
+
 def main():
     global BRAND_FONT
     args = sys.argv[1:]
@@ -220,12 +302,21 @@ def main():
         sys.exit(f"{BRAND_FONT}: no such font")
     raw = pathlib.Path(args[0])
     ios = "--ios" in args
+    mac = "--mac" in args
     texts = {k: v for k, v in json.loads(TEXTS.read_text(encoding="utf-8")).items()
              if not k.startswith("_") and (only is None or k in only)}
     with tempfile.TemporaryDirectory() as d:
         tmp = pathlib.Path(d)
         for locale, text in texts.items():
             shots = raw / text["app"]
+            lang = text["app"].split("-")[0]
+            if mac:
+                missing = [n for names, _ in MAC_SCENES for n in names if not (shots / n / "frames.json").exists()]
+                if missing:
+                    sys.exit(f"{shots}: missing {', '.join(missing)}")
+                mac_store(text, shots, lang, tmp)
+                print(f"  mac {text['ios']['asc']}")
+                continue
             missing = [f"{n}.png" for names, _ in SLIDES for n in names if not (shots / f"{n}.png").exists()]
             if missing:
                 sys.exit(f"{shots}: missing {', '.join(missing)}")
@@ -238,7 +329,7 @@ def main():
                 render(slide(words, [shots / f"{n}.png" for n in names], theme, lang), (1080, 1920), OUT / locale / f"{i}.jpg", tmp)
             render(feature(text["feature"], lang), (1024, 500), OUT / locale / "feature.jpg", tmp)
             print(f"  {locale}")
-    print(f"wrote {(OUT / 'ios' if ios else OUT).relative_to(ROOT)}")
+    print(f"wrote {(OUT / 'mac' if mac else OUT / 'ios' if ios else OUT).relative_to(ROOT)}")
 
 
 def ios_store(text: dict, shots: pathlib.Path, lang: str, tmp: pathlib.Path):

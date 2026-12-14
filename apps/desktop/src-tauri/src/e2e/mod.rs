@@ -3,6 +3,7 @@
 mod features;
 pub mod fixture;
 mod page;
+mod shots;
 
 use std::time::Duration;
 
@@ -17,6 +18,13 @@ static FIXTURE: std::sync::OnceLock<String> = std::sync::OnceLock::new();
 
 pub fn fixture_base() -> Option<&'static str> {
     FIXTURE.get().map(String::as_str)
+}
+
+/// The store screenshots (`shots`) use the real filter lists, not the fixture's.
+static ONLINE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+pub fn online() -> bool {
+    ONLINE.load(std::sync::atomic::Ordering::Relaxed)
 }
 
 pub fn report(v: Value) {
@@ -238,6 +246,7 @@ pub fn run(app: AppHandle, mode: String) {
     let (port, log) = fixture::serve();
     let base = format!("http://127.0.0.1:{port}");
     let _ = FIXTURE.set(base.clone());
+    ONLINE.store(mode == "shots", std::sync::atomic::Ordering::Relaxed);
     std::thread::spawn(move || {
         wait_ready(&app);
         let pass = match mode.as_str() {
@@ -2073,6 +2082,7 @@ pub fn run(app: AppHandle, mode: String) {
                 );
                 pass
             }
+            "shots" => shots::run(&app),
             other => features::run(&app, other, &base, &log)
                 .or_else(|| page::run(&app, other, &base, &log))
                 .unwrap_or_else(|| {

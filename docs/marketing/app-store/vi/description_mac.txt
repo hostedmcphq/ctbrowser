@@ -1,0 +1,28 @@
+CTBrowser là trình duyệt chặn quảng cáo cho Mac, kiêm trình duyệt ẩn danh: cách chặn quảng cáo khi duyệt web. Ứng dụng chặn quảng cáo, trình theo dõi và quảng cáo bật lên trước khi chúng tải, nên trang chỉ hiển thị nội dung bạn muốn xem. Các yêu cầu bị chặn không bao giờ được tải xuống, nên không tốn dữ liệu của bạn.
+
+Trình duyệt nhẹ: trang web được hiển thị bởi WebKit, công cụ có sẵn trong macOS, nên CTBrowser không mang theo công cụ trình duyệt riêng.
+
+Cách chặn quảng cáo trên Mac khi duyệt web: mở trang web bằng CTBrowser. Ứng dụng chặn quảng cáo bật lên và quảng cáo trên trang web. Quảng cáo trong các ứng dụng khác không bị ảnh hưởng.
+
+Chặn quảng cáo và trình theo dõi
+• Danh sách bộ lọc của cộng đồng, gồm EasyList và EasyPrivacy, cùng danh sách theo khu vực được chọn tự động theo ngôn ngữ hoặc quốc gia của bạn (ABPVN cho tiếng Việt)
+• Mức Standard hoặc Maximum; mức Maximum còn ẩn tiện ích mạng xã hội, cửa sổ bật lên đăng ký bản tin và các phiền toái khác
+• Ẩn thông báo cookie và các ô trống do quảng cáo để lại
+• Đóng các tab quảng cáo bật lên và giữ bạn ở trang đang đọc
+• Biểu tượng khiên cho biết số yêu cầu đã bị chặn trên trang
+• Nếu một trang bị lỗi, hãy tắt chặn chỉ cho trang đó
+
+Trình duyệt ẩn danh
+• Tab ẩn danh không lưu lịch sử, và cookie của chúng bị xóa khi bạn đóng tab ẩn danh cuối cùng
+• Khóa tab ẩn danh và mở lại bằng Touch ID hoặc mật khẩu
+• DNS bảo mật (DNS over HTTPS) với nhà cung cấp bạn chọn
+• DuckDuckGo là công cụ tìm kiếm mặc định; bạn có thể chuyển sang Google, Bing và các công cụ khác
+• Không cần tài khoản, không có công cụ phân tích. Lịch sử, dấu trang và cài đặt nằm trên máy Mac của bạn
+
+Duyệt web hằng ngày
+• Tab, nhóm tab và tìm kiếm tab
+• Dấu trang có nhập và xuất HTML, lịch sử và danh sách đọc
+• Chế độ xem đơn giản để đọc, tìm trong trang, thu phóng
+• Lưu trang để đọc ngoại tuyến, tải xuống, in
+
+Có câu hỏi, hoặc một trang web không hoạt động? support@billiongroup.net

@@ -1,0 +1,28 @@
+CTBrowser es un navegador sin anuncios y privado, con bloqueador de anuncios para Mac. Detiene anuncios, rastreadores y anuncios emergentes antes de que se carguen, así la página muestra lo que abriste. Las solicitudes bloqueadas nunca se descargan, así que no gastan tus datos.
+
+Es un navegador ligero: las páginas las muestra WebKit, el motor que ya trae macOS, así que CTBrowser no trae un motor de navegador propio.
+
+Cómo quitar anuncios en la Mac al navegar: abre los sitios en CTBrowser. Bloquea los anuncios emergentes y los anuncios de las páginas web. Los anuncios dentro de otras apps no cambian.
+
+Bloqueador de anuncios y pop-ups
+• Listas de filtros de la comunidad, como EasyList y EasyPrivacy, más una lista regional que se elige sola según tu idioma o país (EasyList Spanish y AdGuard Spanish/Portuguese para español)
+• Nivel Standard, o Maximum, que además oculta widgets de redes sociales, ventanas de boletines y otras molestias
+• Oculta los avisos de cookies y los espacios vacíos que dejan los anuncios
+• Cierra las pestañas de anuncios emergentes y te mantiene en la página que estabas leyendo
+• El escudo muestra cuántas solicitudes se bloquearon en la página
+• Si un sitio no funciona bien, desactiva el bloqueo solo para ese sitio
+
+Navegador privado
+• Las pestañas de incógnito no guardan historial, y sus cookies se borran al cerrar la última pestaña de incógnito
+• Bloquea las pestañas de incógnito y vuelve a abrirlas con Touch ID o tu contraseña
+• DNS seguro (DNS over HTTPS) con el proveedor que elijas
+• DuckDuckGo es el buscador predeterminado; puedes cambiarlo por Google, Bing y otros
+• Sin cuenta y sin analíticas. Tu historial, tus marcadores y tu configuración se quedan en tu Mac
+
+Navegación diaria
+• Pestañas, grupos de pestañas y búsqueda de pestañas
+• Marcadores con importación y exportación en HTML, historial y lista de lectura
+• Vista simplificada para leer, buscar en la página, zoom
+• Guarda páginas para leer sin conexión, descargas, impresión
+
+¿Tienes preguntas o un sitio no funciona? support@billiongroup.net

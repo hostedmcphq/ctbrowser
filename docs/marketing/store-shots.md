@@ -1,6 +1,6 @@
-# Screenshot dan grafis toko: Play dan App Store
+# Screenshot dan grafis toko: Play, App Store dan Mac App Store
 
-Versi 1.1 · 7 Desember 2026 · merek CTBrowser: ikon lubang kunci, wordmark, judul Space Grotesk, palet A · Kunci (docs/decisions/2026-12-07-rebrand-ctbrowser.md §6); tangkapan layar ulang menunggu Redmi. Versi 1.0 (6 Desember 2026) dibuat untuk 13 bahasa listing (pemilik: "buatkan screenshoot yang modern seperti app besar dan unik")
+Versi 1.2 · 14 Desember 2026 · bagian Mac App Store. Versi 1.1 · 7 Desember 2026 · merek CTBrowser: ikon lubang kunci, wordmark, judul Space Grotesk, palet A · Kunci (docs/decisions/2026-12-07-rebrand-ctbrowser.md §6); tangkapan layar ulang menunggu Redmi. Versi 1.0 (6 Desember 2026) dibuat untuk 13 bahasa listing (pemilik: "buatkan screenshoot yang modern seperti app besar dan unik")
 
 Arah dari 10 §12 dan 11 §4: gambar dari app sungguhan, bukan gambar generatif, tanpa merek situs pihak ketiga, angka yang benar-benar terukur. Yang diputuskan di sini adalah keputusan Claude; pemilik menyerahkan gayanya.
 
@@ -66,6 +66,31 @@ Lima slide dengan judul yang sama, dari layar app iOS sungguhan. Pemilik meminta
    - `web/store/ios/<locale App Store>/ios_phone/1.jpg` … `5.jpg`
    - `ios_phone_61/…`
    - `creative/search.jpg` dan `creative/header.jpg`
+
+## Mac: Mac App Store (14 Desember 2026)
+
+Lima slide dengan judul dan teks yang sama dengan iOS (termasuk `ios.sub5`, karena ukuran unduhan Mac App Store belum terukur), dari app desktop sungguhan. Desain dan keputusannya ada di docs/superpowers/specs/2026-12-14-desktop-mas-design.md.
+
+- **Ukuran**: 2880×1800 (16:10, `APP_DESKTOP`), satu set per locale App Store; en-GB memakai set en-US.
+- **Isi**:
+  1. Panel situs di atas halaman berita demo, dengan jumlah yang diblokir.
+  2. Halaman yang sama dengan blokir dimatikan untuk situs itu, lalu dinyalakan lagi: dua jendela berdampingan dengan label "Blokir mati" dan "Blokir aktif".
+  3. Empat tab artikel dengan panel cari tab terbuka.
+  4. Tab samaran baru. Di desktop tab samaran tinggal di jendela yang sama; halamannya menjelaskan apa yang tidak disimpan.
+  5. Settings › Ad blocking.
+- **Tampilan**: jendela app digambar ulang dari bagian-bagiannya (chrome, halaman, overlay) di kanvas 1440×900 CSS px yang digambar 2×. Jendela berlebar 1080 px, sudutnya bulat, dengan bayangan, dan terpotong di tepi bawah seperti ponsel. Tombol jendela merah-kuning-hijau digambar di posisi aslinya. Judul di tengah atas, dan latar gelap/terang bergantian seperti di Play dan iOS.
+- **Tanpa layar pemilik**: jendela app tersembunyi (tidak tampil di layar, tanpa ikon Dock). Gambar diambil dari WebKit sendiri (`takeSnapshotWithConfiguration`), bukan tangkapan layar. Percobaan 14 Desember: webview di jendela tersembunyi memberi gambar 2× yang tidak kosong, jadi tidak perlu menaruh jendela di luar layar.
+
+### Cara membuat ulang (Mac)
+
+1. `tool/mac_store_shots.sh <raw> [bahasa …]` menjalankan mode e2e `shots` sekali per bahasa (`CT_DESKTOP_LOCALE`), masing-masing di folder data baru. Mode ini:
+   - mengunduh daftar filter asli;
+   - mengubah ukuran jendela ke 1440×900 dan memakai tema terang;
+   - membuka `https://riverside-daily.pages.dev` dan menyusun keadaan tiap adegan.
+
+   Hasilnya: per adegan, satu PNG per webview dan `frames.json` (letak tiap webview di jendela). Butuh jaringan.
+2. `python3 -I tool/make_store_shots.py <raw> --mac --brand-font <SpaceGrotesk[wght].ttf>` menulis `web/store/mac/<locale App Store>/1.jpg` … `5.jpg` (di-ignore git).
+3. Unggah (atas kata pemilik, setelah iOS 2.1 dijawab): `python3 -I tool/asc.py listing --platform mac --screenshots web/store/mac --commit`. Tanpa `--commit` hanya dry run.
 
 ## Temuan saat membuat
 
