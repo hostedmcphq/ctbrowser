@@ -24,12 +24,19 @@ env:
   CARGO_TERM_COLOR: never
   BUILD_NUMBER: ${{ inputs.build_number || github.run_number }}
 
+# bash -eo pipefail: a failed build piped into tee fails its step.
+defaults:
+  run:
+    shell: bash
+
 jobs:
   build:
     if: github.ref_type != 'tag'
-    runs-on: macos-15
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Xcode (App Store Connect rejects builds from an old SDK)
+        run: xcodebuild -version
       - name: Rust 1.99.1, both Mac targets
         run: |
           rustup toolchain install 1.99.1 --profile minimal --component rustfmt,clippy \
@@ -62,10 +69,12 @@ jobs:
 
   mas:
     if: github.ref_type == 'tag'
-    runs-on: macos-15
+    runs-on: macos-26
     environment: store
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Xcode (App Store Connect rejects builds from an old SDK)
+        run: xcodebuild -version
       - name: Rust 1.99.1, both Mac targets
         run: |
           rustup toolchain install 1.99.1 --profile minimal --component rustfmt,clippy \
@@ -88,7 +97,8 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           case "$BUILD_NUMBER" in ''|*[!0-9]*) echo "build number must be digits" >&2; exit 1 ;; esac
-          echo "version=$(python3 -I tool/asc_mac.py tag-version "$TAG")" >> "$GITHUB_OUTPUT"
+          version=$(python3 -I tool/asc_mac.py tag-version "$TAG")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
       - name: Signing material
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}

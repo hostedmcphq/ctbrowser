@@ -9,6 +9,7 @@ import io
 import json
 import pathlib
 import plistlib
+import re
 import sys
 import unittest
 
@@ -120,6 +121,22 @@ class MacListing(unittest.TestCase):
         self.assertEqual(locs["en-US"]["promotionalText"], (en / "promotional_text_mac.txt").read_text(encoding="utf-8").strip())
         self.assertEqual(locs["en-US"]["keywords"], (en / "keywords.txt").read_text(encoding="utf-8").strip())
 
+
+class Workflow(unittest.TestCase):
+    """.github/workflows/desktop-release.yml: a failed step must fail the job, and the runner's Xcode
+    must be one App Store Connect accepts."""
+
+    text = (ROOT / ".github/workflows/desktop-release.yml").read_text()
+
+    def test_steps_fail_on_a_failed_pipe(self):
+        self.assertRegex(self.text, r"(?m)^defaults:\n  run:\n    shell: bash$")
+
+    def test_no_command_substitution_hidden_in_echo(self):
+        self.assertNotRegex(self.text, r'echo "[^"\n]*\$\([^\n]*GITHUB_OUTPUT')
+
+    def test_runners_have_an_xcode_apple_accepts(self):
+        self.assertEqual(set(re.findall(r"runs-on: (\S+)", self.text)), {"macos-26"})
+        self.assertIn("xcodebuild -version", self.text)
 
 if __name__ == "__main__":
     unittest.main()

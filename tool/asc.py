@@ -95,20 +95,33 @@ def token() -> str:
 
 
 _token = None
+_made = 0.0
+TOKEN_AGE = 900  # renewed well before its 1100 s expiry: a Mac release waits up to an hour for Apple
+
+
+def bearer(fresh: bool = False, now=None) -> str:
+    global _token, _made
+    at = (now or time.time)()
+    if fresh or _token is None or at - _made > TOKEN_AGE:
+        _token, _made = token(), at
+    return _token
 
 
 def call(method: str, path: str, body=None) -> dict:
-    global _token
-    _token = _token or token()
+    renewed = False
     for attempt in range(4):
         req = urllib.request.Request(API + path, method=method, data=json.dumps(body).encode() if body is not None else None,
-                                     headers={"Authorization": f"Bearer {_token}", "Content-Type": "application/json"})
+                                     headers={"Authorization": f"Bearer {bearer()}", "Content-Type": "application/json"})
         try:
             with urllib.request.urlopen(req, timeout=120) as res:
                 data = res.read()
                 return json.loads(data) if data else {}
         except urllib.error.HTTPError as e:
             detail = e.read().decode(errors="replace")[:600]
+            if e.code == 401 and not renewed:  # once: an expired token, not a wrong key
+                renewed = True
+                bearer(fresh=True)
+                continue
             if e.code >= 500 and attempt < 3:
                 time.sleep(5 * (attempt + 1))
                 continue

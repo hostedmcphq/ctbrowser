@@ -164,7 +164,9 @@ def run_altool(args: list[str]) -> str:
     """altool reads AuthKey_<id>.p8 from ~/.appstoreconnect/private_keys itself."""
     done = subprocess.run(["xcrun", "altool", *args, "--type", "macos", "--apiKey", asc.KEY_ID, "--apiIssuer", asc.ISSUER],
                           capture_output=True, text=True)
-    return done.stdout + done.stderr
+    out = done.stdout + done.stderr
+    print(out, end="" if out.endswith("\n") else "\n")  # the only record of a signing or SDK error in CI
+    return out
 
 
 def wait_valid(build: str, version: str, timeout: int = 3600, poll: int = 30, sleep=time.sleep, now=time.monotonic) -> str:
@@ -218,7 +220,7 @@ def submit(version_id: str) -> None:
     subs = [x for x in asc.call("GET", f"/v1/reviewSubmissions?{q}")["data"] if x["attributes"]["state"] in OPEN_SUBMISSION]
     if subs:
         sid = subs[0]["id"]
-        items = asc.call("GET", f"/v1/reviewSubmissions/{sid}/items?limit=50")["data"]
+        items = asc.call("GET", f"/v1/reviewSubmissions/{sid}/items?include=appStoreVersion&limit=50")["data"]
         has = any(((i.get("relationships") or {}).get("appStoreVersion") or {}).get("data", {}).get("id") == version_id for i in items)
     else:
         sid = asc.call("POST", "/v1/reviewSubmissions", {"data": {"type": "reviewSubmissions", "attributes": {"platform": "MAC_OS"},

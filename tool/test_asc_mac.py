@@ -245,6 +245,8 @@ class FakeStore:
         if method == "GET" and path.startswith("/v1/reviewSubmissions/") and "/items" in path:
             sid = path.split("/")[3]
             s = next(s for s in self.submissions if s["id"] == sid)
+            if "include=appStoreVersion" not in path:  # App Store Connect gives only links without include
+                return {"data": [{"id": f"I-{v}", "relationships": {"appStoreVersion": {"links": {}}}} for v in s["items"]]}
             return {"data": [{"id": f"I-{v}", "relationships": {"appStoreVersion": {"data": {"id": v}}}} for v in s["items"]]}
         if method == "POST" and path == "/v1/reviewSubmissions":
             self.submissions.append({"id": "NEWS", "state": "READY_FOR_REVIEW", "items": []})
@@ -301,6 +303,14 @@ class ReleaseRerun(Release):
         self.assertEqual(self.posts(store, "/v1/reviewSubmissionItems"), [])
         self.assertTrue([w for w in store.writes if w[0] == "PATCH" and w[1] == "/v1/reviewSubmissions/S1"])
 
+    def test_rejected_version_resubmits_in_its_open_submission(self):
+        store = FakeStore([{"id": "V", "versionString": "1.0.0", "appStoreState": "REJECTED"}],
+                          submissions=[{"id": "S1", "state": "UNRESOLVED_ISSUES", "items": ["V"]}])
+        self.release(store)
+        self.assertEqual(self.posts(store, "/v1/reviewSubmissions"), [])
+        self.assertEqual(self.posts(store, "/v1/reviewSubmissionItems"), [])
+        self.assertTrue([w for w in store.writes if w[0] == "PATCH" and w[1] == "/v1/reviewSubmissions/S1"])
+
     def test_upload_error_stops_before_any_submission(self):
         store = FakeStore([{"id": "V", "versionString": "1.1.0", "appStoreState": "PREPARE_FOR_SUBMISSION"}])
         with self.assertRaises(SystemExit):
@@ -344,6 +354,63 @@ class WhatsNewRequired(Release):
         self.assertEqual(patched, {"/v1/appStoreVersionLocalizations/L-en-US": "Faster tabs.",
                                    "/v1/appStoreVersionLocalizations/L-id": "Tab lebih cepat."})
 
+
+class TokenRenewal(unittest.TestCase):
+    """A Mac release waits up to an hour for Apple's processing; the token lives 1100 s."""
+
+    def setUp(self):
+        self.saved = (m.asc.token, m.asc._token, getattr(m.asc, "_made", 0.0), m.asc.urllib.request.urlopen)
+        self.made = 0
+
+        def token():
+            self.made += 1
+            return f"T{self.made}"
+        m.asc.token = token
+        m.asc._token = None
+
+    def tearDown(self):
+        m.asc.token, m.asc._token, m.asc._made, m.asc.urllib.request.urlopen = self.saved
+
+    def test_token_is_renewed_before_it_expires(self):
+        self.assertEqual(m.asc.bearer(now=lambda: 0), "T1")
+        self.assertEqual(m.asc.bearer(now=lambda: 600), "T1")
+        self.assertEqual(m.asc.bearer(now=lambda: 1000), "T2")
+
+    def test_401_gets_a_new_token_and_one_retry(self):
+        auths = []
+
+        class Resp:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def read(self):
+                return b'{"data": []}'
+
+        def urlopen(req, timeout):
+            auths.append(req.get_header("Authorization"))
+            if len(auths) == 1:
+                raise m.asc.urllib.error.HTTPError(req.full_url, 401, "Unauthorized", None, io.BytesIO(b"NOT_AUTHORIZED"))
+            return Resp()
+        m.asc.urllib.request.urlopen = urlopen
+        self.assertEqual(m.asc.call("GET", "/v1/apps"), {"data": []})
+        self.assertEqual(auths, ["Bearer T1", "Bearer T2"])
+
+
+class AltoolOutput(unittest.TestCase):
+    def test_altool_output_is_printed(self):
+        saved = m.subprocess.run
+        m.subprocess.run = lambda *a, **k: subprocess.CompletedProcess(a, 0, stdout="ERROR ITMS-90000: SDK too old\n", stderr="")
+        out = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(out):
+                got = m.run_altool(["--upload-app", "--file", "x.pkg"])
+        finally:
+            m.subprocess.run = saved
+        self.assertIn("ITMS-90000", got)
+        self.assertIn("ITMS-90000", out.getvalue())
 
 if __name__ == "__main__":
     unittest.main()
