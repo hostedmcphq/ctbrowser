@@ -76,6 +76,7 @@ for part in "${parts[@]}"; do
       python3 -I tool/make_desktop_strings.py --check
       python3 -I tool/test_make_infoplist_strings.py
       python3 -I tool/make_infoplist_strings.py --check   # macOS permission texts (Info.plist)
+      python3 -I tool/test_mas_config.py   # Mac App Store entitlements and config
       python3 -I tool/make_licenses.py --desktop --check
       (cd apps/desktop && npm ci --silent && npm run check --silent && npm test --silent)
       (cd apps/desktop/src-tauri && cargo fmt --check && cargo clippy --all-targets --all-features -- -D warnings && cargo test)

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- The Mac App Store build only (tauri.appstore.conf.json; tool/build_mas.sh signs with it). One line
+     per need in docs/superpowers/specs/2026-12-14-desktop-mas-design.md: the sandbox; pages, lists and
+     DoH; the Secure DNS proxy on 127.0.0.1; Downloads; files the person picks; camera and microphone
+     for sites they allow and voice search; print; the profile's app and team ids. -->
+<plist version="1.0">
+<dict>
+  <key>com.apple.security.app-sandbox</key>
+  <true/>
+  <key>com.apple.security.network.client</key>
+  <true/>
+  <key>com.apple.security.network.server</key>
+  <true/>
+  <key>com.apple.security.files.downloads.read-write</key>
+  <true/>
+  <key>com.apple.security.files.user-selected.read-write</key>
+  <true/>
+  <key>com.apple.security.device.camera</key>
+  <true/>
+  <key>com.apple.security.device.audio-input</key>
+  <true/>
+  <key>com.apple.security.print</key>
+  <true/>
+  <key>com.apple.application-identifier</key>
+  <string>59T9LR42SG.com.ctbrowser</string>
+  <key>com.apple.developer.team-identifier</key>
+  <string>59T9LR42SG</string>
+</dict>
+</plist>

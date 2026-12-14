@@ -3,9 +3,15 @@
 <!-- Merged into the app's Info.plist by the Tauri bundler: CTBrowser opens web links and HTML
      files, so macOS can offer it as the default browser (docs/09 §11.5). Camera and microphone
      reach only sites the person allowed (P2 Task 7); speech recognition is voice search's, on the
-     Mac only (P4 Task 16). The words follow the iOS app's. -->
+     Mac only (P4 Task 16). The words follow the iOS app's; lproj/<tag>.lproj/InfoPlist.strings
+     has them in 13 languages (tool/make_infoplist_strings.py). The category and the export answer
+     (only the system's HTTPS and DoH) are for the Mac App Store. -->
 <plist version="1.0">
 <dict>
+  <key>LSApplicationCategoryType</key>
+  <string>public.app-category.utilities</string>
+  <key>ITSAppUsesNonExemptEncryption</key>
+  <false/>
   <key>NSCameraUsageDescription</key>
   <string>Sites you allow can use the camera, for example for video calls.</string>
   <key>NSMicrophoneUsageDescription</key>
