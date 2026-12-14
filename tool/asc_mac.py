@@ -154,10 +154,13 @@ def tag_version(tag: str) -> str:
 
 def upload_result(output: str) -> str:
     """altool can print ERROR and still exit 0, so its words decide: ok, duplicate or error."""
+    # Its closing banner wins: Xcode 27's altool logs a harmless "ERROR: ... ResumeFilePath" line on
+    # a good upload, and prints "VERIFY SUCCEEDED" for a good validation.
+    if re.search(r"(UPLOAD|VALIDATION|VERIFY) SUCCEEDED", output):
+        return "ok"
     if any("ERROR" in line or "*** Error" in line for line in output.splitlines()):
         return "duplicate" if any(d in output for d in DUPLICATE) else "error"
-    return "ok" if ("UPLOAD SUCCEEDED" in output or "VALIDATION SUCCEEDED" in output
-                    or "No errors uploading" in output or "No errors validating" in output) else "error"
+    return "ok" if re.search(r"No errors(, \d+ warnings?)?,? (uploading|validating)", output) else "error"
 
 
 def run_altool(args: list[str]) -> str:

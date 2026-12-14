@@ -145,6 +145,20 @@ class UploadResult(unittest.TestCase):
         self.assertEqual(m.upload_result("2026-12-14 Running altool...\nUPLOAD SUCCEEDED with no errors\n"), "ok")
         self.assertEqual(m.upload_result("No errors uploading 'CTBrowser-1.0.0-1.pkg'\n"), "ok")
 
+    def test_verify_succeeded_with_a_warning_is_ok(self):
+        out = ("No errors, 1 warnings, validating archive at 'x.pkg'.\n"
+               "==========================================\n"
+               "VERIFY SUCCEEDED with no errors, 1 warning\n"
+               "==========================================\n"
+               "WARN: [altool] Incomplete Document Type Configuration. ... (90788)\n")
+        self.assertEqual(m.upload_result(out), "ok")
+
+    def test_success_banner_wins_over_a_logged_error(self):
+        out = ("2026-12-14 21:57:36.183 ERROR: [ContentDelivery.Uploader.758D054F80] Failed to create URL for "
+               "'CDUploaderStateInfoResumeFilePath'. The file doesn't exist. (4) The file doesn't exist.\n"
+               "UPLOAD SUCCEEDED with no errors, 1 warning\n")
+        self.assertEqual(m.upload_result(out), "ok")
+
     def test_duplicate_is_not_an_error(self):
         out = ("ERROR: [ContentDelivery.Uploader] ... The bundle version, 1, must be higher than the previously "
                "uploaded version. (ENTITY_ERROR.ATTRIBUTE.INVALID.DUPLICATE)\n")
