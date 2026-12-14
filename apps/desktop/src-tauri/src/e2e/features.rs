@@ -538,6 +538,7 @@ fn securedns(app: &AppHandle, base: &str, log: &fixture::Log) -> bool {
         json!({"check": "securedns", "pass": pass, "on": on, "resolved": resolved,
         "tunnelled": tunnelled, "app_tunnel": app_tunnel, "strict": strict, "blocked": blocked, "off": off, "direct": direct,
         "shown": shown, "rows": row(app), "restored": restored,
+        "page_tab": tab(app, page).map(|t| (t.title, t.url, t.loading, t.problem.map(|p| format!("{:?} {:?}", p.kind, p.code)))),
         "connections": crate::secure_dns::connections()}),
     );
     pass

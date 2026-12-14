@@ -5,7 +5,7 @@
 #   nice -n 10 tool/desktop_e2e.sh cache cache block cosmetic popup
 # CT_E2E_SANDBOX=1 runs them inside the App Sandbox, as the Mac App Store build runs: the binary
 # goes into "target/e2e-sandbox/CTBrowser e2e.app" (com.ctbrowser.e2e, never com.ctbrowser, whose
-# container is the iOS app's on this Mac), signed ad hoc with Entitlements.plist minus the
+# container is the iOS app's on this Mac) with the app's Info.plist, signed ad hoc with Entitlements.plist minus the
 # profile's keys, plus read-write access to $TMPDIR for the data folder (e2e only).
 # CT_E2E_ARCH=x86_64 builds for Intel and runs under Rosetta (the universal app's other half).
 set -uo pipefail
@@ -23,19 +23,14 @@ if [ -n "${CT_E2E_SANDBOX:-}" ]; then
   app="target/e2e-sandbox/CTBrowser e2e.app"
   ent=target/e2e-sandbox/e2e.entitlements
   rm -rf "$app" && mkdir -p "$app/Contents/MacOS" && cp "$bin" "$app/Contents/MacOS/ctbrowser"
-  cat >"$app/Contents/Info.plist" <<'EOF'
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-  <key>CFBundleIdentifier</key><string>com.ctbrowser.e2e</string>
-  <key>CFBundleExecutable</key><string>ctbrowser</string>
-  <key>CFBundleName</key><string>CTBrowser e2e</string>
-  <key>CFBundlePackageType</key><string>APPL</string>
-  <key>LSMinimumSystemVersion</key><string>14.0</string>
-</dict>
-</plist>
-EOF
+  # The app's own Info.plist (ATS, usage texts, document types), with the e2e bundle's identity.
+  plist="$app/Contents/Info.plist"
+  cp Info.plist "$plist"
+  for kv in "CFBundleIdentifier com.ctbrowser.e2e" "CFBundleExecutable ctbrowser" "CFBundleName CTBrowser e2e" \
+            "CFBundlePackageType APPL" "LSMinimumSystemVersion 14.0"; do
+    /usr/libexec/PlistBuddy -c "Delete :${kv%% *}" "$plist" >/dev/null 2>&1
+    /usr/libexec/PlistBuddy -c "Add :${kv%% *} string ${kv#* }" "$plist" >/dev/null || exit 1
+  done
   cp Entitlements.plist "$ent"
   pb() { /usr/libexec/PlistBuddy -c "$1" "$ent" >/dev/null; }
   pb "Delete :com.apple.application-identifier"

@@ -42,6 +42,13 @@ class InfoPlist(unittest.TestCase):
         self.assertEqual(info["LSApplicationCategoryType"], "public.app-category.utilities")
         self.assertIs(info["ITSAppUsesNonExemptEncryption"], False)
 
+    def test_pages_may_load_over_http(self):
+        # A bundled app is under App Transport Security: without this, http:// sites by name fail
+        # with NSURLErrorDomain -1022 (sandbox e2e, 14 December 2026). Web content only, as on iOS.
+        with open(TAURI / "Info.plist", "rb") as f:
+            ats = plistlib.load(f).get("NSAppTransportSecurity", {})
+        self.assertEqual(ats, {"NSAllowsArbitraryLoadsInWebContent": True})
+
 
 class AppStoreConf(unittest.TestCase):
     def test_appstore_conf_embeds_profile(self):

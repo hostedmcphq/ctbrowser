@@ -385,14 +385,23 @@ impl Engine for MacEngine {
             .map_err(|e| e.to_string())
     }
 
-    /// WebKit reads a local file only through `loadFileURL`, here with access to that file alone.
+    /// The app reads the copy and hands WebKit its bytes, with the file's address as the base: in
+    /// the App Sandbox a web archive opened with `loadFileURL` shows nothing (sandbox e2e, 14
+    /// December 2026), and the web process then needs no access to the file at all.
     fn open_file(&self, webview: &tauri::Webview, path: &Path) -> Result<(), String> {
+        let bytes = std::fs::read(path).map_err(|e| e.to_string())?;
         let path = path.to_string_lossy().into_owned();
         webview
             .with_webview(move |platform| unsafe {
                 let web_view: &WKWebView = &*platform.inner().cast();
                 let file = NSURL::fileURLWithPath(&NSString::from_str(&path));
-                let _ = web_view.loadFileURL_allowingReadAccessToURL(&file, &file);
+                let data = NSData::with_bytes(&bytes);
+                let _ = web_view.loadData_MIMEType_characterEncodingName_baseURL(
+                    &data,
+                    &NSString::from_str(crate::offline::MIME),
+                    &NSString::from_str("utf-8"),
+                    &file,
+                );
             })
             .map_err(|e| e.to_string())
     }

@@ -818,7 +818,12 @@ fn offline(app: &AppHandle, base: &str, log: &fixture::Log) -> bool {
     };
     let opened = poll(|| copy().is_some());
     let id = copy().unwrap_or(0);
-    let shown = opened && poll(|| page_text(app, id).contains("Saved words"));
+    let mut last = String::new();
+    let shown = opened
+        && poll(|| {
+            last = page_text(app, id);
+            last.contains("Saved words")
+        });
     let chip = poll(|| {
         chrome_eval(
             app,
@@ -864,7 +869,7 @@ fn offline(app: &AppHandle, base: &str, log: &fixture::Log) -> bool {
         json!({"check": "offline", "pass": pass, "page": page, "recorded": recorded,
         "saved": saved, "noted": noted, "opened": opened, "shown": shown, "chip": chip,
         "no_request": no_request, "no_history": no_history, "refused": refused,
-        "cleaned": cleaned}),
+        "cleaned": cleaned, "text": last.chars().take(80).collect::<String>()}),
     );
     pass
 }
