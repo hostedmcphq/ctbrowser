@@ -7,6 +7,10 @@
     python3 -I tool/asc_mac.py mas-profile <out> [--commit]
         # the "CTBrowser Mac App Store" profile into <out>; made again when it is missing, not
         # active, expired or without every Mac App Distribution certificate
+    python3 -I tool/asc_mac.py mac-release <pkg> --version 1.0.0 --build 7 [--commit]
+        # the macOS version, altool validate and upload, Apple's processing, the build on the
+        # version, "What's New", the iOS review notes, then the review submission (the release
+        # workflow runs it for a tag desktop-v<version>; a rerun never submits twice)
 
 Signing files live in ~/.appstoreconnect/ctbrowser-mas/ (CT_MAS_DIR), outside the repository:
 <kind>.key, .csr, .cer, .pem, .p12 and .p12.password, 0600. The account (team 59T9LR42SG) and the
@@ -19,9 +23,12 @@ import base64
 import datetime
 import os
 import pathlib
+import re
 import secrets
 import subprocess
 import sys
+import time
+import urllib.parse
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import asc  # noqa: E402
@@ -31,6 +38,16 @@ KINDS = {"app": "MAC_APP_DISTRIBUTION", "installer": "MAC_INSTALLER_DISTRIBUTION
 PROFILE = "CTBrowser Mac App Store"
 BUNDLE_ID = "BPW8YMZ89L"  # com.ctbrowser, registered UNIVERSAL (docs/decisions/2026-12-07-ios-rilis.md)
 RENEW_DAYS = 30
+LISTING = pathlib.Path(__file__).resolve().parent.parent / "docs" / "marketing" / "app-store"
+TAG = re.compile(r"desktop-v(\d+\.\d+\.\d+)")
+# A version in one of these states is in Apple's hands or out: a rerun reports it and stops.
+SKIP = {"WAITING_FOR_REVIEW", "IN_REVIEW", "PENDING_DEVELOPER_RELEASE", "PROCESSING_FOR_APP_STORE", "READY_FOR_SALE"}
+EDITABLE = {"PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED"}
+LIVE = {"READY_FOR_SALE", "REPLACED_WITH_NEW_VERSION", "REMOVED_FROM_SALE", "DEVELOPER_REMOVED_FROM_SALE"}
+OPEN_SUBMISSION = {"READY_FOR_REVIEW", "UNRESOLVED_ISSUES"}
+REVIEW_FIELDS = ("contactFirstName", "contactLastName", "contactPhone", "contactEmail", "demoAccountRequired",
+                 "demoAccountName", "demoAccountPassword", "notes")
+DUPLICATE = ("ENTITY_ERROR.ATTRIBUTE.INVALID.DUPLICATE", "Redundant Binary Upload", "has already been used")
 # LibreSSL: its .p12 files import with `security` on every macOS (OpenSSL 3+ needs -legacy for that).
 OPENSSL = "/usr/bin/openssl"
 
@@ -128,6 +145,150 @@ def cmd_mas_profile(args) -> None:
     ensure_profile(pathlib.Path(args.out), args.commit, datetime.date.today())
 
 
+def tag_version(tag: str) -> str:
+    found = TAG.fullmatch(tag)
+    if not found:
+        sys.exit(f"{tag!r} is not a desktop release tag (desktop-v<major>.<minor>.<patch>)")
+    return found.group(1)
+
+
+def upload_result(output: str) -> str:
+    """altool can print ERROR and still exit 0, so its words decide: ok, duplicate or error."""
+    if any("ERROR" in line or "*** Error" in line for line in output.splitlines()):
+        return "duplicate" if any(d in output for d in DUPLICATE) else "error"
+    return "ok" if ("UPLOAD SUCCEEDED" in output or "VALIDATION SUCCEEDED" in output
+                    or "No errors uploading" in output or "No errors validating" in output) else "error"
+
+
+def run_altool(args: list[str]) -> str:
+    """altool reads AuthKey_<id>.p8 from ~/.appstoreconnect/private_keys itself."""
+    done = subprocess.run(["xcrun", "altool", *args, "--type", "macos", "--apiKey", asc.KEY_ID, "--apiIssuer", asc.ISSUER],
+                          capture_output=True, text=True)
+    return done.stdout + done.stderr
+
+
+def wait_valid(build: str, version: str, timeout: int = 3600, poll: int = 30, sleep=time.sleep, now=time.monotonic) -> str:
+    q = urllib.parse.urlencode({"filter[app]": asc.APP, "filter[version]": build, "filter[preReleaseVersion.version]": version,
+                                "filter[preReleaseVersion.platform]": "MAC_OS", "limit": 5})
+    ends = now() + timeout
+    while True:
+        found = asc.call("GET", f"/v1/builds?{q}")["data"]
+        state = found[0]["attributes"]["processingState"] if found else "not listed yet"
+        if state == "VALID":
+            return found[0]["id"]
+        if state in ("INVALID", "FAILED"):
+            sys.exit(f"build {version} ({build}) is {state} after Apple's processing")
+        if now() >= ends:
+            sys.exit(f"build {version} ({build}) still {state} after {timeout} s")
+        print(f"build {version} ({build}): {state}")
+        sleep(poll)
+
+
+def mac_versions() -> list[dict]:
+    return asc.call("GET", f"/v1/apps/{asc.APP}/appStoreVersions?filter[platform]=MAC_OS&limit=20")["data"]
+
+
+def whats_new(locale: str) -> str | None:
+    f = LISTING / locale / "whats_new.txt"
+    return f.read_text(encoding="utf-8").strip() if f.is_file() else None
+
+
+def copy_review_detail(version_id: str) -> None:
+    """The reviewer asks the same questions of both platforms, so the Mac version gets the iOS
+    version's contact and notes. Values are never printed."""
+    ios = asc.call("GET", f"/v1/apps/{asc.APP}/appStoreVersions?filter[platform]=IOS&limit=1")["data"]
+    if not ios:
+        return
+    source = asc.call("GET", f"/v1/appStoreVersions/{ios[0]['id']}?include=appStoreReviewDetail").get("included", [])
+    if not source:
+        return
+    attrs = {k: v for k, v in source[0]["attributes"].items() if k in REVIEW_FIELDS and v is not None}
+    have = asc.call("GET", f"/v1/appStoreVersions/{version_id}?include=appStoreReviewDetail").get("included", [])
+    if have:
+        asc.call("PATCH", f"/v1/appStoreReviewDetails/{have[0]['id']}",
+                 {"data": {"type": "appStoreReviewDetails", "id": have[0]["id"], "attributes": attrs}})
+    else:
+        asc.call("POST", "/v1/appStoreReviewDetails", {"data": {"type": "appStoreReviewDetails", "attributes": attrs,
+                 "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": version_id}}}}})
+    print("review notes: copied from the iOS version")
+
+
+def submit(version_id: str) -> None:
+    q = urllib.parse.urlencode({"filter[app]": asc.APP, "filter[platform]": "MAC_OS", "limit": 20})
+    subs = [x for x in asc.call("GET", f"/v1/reviewSubmissions?{q}")["data"] if x["attributes"]["state"] in OPEN_SUBMISSION]
+    if subs:
+        sid = subs[0]["id"]
+        items = asc.call("GET", f"/v1/reviewSubmissions/{sid}/items?limit=50")["data"]
+        has = any(((i.get("relationships") or {}).get("appStoreVersion") or {}).get("data", {}).get("id") == version_id for i in items)
+    else:
+        sid = asc.call("POST", "/v1/reviewSubmissions", {"data": {"type": "reviewSubmissions", "attributes": {"platform": "MAC_OS"},
+                       "relationships": {"app": {"data": {"type": "apps", "id": asc.APP}}}}})["data"]["id"]
+        has = False
+    if not has:
+        asc.call("POST", "/v1/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems", "relationships": {
+            "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": sid}},
+            "appStoreVersion": {"data": {"type": "appStoreVersions", "id": version_id}}}}})
+    asc.call("PATCH", f"/v1/reviewSubmissions/{sid}", {"data": {"type": "reviewSubmissions", "id": sid,
+             "attributes": {"submitted": True}}})
+    print(f"submitted for review ({sid})")
+
+
+def release(pkg: str, version: str, build: str, commit: bool, sleep=time.sleep) -> None:
+    say = (lambda what: print(what)) if commit else (lambda what: print("would " + what))
+    every = mac_versions()
+    mine = [v for v in every if v["attributes"]["versionString"] == version]
+    if mine and mine[0]["attributes"]["appStoreState"] in SKIP:
+        print(f"macOS {version} is {mine[0]['attributes']['appStoreState']}: nothing to do")
+        return
+    update = any(v["attributes"]["appStoreState"] in LIVE for v in every)
+    if mine:
+        vid = mine[0]["id"]
+    else:
+        editable = [v for v in every if v["attributes"]["appStoreState"] in EDITABLE]
+        if editable:  # Apple allows one editable version per platform: it takes the new number
+            vid = editable[0]["id"]
+            say(f"rename macOS version {editable[0]['attributes']['versionString']} to {version}")
+            if commit:
+                asc.call("PATCH", f"/v1/appStoreVersions/{vid}", {"data": {"type": "appStoreVersions", "id": vid,
+                         "attributes": {"versionString": version}}})
+        else:
+            say(f"create macOS version {version}")
+            vid = asc.call("POST", "/v1/appStoreVersions", {"data": {"type": "appStoreVersions",
+                "attributes": {"platform": "MAC_OS", "versionString": version, "releaseType": "AFTER_APPROVAL"},
+                "relationships": {"app": {"data": {"type": "apps", "id": asc.APP}}}}})["data"]["id"] if commit else None
+    for step in ("--validate-app", "--upload-app"):
+        say(f"altool {step} {pathlib.Path(pkg).name}")
+        if not commit:
+            continue
+        result = upload_result(run_altool([step, "--file", pkg]))
+        if result == "error":
+            sys.exit(f"altool {step} failed (output above is altool's; nothing was submitted)")
+        if result == "duplicate":
+            print(f"altool {step}: build {build} of {version} is already uploaded; going on")
+    if not commit:
+        say(f"wait for build {version} ({build}), attach it, write What's New, copy the review notes and submit")
+        print("dry run: nothing changed")
+        return
+    bid = wait_valid(build, version, sleep=sleep)
+    asc.call("PATCH", f"/v1/appStoreVersions/{vid}/relationships/build", {"data": {"type": "builds", "id": bid}})
+    print(f"build {bid} attached to macOS {version}")
+    if update:
+        locs = asc.call("GET", f"/v1/appStoreVersions/{vid}/appStoreVersionLocalizations?limit=50")["data"]
+        missing = [l["attributes"]["locale"] for l in locs if not whats_new(l["attributes"]["locale"])]
+        if missing:
+            sys.exit("What's New is missing for " + ", ".join(missing) + f" ({LISTING}/<locale>/whats_new.txt)")
+        for l in locs:
+            asc.call("PATCH", f"/v1/appStoreVersionLocalizations/{l['id']}", {"data": {"type": "appStoreVersionLocalizations",
+                     "id": l["id"], "attributes": {"whatsNew": whats_new(l["attributes"]["locale"])}}})
+        print(f"What's New written in {len(locs)} languages")
+    copy_review_detail(vid)
+    submit(vid)
+
+
+def cmd_mac_release(args) -> None:
+    release(args.pkg, args.version, args.build, args.commit)
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -138,6 +299,15 @@ def main() -> None:
     pr.add_argument("out")
     pr.add_argument("--commit", action="store_true")
     pr.set_defaults(run=cmd_mas_profile)
+    r = sub.add_parser("mac-release")
+    r.add_argument("pkg")
+    r.add_argument("--version", required=True)
+    r.add_argument("--build", required=True)
+    r.add_argument("--commit", action="store_true")
+    r.set_defaults(run=cmd_mac_release)
+    t = sub.add_parser("tag-version")
+    t.add_argument("tag")
+    t.set_defaults(run=lambda a: print(tag_version(a.tag)))
     args = p.parse_args()
     args.run(args)
 

@@ -129,5 +129,221 @@ class MasProfileFlow(unittest.TestCase):
             self.run_flow(api)
 
 
+
+class TagVersion(unittest.TestCase):
+    def test_good_tag(self):
+        self.assertEqual(m.tag_version("desktop-v1.2.3"), "1.2.3")
+
+    def test_bad_tags_exit(self):
+        for tag in ("desktop-v1.0", "v1.0.0", "desktop-v1.0.0-rc1", "desktop-v1.0.0 "):
+            with self.assertRaises(SystemExit, msg=tag):
+                m.tag_version(tag)
+
+
+class UploadResult(unittest.TestCase):
+    def test_success(self):
+        self.assertEqual(m.upload_result("2026-12-14 Running altool...\nUPLOAD SUCCEEDED with no errors\n"), "ok")
+        self.assertEqual(m.upload_result("No errors uploading 'CTBrowser-1.0.0-1.pkg'\n"), "ok")
+
+    def test_duplicate_is_not_an_error(self):
+        out = ("ERROR: [ContentDelivery.Uploader] ... The bundle version, 1, must be higher than the previously "
+               "uploaded version. (ENTITY_ERROR.ATTRIBUTE.INVALID.DUPLICATE)\n")
+        self.assertEqual(m.upload_result(out), "duplicate")
+
+    def test_error_with_exit_zero_is_an_error(self):
+        out = "ERROR: [ContentDelivery.Uploader] Asset validation failed (90284) Invalid Code Signing.\n"
+        self.assertEqual(m.upload_result(out), "error")
+
+    def test_no_success_line_is_an_error(self):
+        self.assertEqual(m.upload_result("something else\n"), "error")
+
+
+class Clock:
+    def __init__(self):
+        self.t = 0.0
+
+    def now(self):
+        return self.t
+
+    def sleep(self, s):
+        self.t += s
+
+
+def builds(*states):
+    """A fake call answering the builds query with each state in turn."""
+    answers = list(states)
+
+    def call(method, path, body=None):
+        assert method == "GET" and path.startswith("/v1/builds?"), path
+        state = answers.pop(0) if len(answers) > 1 else answers[0]
+        return {"data": [] if state is None else [{"id": "B1", "attributes": {"processingState": state}}]}
+    return call
+
+
+class WaitValid(unittest.TestCase):
+    def wait(self, call, timeout=3600):
+        saved, m.asc.call = m.asc.call, call
+        clock = Clock()
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                return m.wait_valid("1", "1.0.0", timeout=timeout, poll=30, sleep=clock.sleep, now=clock.now)
+        finally:
+            m.asc.call = saved
+
+    def test_processing_then_valid(self):
+        self.assertEqual(self.wait(builds(None, "PROCESSING", "PROCESSING", "VALID")), "B1")
+
+    def test_invalid_exits(self):
+        with self.assertRaises(SystemExit):
+            self.wait(builds("PROCESSING", "INVALID"))
+
+    def test_timeout_exits(self):
+        with self.assertRaises(SystemExit):
+            self.wait(builds("PROCESSING"), timeout=120)
+
+
+class FakeStore:
+    """App Store Connect as mac-release sees it: versions, builds, localizations, review details,
+    review submissions. Records every write."""
+
+    def __init__(self, mac_versions, submissions=(), locales=("en-US",), build_state="VALID"):
+        self.mac_versions = list(mac_versions)  # [{"id", "versionString", "appStoreState"}]
+        self.submissions = list(submissions)    # [{"id", "state", "items": [version ids]}]
+        self.locales = locales
+        self.build_state = build_state
+        self.writes = []
+
+    def __call__(self, method, path, body=None):
+        if method != "GET":
+            self.writes.append((method, path, body))
+        if method == "GET" and "/appStoreVersions?" in path and "filter[platform]=MAC_OS" in path:
+            data = self.mac_versions
+            if "filter[versionString]=" in path:
+                want = path.split("filter[versionString]=")[1].split("&")[0]
+                data = [v for v in data if v["versionString"] == want]
+            return {"data": [{"id": v["id"], "attributes": {"versionString": v["versionString"], "appStoreState": v["appStoreState"],
+                              "platform": "MAC_OS"}} for v in data]}
+        if method == "GET" and "/appStoreVersions?" in path and "filter[platform]=IOS" in path:
+            return {"data": [{"id": "IOSV", "attributes": {"versionString": "1.0.0", "appStoreState": "REJECTED", "platform": "IOS"}}]}
+        if method == "POST" and path == "/v1/appStoreVersions":
+            v = {"id": "NEWV", "versionString": body["data"]["attributes"]["versionString"], "appStoreState": "PREPARE_FOR_SUBMISSION"}
+            self.mac_versions.append(v)
+            return {"data": {"id": "NEWV", "attributes": {"appStoreState": v["appStoreState"]}}}
+        if method == "GET" and path.startswith("/v1/builds?"):
+            return {"data": [{"id": "B1", "attributes": {"processingState": self.build_state}}]}
+        if method == "GET" and path.endswith("/appStoreVersionLocalizations?limit=50"):
+            return {"data": [{"id": f"L-{l}", "attributes": {"locale": l}} for l in self.locales]}
+        if method == "GET" and "?include=appStoreReviewDetail" in path:
+            vid = path.split("/")[3].split("?")[0]
+            if vid == "IOSV":
+                return {"data": {"id": vid}, "included": [{"type": "appStoreReviewDetails", "id": "RD-IOS", "attributes": {
+                    "contactFirstName": "A", "contactLastName": "B", "contactPhone": "+1", "contactEmail": "a@b.c",
+                    "demoAccountRequired": False, "notes": "Answers to 2.1."}}]}
+            return {"data": {"id": vid}, "included": []}
+        if method == "GET" and path.startswith("/v1/reviewSubmissions?"):
+            return {"data": [{"id": s["id"], "attributes": {"state": s["state"], "platform": "MAC_OS"}} for s in self.submissions]}
+        if method == "GET" and path.startswith("/v1/reviewSubmissions/") and "/items" in path:
+            sid = path.split("/")[3]
+            s = next(s for s in self.submissions if s["id"] == sid)
+            return {"data": [{"id": f"I-{v}", "relationships": {"appStoreVersion": {"data": {"id": v}}}} for v in s["items"]]}
+        if method == "POST" and path == "/v1/reviewSubmissions":
+            self.submissions.append({"id": "NEWS", "state": "READY_FOR_REVIEW", "items": []})
+            return {"data": {"id": "NEWS"}}
+        if method in ("PATCH", "POST", "DELETE"):
+            return {"data": {}}
+        raise AssertionError(f"unexpected {method} {path}")
+
+
+class Release(unittest.TestCase):
+    def release(self, store, altool_outputs=("UPLOAD SUCCEEDED with no errors",), listing=None):
+        saved = (m.asc.call, m.run_altool, m.LISTING)
+        ran = []
+        outputs = list(altool_outputs)
+
+        def altool(args):
+            ran.append(args[0])
+            return outputs.pop(0) if len(outputs) > 1 else outputs[0]
+        m.asc.call, m.run_altool = store, altool
+        if listing is not None:
+            m.LISTING = listing
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                m.release("/tmp/x.pkg", "1.1.0", "7", commit=True, sleep=lambda s: None)
+        finally:
+            m.asc.call, m.run_altool, m.LISTING = saved
+        return ran
+
+    def posts(self, store, path):
+        return [w for w in store.writes if w[0] == "POST" and w[1] == path]
+
+
+class ReleaseRerun(Release):
+    def test_version_in_review_is_left_alone(self):
+        store = FakeStore([{"id": "V", "versionString": "1.1.0", "appStoreState": "WAITING_FOR_REVIEW"}])
+        self.assertEqual(self.release(store), [])
+        self.assertEqual(store.writes, [])
+
+    def test_duplicate_upload_goes_on_and_submits_once(self):
+        store = FakeStore([{"id": "V", "versionString": "1.1.0", "appStoreState": "PREPARE_FOR_SUBMISSION"}])
+        dup = "ERROR: ... (ENTITY_ERROR.ATTRIBUTE.INVALID.DUPLICATE)"
+        ran = self.release(store, altool_outputs=(dup,))
+        self.assertEqual(ran, ["--validate-app", "--upload-app"])
+        self.assertEqual(len(self.posts(store, "/v1/reviewSubmissions")), 1)
+        self.assertEqual(len(self.posts(store, "/v1/reviewSubmissionItems")), 1)
+        submitted = [w for w in store.writes if w[0] == "PATCH" and w[1] == "/v1/reviewSubmissions/NEWS"]
+        self.assertEqual(submitted[0][2]["data"]["attributes"], {"submitted": True})
+
+    def test_open_submission_is_reused(self):
+        store = FakeStore([{"id": "V", "versionString": "1.1.0", "appStoreState": "PREPARE_FOR_SUBMISSION"}],
+                          submissions=[{"id": "S1", "state": "READY_FOR_REVIEW", "items": ["V"]}])
+        self.release(store)
+        self.assertEqual(self.posts(store, "/v1/reviewSubmissions"), [])
+        self.assertEqual(self.posts(store, "/v1/reviewSubmissionItems"), [])
+        self.assertTrue([w for w in store.writes if w[0] == "PATCH" and w[1] == "/v1/reviewSubmissions/S1"])
+
+    def test_upload_error_stops_before_any_submission(self):
+        store = FakeStore([{"id": "V", "versionString": "1.1.0", "appStoreState": "PREPARE_FOR_SUBMISSION"}])
+        with self.assertRaises(SystemExit):
+            self.release(store, altool_outputs=("UPLOAD SUCCEEDED", "ERROR: Invalid Code Signing."))
+        self.assertEqual(self.posts(store, "/v1/reviewSubmissions"), [])
+
+    def test_first_version_is_created_and_gets_the_ios_review_notes(self):
+        store = FakeStore([])
+        self.release(store)
+        made = self.posts(store, "/v1/appStoreVersions")[0][2]["data"]
+        self.assertEqual(made["attributes"], {"platform": "MAC_OS", "versionString": "1.1.0", "releaseType": "AFTER_APPROVAL"})
+        detail = self.posts(store, "/v1/appStoreReviewDetails")[0][2]["data"]
+        self.assertEqual(detail["attributes"]["notes"], "Answers to 2.1.")
+        self.assertEqual(detail["relationships"]["appStoreVersion"]["data"]["id"], "NEWV")
+
+
+class WhatsNewRequired(Release):
+    def test_update_without_a_locale_file_exits_naming_it(self):
+        store = FakeStore([{"id": "OLD", "versionString": "1.0.0", "appStoreState": "READY_FOR_SALE"},
+                           {"id": "V", "versionString": "1.1.0", "appStoreState": "PREPARE_FOR_SUBMISSION"}],
+                          locales=("en-US", "id"))
+        with tempfile.TemporaryDirectory() as d:
+            (pathlib.Path(d) / "en-US").mkdir()
+            (pathlib.Path(d) / "en-US" / "whats_new.txt").write_text("Faster tabs.\n")
+            with self.assertRaises(SystemExit) as stop:
+                self.release(store, listing=pathlib.Path(d))
+        self.assertIn("id", str(stop.exception))
+        self.assertEqual(self.posts(store, "/v1/reviewSubmissions"), [])
+
+    def test_update_with_every_file_patches_each_localization(self):
+        store = FakeStore([{"id": "OLD", "versionString": "1.0.0", "appStoreState": "READY_FOR_SALE"},
+                           {"id": "V", "versionString": "1.1.0", "appStoreState": "PREPARE_FOR_SUBMISSION"}],
+                          locales=("en-US", "id"))
+        with tempfile.TemporaryDirectory() as d:
+            for loc, text in (("en-US", "Faster tabs."), ("id", "Tab lebih cepat.")):
+                (pathlib.Path(d) / loc).mkdir()
+                (pathlib.Path(d) / loc / "whats_new.txt").write_text(text + "\n")
+            self.release(store, listing=pathlib.Path(d))
+        patched = {w[1]: w[2]["data"]["attributes"]["whatsNew"] for w in store.writes
+                   if w[0] == "PATCH" and w[1].startswith("/v1/appStoreVersionLocalizations/")}
+        self.assertEqual(patched, {"/v1/appStoreVersionLocalizations/L-en-US": "Faster tabs.",
+                                   "/v1/appStoreVersionLocalizations/L-id": "Tab lebih cepat."})
+
+
 if __name__ == "__main__":
     unittest.main()
