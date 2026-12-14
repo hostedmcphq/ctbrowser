@@ -944,8 +944,11 @@ mod tests {
             Duration::from_secs(1),
         );
         assert!(r.is_err(), "{r:?}");
+        // Far less than the server's 10 s hold. URLSession's own timer for a 1 s timeout fires
+        // after 1.7 to 2.3 s (measured), the code's net is twice the timeout from the task's
+        // start, and making the session counts too.
         assert!(
-            start.elapsed() < Duration::from_millis(2500),
+            start.elapsed() < Duration::from_millis(4000),
             "{:?}",
             start.elapsed()
         );
