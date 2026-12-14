@@ -10,7 +10,8 @@ use tauri::{AppHandle, Manager};
 pub fn without_paths(text: &str) -> String {
     let b = text.as_bytes();
     let scheme = |c: u8| c.is_ascii_alphanumeric() || matches!(c, b'+' | b'.' | b'-');
-    let ends_host = |c: char| c.is_whitespace() || matches!(c, '/' | '?' | '#' | '"' | '\'' | '<' | '>');
+    let ends_host =
+        |c: char| c.is_whitespace() || matches!(c, '/' | '?' | '#' | '"' | '\'' | '<' | '>');
     let ends_rest = |c: char| c.is_whitespace() || matches!(c, '"' | '\'' | '<' | '>');
     let mut out = String::with_capacity(text.len());
     let (mut copied, mut from) = (0, 0);
@@ -25,12 +26,16 @@ pub fn without_paths(text: &str) -> String {
             start += 1;
         }
         let host = at + 3;
-        let host_end = text[host..].find(ends_host).map_or(text.len(), |i| host + i);
+        let host_end = text[host..]
+            .find(ends_host)
+            .map_or(text.len(), |i| host + i);
         if start == at || host_end == host || !matches!(b.get(host_end), Some(b'/' | b'?' | b'#')) {
             from = host;
             continue;
         }
-        let rest_end = text[host_end..].find(ends_rest).map_or(text.len(), |i| host_end + i);
+        let rest_end = text[host_end..]
+            .find(ends_rest)
+            .map_or(text.len(), |i| host_end + i);
         out.push_str(&text[copied..host_end]);
         out.push_str("/…");
         (copied, from) = (rest_end, rest_end);
@@ -68,7 +73,10 @@ fn system() -> String {
     #[cfg(target_os = "macos")]
     {
         let v = objc2_foundation::NSProcessInfo::processInfo().operatingSystemVersion();
-        format!("macOS {}.{}.{}", v.majorVersion, v.minorVersion, v.patchVersion)
+        format!(
+            "macOS {}.{}.{}",
+            v.majorVersion, v.minorVersion, v.patchVersion
+        )
     }
     #[cfg(target_os = "linux")]
     {
@@ -96,7 +104,10 @@ fn engine() -> String {
     } else {
         "WebKit"
     };
-    format!("{name} {}", tauri::webview_version().unwrap_or_else(|_| "?".into()))
+    format!(
+        "{name} {}",
+        tauri::webview_version().unwrap_or_else(|_| "?".into())
+    )
 }
 
 /// The last 100 lines of `panic.log` and the file it moved aside (rust infra::panic_log).
@@ -115,7 +126,11 @@ pub fn report(app: &AppHandle) -> String {
         format!(
             "CTBrowser {}, {}",
             app.package_info().version,
-            if cfg!(debug_assertions) { "dev" } else { "prod" }
+            if cfg!(debug_assertions) {
+                "dev"
+            } else {
+                "prod"
+            }
         ),
         format!(
             "{}, {}, {} MB RAM",
@@ -127,7 +142,10 @@ pub fn report(app: &AppHandle) -> String {
     ];
     let settings = ct_core::api::settings::get_settings().ok();
     let language = settings.as_ref().map_or("", |s| s.language.as_str());
-    out.push(format!("Language {}", crate::i18n::effective(language, &crate::i18n::system())));
+    out.push(format!(
+        "Language {}",
+        crate::i18n::effective(language, &crate::i18n::system())
+    ));
     out.push(String::new());
     if let Some(s) = settings {
         let dns = if s.secure_dns.starts_with("https://") {
@@ -139,7 +157,13 @@ pub fn report(app: &AppHandle) -> String {
         let open: usize = tabs
             .windows()
             .into_iter()
-            .map(|w| tabs.snapshot(w).tabs.iter().filter(|t| !t.incognito).count())
+            .map(|w| {
+                tabs.snapshot(w)
+                    .tabs
+                    .iter()
+                    .filter(|t| !t.incognito)
+                    .count()
+            })
             .sum();
         out.push("Settings".into());
         out.push(format!(
@@ -150,7 +174,11 @@ pub fn report(app: &AppHandle) -> String {
         ));
         out.push(format!(
             "  secure DNS {dns}{}, https-first {}, do not track {}",
-            if dns != "off" && s.secure_dns_strict { " (only)" } else { "" },
+            if dns != "off" && s.secure_dns_strict {
+                " (only)"
+            } else {
+                ""
+            },
             on_off(s.https_first),
             on_off(s.do_not_track)
         ));
@@ -169,8 +197,12 @@ pub fn report(app: &AppHandle) -> String {
     let on: Vec<_> = lists.iter().filter(|l| l.enabled).collect();
     out.push(format!("Filter lists ({} of {} on)", on.len(), lists.len()));
     for l in on {
-        let rules = l.rule_count.map_or("no rules yet".into(), |n| format!("{n} rules"));
-        let updated = l.last_updated_at.map_or("never updated".into(), |ms| format!("updated {}", day(ms)));
+        let rules = l
+            .rule_count
+            .map_or("no rules yet".into(), |n| format!("{n} rules"));
+        let updated = l
+            .last_updated_at
+            .map_or("never updated".into(), |ms| format!("updated {}", day(ms)));
         let error = l
             .last_error
             .as_deref()
@@ -179,7 +211,9 @@ pub fn report(app: &AppHandle) -> String {
     }
     out.push(String::new());
     out.push("Error log".into());
-    let log = crate::core::dir().map(|d| panic_log(&d.join("logs"))).unwrap_or_default();
+    let log = crate::core::dir()
+        .map(|d| panic_log(&d.join("logs")))
+        .unwrap_or_default();
     let lines: Vec<String> = log
         .lines()
         .filter(|l| !l.trim().is_empty())
@@ -204,7 +238,10 @@ mod tests {
             "panic at https://bank.example/… now"
         );
         assert_eq!(without_paths("no address"), "no address");
-        assert_eq!(without_paths("see 'http://a.example?q=1' and ftp://b.example"), "see 'http://a.example/…' and ftp://b.example");
+        assert_eq!(
+            without_paths("see 'http://a.example?q=1' and ftp://b.example"),
+            "see 'http://a.example/…' and ftp://b.example"
+        );
         assert_eq!(without_paths("x 9ws://h.example#f"), "x 9ws://h.example/…");
         assert_eq!(without_paths("bad ://h.example/p"), "bad ://h.example/p");
     }

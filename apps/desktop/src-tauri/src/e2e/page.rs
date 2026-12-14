@@ -70,7 +70,7 @@ fn shortcut(app: &AppHandle, base: &str) -> bool {
             s.toolbar_shortcut = v.into();
             save_settings(s).is_ok()
         });
-        on_main(app, |x| crate::settings_applied(x));
+        on_main(app, crate::settings_applied);
         ok
     };
     let url = format!("{base}/page.html");
@@ -79,7 +79,9 @@ fn shortcut(app: &AppHandle, base: &str) -> bool {
     let placed = || {
         chrome_eval(
             app,
-            &format!("(() => {{ const b = document.querySelector('ct-toolbar .shortcut'); return !!b && !b.hidden && b.nextElementSibling?.getAttribute('aria-label') === {more} }})()"),
+            format!(
+                "(() => {{ const b = document.querySelector('ct-toolbar .shortcut'); return !!b && !b.hidden && b.nextElementSibling?.getAttribute('aria-label') === {more} }})()"
+            ),
         ) == "true"
     };
     let count = shared().len();
@@ -93,8 +95,10 @@ fn shortcut(app: &AppHandle, base: &str) -> bool {
         && poll(|| shared().len() > count && shared().last() == Some(&url));
     let default_none = set("new_tab")
         && poll(|| {
-            chrome_eval(app, "document.querySelector('ct-toolbar .shortcut')?.hidden === true")
-                == "true"
+            chrome_eval(
+                app,
+                "document.querySelector('ct-toolbar .shortcut')?.hidden === true",
+            ) == "true"
         });
     // A stored Bookmark reads as None in Settings › Appearance.
     let stored = set("bookmark");
@@ -114,7 +118,7 @@ fn shortcut(app: &AppHandle, base: &str) -> bool {
     let row = stored && poll(|| rows().contains(&want));
     if let Some(b) = before {
         let _ = save_settings(b);
-        on_main(app, |x| crate::settings_applied(x));
+        on_main(app, crate::settings_applied);
     }
     let pass = share && default_none && row;
     report(json!({"check": "shortcut", "pass": pass, "share": share,
@@ -133,7 +137,10 @@ fn voice(app: &AppHandle, base: &str) -> bool {
     let mic = "document.querySelector('ct-toolbar .omnibox .omni-icon[aria-pressed]')";
     let available = poll(|| chrome_eval(app, format!("{mic}?.hidden === false")) == "true");
     let new_tab = poll(|| {
-        chrome_eval(app, "!!document.querySelector('ct-screen:not([hidden]) .ntp-mic')") == "true"
+        chrome_eval(
+            app,
+            "!!document.querySelector('ct-screen:not([hidden]) .ntp-mic')",
+        ) == "true"
     });
     let url = format!("{base}/page.html");
     let page = navigate(app, a, url.clone()) && loaded(app, a, "/page.html");
@@ -157,7 +164,8 @@ fn voice(app: &AppHandle, base: &str) -> bool {
     );
     // Settings › Appearance offers Voice search; picking it puts the mic on the toolbar.
     let _ = on_main(app, move |x| {
-        x.state::<Tabs>().show_screen(x, a, "ctbrowser://settings/appearance")
+        x.state::<Tabs>()
+            .show_screen(x, a, "ctbrowser://settings/appearance")
     });
     let pick = |v: &str| {
         chrome_eval(
@@ -179,10 +187,12 @@ fn voice(app: &AppHandle, base: &str) -> bool {
         s.toolbar_shortcut = before;
         ct_core::api::settings::save_settings(s).is_ok()
     });
-    let _ = on_main(app, |x| crate::settings_applied(x));
+    on_main(app, crate::settings_applied);
     let pass = available && new_tab && types && shortcut && put_back;
-    report(json!({"check": "voice", "pass": pass, "available": available, "new_tab": new_tab,
-        "heard": heard, "types": types, "shortcut": shortcut, "put_back": put_back}));
+    report(
+        json!({"check": "voice", "pass": pass, "available": available, "new_tab": new_tab,
+        "heard": heard, "types": types, "shortcut": shortcut, "put_back": put_back}),
+    );
     pass
 }
 
@@ -242,9 +252,11 @@ fn reading(app: &AppHandle, base: &str) -> bool {
     let click_row = |app: &AppHandle, title: &str| {
         chrome_eval(
             app,
-            &format!("(() => {{ const r = [...document.querySelectorAll('ct-screen .reading-row')].find(r => r.querySelector('.row-title').textContent === {}); r.querySelector('{}').click(); return 1 }})()",
+            format!(
+                "(() => {{ const r = [...document.querySelectorAll('ct-screen .reading-row')].find(r => r.querySelector('.row-title').textContent === {}); r.querySelector('{}').click(); return 1 }})()",
                 serde_json::to_string(title).unwrap_or_default(),
-                "button.row"),
+                "button.row"
+            ),
         ) == "1"
     };
     let open_marks_read = order
@@ -261,7 +273,10 @@ fn reading(app: &AppHandle, base: &str) -> bool {
             && poll(|| super::recorded("screenmenu").len() > before)
     };
     let pick = |app: &AppHandle, label: String| {
-        let last = super::recorded("screenmenu").last().cloned().unwrap_or_default();
+        let last = super::recorded("screenmenu")
+            .last()
+            .cloned()
+            .unwrap_or_default();
         let Some(i) = last.split('|').position(|l| l == label) else {
             return false;
         };
@@ -297,8 +312,10 @@ fn reading(app: &AppHandle, base: &str) -> bool {
         }
     }
     let pass = menu_adds && order && open_marks_read && row_menu && linked;
-    report(json!({"check": "reading", "pass": pass, "menu_adds": menu_adds, "order": order,
-        "open_marks_read": open_marks_read, "row_menu": row_menu, "link": linked, "rows": rows(app)}));
+    report(
+        json!({"check": "reading", "pass": pass, "menu_adds": menu_adds, "order": order,
+        "open_marks_read": open_marks_read, "row_menu": row_menu, "link": linked, "rows": rows(app)}),
+    );
     pass
 }
 

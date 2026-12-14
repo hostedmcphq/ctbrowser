@@ -19,7 +19,10 @@ pub enum ShareItem {
     /// Plain text (Share diagnostics, P4 Task 15). `subject` is the title Windows shows; macOS's
     /// picker takes the text alone.
     #[cfg_attr(target_os = "macos", allow(dead_code))]
-    Text { text: String, subject: String },
+    Text {
+        text: String,
+        subject: String,
+    },
 }
 
 /// Only web pages are shared: screens, blank tabs and local files have nothing to send.

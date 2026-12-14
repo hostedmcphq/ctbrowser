@@ -2187,7 +2187,10 @@ fn strip_click(app: &AppHandle, index: usize, key: &str) {
 }
 
 fn selected_count(app: &AppHandle) -> String {
-    chrome_eval(app, "document.querySelectorAll('ct-tabstrip .tab.selected').length")
+    chrome_eval(
+        app,
+        "document.querySelectorAll('ct-tabstrip .tab.selected').length",
+    )
 }
 
 /// P4 Task 3: ⌘-click and Shift-click select tabs; the tab menu acts on all of them (Close with
@@ -2203,7 +2206,11 @@ fn selection(app: &AppHandle, base: &str) -> bool {
             id
         })
         .collect();
-    let toggle = if cfg!(target_os = "macos") { "metaKey" } else { "ctrlKey" };
+    let toggle = if cfg!(target_os = "macos") {
+        "metaKey"
+    } else {
+        "ctrlKey"
+    };
     strip_click(app, 1, toggle);
     let two = poll(|| selected_count(app) == "2");
     strip_click(app, 1, "shiftKey");
@@ -2216,7 +2223,8 @@ fn selection(app: &AppHandle, base: &str) -> bool {
     });
     let note = poll(|| note_now(app) == "\"3 tabs closed|Undo\"");
     on_main(app, |a| a.state::<Tabs>().undo_close(a)).expect("undo");
-    let menu_acts_on_all = note && poll(|| urls(app).iter().filter(|u| u.contains("?s")).count() == 3);
+    let menu_acts_on_all =
+        note && poll(|| urls(app).iter().filter(|u| u.contains("?s")).count() == 3);
     // Bookmark puts each page in the bookmarks.
     let now: Vec<u32> = snapshot(app)
         .tabs
@@ -2263,9 +2271,13 @@ fn selection(app: &AppHandle, base: &str) -> bool {
                     == pair
             })
     });
-    for w in super::windows(app).into_iter().filter(|w| !before.contains(w)) {
+    for w in super::windows(app)
+        .into_iter()
+        .filter(|w| !before.contains(w))
+    {
         on_main(app, move |a| {
-            a.get_window(&crate::window::label(w)).map(|win| win.close())
+            a.get_window(&crate::window::label(w))
+                .map(|win| win.close())
         });
     }
     // Escape in the strip clears the selection.
@@ -2278,14 +2290,20 @@ fn selection(app: &AppHandle, base: &str) -> bool {
     );
     let clears = marked && poll(|| selected_count(app) == "0");
     let pass = marks && menu_acts_on_all && bookmark && move_window && clears;
-    report(json!({"check": "selection", "pass": pass, "marks": marks, "menu_acts_on_all": menu_acts_on_all,
-        "bookmark": bookmark, "move_window": move_window, "clears": clears}));
+    report(
+        json!({"check": "selection", "pass": pass, "marks": marks, "menu_acts_on_all": menu_acts_on_all,
+        "bookmark": bookmark, "move_window": move_window, "clears": clears}),
+    );
     pass
 }
 
 /// The group of tab `id`, and the groups of the first window.
 fn group_of(app: &AppHandle, id: u32) -> Option<u32> {
-    snapshot(app).tabs.iter().find(|t| t.id == id).and_then(|t| t.group)
+    snapshot(app)
+        .tabs
+        .iter()
+        .find(|t| t.id == id)
+        .and_then(|t| t.group)
 }
 
 fn strip_ids(app: &AppHandle) -> Vec<u32> {
@@ -2312,7 +2330,10 @@ fn groups(app: &AppHandle, base: &str) -> bool {
         a.state::<Tabs>().set_menu_tabs(vec![g1, g2]);
         crate::menu::run(a, "tab-group-new");
     });
-    let gid = poll(|| group_of(app, g1).is_some()).then(|| group_of(app, g1)).flatten().unwrap_or(0);
+    let gid = poll(|| group_of(app, g1).is_some())
+        .then(|| group_of(app, g1))
+        .flatten()
+        .unwrap_or(0);
     let chip_js = format!(
         "(() => {{ const c = document.querySelector('ct-tabstrip .group-chip'); const n = c && c.nextElementSibling; \
          return !!n && n.dataset.id === '{g1}' && document.querySelectorAll('ct-tabstrip .tab.in-group').length === 2 }})()"
@@ -2326,9 +2347,11 @@ fn groups(app: &AppHandle, base: &str) -> bool {
         a.state::<Tabs>().set_menu_tabs(vec![g4]);
         crate::menu::run(a, &format!("tab-group-{gid}"));
     });
-    let add_moves = poll(|| strip_ids(app)[1..] == [g1, g2, g4, g3]) && group_of(app, g4) == Some(gid);
+    let add_moves =
+        poll(|| strip_ids(app)[1..] == [g1, g2, g4, g3]) && group_of(app, g4) == Some(gid);
     // The chip collapses the group to its active tab (g4, opened last) and expands it again.
-    let click_chip = "(() => { document.querySelector('ct-tabstrip .group-chip').click(); return 1 })()";
+    let click_chip =
+        "(() => { document.querySelector('ct-tabstrip .group-chip').click(); return 1 })()";
     let tabs_shown = || chrome_eval(app, "document.querySelectorAll('ct-tabstrip .tab').length");
     chrome_eval(app, click_chip);
     let collapsed = poll(|| tabs_shown() == "3") && snapshot(app).groups[0].collapsed;
@@ -2344,13 +2367,16 @@ fn groups(app: &AppHandle, base: &str) -> bool {
     let page = navigate(app, g1, format!("{base}/menu.html")) && loaded(app, g1, "/menu.html");
     on_main(app, move |a| a.state::<Tabs>().activate(a, g1));
     super::page::right_click(app, g1, "#link");
-    let offered = poll(|| super::page::menus().last().is_some_and(|m| m.contains("|OpenInGroup|")));
+    let offered = poll(|| {
+        super::page::menus()
+            .last()
+            .is_some_and(|m| m.contains("|OpenInGroup|"))
+    });
     let before = strip_ids(app);
     super::page::page_action(app, w, g1, crate::page_menu::Action::OpenInGroup);
     let new_tab = || strip_ids(app).into_iter().find(|id| !before.contains(id));
-    let link_menu = page
-        && offered
-        && poll(|| new_tab().is_some_and(|id| group_of(app, id) == Some(gid)));
+    let link_menu =
+        page && offered && poll(|| new_tab().is_some_and(|id| group_of(app, id) == Some(gid)));
     // A group's only tab moved to a new window: the group goes, no chip in either window.
     on_main(app, move |a| {
         let tabs = a.state::<Tabs>();
@@ -2364,23 +2390,40 @@ fn groups(app: &AppHandle, base: &str) -> bool {
         crate::menu::run(a, "tab-move-window");
     });
     let moved = poll(|| super::windows(app).len() == windows_before.len() + 1);
-    let new_w = super::windows(app).into_iter().find(|w| !windows_before.contains(w));
+    let new_w = super::windows(app)
+        .into_iter()
+        .find(|w| !windows_before.contains(w));
     let to_window = lone
         && moved
         && new_w.is_some_and(|n| {
             poll(|| {
-                on_main(app, move |a| a.state::<Tabs>().snapshot(n)).groups.is_empty()
-                    && super::chrome_eval_in(app, n, "document.querySelectorAll('ct-tabstrip .group-chip').length") == "0"
+                on_main(app, move |a| a.state::<Tabs>().snapshot(n))
+                    .groups
+                    .is_empty()
+                    && super::chrome_eval_in(
+                        app,
+                        n,
+                        "document.querySelectorAll('ct-tabstrip .group-chip').length",
+                    ) == "0"
             })
         })
         && snapshot(app).groups.len() == 1
-        && poll(|| chrome_eval(app, "document.querySelectorAll('ct-tabstrip .group-chip').length") == "1");
+        && poll(|| {
+            chrome_eval(
+                app,
+                "document.querySelectorAll('ct-tabstrip .group-chip').length",
+            ) == "1"
+        });
     if let Some(n) = new_w {
-        on_main(app, move |a| a.get_window(&crate::window::label(n)).map(|w| w.close()));
+        on_main(app, move |a| {
+            a.get_window(&crate::window::label(n)).map(|w| w.close())
+        });
     }
     let pass = menu_new_group && add_moves && collapse && drag && link_menu && to_window;
-    report(json!({"check": "groups", "pass": pass, "menu_new_group": menu_new_group, "add_moves": add_moves,
-        "collapse": collapse, "drag": drag, "link_menu": link_menu, "to_window": to_window}));
+    report(
+        json!({"check": "groups", "pass": pass, "menu_new_group": menu_new_group, "add_moves": add_moves,
+        "collapse": collapse, "drag": drag, "link_menu": link_menu, "to_window": to_window}),
+    );
     pass
 }
 
@@ -2415,8 +2458,11 @@ fn groupeditor(app: &AppHandle, base: &str) -> bool {
     let panel = || on_main(app, move |_| crate::overlay::shown(w)) == Some("group".into());
     let opens_focused = poll(panel)
         && poll(|| {
-            super::overlay_eval(app, w, "document.activeElement && document.activeElement.classList.contains('ge-field')")
-                == "true"
+            super::overlay_eval(
+                app,
+                w,
+                "document.activeElement && document.activeElement.classList.contains('ge-field')",
+            ) == "true"
         });
     // Type a name and pick the fifth colour.
     super::overlay_eval(
@@ -2426,10 +2472,19 @@ fn groupeditor(app: &AppHandle, base: &str) -> bool {
          document.querySelector('.ge-color[data-color=\"4\"]').click(); return 1 })()",
     );
     let edits = poll(|| group_now(app, gid).is_some_and(|g| g.title == "Docs" && g.color == 4))
-        && poll(|| chrome_eval(app, "document.querySelector('ct-tabstrip .group-chip .name')?.textContent ?? ''") == "\"Docs\"");
+        && poll(|| {
+            chrome_eval(
+                app,
+                "document.querySelector('ct-tabstrip .group-chip .name')?.textContent ?? ''",
+            ) == "\"Docs\""
+        });
     // New tab in group: a fourth tab at the group's end.
     let before = strip_ids(app);
-    super::overlay_eval(app, w, "(() => { document.querySelector('.ge-new-tab').click(); return 1 })()");
+    super::overlay_eval(
+        app,
+        w,
+        "(() => { document.querySelector('.ge-new-tab').click(); return 1 })()",
+    );
     let added = || strip_ids(app).into_iter().find(|id| !before.contains(id));
     let new_tab_in_group = poll(|| added().is_some_and(|id| group_of(app, id) == Some(gid)))
         && added().is_some_and(|id| strip_ids(app).last() == Some(&id))
@@ -2439,22 +2494,44 @@ fn groupeditor(app: &AppHandle, base: &str) -> bool {
     // Ungroup: the tabs stay, the group and its chip go.
     on_main(app, move |a| a.state::<Tabs>().group_panel(a, gid, false));
     poll(panel);
-    super::overlay_eval(app, w, "(() => { document.querySelector('.ge-ungroup').click(); return 1 })()");
+    super::overlay_eval(
+        app,
+        w,
+        "(() => { document.querySelector('.ge-ungroup').click(); return 1 })()",
+    );
     let ungroup = poll(|| snapshot(app).groups.is_empty())
-        && ids.iter().all(|&id| group_of(app, id).is_none() && strip_ids(app).contains(&id))
-        && poll(|| chrome_eval(app, "document.querySelectorAll('ct-tabstrip .group-chip').length") == "0");
+        && ids
+            .iter()
+            .all(|&id| group_of(app, id).is_none() && strip_ids(app).contains(&id))
+        && poll(|| {
+            chrome_eval(
+                app,
+                "document.querySelectorAll('ct-tabstrip .group-chip').length",
+            ) == "0"
+        });
     // Close group, then Undo: the group (name, colour) and its tabs come back in place.
     let gid = new_group(ids.clone());
     on_main(app, move |a| {
-        a.state::<Tabs>().group_update(a, gid, Some("Docs".into()), Some(4))
+        a.state::<Tabs>()
+            .group_update(a, gid, Some("Docs".into()), Some(4))
     })
     .expect("update");
     let order = strip_ids(app);
     on_main(app, move |a| a.state::<Tabs>().group_panel(a, gid, false));
     poll(panel);
-    super::overlay_eval(app, w, "(() => { document.querySelector('.ge-close').click(); return 1 })()");
-    let closed = poll(|| note_now(app) == format!("\"{}|{}\"", crate::i18n::tr("group_closed"), crate::i18n::tr("undo")))
-        && strip_ids(app).len() == 1;
+    super::overlay_eval(
+        app,
+        w,
+        "(() => { document.querySelector('.ge-close').click(); return 1 })()",
+    );
+    let closed = poll(|| {
+        note_now(app)
+            == format!(
+                "\"{}|{}\"",
+                crate::i18n::tr("group_closed"),
+                crate::i18n::tr("undo")
+            )
+    }) && strip_ids(app).len() == 1;
     let back = on_main(app, |a| a.state::<Tabs>().undo_close(a)).unwrap_or_default();
     let s = snapshot(app);
     let restored = back.len() == 3
@@ -2462,23 +2539,34 @@ fn groupeditor(app: &AppHandle, base: &str) -> bool {
         && s.groups[0].title == "Docs"
         && s.groups[0].color == 4
         && s.tabs.len() == order.len()
-        && s.tabs.iter().skip(1).all(|t| t.group == Some(s.groups[0].id))
-        && s.tabs.iter().skip(1).map(|t| t.url.clone()).collect::<Vec<_>>()
-            == ["e1", "e2", "e3"].iter().map(|q| format!("{base}/page.html?{q}")).collect::<Vec<_>>();
+        && s.tabs
+            .iter()
+            .skip(1)
+            .all(|t| t.group == Some(s.groups[0].id))
+        && s.tabs
+            .iter()
+            .skip(1)
+            .map(|t| t.url.clone())
+            .collect::<Vec<_>>()
+            == ["e1", "e2", "e3"]
+                .iter()
+                .map(|q| format!("{base}/page.html?{q}"))
+                .collect::<Vec<_>>();
     let close_group_undo = closed && restored;
     let pass = opens_focused && edits && new_tab_in_group && ungroup && close_group_undo;
-    report(json!({"check": "groupeditor", "pass": pass, "opens_focused": opens_focused, "edits": edits,
-        "new_tab_in_group": new_tab_in_group, "ungroup": ungroup, "closed": closed, "restored": restored}));
+    report(
+        json!({"check": "groupeditor", "pass": pass, "opens_focused": opens_focused, "edits": edits,
+        "new_tab_in_group": new_tab_in_group, "ungroup": ungroup, "closed": closed, "restored": restored}),
+    );
     pass
 }
 
 /// Whether tab `id` has its page webview.
 fn has_webview(app: &AppHandle, id: u32) -> bool {
-    on_main(app, move |a| a.get_webview(&crate::tabs::label(id)).is_some())
+    on_main(app, move |a| {
+        a.get_webview(&crate::tabs::label(id)).is_some()
+    })
 }
-
-
-
 
 /// P4 Task 14: incognito tabs lock when the person leaves (not for another app), the cover's
 /// Unlock asks the system (e2e answers it), and the setting off locks nothing. Puts the setting back.
@@ -2498,17 +2586,21 @@ fn lock(app: &AppHandle, base: &str) -> bool {
     let page = navigate(app, a, format!("{base}/page.html")) && loaded(app, a, "/page.html");
     let private = on_main(app, |x| x.state::<Tabs>().new_window(x, None)).unwrap_or(0);
     let url = format!("{base}/page.html?incognito");
-    let secret = on_main(app, move |x| x.state::<Tabs>().open(x, private, &url, true))
-    .unwrap_or(0);
+    let secret = on_main(app, move |x| x.state::<Tabs>().open(x, private, &url, true)).unwrap_or(0);
     let url2 = format!("{base}/page.html?incognito2");
-    let secret2 = on_main(app, move |x| x.state::<Tabs>().open(x, private, &url2, true))
+    let secret2 = on_main(app, move |x| {
+        x.state::<Tabs>().open(x, private, &url2, true)
+    })
     .unwrap_or(0);
     let opened = loaded(app, secret, "?incognito") && loaded(app, secret2, "?incognito2");
     let leave = |event: Leave| on_main(app, move |x| on_leave(x, event, None));
     let locked = |n: u32| on_main(app, move |x| x.state::<Tabs>().snapshot(n).locked);
     let cover = |n: u32| {
-        super::chrome_eval_in(app, n, "document.querySelector('.lock-cover')?.hidden === false")
-            == "true"
+        super::chrome_eval_in(
+            app,
+            n,
+            "document.querySelector('.lock-cover')?.hidden === false",
+        ) == "true"
     };
     // The chrome takes the window: the page under it is hidden.
     let full = |n: u32| {
@@ -2516,8 +2608,14 @@ fn lock(app: &AppHandle, base: &str) -> bool {
             let win = x.get_window(&crate::window::label(n)).expect("window");
             let chrome = x.get_webview(&crate::window::chrome(n)).expect("chrome");
             let scale = win.scale_factor().unwrap_or(1.0);
-            let wh = win.inner_size().map(|s| s.to_logical::<f64>(scale).height).unwrap_or(0.0);
-            let ch = chrome.size().map(|s| s.to_logical::<f64>(scale).height).unwrap_or(0.0);
+            let wh = win
+                .inner_size()
+                .map(|s| s.to_logical::<f64>(scale).height)
+                .unwrap_or(0.0);
+            let ch = chrome
+                .size()
+                .map(|s| s.to_logical::<f64>(scale).height)
+                .unwrap_or(0.0);
             (wh - ch).abs() < 1.0
         })
     };
@@ -2541,7 +2639,10 @@ fn lock(app: &AppHandle, base: &str) -> bool {
     let search_hides = on_main(app, |x| x.state::<Tabs>().all_tabs(true))
         .iter()
         .all(|t| t.id != secret && t.id != secret2);
-    let moved = on_main(app, move |x| x.state::<Tabs>().move_to_new_window(x, secret)).ok();
+    let moved = on_main(app, move |x| {
+        x.state::<Tabs>().move_to_new_window(x, secret)
+    })
+    .ok();
     let move_keeps_lock = moved.is_some_and(locked);
     // The button stays disabled until the last question's answer is back in the chrome.
     let press = |n: u32| {
@@ -2563,13 +2664,14 @@ fn lock(app: &AppHandle, base: &str) -> bool {
         && cover(private);
     *E2E_ANSWER.lock().unwrap() = true;
     press(private);
-    let unlocked = refused
-        && poll(|| !locked(private) && !cover(private) && !full(private));
+    let unlocked = refused && poll(|| !locked(private) && !cover(private) && !full(private));
     // Minimising locks that window alone: AppKit's notification, as the Dock's minimise sends it
     // (final review, Important 4; tao has no minimise event).
     #[cfg(target_os = "macos")]
     on_main(app, move |x| {
-        let win = x.get_window(&crate::window::label(private)).expect("window");
+        let win = x
+            .get_window(&crate::window::label(private))
+            .expect("window");
         let ns = win.ns_window().expect("NSWindow") as *const objc2::runtime::AnyObject;
         let center = objc2_foundation::NSNotificationCenter::defaultCenter();
         unsafe {
@@ -2586,7 +2688,9 @@ fn lock(app: &AppHandle, base: &str) -> bool {
     leave(Leave::Sleep);
     let off = reopened && !locked(private);
     for n in [Some(private), moved].into_iter().flatten() {
-        on_main(app, move |x| x.get_window(&crate::window::label(n)).map(|w| w.close()));
+        on_main(app, move |x| {
+            x.get_window(&crate::window::label(n)).map(|w| w.close())
+        });
     }
     set(before);
     let pass = locks
@@ -2599,10 +2703,12 @@ fn lock(app: &AppHandle, base: &str) -> bool {
         && minimised
         && reopened
         && off;
-    report(json!({"check": "lock", "pass": pass, "other_app": other_app, "locks": locks,
+    report(
+        json!({"check": "lock", "pass": pass, "other_app": other_app, "locks": locks,
         "hides_pages": hides_pages, "search_hides": search_hides, "move_keeps_lock": move_keeps_lock,
         "refused": refused, "unlocked": unlocked, "minimised": minimised, "reopened": reopened,
-        "off": off}));
+        "off": off}),
+    );
     pass
 }
 
@@ -2633,13 +2739,18 @@ fn wifiwait(app: &AppHandle, base: &str) -> bool {
             .find(|d| d.url.ends_with(end))
     };
     let click = |id: &str| {
-        tab_eval(app, a, format!("document.getElementById('{id}').click(); 1"));
+        tab_eval(
+            app,
+            a,
+            format!("document.getElementById('{id}').click(); 1"),
+        );
     };
     let big = dir.join("big-check.bin");
     let page = navigate(app, a, format!("{base}/download-big.html"))
         && loaded(app, a, "/download-big.html");
     click("file");
-    let paused = page && poll(|| row("/big.bin").is_some_and(|d| d.status == DownloadStatus::Paused));
+    let paused =
+        page && poll(|| row("/big.bin").is_some_and(|d| d.status == DownloadStatus::Paused));
     // Downloads shows it waiting.
     let w = super::first(app);
     let list = on_main(app, move |x| {
@@ -2662,7 +2773,10 @@ fn wifiwait(app: &AppHandle, base: &str) -> bool {
         && loaded(app, a, "/download-small.html")
         && {
             click("file");
-            poll(|| std::fs::read(dir.join("small-check.bin")).ok().as_deref() == Some(fixture::FILE_BODY))
+            poll(|| {
+                std::fs::read(dir.join("small-check.bin")).ok().as_deref()
+                    == Some(fixture::FILE_BODY)
+            })
         };
     crate::network_cost::set(Some(false));
     let resumes = super::poll_for(std::time::Duration::from_secs(30), || {
@@ -2682,14 +2796,18 @@ fn wifiwait(app: &AppHandle, base: &str) -> bool {
     let cancel_label = crate::i18n::tr("cancel");
     let paused_menu = again
         && poll(|| {
-        let js = format!(
-            "(() => {{ const r = [...document.querySelectorAll('ct-screen .file-row')].find(r => r.querySelector('.row-sub')?.textContent === {w}); if (!r) return false; r.querySelector('.row-more').click(); return true }})()",
-            w = serde_json::to_string(&waiting).unwrap_or_default()
-        );
-        chrome_eval(app, js) == "true"
-    }) && poll(|| super::recorded("screenmenu").len() > menus);
+            let js = format!(
+                "(() => {{ const r = [...document.querySelectorAll('ct-screen .file-row')].find(r => r.querySelector('.row-sub')?.textContent === {w}); if (!r) return false; r.querySelector('.row-more').click(); return true }})()",
+                w = serde_json::to_string(&waiting).unwrap_or_default()
+            );
+            chrome_eval(app, js) == "true"
+        })
+        && poll(|| super::recorded("screenmenu").len() > menus);
     let picked = paused_menu && {
-        let last = super::recorded("screenmenu").last().cloned().unwrap_or_default();
+        let last = super::recorded("screenmenu")
+            .last()
+            .cloned()
+            .unwrap_or_default();
         match last.split('|').position(|l| l == cancel_label) {
             Some(i) => {
                 on_main(app, move |x| crate::menu::screen_menu_pick(x, i));
@@ -2698,8 +2816,8 @@ fn wifiwait(app: &AppHandle, base: &str) -> bool {
             None => false,
         }
     };
-    let cancelled = picked
-        && poll(|| row("/big.bin?2").is_some_and(|d| d.status == DownloadStatus::Cancelled));
+    let cancelled =
+        picked && poll(|| row("/big.bin?2").is_some_and(|d| d.status == DownloadStatus::Cancelled));
     crate::network_cost::set(Some(false));
     std::thread::sleep(std::time::Duration::from_secs(2));
     let cancel = cancelled
@@ -2713,9 +2831,13 @@ fn wifiwait(app: &AppHandle, base: &str) -> bool {
         tab_eval(
             app,
             page,
-            format!("(() => {{ const l = document.createElement('a'); l.href = '/big.bin?{t}'; document.body.append(l); l.click(); return 1 }})()"),
+            format!(
+                "(() => {{ const l = document.createElement('a'); l.href = '/big.bin?{t}'; document.body.append(l); l.click(); return 1 }})()"
+            ),
         );
-        let held = poll(|| row(&format!("/big.bin?{t}")).is_some_and(|d| d.status == DownloadStatus::Paused));
+        let held = poll(|| {
+            row(&format!("/big.bin?{t}")).is_some_and(|d| d.status == DownloadStatus::Paused)
+        });
         (page, held)
     };
     let a_url = || tab(app, a).map(|t| t.url);
@@ -2739,7 +2861,7 @@ fn wifiwait(app: &AppHandle, base: &str) -> bool {
             s.max_live_tabs = n;
             let _ = save_settings(s);
         }
-        on_main(app, |x| crate::settings_applied(x));
+        on_main(app, crate::settings_applied);
     };
     set_limit(2);
     crate::network_cost::set(Some(true));
@@ -2765,10 +2887,12 @@ fn wifiwait(app: &AppHandle, base: &str) -> bool {
         let _ = save_settings(b);
     }
     let pass = waits && small_now && resumes && cancel && gone_fails && dropped_wakes;
-    report(json!({"check": "wifiwait", "pass": pass, "paused": paused, "shown": shown,
+    report(
+        json!({"check": "wifiwait", "pass": pass, "paused": paused, "shown": shown,
         "waits": waits, "small_now": small_now, "resumes": resumes, "again": again,
         "menu": paused_menu, "cancel": cancel, "gone_fails": gone_fails, "dropped": dropped,
-        "dropped_wakes": dropped_wakes}));
+        "dropped_wakes": dropped_wakes}),
+    );
     pass
 }
 
@@ -2785,7 +2909,8 @@ fn diagnostics(app: &AppHandle, base: &str) -> bool {
     let a = reset(app);
     let page = navigate(app, a, format!("{base}/page.html?visited")) && loaded(app, a, "?visited");
     let _ = on_main(app, move |x| {
-        x.state::<Tabs>().navigate(x, a, "ctbrowser://about/diagnostics")
+        x.state::<Tabs>()
+            .navigate(x, a, "ctbrowser://about/diagnostics")
     });
     let text = || {
         serde_json::from_str::<String>(&chrome_eval(
@@ -2796,7 +2921,9 @@ fn diagnostics(app: &AppHandle, base: &str) -> bool {
     };
     let shown = poll(|| {
         let t = text();
-        t.contains("CTBrowser") && t.contains("Filter lists") && t.contains("https://private.example/…")
+        t.contains("CTBrowser")
+            && t.contains("Filter lists")
+            && t.contains("https://private.example/…")
     });
     let report_ok = wrote && shown && !text().contains("secret");
     let no_history = page && shown && !text().contains(base) && !text().contains("visited");
@@ -2812,7 +2939,9 @@ fn diagnostics(app: &AppHandle, base: &str) -> bool {
     click(".button:not(.primary)");
     let copy = poll(|| {
         super::recorded("clipboard").len() > copies
-            && super::recorded("clipboard").last().is_some_and(|c| c.contains("Filter lists"))
+            && super::recorded("clipboard")
+                .last()
+                .is_some_and(|c| c.contains("Filter lists"))
     }) && poll(|| note_text(app) == crate::i18n::tr("copied"));
     let share = if cfg!(target_os = "linux") {
         true
@@ -2821,12 +2950,16 @@ fn diagnostics(app: &AppHandle, base: &str) -> bool {
         click(".button.primary");
         poll(|| {
             super::recorded("share").len() > shares
-                && super::recorded("share").last().is_some_and(|s| s.contains("Error log"))
+                && super::recorded("share")
+                    .last()
+                    .is_some_and(|s| s.contains("Error log"))
         })
     };
     let pass = report_ok && no_history && copy && share;
-    report(json!({"check": "diagnostics", "pass": pass, "report": report_ok,
-        "no_history": no_history, "copy": copy, "share": share}));
+    report(
+        json!({"check": "diagnostics", "pass": pass, "report": report_ok,
+        "no_history": no_history, "copy": copy, "share": share}),
+    );
     pass
 }
 
@@ -2845,7 +2978,8 @@ fn dock(app: &AppHandle) -> bool {
         let new_tab = performed && poll(|| snapshot(app).tabs.len() == before + 1);
         for w in super::windows(app) {
             on_main(app, move |a| {
-                a.get_window(&crate::window::label(w)).map(|win| win.close())
+                a.get_window(&crate::window::label(w))
+                    .map(|win| win.close())
             });
         }
         let closed = poll(|| super::windows(app).is_empty());
@@ -2855,8 +2989,10 @@ fn dock(app: &AppHandle) -> bool {
                 super::windows(app).len() == 1 && snapshot(app).tabs.iter().any(|t| t.incognito)
             });
         let pass = titled && new_tab && no_window;
-        report(json!({"check": "dock", "pass": pass, "titles": titles, "new_tab": new_tab,
-            "closed": closed, "no_window": no_window}));
+        report(
+            json!({"check": "dock", "pass": pass, "titles": titles, "new_tab": new_tab,
+            "closed": closed, "no_window": no_window}),
+        );
         pass
     }
     #[cfg(not(target_os = "macos"))]
@@ -2874,7 +3010,8 @@ fn dock_menu() -> Option<objc2::rc::Retained<objc2_app_kit::NSMenu>> {
     let mtm = objc2::MainThreadMarker::new()?;
     let ns_app = objc2_app_kit::NSApplication::sharedApplication(mtm);
     let delegate = ns_app.delegate()?;
-    let answers: bool = unsafe { msg_send![&*delegate, respondsToSelector: sel!(applicationDockMenu:)] };
+    let answers: bool =
+        unsafe { msg_send![&*delegate, respondsToSelector: sel!(applicationDockMenu:)] };
     if !answers {
         return None;
     }
@@ -2884,7 +3021,10 @@ fn dock_menu() -> Option<objc2::rc::Retained<objc2_app_kit::NSMenu>> {
 #[cfg(target_os = "macos")]
 fn dock_titles() -> Vec<String> {
     dock_menu().map_or_else(Vec::new, |menu| {
-        menu.itemArray().iter().map(|i| i.title().to_string()).collect()
+        menu.itemArray()
+            .iter()
+            .map(|i| i.title().to_string())
+            .collect()
     })
 }
 
@@ -2918,12 +3058,14 @@ fn welcome(app: &AppHandle) -> bool {
     }
     let shows = crate::commands::first_url() == "ctbrowser://welcome"
         && on_main(app, move |x| {
-            x.state::<Tabs>()
-                .show_screen(x, a, "ctbrowser://welcome")
+            x.state::<Tabs>().show_screen(x, a, "ctbrowser://welcome")
         })
         .is_ok()
         && poll(|| {
-            chrome_eval(app, "document.querySelectorAll('ct-screen .welcome-engine').length") == "6"
+            chrome_eval(
+                app,
+                "document.querySelectorAll('ct-screen .welcome-engine').length",
+            ) == "6"
         });
     // Maximum and Bing, then Start browsing.
     chrome_eval(
@@ -2939,7 +3081,11 @@ fn welcome(app: &AppHandle) -> bool {
         && poll(|| chrome_eval(app, "!!document.querySelector('ct-screen .ntp-field')") == "true");
     let others_skip = crate::screens::first_page(false, Some("tabs")).is_empty();
     if let Some(b) = before {
-        let preset = if b.filter_preset == "maksimal" { "Maksimal" } else { "Standar" };
+        let preset = if b.filter_preset == "maksimal" {
+            "Maksimal"
+        } else {
+            "Standar"
+        };
         ct_core::platform::dispatch::call(
             "filters.setPreset",
             &json!({ "preset": preset }).to_string(),
@@ -2951,8 +3097,10 @@ fn welcome(app: &AppHandle) -> bool {
         }
     }
     let pass = booted && shows && start && others_skip;
-    report(json!({"check": "welcome", "pass": pass, "booted": booted, "shows": shows,
-        "saved": saved, "start": start, "others_skip": others_skip}));
+    report(
+        json!({"check": "welcome", "pass": pass, "booted": booted, "shows": shows,
+        "saved": saved, "start": start, "others_skip": others_skip}),
+    );
     pass
 }
 
@@ -2966,7 +3114,7 @@ fn pinch(app: &AppHandle, base: &str) -> bool {
             s.max_live_tabs = n;
             let _ = save_settings(s);
         }
-        on_main(app, |a| crate::settings_applied(a));
+        on_main(app, crate::settings_applied);
     };
     set_limit(2);
     let open = |q: &str| {
@@ -2987,7 +3135,9 @@ fn pinch(app: &AppHandle, base: &str) -> bool {
         && poll(|| magnifies(app, first));
     set_limit(before);
     let pass = page && woken;
-    report(json!({"check": "pinch", "pass": pass, "page": page, "dropped": dropped, "woken": woken}));
+    report(
+        json!({"check": "pinch", "pass": pass, "page": page, "dropped": dropped, "woken": woken}),
+    );
     pass
 }
 
@@ -3003,7 +3153,8 @@ fn magnifies(app: &AppHandle, id: u32) -> bool {
             let web_view: &objc2_web_kit::WKWebView = &*p.inner().cast();
             let _ = tx.send(web_view.allowsMagnification());
         });
-        rx.recv_timeout(std::time::Duration::from_secs(5)).unwrap_or(false)
+        rx.recv_timeout(std::time::Duration::from_secs(5))
+            .unwrap_or(false)
     }
     #[cfg(not(target_os = "macos"))]
     {
@@ -3011,7 +3162,6 @@ fn magnifies(app: &AppHandle, id: u32) -> bool {
         true
     }
 }
-
 
 /// P4 Task 6: tabs kept in memory, at 2. The oldest background tabs lose their webviews and keep
 /// their titles; a dropped tab loads again when picked; a page that asks before it is left and a
@@ -3025,7 +3175,7 @@ fn memory(app: &AppHandle, base: &str) -> bool {
             s.max_live_tabs = n;
             let _ = save_settings(s);
         }
-        on_main(app, |a| crate::settings_applied(a));
+        on_main(app, crate::settings_applied);
     };
     set_limit(2);
     let titled = |id: u32| tab(app, id).is_some_and(|t| t.title == "Page");
@@ -3044,7 +3194,8 @@ fn memory(app: &AppHandle, base: &str) -> bool {
     // Picked again, a dropped tab gets its page back.
     let first = ids[0];
     on_main(app, move |a| a.state::<Tabs>().activate(a, first));
-    let wakes = poll(|| has_webview(app, first)) && loaded(app, first, "?m1") && poll(|| titled(first));
+    let wakes =
+        poll(|| has_webview(app, first)) && loaded(app, first, "?m1") && poll(|| titled(first));
     // Closing the active tab, or dragging a dropped one: the tab that shows next gets its page,
     // though the limit had dropped it (final review, Important 1).
     let last = ids[3];
@@ -3072,7 +3223,11 @@ fn memory(app: &AppHandle, base: &str) -> bool {
     // So does a page playing sound.
     let sound = super::open(app, format!("{base}/audio.html"));
     let playing = loaded(app, sound, "/audio.html") && {
-        tab_eval(app, sound, "a.volume = 0.05; a.play().then(() => 1, () => 0)");
+        tab_eval(
+            app,
+            sound,
+            "a.volume = 0.05; a.play().then(() => 1, () => 0)",
+        );
         poll(|| tab(app, sound).is_some_and(|t| t.audible))
     };
     for q in ["m8", "m9", "m10"] {
@@ -3103,13 +3258,18 @@ fn memory(app: &AppHandle, base: &str) -> bool {
         let _ = std::fs::remove_file(std::path::Path::new(&dir).join("slow-check.bin"));
     }
     // Settings › Tabs and browsing: the row, Automatic then 2 to 20.
-    let _ = on_main(app, move |a| a.state::<Tabs>().navigate(a, blank, "ctbrowser://settings/tabs"));
+    let _ = on_main(app, move |a| {
+        a.state::<Tabs>()
+            .navigate(a, blank, "ctbrowser://settings/tabs")
+    });
     on_main(app, move |a| a.state::<Tabs>().activate(a, blank));
     let label = serde_json::to_string(&crate::i18n::tr("tabs_kept_in_memory")).unwrap_or_default();
     let setting_row = poll(|| {
         chrome_eval(
             app,
-            format!("[...document.querySelectorAll('select')].find((s) => s.getAttribute('aria-label') === {label})?.options.length ?? 0"),
+            format!(
+                "[...document.querySelectorAll('select')].find((s) => s.getAttribute('aria-label') === {label})?.options.length ?? 0"
+            ),
         ) == "20"
     });
     set_limit(before);
@@ -3122,16 +3282,21 @@ fn memory(app: &AppHandle, base: &str) -> bool {
         && downloading_kept
         && download_done
         && setting_row;
-    report(json!({"check": "memory", "pass": pass, "drops_oldest": drops_oldest, "wakes": wakes,
+    report(
+        json!({"check": "memory", "pass": pass, "drops_oldest": drops_oldest, "wakes": wakes,
         "close_wakes": close_wakes, "drag_wakes": drag_wakes,
         "downloading_kept": downloading_kept, "download_done": download_done,
-        "guarded_kept": guarded_kept, "audible_kept": audible_kept, "setting_row": setting_row}));
+        "guarded_kept": guarded_kept, "audible_kept": audible_kept, "setting_row": setting_row}),
+    );
     pass
 }
 
 /// The strip's New tab label, or "" while the chrome reloads.
 fn new_tab_label(app: &AppHandle) -> String {
-    let v = chrome_eval(app, "document.querySelector('ct-tabstrip .new-tab')?.getAttribute('aria-label') ?? ''");
+    let v = chrome_eval(
+        app,
+        "document.querySelector('ct-tabstrip .new-tab')?.getAttribute('aria-label') ?? ''",
+    );
     serde_json::from_str(&v).unwrap_or_default()
 }
 
@@ -3168,16 +3333,21 @@ fn home(app: &AppHandle, base: &str) -> bool {
     let click_home = |app: &AppHandle| {
         chrome_eval(
             app,
-            &format!("(() => {{ const [home] = {labels}; [...document.querySelectorAll('ct-toolbar button')].find(b => b.getAttribute('aria-label') === home).click(); return 1 }})()"),
+            format!(
+                "(() => {{ const [home] = {labels}; [...document.querySelectorAll('ct-toolbar button')].find(b => b.getAttribute('aria-label') === home).click(); return 1 }})()"
+            ),
         )
     };
     // ⌂ right after Reload, before the omnibox.
     let button_place = chrome_eval(
         app,
-        &format!("(() => {{ const [home, reload, stop] = {labels}; const kids = [...document.querySelector('ct-toolbar').children]; const i = kids.findIndex(k => k.getAttribute('aria-label') === home); return i > 0 && [reload, stop].includes(kids[i - 1].getAttribute('aria-label')) && kids[i + 1]?.tagName === 'FORM' }})()"),
+        format!(
+            "(() => {{ const [home, reload, stop] = {labels}; const kids = [...document.querySelector('ct-toolbar').children]; const i = kids.findIndex(k => k.getAttribute('aria-label') === home); return i > 0 && [reload, stop].includes(kids[i - 1].getAttribute('aria-label')) && kids[i + 1]?.tagName === 'FORM' }})()"
+        ),
     ) == "true";
     // An address: ⌂ loads it in this tab.
-    let page = crate::commands::homepage_value(&format!("{base}/page.html?home")).unwrap_or_default();
+    let page =
+        crate::commands::homepage_value(&format!("{base}/page.html?home")).unwrap_or_default();
     let to_page = set_home(page.clone())
         && navigate(app, a, format!("{base}/find.html"))
         && loaded(app, a, "/find.html")
@@ -3186,22 +3356,24 @@ fn home(app: &AppHandle, base: &str) -> bool {
     // None: ⌂ shows the new tab page.
     let to_newtab = set_home(String::new())
         && click_home(app) == "1"
-        && poll(|| {
-            chrome_eval(app, "!!document.querySelector('ct-screen .ntp-field')") == "true"
-        });
+        && poll(|| chrome_eval(app, "!!document.querySelector('ct-screen .ntp-field')") == "true");
     // The row: an address without http(s) is refused with the alert; a web address is kept.
     let _ = on_main(app, move |x| {
-        x.state::<Tabs>().show_screen(x, a, "ctbrowser://settings/tabs")
+        x.state::<Tabs>()
+            .show_screen(x, a, "ctbrowser://settings/tabs")
     });
     let field = "document.querySelector('ct-screen .field-row.titled .field')";
     let typed = |app: &AppHandle, text: &str| {
         chrome_eval(
             app,
-            &format!("(() => {{ const f = {field}; f.value = {}; f.dispatchEvent(new KeyboardEvent('keydown', {{ key: 'Enter' }})); return 1 }})()", serde_json::to_string(text).unwrap_or_default()),
+            format!(
+                "(() => {{ const f = {field}; f.value = {}; f.dispatchEvent(new KeyboardEvent('keydown', {{ key: 'Enter' }})); return 1 }})()",
+                serde_json::to_string(text).unwrap_or_default()
+            ),
         )
     };
     let alert = "document.querySelector('ct-screen .field-row.titled .problem[role=alert]')?.hidden === false";
-    let bad_address = poll(|| chrome_eval(app, &format!("!!{field}")) == "true")
+    let bad_address = poll(|| chrome_eval(app, format!("!!{field}")) == "true")
         && typed(app, "example.com") == "1"
         && poll(|| chrome_eval(app, alert) == "true")
         && stored().is_empty();
@@ -3212,11 +3384,12 @@ fn home(app: &AppHandle, base: &str) -> bool {
         let _ = save_settings(b);
     }
     let pass = button_place && to_page && to_newtab && bad_address && saved;
-    report(json!({"check": "home", "pass": pass, "button_place": button_place,
-        "to_page": to_page, "to_newtab": to_newtab, "bad_address": bad_address, "saved": saved}));
+    report(
+        json!({"check": "home", "pass": pass, "button_place": button_place,
+        "to_page": to_page, "to_newtab": to_newtab, "bad_address": bad_address, "saved": saved}),
+    );
     pass
 }
-
 
 /// P4 Task 7: Settings › Appearance. Dark and light reach the chrome and the pages; a language
 /// draws the chrome and the app menu again in it; a tag the core cannot take is refused, and one
@@ -3230,12 +3403,14 @@ fn appearance(app: &AppHandle, base: &str) -> bool {
             f(&mut s);
             save_settings(s)
         });
-        on_main(app, |a| crate::settings_applied(a));
+        on_main(app, crate::settings_applied);
         matches!(saved, Ok(Ok(_)))
     };
-    let page = navigate(app, blank, format!("{base}/page.html")) && loaded(app, blank, "/page.html");
+    let page =
+        navigate(app, blank, format!("{base}/page.html")) && loaded(app, blank, "/page.html");
     let dark_js = "matchMedia('(prefers-color-scheme: dark)').matches";
-    let both = |want: &str| chrome_eval(app, dark_js) == want && tab_eval(app, blank, dark_js) == want;
+    let both =
+        |want: &str| chrome_eval(app, dark_js) == want && tab_eval(app, blank, dark_js) == want;
     save(&|s| s.theme = "dark".into());
     let dark = page && poll(|| both("true"));
     save(&|s| s.theme = "light".into());
@@ -3245,10 +3420,12 @@ fn appearance(app: &AppHandle, base: &str) -> bool {
         serde_json::from_str(include_str!("../../../ui/i18n/id.json")).unwrap_or_default();
     let en: std::collections::HashMap<String, String> =
         serde_json::from_str(include_str!("../../../ui/i18n/en.json")).unwrap_or_default();
-    let said = |m: &std::collections::HashMap<String, String>, k: &str| m.get(k).cloned().unwrap_or_default();
+    let said = |m: &std::collections::HashMap<String, String>, k: &str| {
+        m.get(k).cloned().unwrap_or_default()
+    };
     save(&|s| s.language = "id".into());
-    let language = poll(|| new_tab_label(app) == said(&id, "new_tab"))
-        && menu_has(app, said(&id, "history"));
+    let language =
+        poll(|| new_tab_label(app) == said(&id, "new_tab")) && menu_has(app, said(&id, "history"));
     // A tag the core cannot take is refused; one we have no text for shows English.
     let refused = !save(&|s| s.language = "x y".into());
     save(&|s| s.language = "xx".into());
@@ -3257,10 +3434,12 @@ fn appearance(app: &AppHandle, base: &str) -> bool {
         && menu_has(app, said(&en, "history"));
     if let Some(b) = before {
         let _ = save_settings(b);
-        on_main(app, |a| crate::settings_applied(a));
+        on_main(app, crate::settings_applied);
     }
     let pass = dark && light && language && fallback;
-    report(json!({"check": "appearance", "pass": pass, "dark": dark, "light": light,
-        "language": language, "fallback": fallback, "refused": refused}));
+    report(
+        json!({"check": "appearance", "pass": pass, "dark": dark, "light": light,
+        "language": language, "fallback": fallback, "refused": refused}),
+    );
     pass
 }

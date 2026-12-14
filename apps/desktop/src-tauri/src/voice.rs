@@ -21,7 +21,10 @@ pub fn pick_locale(want: &str, region: &str, supported: &[String]) -> Option<Str
     same.sort();
     same.iter()
         .find(|s| norm(s) == want)
-        .or_else(|| same.iter().find(|s| !region.is_empty() && norm(s) == regional))
+        .or_else(|| {
+            same.iter()
+                .find(|s| !region.is_empty() && norm(s) == regional)
+        })
         .or_else(|| same.first())
         .map(|s| (*s).clone())
 }
@@ -33,7 +36,10 @@ fn language() -> (String, String) {
     let setting = ct_core::api::settings::get_settings()
         .map(|s| s.language)
         .unwrap_or_default();
-    (crate::i18n::effective(&setting, &system), crate::core::country(&system))
+    (
+        crate::i18n::effective(&setting, &system),
+        crate::core::country(&system),
+    )
 }
 
 /// Whether voice search works here.
@@ -91,9 +97,9 @@ mod mac {
     use std::time::{Duration, Instant};
 
     use block2::RcBlock;
+    use objc2::msg_send;
     use objc2::rc::{Allocated, Retained};
     use objc2::runtime::{AnyClass, AnyObject, Bool};
-    use objc2::msg_send;
     use objc2_foundation::{NSArray, NSError, NSString};
     use tauri::AppHandle;
 
@@ -179,7 +185,8 @@ mod mac {
                     }
                 });
             });
-            let _: () = unsafe { msg_send![audio, requestRecordPermissionWithCompletionHandler: &*mic] };
+            let _: () =
+                unsafe { msg_send![audio, requestRecordPermissionWithCompletionHandler: &*mic] };
         });
         let _: () = unsafe { msg_send![speech, requestAuthorization: &*asked] };
         Ok(())
@@ -189,7 +196,8 @@ mod mac {
         stop();
         let recognizer = recognizer(want, region).ok_or("no recognizer")?;
         let class = |name: &std::ffi::CStr| AnyClass::get(name).ok_or("a class is missing");
-        let engine: Option<Retained<AnyObject>> = unsafe { msg_send![class(c"AVAudioEngine")?, new] };
+        let engine: Option<Retained<AnyObject>> =
+            unsafe { msg_send![class(c"AVAudioEngine")?, new] };
         let engine = engine.ok_or("no audio engine")?;
         let request: Option<Retained<AnyObject>> =
             unsafe { msg_send![class(c"SFSpeechAudioBufferRecognitionRequest")?, new] };
@@ -268,7 +276,11 @@ mod mac {
                 }
                 let now = began.elapsed();
                 let last = Duration::from_millis(LAST.load(Ordering::SeqCst));
-                let quiet = if last.is_zero() { now >= FIRST } else { now - last >= QUIET };
+                let quiet = if last.is_zero() {
+                    now >= FIRST
+                } else {
+                    now - last >= QUIET
+                };
                 if quiet || now >= LONGEST {
                     let _ = app.run_on_main_thread(move || {
                         if CURRENT.load(Ordering::SeqCst) == id {

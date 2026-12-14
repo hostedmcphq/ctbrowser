@@ -41,7 +41,8 @@ pub fn show(hwnd: isize, content: Content) -> Result<(), String> {
                             data.SetWebLink(&Uri::CreateUri(&HSTRING::from(link.as_str()))?)?;
                         }
                         Content::Text { text, subject } => {
-                            data.Properties()?.SetTitle(&HSTRING::from(subject.as_str()))?;
+                            data.Properties()?
+                                .SetTitle(&HSTRING::from(subject.as_str()))?;
                             data.SetText(&HSTRING::from(text.as_str()))?;
                         }
                     }

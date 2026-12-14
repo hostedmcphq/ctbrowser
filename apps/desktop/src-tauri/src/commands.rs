@@ -216,11 +216,20 @@ pub async fn diagnostics_report(app: AppHandle) -> Result<String, String> {
 
 /// Shares the report the screen shows, as text.
 #[tauri::command]
-pub async fn diagnostics_share(app: AppHandle, webview: Webview, text: String) -> Result<(), String> {
+pub async fn diagnostics_share(
+    app: AppHandle,
+    webview: Webview,
+    text: String,
+) -> Result<(), String> {
     let w = window_of(&webview)?;
     let subject = crate::i18n::tr("diagnostics_subject");
     on_main(&app, move |a| {
-        crate::share::share(a, w, vec![crate::share::ShareItem::Text { text, subject }], None)
+        crate::share::share(
+            a,
+            w,
+            vec![crate::share::ShareItem::Text { text, subject }],
+            None,
+        )
     })
 }
 
@@ -643,7 +652,9 @@ pub async fn group_update(
     title: Option<String>,
     color: Option<u8>,
 ) -> Result<(), String> {
-    on_main(&app, move |a| a.state::<Tabs>().group_update(a, id, title, color))?
+    on_main(&app, move |a| {
+        a.state::<Tabs>().group_update(a, id, title, color)
+    })?
 }
 
 #[tauri::command]
@@ -1068,7 +1079,9 @@ pub async fn tab_menu(
             alone: snap.tabs.len() <= ids.len(),
             closed: !tabs.closed_list().is_empty(),
             groups,
-            in_group: ids.iter().any(|&t| tabs.tab(t).is_some_and(|t| t.group.is_some())),
+            in_group: ids
+                .iter()
+                .any(|&t| tabs.tab(t).is_some_and(|t| t.group.is_some())),
         };
         tabs.set_menu_tabs(ids);
         popup(&webview, crate::menu::tab_menu(a, &m))
@@ -1123,7 +1136,11 @@ mod tests {
     #[test]
     fn homepage_must_be_http() {
         assert_eq!(homepage_value(""), Ok(String::new()));
-        assert!(homepage_value("https://example.com").unwrap().starts_with("https://example.com"));
+        assert!(
+            homepage_value("https://example.com")
+                .unwrap()
+                .starts_with("https://example.com")
+        );
         assert!(homepage_value("example.com").is_err());
         assert!(homepage_value("file:///etc").is_err());
     }

@@ -86,9 +86,9 @@ mod macos {
     use std::sync::mpsc::Sender;
 
     use block2::RcBlock;
+    use objc2::msg_send;
     use objc2::rc::Retained;
     use objc2::runtime::{AnyClass, AnyObject, Bool, NSObjectProtocol, ProtocolObject};
-    use objc2::msg_send;
     use objc2_app_kit::{
         NSApplicationDidHideNotification, NSWindowDidMiniaturizeNotification, NSWorkspace,
         NSWorkspaceWillSleepNotification,
@@ -136,7 +136,12 @@ mod macos {
         };
     }
 
-    fn watch(center: &NSNotificationCenter, name: &NSNotificationName, app: &AppHandle, event: Leave) {
+    fn watch(
+        center: &NSNotificationCenter,
+        name: &NSNotificationName,
+        app: &AppHandle,
+        event: Leave,
+    ) {
         let app = app.clone();
         let block = RcBlock::new(move |_note: NonNull<NSNotification>| on_leave(&app, event, None));
         let token = unsafe {
@@ -152,10 +157,25 @@ mod macos {
 
     pub fn observe(app: &AppHandle) {
         let screen = NSString::from_str("com.apple.screenIsLocked");
-        watch(&NSDistributedNotificationCenter::defaultCenter(), &screen, app, Leave::ScreenLocked);
+        watch(
+            &NSDistributedNotificationCenter::defaultCenter(),
+            &screen,
+            app,
+            Leave::ScreenLocked,
+        );
         let workspace = NSWorkspace::sharedWorkspace().notificationCenter();
-        watch(&workspace, unsafe { NSWorkspaceWillSleepNotification }, app, Leave::Sleep);
-        watch(&NSNotificationCenter::defaultCenter(), unsafe { NSApplicationDidHideNotification }, app, Leave::Hidden);
+        watch(
+            &workspace,
+            unsafe { NSWorkspaceWillSleepNotification },
+            app,
+            Leave::Sleep,
+        );
+        watch(
+            &NSNotificationCenter::defaultCenter(),
+            unsafe { NSApplicationDidHideNotification },
+            app,
+            Leave::Hidden,
+        );
         minimise(app);
     }
 
@@ -195,7 +215,12 @@ mod tests {
 
     #[test]
     fn switching_apps_never_locks() {
-        for e in [Leave::ScreenLocked, Leave::Sleep, Leave::Hidden, Leave::Minimized] {
+        for e in [
+            Leave::ScreenLocked,
+            Leave::Sleep,
+            Leave::Hidden,
+            Leave::Minimized,
+        ] {
             assert!(locks(e, true));
             assert!(!locks(e, false));
         }

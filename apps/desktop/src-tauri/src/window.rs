@@ -160,7 +160,11 @@ pub fn create(app: &AppHandle, n: u32, bounds: Option<&WindowState>) -> tauri::R
                     .get_window(&label(n))
                     .is_some_and(|w| w.is_minimized().unwrap_or(false))
                 {
-                    crate::incognito_lock::on_leave(&handle, crate::incognito_lock::Leave::Minimized, Some(n));
+                    crate::incognito_lock::on_leave(
+                        &handle,
+                        crate::incognito_lock::Leave::Minimized,
+                        Some(n),
+                    );
                 }
                 // AppKit puts the window buttons back after a resize or full screen.
                 #[cfg(target_os = "macos")]

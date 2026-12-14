@@ -144,7 +144,12 @@ pub fn load(app: &AppHandle, tag: &str) -> Result<(), String> {
 /// Settings › Appearance › Language: the text of `tag`'s locale replaces the text in use; whether
 /// the locale changed (the menus and the chrome then draw again).
 pub fn switch(app: &AppHandle, tag: &str) -> Result<bool, String> {
-    if STRINGS.read().unwrap().as_ref().is_some_and(|s| s.locale == pick(tag)) {
+    if STRINGS
+        .read()
+        .unwrap()
+        .as_ref()
+        .is_some_and(|s| s.locale == pick(tag))
+    {
         return Ok(false);
     }
     read(app, tag).map(|_| true)
@@ -308,8 +313,16 @@ mod tests {
     #[test]
     fn the_languages_are_androids_thirteen_in_order() {
         let tags: Vec<&str> = LANGUAGES.iter().map(|(t, _)| *t).collect();
-        assert_eq!(tags, ["en", "id", "es-419", "pt-BR", "de", "fr", "ru", "tr", "ja", "ko", "hi", "vi", "ar"]);
-        assert!(LANGUAGES.iter().all(|(t, _)| pick(t) == *t), "each one picks itself");
+        assert_eq!(
+            tags,
+            [
+                "en", "id", "es-419", "pt-BR", "de", "fr", "ru", "tr", "ja", "ko", "hi", "vi", "ar"
+            ]
+        );
+        assert!(
+            LANGUAGES.iter().all(|(t, _)| pick(t) == *t),
+            "each one picks itself"
+        );
     }
 
     #[test]

@@ -374,7 +374,11 @@ mod tests {
             }],
             &[],
         );
-        assert_eq!(s.groups.len(), 1, "a group with no saved tab is not written");
+        assert_eq!(
+            s.groups.len(),
+            1,
+            "a group with no saved tab is not written"
+        );
         assert_eq!(s.tabs[0].group_id.as_deref(), Some("7"));
         let plan = restore_plan(&s);
         assert_eq!(plan[0].groups.len(), 1);

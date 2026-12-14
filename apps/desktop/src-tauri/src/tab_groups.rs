@@ -57,7 +57,11 @@ impl Groups {
     }
 
     pub fn of_window(&self, window: u32) -> Vec<Group> {
-        self.groups.iter().filter(|g| g.window == window).cloned().collect()
+        self.groups
+            .iter()
+            .filter(|g| g.window == window)
+            .cloned()
+            .collect()
     }
 
     fn get_mut(&mut self, id: u32) -> Option<&mut Group> {
@@ -147,17 +151,26 @@ mod tests {
 
     #[test]
     fn dropping_between_two_group_tabs_joins() {
-        assert_eq!(after_move(&[(1, Some(7)), (9, None), (2, Some(7))], 9, None), Some(7));
+        assert_eq!(
+            after_move(&[(1, Some(7)), (9, None), (2, Some(7))], 9, None),
+            Some(7)
+        );
     }
 
     #[test]
     fn dropping_outside_leaves() {
-        assert_eq!(after_move(&[(9, Some(7)), (1, None), (2, Some(7))], 9, Some(7)), None);
+        assert_eq!(
+            after_move(&[(9, Some(7)), (1, None), (2, Some(7))], 9, Some(7)),
+            None
+        );
     }
 
     #[test]
     fn dropping_at_its_groups_edge_stays() {
-        assert_eq!(after_move(&[(1, Some(7)), (9, Some(7)), (2, None)], 9, Some(7)), Some(7));
+        assert_eq!(
+            after_move(&[(1, Some(7)), (9, Some(7)), (2, None)], 9, Some(7)),
+            Some(7)
+        );
     }
 
     #[test]

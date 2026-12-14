@@ -108,14 +108,15 @@ pub fn install(app: &AppHandle) {
     };
     let object: &AnyObject = (*delegate).as_ref();
     let class: *const AnyClass = object.class();
-    let imp = dock_menu as unsafe extern "C-unwind" fn(&AnyObject, Sel, Option<&AnyObject>) -> *mut NSMenu;
+    type DockMenu = unsafe extern "C-unwind" fn(&AnyObject, Sel, Option<&AnyObject>) -> *mut NSMenu;
+    let imp = dock_menu as DockMenu;
     // SAFETY: the function has the method's signature, "@@:@": an object back from self, _cmd and
     // an object.
     let added = unsafe {
         objc2::ffi::class_addMethod(
             class.cast_mut(),
             sel!(applicationDockMenu:),
-            std::mem::transmute::<_, Imp>(imp),
+            std::mem::transmute::<DockMenu, Imp>(imp),
             c"@@:@".as_ptr(),
         )
     };

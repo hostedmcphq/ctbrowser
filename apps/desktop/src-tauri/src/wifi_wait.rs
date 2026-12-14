@@ -16,9 +16,7 @@ use crate::tabs::Tabs;
 /// Whether a file of `size` bytes waits: the setting is on, the network is expensive and the size
 /// is known and at least `threshold_mb`.
 pub fn waits(size: Option<u64>, threshold_mb: u32, expensive: bool) -> bool {
-    threshold_mb > 0
-        && expensive
-        && size.is_some_and(|s| s >= u64::from(threshold_mb) * 1_048_576)
+    threshold_mb > 0 && expensive && size.is_some_and(|s| s >= u64::from(threshold_mb) * 1_048_576)
 }
 
 /// A download waiting for the network: its row in Downloads (`id`, Paused) and where it came from.
@@ -80,7 +78,11 @@ fn hold(app: &AppHandle, tab: u32, incognito: bool, url: String, size: Option<u6
     };
     let total = size.and_then(|s| i64::try_from(s).ok());
     let _ = core::update_download_status(row.id, DownloadStatus::Paused, total, None);
-    QUEUE.lock().unwrap().push(Waiting { id: row.id, url, tab });
+    QUEUE.lock().unwrap().push(Waiting {
+        id: row.id,
+        url,
+        tab,
+    });
     crate::downloads::note(app, tab, row.id, "waiting", &name);
     if !CHECKING.swap(true, Ordering::SeqCst) {
         let app = app.clone();

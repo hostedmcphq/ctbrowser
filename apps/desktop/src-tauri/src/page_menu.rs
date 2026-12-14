@@ -357,7 +357,9 @@ mod tests {
             selection: Some("hello".into()),
             ..link("https://news.example/b", None)
         };
-        assert!(!actions(&items(&both, PAGE, false, "google", false)).contains(&Action::CopySelection));
+        assert!(
+            !actions(&items(&both, PAGE, false, "google", false)).contains(&Action::CopySelection)
+        );
     }
 
     #[test]

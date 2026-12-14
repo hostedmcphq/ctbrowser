@@ -42,20 +42,36 @@ mod tests {
     #[test]
     fn automatic_follows_memory() {
         assert_eq!(
-            (limit(0, 3072), limit(0, 6144), limit(0, 16384), limit(4, 16384)),
+            (
+                limit(0, 3072),
+                limit(0, 6144),
+                limit(0, 16384),
+                limit(4, 16384)
+            ),
             (3, 5, 8, 4)
         );
     }
 
     #[test]
     fn oldest_unkept_go_first() {
-        let l = [live(1, 10, false), live(2, 5, false), live(3, 1, true), live(4, 20, false)];
+        let l = [
+            live(1, 10, false),
+            live(2, 5, false),
+            live(3, 1, true),
+            live(4, 20, false),
+        ];
         assert_eq!(to_drop(&l, 2), vec![2, 1]);
     }
 
     #[test]
     fn protected_tabs_stay_over_the_limit() {
-        let l = [live(1, 1, true), live(2, 2, true), live(3, 3, true), live(4, 4, true), live(5, 5, true)];
+        let l = [
+            live(1, 1, true),
+            live(2, 2, true),
+            live(3, 3, true),
+            live(4, 4, true),
+            live(5, 5, true),
+        ];
         assert!(to_drop(&l, 2).is_empty());
     }
 

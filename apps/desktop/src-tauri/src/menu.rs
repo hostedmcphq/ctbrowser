@@ -734,7 +734,8 @@ pub fn page_context_menu(app: &AppHandle, n: u32, id: u32, menu: PageMenu) {
     let engine = ct_core::api::settings::get_settings()
         .map(|s| s.search_engine)
         .unwrap_or_default();
-    let rows = crate::page_menu::items(&menu, &tab.url, tab.incognito, &engine, tab.group.is_some());
+    let rows =
+        crate::page_menu::items(&menu, &tab.url, tab.incognito, &engine, tab.group.is_some());
     if rows.is_empty() || !PAGE_GATE.allow(id, now_ms()) {
         return;
     }
@@ -1187,7 +1188,10 @@ pub fn handle(app: &AppHandle, event: MenuEvent) {
 pub fn run(app: &AppHandle, id: &str) {
     use Action::*;
     // The tab menu's Add to group › a group.
-    if let Some(gid) = id.strip_prefix("tab-group-").and_then(|g| g.parse::<u32>().ok()) {
+    if let Some(gid) = id
+        .strip_prefix("tab-group-")
+        .and_then(|g| g.parse::<u32>().ok())
+    {
         let tabs = app.state::<Tabs>();
         if let Err(e) = tabs.group_add(app, &tabs.menu_tabs(), gid) {
             eprintln!("menu {id}: {e}");
@@ -1249,7 +1253,10 @@ pub fn run(app: &AppHandle, id: &str) {
         CloseTab => on_active(&|id| tabs.close_tabs(app, &[id], Closing::Tab)),
         // From an incognito tab the item reads Close all incognito tabs: only those close.
         CloseAll => {
-            let incognito = snapshot.tabs.iter().any(|t| active == Some(t.id) && t.incognito);
+            let incognito = snapshot
+                .tabs
+                .iter()
+                .any(|t| active == Some(t.id) && t.incognito);
             let going: Vec<u32> = snapshot
                 .tabs
                 .iter()

@@ -408,7 +408,14 @@ impl Tabs {
     /// Locks window `n`'s incognito tabs: while one is active its page hides and the chrome covers
     /// the page area. False when the window has none.
     pub fn lock_window(&self, app: &AppHandle, n: u32) -> bool {
-        if !self.list.lock().unwrap().list(n).iter().any(|t| t.incognito) {
+        if !self
+            .list
+            .lock()
+            .unwrap()
+            .list(n)
+            .iter()
+            .any(|t| t.incognito)
+        {
             return false;
         }
         self.locked.lock().unwrap().insert(n);
@@ -793,7 +800,11 @@ impl Tabs {
             };
             let tab = &strip[from];
             let members: Vec<&TabInfo> = strip.iter().filter(|t| t.group == Some(gid)).collect();
-            if tab.group == Some(gid) || members.first().is_some_and(|m| m.incognito != tab.incognito) {
+            if tab.group == Some(gid)
+                || members
+                    .first()
+                    .is_some_and(|m| m.incognito != tab.incognito)
+            {
                 continue;
             }
             let last = strip.iter().rposition(|t| t.group == Some(gid));
@@ -807,8 +818,15 @@ impl Tabs {
     /// Add tab(s) to new group (the tab menu): a new group of the tabs' window, colour the first
     /// one free.
     pub fn group_new(&self, app: &AppHandle, ids: &[u32]) -> Result<u32, String> {
-        let w = ids.first().and_then(|&id| self.window_of(id)).ok_or("no such tab")?;
-        let ids: Vec<u32> = ids.iter().copied().filter(|&id| self.window_of(id) == Some(w)).collect();
+        let w = ids
+            .first()
+            .and_then(|&id| self.window_of(id))
+            .ok_or("no such tab")?;
+        let ids: Vec<u32> = ids
+            .iter()
+            .copied()
+            .filter(|&id| self.window_of(id) == Some(w))
+            .collect();
         let gid = self.groups.lock().unwrap().create(w);
         self.join(&ids, gid);
         self.changed(app, w);
@@ -829,7 +847,13 @@ impl Tabs {
 
     /// Add to group › `gid` (the tab menu).
     pub fn group_add(&self, app: &AppHandle, ids: &[u32], gid: u32) -> Result<(), String> {
-        let w = self.groups.lock().unwrap().get(gid).map(|g| g.window).ok_or("no such group")?;
+        let w = self
+            .groups
+            .lock()
+            .unwrap()
+            .get(gid)
+            .map(|g| g.window)
+            .ok_or("no such group")?;
         self.join(ids, gid);
         self.changed(app, w);
         Ok(())
@@ -841,7 +865,8 @@ impl Tabs {
         let mut windows = Vec::new();
         let mut list = self.list.lock().unwrap();
         for &id in ids {
-            let (Some(w), Some(gid)) = (list.window_of(id), list.get(id).and_then(|t| t.group)) else {
+            let (Some(w), Some(gid)) = (list.window_of(id), list.get(id).and_then(|t| t.group))
+            else {
                 continue;
             };
             list.update(id, |t| t.group = None);
@@ -864,14 +889,26 @@ impl Tabs {
 
     /// The chip: collapses group `gid` to its chip, or expands it.
     pub fn group_toggle(&self, app: &AppHandle, gid: u32) -> Result<(), String> {
-        let w = self.groups.lock().unwrap().get(gid).map(|g| g.window).ok_or("no such group")?;
+        let w = self
+            .groups
+            .lock()
+            .unwrap()
+            .get(gid)
+            .map(|g| g.window)
+            .ok_or("no such group")?;
         self.groups.lock().unwrap().toggle(gid);
         self.changed(app, w);
         Ok(())
     }
 
     /// The group panel: a new name and/or colour.
-    pub fn group_update(&self, app: &AppHandle, gid: u32, title: Option<String>, color: Option<u8>) -> Result<(), String> {
+    pub fn group_update(
+        &self,
+        app: &AppHandle,
+        gid: u32,
+        title: Option<String>,
+        color: Option<u8>,
+    ) -> Result<(), String> {
         let w = {
             let mut groups = self.groups.lock().unwrap();
             let w = groups.get(gid).map(|g| g.window).ok_or("no such group")?;
@@ -890,7 +927,13 @@ impl Tabs {
     /// Ungroup: the tabs stay, the group goes.
     pub fn group_ungroup(&self, app: &AppHandle, gid: u32) -> Result<(), String> {
         let ids: Vec<u32> = self.group_tabs(gid).iter().map(|t| t.id).collect();
-        let w = self.groups.lock().unwrap().remove(gid).map(|g| g.window).ok_or("no such group")?;
+        let w = self
+            .groups
+            .lock()
+            .unwrap()
+            .remove(gid)
+            .map(|g| g.window)
+            .ok_or("no such group")?;
         let mut list = self.list.lock().unwrap();
         for id in ids {
             list.update(id, |t| t.group = None);
@@ -919,7 +962,10 @@ impl Tabs {
 
     /// Open in new tab in group (the link menu): behind, after its opener, in the opener's group.
     pub fn open_in_group(&self, app: &AppHandle, opener: u32, url: &str) -> Result<u32, String> {
-        let group = self.tab(opener).and_then(|t| t.group).ok_or("the tab has no group")?;
+        let group = self
+            .tab(opener)
+            .and_then(|t| t.group)
+            .ok_or("the tab has no group")?;
         let id = self.open_behind(app, opener, url)?;
         self.join(&[id], group);
         if let Some(w) = self.window_of(id) {
@@ -2086,9 +2132,13 @@ impl Tabs {
             self.open(app, w, &c.url, false)?
         };
         self.list.lock().unwrap().move_to(id, w, c.index);
-        let group = c
-            .group
-            .filter(|&g| self.groups.lock().unwrap().get(g).is_some_and(|x| x.window == w));
+        let group = c.group.filter(|&g| {
+            self.groups
+                .lock()
+                .unwrap()
+                .get(g)
+                .is_some_and(|x| x.window == w)
+        });
         self.set(app, id, |t| {
             t.title = c.title.clone();
             t.group = group;
