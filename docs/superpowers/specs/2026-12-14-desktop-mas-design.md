@@ -158,12 +158,10 @@ State on 14 December 2026, after the owner chose option 2:
   entitlements are `com.apple.application-identifier` `59T9LR42SG.com.ctbrowser`,
   `com.apple.developer.team-identifier` and `keychain-access-groups`. CI does not store it: the
   build downloads it by name through the API, and creates it again if it is missing or invalid.
-- **App signing for CI: open, the owner's choice.** CI needs a distribution identity as a `.p12`.
-  The one in this Mac's keychain ("Apple Distribution: PT BILLION JAYA GROUP") expires on
-  10 April 2027, and exporting it needs the owner at the keychain dialog. The alternative is the
-  installer's route: a new Mac App Distribution certificate through the API ("3rd Party Mac
-  Developer Application", a type the team has none of, so no limit is near), added to the profile
-  by making the profile again (ours, not BIShare's). Claude's pick: the new certificate.
+- **App signing for CI: a new Mac App Distribution certificate** (owner's choice 1 below):
+  "3rd Party Mac Developer Application", a type the team has none of, so no limit is near, made
+  through the API the installer's way and added to the profile by making the profile again
+  (ours, not BIShare's). The keychain's Apple Distribution (expires 10 April 2027) is not used.
 - **Renewal.** Certificates last one year. `tool/asc.py mac-signing [--commit]` does what was done
   by hand on 14 December: key and CSR with `openssl`, certificate through the API, `.p12`, profile.
   It never revokes. The new `.p12` then replaces the GitHub secret (command in the README).
@@ -298,13 +296,18 @@ docs/08 and the decision record.
 6. A manual run on a branch (unsigned build) proves the workflow.
 7. On the owner's word: the Mac listing is written (step 4's command), then the first tag.
 
-## Open for the owner
+## Owner's choices
 
-1. App signing for CI: a new Mac App Distribution certificate through the API (Claude's pick), or
-   the keychain's Apple Distribution exported by the owner.
-2. The first tag: submit straight away, so App Review is the first to launch the store-signed
-   app (Claude's pick), or stop at TestFlight for a check on another Mac.
-3. The first Mac submission: right after the build, or after the iOS 2.1 request is answered.
+Asked on 14 December 2026; the owner answered "pilih yang terbaik" (take the best), so Claude's
+picks stand:
+
+1. App signing for CI: a new Mac App Distribution certificate through the API, added to the
+   profile by making the profile again. Not the keychain's Apple Distribution export.
+2. The first tag submits straight away; App Review is the first to launch the store-signed app.
+   No TestFlight stop.
+3. The first Mac submission waits until the iOS Guideline 2.1 request is answered, so the review
+   notes the Mac version copies already carry those answers. The first tag waits for that and
+   for the owner's word.
 
 ## Left to the builder
 
