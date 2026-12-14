@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Français: iOS-only text (see values/strings.xml). Machine-assisted translation, waiting for a native speaker's review (docs/06 §11). -->
+<resources>
+    <string name="ok">OK</string>
+    <string name="incognito_tabs">Onglets de navigation privée</string>
+    <string name="site_settings_explained_ios">JavaScript, pop-ups, caméra, micro et pubs pour chaque site</string>
+    <string name="files_you_downloaded_ios">Fichiers téléchargés, dans l’app Fichiers</string>
+    <string name="expanded">Développé</string>
+    <string name="collapsed">Réduit</string>
+    <string name="sites_you_change_show_here_ios">Les sites que vous modifiez, ici ou via le bouclier à côté de l’adresse, s’affichent ici.</string>
+    <string name="clear_history_explained">Pages visitées pendant cette période</string>
+    <string name="cookies_and_site_data">Cookies et données de sites</string>
+    <string name="cookies_and_site_data_explained">Vous déconnecte des sites utilisés pendant cette période</string>
+    <string name="cached_images_and_files">Images et fichiers en cache</string>
+    <string name="cached_images_and_files_explained">Les pages se rechargent depuis le réseau</string>
+    <string name="rename">Renommer</string>
+    <string name="could_not_rename_ios">Impossible de renommer %1$s</string>
+    <string name="paste_and_go">Coller et ouvrir</string>
+    <string name="scan_qr_code">Scanner un code QR</string>
+    <string name="point_the_camera_at_a_qr_code">Pointez la caméra vers un code QR</string>
+    <string name="listening">Écoute…</string>
+    <string name="allow_voice_search_ios">Pour la recherche vocale, autorisez le micro et la reconnaissance vocale pour CTBrowser dans Réglages.</string>
+    <string name="no_app_can_open_this_link">Aucune app ne peut ouvrir ce lien</string>
+    <string name="open_location">Ouvrir une adresse</string>
+    <string name="next_tab">Onglet suivant</string>
+    <string name="previous_tab">Onglet précédent</string>
+</resources>

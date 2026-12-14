@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Português (Brasil): iOS-only text (see values/strings.xml). Machine-assisted translation, waiting for a native speaker's review (docs/06 §11). -->
+<resources>
+    <string name="ok">OK</string>
+    <string name="incognito_tabs">Guias anônimas</string>
+    <string name="site_settings_explained_ios">JavaScript, pop-ups, câmera, microfone e anúncios de cada site</string>
+    <string name="files_you_downloaded_ios">Arquivos baixados, no app Arquivos</string>
+    <string name="expanded">Expandido</string>
+    <string name="collapsed">Recolhido</string>
+    <string name="sites_you_change_show_here_ios">Os sites que você altera, aqui ou pelo escudo ao lado do endereço, aparecem aqui.</string>
+    <string name="clear_history_explained">Páginas que você visitou neste intervalo de tempo</string>
+    <string name="cookies_and_site_data">Cookies e dados de sites</string>
+    <string name="cookies_and_site_data_explained">Desconecta você dos sites que usou neste intervalo de tempo</string>
+    <string name="cached_images_and_files">Imagens e arquivos em cache</string>
+    <string name="cached_images_and_files_explained">As páginas são carregadas da rede novamente</string>
+    <string name="rename">Renomear</string>
+    <string name="could_not_rename_ios">Não foi possível renomear %1$s</string>
+    <string name="paste_and_go">Colar e acessar</string>
+    <string name="scan_qr_code">Ler código QR</string>
+    <string name="point_the_camera_at_a_qr_code">Aponte a câmera para um código QR</string>
+    <string name="listening">Ouvindo…</string>
+    <string name="allow_voice_search_ios">Para pesquisar por voz, permita Microfone e Reconhecimento de Fala para o CTBrowser nos Ajustes.</string>
+    <string name="no_app_can_open_this_link">Nenhum app pode abrir este link</string>
+    <string name="open_location">Abrir endereço</string>
+    <string name="next_tab">Próxima guia</string>
+    <string name="previous_tab">Guia anterior</string>
+</resources>

@@ -1,0 +1,26 @@
+# Type-checks the Windows engine (src-tauri/src/engine/windows.rs) and the other Windows-only code
+# (fetch.rs: WinHTTP; site_data.rs: the WebView2 profile; save_panel.rs: the save dialog; secure_dns) from a Mac: the real build needs
+# the Windows SDK for SQLite's C code and tauri-build's resources, which the Mac does not have.
+# `cargo check --target x86_64-pc-windows-msvc` here compiles the same file against a ct_core stub
+# with the real signatures. The measurements themselves need Windows (MEASURE-WINDOWS.md).
+[package]
+name = "wincheck"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+tauri = { version = "=2.13.0", features = ["unstable"] }
+ct_core = { path = "ct_core_stub" }
+webview2-com = "0.39"
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_System_Com", "Win32_System_SystemInformation", "Win32_Networking_WinHttp", "Win32_UI_Shell", "Win32_UI_Shell_Common", "Win32_UI_WindowsAndMessaging", "Win32_System_DataExchange", "Win32_System_Memory", "ApplicationModel_DataTransfer", "Foundation", "Networking_Connectivity"] }
+url = "2"
+windows-core = "0.62"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+getrandom = "0.3"
+base64 = "0.22"
+
+[features]
+# The app's e2e hooks (save_panel.rs answers through CT_DESKTOP_SAVE_AS); never on here.
+e2e = []

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Desktop-only text (tool/make_desktop_strings.py); the rest comes from Android strings.xml. -->
+<resources>
+    <string name="actual_size">Gerçek boyut</string>
+    <string name="address_and_search">Adres ve arama</string>
+    <string name="close_window">Pencereyi kapat</string>
+    <string name="copy">Kopyala</string>
+    <string name="ctbrowser_could_not_start">CTBrowser başlatılamadı: %1$s</string>
+    <string name="cut">Kes</string>
+    <string name="delete_site_data_explained_desktop">Bu sitenin bu bilgisayarda depoladığı çerezler ve veriler silinir. Oturumunuz kapanabilir.</string>
+    <string name="full_screen">Tam ekran</string>
+    <string name="hide_ctbrowser">CTBrowser\'ı gizle</string>
+    <string name="hide_others">Diğerlerini gizle</string>
+    <string name="last_tab">Son sekme</string>
+    <string name="loading">Yükleniyor</string>
+    <string name="lock_incognito_tabs_explained_mac">Touch ID veya parolanızla yeniden açın</string>
+    <string name="menu_edit">Düzen</string>
+    <string name="menu_file">Dosya</string>
+    <string name="menu_tab">Sekme</string>
+    <string name="menu_view">Görüntü</string>
+    <string name="menu_window">Pencere</string>
+    <string name="minimize">Küçült</string>
+    <string name="move_tab_left">Sekmeyi sola taşı</string>
+    <string name="move_tab_right">Sekmeyi sağa taşı</string>
+    <string name="move_to_new_window">Yeni pencereye taşı</string>
+    <string name="new_window">Yeni pencere</string>
+    <string name="next_tab">Sonraki sekme</string>
+    <string name="no_settings_match">Eşleşen ayar yok</string>
+    <string name="open_location">Konum aç</string>
+    <string name="paste">Yapıştır</string>
+    <string name="previous_tab">Önceki sekme</string>
+    <string name="quit_ctbrowser">CTBrowser\'dan çık</string>
+    <string name="redo">Yinele</string>
+    <string name="safe_browsing_not_on_linux">Güvenli Tarama Linux\'ta kullanılamaz.</string>
+    <string name="search_settings">Ayarlarda ara</string>
+    <string name="secure_dns_next_start">Güvenli DNS değişiklikleri CTBrowser bir sonraki açılışında geçerli olur</string>
+    <string name="select_all">Tümünü seç</string>
+    <string name="show_all">Tümünü göster</string>
+    <string name="show_bookmarks_bar">Yer işareti çubuğunu göster</string>
+    <string name="tab_x">Sekme %1$d</string>
+    <string name="zoom_in">Yakınlaştır</string>
+    <string name="zoom_out">Uzaklaştır</string>
+    <string name="zoom_reset_to_default">Varsayılana sıfırla</string>
+    <string name="zoom_window">Büyüt</string>
+</resources>

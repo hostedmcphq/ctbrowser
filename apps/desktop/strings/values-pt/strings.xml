@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Desktop-only text (tool/make_desktop_strings.py); the rest comes from Android strings.xml. -->
+<resources>
+    <string name="actual_size">Tamanho real</string>
+    <string name="address_and_search">Endereço e pesquisa</string>
+    <string name="close_window">Fechar janela</string>
+    <string name="copy">Copiar</string>
+    <string name="ctbrowser_could_not_start">Não foi possível iniciar o CTBrowser: %1$s</string>
+    <string name="cut">Recortar</string>
+    <string name="delete_site_data_explained_desktop">Os cookies e dados que este site salvou neste computador são excluídos. Você poderá sair da sua conta.</string>
+    <string name="full_screen">Tela cheia</string>
+    <string name="hide_ctbrowser">Ocultar CTBrowser</string>
+    <string name="hide_others">Ocultar outros</string>
+    <string name="last_tab">Última guia</string>
+    <string name="loading">Carregando</string>
+    <string name="lock_incognito_tabs_explained_mac">Abra de novo com o Touch ID ou sua senha</string>
+    <string name="menu_edit">Editar</string>
+    <string name="menu_file">Arquivo</string>
+    <string name="menu_tab">Guia</string>
+    <string name="menu_view">Visualizar</string>
+    <string name="menu_window">Janela</string>
+    <string name="minimize">Minimizar</string>
+    <string name="move_tab_left">Mover guia para a esquerda</string>
+    <string name="move_tab_right">Mover guia para a direita</string>
+    <string name="move_to_new_window">Mover para nova janela</string>
+    <string name="new_window">Nova janela</string>
+    <string name="next_tab">Próxima guia</string>
+    <string name="no_settings_match">Nenhuma configuração encontrada</string>
+    <string name="open_location">Abrir local</string>
+    <string name="paste">Colar</string>
+    <string name="previous_tab">Guia anterior</string>
+    <string name="quit_ctbrowser">Sair do CTBrowser</string>
+    <string name="redo">Refazer</string>
+    <string name="safe_browsing_not_on_linux">A Navegação segura não está disponível no Linux.</string>
+    <string name="search_settings">Pesquisar configurações</string>
+    <string name="secure_dns_next_start">As alterações do DNS seguro valem na próxima vez que o CTBrowser abrir</string>
+    <string name="select_all">Selecionar tudo</string>
+    <string name="show_all">Mostrar tudo</string>
+    <string name="show_bookmarks_bar">Mostrar barra de favoritos</string>
+    <string name="tab_x">Guia %1$d</string>
+    <string name="zoom_in">Aumentar zoom</string>
+    <string name="zoom_out">Diminuir zoom</string>
+    <string name="zoom_reset_to_default">Redefinir para o padrão</string>
+    <string name="zoom_window">Zoom</string>
+</resources>

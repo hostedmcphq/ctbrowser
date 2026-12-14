@@ -1,0 +1,44 @@
+# Throwaway spike for gate G-DESKTOP (docs/decisions/2026-12-07-desktop-tauri.md §4,
+# docs/superpowers/plans/2026-12-07-desktop-tauri.md). Not shipped, not in tool/check.sh.
+[package]
+name = "ct-desktop-spike"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[build-dependencies]
+tauri-build = { version = "~2", features = [] }
+
+[dependencies]
+# Locked to one minor: with_webview follows the webview2-com, webkit2gtk and objc2-web-kit of it.
+tauri = { version = "=2.13.0", features = ["unstable"] }
+serde_json = "1"
+url = "2"
+ct_core = { path = "../../../rust" }
+
+[patch.crates-io]
+# The same adblock as the apps (rust/Cargo.toml).
+adblock = { path = "../../../rust/vendor/adblock-0.13.5" }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+# The versions Tauri 2.13.0 itself uses (cargo tree), with the features the engine needs.
+objc2 = "0.6"
+block2 = "0.6"
+objc2-foundation = { version = "0.3", features = ["NSString", "NSURL", "NSError"] }
+objc2-web-kit = { version = "0.3", features = ["block2", "WKContentRuleList", "WKContentRuleListStore", "WKUserContentController"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+# The versions Tauri 2.13.0 itself uses (cargo tree). webkit2gtk 3.1.0 has no safe binding for
+# content filters, so the engine calls webkit2gtk-sys directly.
+webkit2gtk = "3.1"
+webkit2gtk-sys = "3.1"
+glib = "0.22"
+glib-sys = "0.22"
+gio-sys = "0.22"
+gobject-sys = "0.22"
+
+[target.'cfg(windows)'.dependencies]
+# The versions Tauri 2.13.0 itself uses (cargo tree).
+webview2-com = "0.39"
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_System_Com"] }
+windows-core = "0.62"

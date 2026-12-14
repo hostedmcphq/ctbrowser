@@ -1,0 +1,22 @@
+// ctbrowser.com: static assets, plus one small script for /api/* only
+// (docs/decisions/2026-12-07-situs-ctbrowser.md, docs/decisions/2026-12-07-trending.md). Requests
+// to static assets are free and unlimited and never run the script; /api/trending counts against
+// the Workers request quota. The custom domains bring their own DNS record and certificate.
+{
+  "name": "ctbrowser-site",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./out",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  "observability": { "enabled": false },
+  "routes": [
+    { "pattern": "ctbrowser.com", "custom_domain": true },
+    { "pattern": "www.ctbrowser.com", "custom_domain": true }
+  ],
+  "workers_dev": false
+}

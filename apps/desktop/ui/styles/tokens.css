@@ -1,0 +1,17 @@
+/* DESIGN.md §3 (colours), §4 (type), §5 (radius) as custom properties; dark from the system. */
+@font-face { font-family: "Atkinson"; src: url("../fonts/atkinson_regular.ttf"); font-weight: 400; }
+@font-face { font-family: "Atkinson"; src: url("../fonts/atkinson_semibold.ttf"); font-weight: 600; }
+:root {
+  --paper: #F4F5F7; --ink: #0F1A2B; --ink-muted: #5B6472; --line: #DADDE3; --field: #E6E9EE;
+  --accent: #0F1A2B; --on-accent: #F5B301; --accent-pill: #D0D4DB; --alert: #B3261E; --disabled: #AEB4BC;
+  --incognito: #2B2D31; --incognito-ink: #E7EAEF;
+  --radius-control: 12px; --radius-card: 20px; --radius-pill: 999px;
+  --font: "Atkinson", system-ui, sans-serif;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0E141D; --ink: #E7EAEF; --ink-muted: #9AA3B0; --line: #252D38; --field: #1A212C;
+    --accent: #F5B301; --on-accent: #0F1A2B; --accent-pill: #303028; --alert: #F2B8B5; --disabled: #5A6370;
+  }
+}

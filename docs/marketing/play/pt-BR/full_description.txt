@@ -1,0 +1,30 @@
+O CTBrowser é um navegador privado com bloqueador de anúncios para Android, um jeito simples de tirar propaganda do celular enquanto navega. Ele bloqueia anúncios, rastreadores e pop-ups de anúncio antes que carreguem, então a página mostra o que você abriu. As solicitações bloqueadas nunca são baixadas, então não gastam seus dados.
+
+É um navegador leve: o app tem cerca de 3 MB. As páginas são exibidas pelo Android System WebView, que já está no seu celular e é atualizado pelo Google Play, então o CTBrowser não traz um mecanismo de navegador próprio.
+
+Como tirar propaganda do celular ao navegar: abra os sites no CTBrowser. Ele bloqueia pop-ups e anúncios das páginas web. Anúncios dentro de outros apps não são afetados.
+
+Bloqueador de anúncios e pop-ups
+• Listas de filtros da comunidade, como EasyList e EasyPrivacy, mais uma lista regional escolhida automaticamente pelo seu idioma ou país (AdGuard Spanish/Portuguese para português)
+• Nível Standard para qualquer celular, ou Maximum em celulares com mais memória, que também esconde widgets de redes sociais, pop-ups de newsletter e outros incômodos
+• Esconde avisos de cookies e os espaços vazios que os anúncios deixam
+• Fecha as abas de anúncios pop-up e mantém você na página que estava lendo
+• Remove dos links parâmetros de rastreamento como fbclid
+• O escudo mostra quantas solicitações foram bloqueadas na página
+• Se um site quebrar, desative o bloqueio só para esse site
+
+Navegador privado
+• As abas anônimas não salvam histórico, e os cookies delas são apagados quando você fecha a última aba anônima
+• Bloqueie as abas anônimas e abra de novo com sua digital, seu rosto ou o bloqueio de tela
+• DNS seguro (DNS over HTTPS) com o provedor que você escolher
+• DuckDuckGo é o buscador padrão; você pode trocar por Google, Bing e outros
+• Sem conta e sem análises. Seu histórico, favoritos e configurações ficam no seu celular
+
+Navegação do dia a dia
+• Abas e grupos de abas em grade
+• Favoritos com importação e exportação em HTML, histórico e lista de leitura
+• Visualização simplificada para leitura, localizar na página, versão para computador, tamanho do texto, modo escuro para sites
+• Salve páginas para ler off-line, downloads, impressão, adicione um site à tela inicial
+• Barra de endereço no topo ou na parte de baixo da tela
+
+Dúvidas, ou um site que não funciona? support@billiongroup.net

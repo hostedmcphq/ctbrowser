@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ok">OK</string>
+    <string name="incognito_tabs">Tab samaran</string>
+    <string name="site_settings_explained_ios">JavaScript, pop-up, kamera, mikrofon, dan iklan untuk tiap situs</string>
+    <string name="files_you_downloaded_ios">File yang Anda download, di app File</string>
+    <string name="expanded">Terbuka</string>
+    <string name="collapsed">Tertutup</string>
+    <string name="sites_you_change_show_here_ios">Situs yang Anda ubah, di sini atau dari perisai di samping alamat, muncul di sini.</string>
+    <string name="clear_history_explained">Halaman yang Anda kunjungi dalam rentang waktu ini</string>
+    <string name="cookies_and_site_data">Cookie dan data situs</string>
+    <string name="cookies_and_site_data_explained">Anda keluar dari situs yang dipakai dalam rentang waktu ini</string>
+    <string name="cached_images_and_files">Gambar dan file cache</string>
+    <string name="cached_images_and_files_explained">Halaman dimuat lagi dari jaringan</string>
+    <string name="rename">Ganti nama</string>
+    <string name="could_not_rename_ios">Nama %1$s tidak bisa diganti</string>
+    <string name="paste_and_go">Tempel dan buka</string>
+    <string name="scan_qr_code">Pindai kode QR</string>
+    <string name="point_the_camera_at_a_qr_code">Arahkan kamera ke kode QR</string>
+    <string name="listening">Mendengarkan…</string>
+    <string name="allow_voice_search_ios">Untuk mencari dengan suara, izinkan Mikrofon dan Pengenalan Ucapan untuk CTBrowser di Pengaturan.</string>
+    <string name="no_app_can_open_this_link">Tidak ada aplikasi yang dapat membuka tautan ini</string>
+    <string name="open_location">Buka lokasi</string>
+    <string name="next_tab">Tab berikutnya</string>
+    <string name="previous_tab">Tab sebelumnya</string>
+</resources>

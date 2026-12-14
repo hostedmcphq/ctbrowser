@@ -1,0 +1,61 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# Old Flutter build output, if a checkout from before week 13 left it behind
+/build/
+.dart_tool/
+
+# Fase 0 downloads (filter lists, pages, engines): never committed (licences, size)
+/tool/.cache/
+
+# CodeGraph local index (codegraph init)
+/.codegraph/
+
+# Playwright MCP scratch output
+/.playwright-mcp/
+
+# Native Android app (apps/android, ADR-24)
+/apps/android/.gradle/
+/apps/android/local.properties
+# Release secrets (docs/01 §8): upload key, its passwords, Play API service account. Never commit.
+/apps/android/key.properties
+/apps/android/upload.jks
+/apps/android/play-service-account.json
+/apps/**/build/
+*.jks
+*.keystore
+
+# iOS (docs/decisions/2026-12-04-minggu22-ios-spike.md §4.4): built by tool/build_apple.sh and xcodegen
+/apps/ios/Frameworks/
+/apps/ios/*.xcodeproj/
+/apps/ios/build/
+/apps/ios/CTBrowser/Info.plist
+/apps/ios/CTBrowserWidget/Info.plist
+
+/.wrangler/
+
+# Store screenshots, built by tool/make_store_shots.py
+/web/store/
+
+# Python venv for tool/make_icons.py and tool/make_wordmark.py: never committed
+/.venv/
+
+# Keyword research exports (Semrush, licensed data): kept on disk, never published
+/docs/marketing/research/

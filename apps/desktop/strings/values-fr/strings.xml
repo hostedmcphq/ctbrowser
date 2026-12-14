@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Desktop-only text (tool/make_desktop_strings.py); the rest comes from Android strings.xml. -->
+<resources>
+    <string name="actual_size">Taille réelle</string>
+    <string name="address_and_search">Adresse et recherche</string>
+    <string name="close_window">Fermer la fenêtre</string>
+    <string name="copy">Copier</string>
+    <string name="ctbrowser_could_not_start">CTBrowser n’a pas pu démarrer : %1$s</string>
+    <string name="cut">Couper</string>
+    <string name="delete_site_data_explained_desktop">Les cookies et les données que ce site a enregistrés sur cet ordinateur sont supprimés. Vous serez peut-être déconnecté.</string>
+    <string name="full_screen">Plein écran</string>
+    <string name="hide_ctbrowser">Masquer CTBrowser</string>
+    <string name="hide_others">Masquer les autres</string>
+    <string name="last_tab">Dernier onglet</string>
+    <string name="loading">Chargement</string>
+    <string name="lock_incognito_tabs_explained_mac">Rouvrez les onglets avec Touch ID ou votre mot de passe</string>
+    <string name="menu_edit">Édition</string>
+    <string name="menu_file">Fichier</string>
+    <string name="menu_tab">Onglet</string>
+    <string name="menu_view">Présentation</string>
+    <string name="menu_window">Fenêtre</string>
+    <string name="minimize">Réduire</string>
+    <string name="move_tab_left">Déplacer l\'onglet vers la gauche</string>
+    <string name="move_tab_right">Déplacer l\'onglet vers la droite</string>
+    <string name="move_to_new_window">Déplacer vers une nouvelle fenêtre</string>
+    <string name="new_window">Nouvelle fenêtre</string>
+    <string name="next_tab">Onglet suivant</string>
+    <string name="no_settings_match">Aucun paramètre ne correspond</string>
+    <string name="open_location">Ouvrir l’adresse</string>
+    <string name="paste">Coller</string>
+    <string name="previous_tab">Onglet précédent</string>
+    <string name="quit_ctbrowser">Quitter CTBrowser</string>
+    <string name="redo">Rétablir</string>
+    <string name="safe_browsing_not_on_linux">La navigation sécurisée n\'est pas disponible sous Linux.</string>
+    <string name="search_settings">Rechercher dans les paramètres</string>
+    <string name="secure_dns_next_start">Les modifications du DNS sécurisé s\'appliquent au prochain lancement de CTBrowser</string>
+    <string name="select_all">Tout sélectionner</string>
+    <string name="show_all">Tout afficher</string>
+    <string name="show_bookmarks_bar">Afficher la barre de favoris</string>
+    <string name="tab_x">Onglet %1$d</string>
+    <string name="zoom_in">Zoom avant</string>
+    <string name="zoom_out">Zoom arrière</string>
+    <string name="zoom_reset_to_default">Rétablir la valeur par défaut</string>
+    <string name="zoom_window">Réduire/agrandir</string>
+</resources>

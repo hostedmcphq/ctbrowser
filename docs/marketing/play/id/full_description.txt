@@ -1,0 +1,30 @@
+CTBrowser adalah browser tanpa iklan untuk Android dengan ad blocker (pemblokir iklan) bawaan: cara mudah menghilangkan iklan di HP saat browsing. Iklan, pelacak dan pop-up iklan dihentikan sebelum dimuat, jadi halaman hanya menampilkan apa yang Anda buka. Request yang diblokir tidak pernah diunduh, jadi tidak memakai kuota Anda.
+
+Browser ringan: ukuran app sekitar 3 MB, cocok untuk HP dengan memori penyimpanan kecil. Halaman ditampilkan oleh Android System WebView, yang sudah ada di ponsel Anda dan diperbarui lewat Google Play, jadi CTBrowser tidak membawa mesin browser sendiri.
+
+Cara menghilangkan iklan di HP saat browsing: buka situs lewat CTBrowser. Iklan dan pop-up di halaman web diblokir. Iklan di dalam app lain tidak terpengaruh.
+
+Blokir iklan dan pelacak
+• Daftar filter komunitas, termasuk EasyList dan EasyPrivacy, ditambah daftar regional untuk bahasa atau negara Anda yang dipilih otomatis (ABPindo untuk Indonesia)
+• Preset Standar untuk semua ponsel, atau Maksimal di ponsel dengan memori lebih besar, yang juga menyembunyikan widget media sosial, pop-up newsletter dan gangguan lain
+• Menyembunyikan pemberitahuan cookie dan kotak kosong bekas iklan
+• Menutup tab iklan pop-up dan membiarkan Anda tetap di halaman yang sedang dibaca
+• Membuang parameter pelacak seperti fbclid dari tautan
+• Ikon perisai menunjukkan berapa request yang diblokir di halaman itu
+• Ada situs yang rusak? Matikan blokir iklan untuk situs itu saja
+
+Browsing pribadi
+• Tab incognito tidak menyimpan histori, dan cookie-nya dihapus saat tab incognito terakhir ditutup
+• Kunci tab incognito dan buka lagi dengan sidik jari, wajah, atau kunci layar
+• DNS aman (DNS over HTTPS) dengan penyedia pilihan Anda
+• DuckDuckGo sebagai mesin pencari bawaan; bisa diganti ke Google, Bing dan lainnya
+• Tanpa akun dan tanpa analitik. Histori, bookmark dan pengaturan tetap di ponsel Anda
+
+Browsing sehari-hari
+• Tab dan grup tab dalam grid
+• Bookmark dengan impor dan ekspor HTML, histori, dan daftar bacaan
+• Tampilan sederhana untuk membaca, cari di halaman, situs desktop, ukuran teks, mode gelap untuk situs
+• Simpan halaman untuk dibaca offline, unduhan, cetak, tambahkan situs ke layar utama
+• Address bar di atas atau di bawah layar
+
+Ada pertanyaan, atau situs yang tidak berjalan: support@billiongroup.net

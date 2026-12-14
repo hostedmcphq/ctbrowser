@@ -1,0 +1,12 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "CTBrowser Spike",
+  "version": "0.0.0",
+  "identifier": "com.ctbrowser.spike",
+  "build": { "frontendDist": "../ui" },
+  "app": {
+    "windows": [],
+    "security": { "csp": "default-src 'self'; script-src 'self'; style-src 'self'; connect-src ipc: http://ipc.localhost http://127.0.0.1:*" }
+  },
+  "bundle": { "active": true, "targets": ["dmg", "appimage", "deb", "msi"], "icon": ["icons/icon.png"] }
+}

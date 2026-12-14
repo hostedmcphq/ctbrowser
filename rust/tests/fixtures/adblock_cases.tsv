@@ -1,0 +1,33 @@
+# url	source_url	accept	main_frame	expected
+https://ads.example/x.js	https://news.example/	*/*	0	block
+https://sub.ads.example/img.png	https://news.example/	image/webp	0	block
+https://ads.example/allowed/x.js	https://news.example/	*/*	0	allow
+https://ads.example/	https://news.example/	text/html	1	allow
+https://ads.example/page	https://news.example/	text/html	0	block
+https://tracker.example/t.gif	https://news.example/	image/png	0	block
+https://tracker.example/t.gif	https://tracker.example/	image/png	0	allow
+https://www.tracker.example/c	https://tracker.example/	*/*	0	allow
+https://cdn.example/ads/1.jpg	https://news.example/	image/jpeg	0	block
+https://cdn.example/news/1.jpg	https://news.example/	image/jpeg	0	allow
+https://widgets.example/w.js	https://news.example/	*/*	0	block
+https://widgets.example/w.css	https://news.example/	text/css	0	allow
+https://widgets.example/w.png	https://news.example/	image/png	0	allow
+https://pixels.example/p	https://news.example/	image/avif,image/webp	0	block
+https://pixels.example/p.js	https://news.example/	*/*	0	allow
+https://frames.example/f	https://news.example/	text/html,application/xhtml+xml	0	block
+https://frames.example/f.js	https://news.example/	*/*	0	allow
+https://popunder.example/p.js	https://news.example/	*/*	0	block
+https://popunder.example/p.js	https://blog.example/	*/*	0	allow
+https://everywhere.example/a.js	https://blog.example/	*/*	0	block
+https://everywhere.example/ok.js	https://blog.example/	*/*	0	block
+https://everywhere.example/a.js	https://news.example/	*/*	0	block
+https://img.example/banner-ad-300.png	https://news.example/	image/png	0	block
+https://img.example/banner-ad-300.png	https://safe.example/	image/png	0	allow
+https://img.example/banner-300.png	https://news.example/	image/png	0	allow
+wss://sock.example/live	https://news.example/	*/*	0	block
+https://sock.example/live.js	https://news.example/	*/*	0	allow
+https://ads.example/x.js	https://trusted.example/	*/*	0	allow
+https://news.example/app.js	https://news.example/	*/*	0	allow
+https://fonts.example/f.woff2	https://news.example/	*/*	0	allow
+not a url	https://news.example/	*/*	0	allow
+https://ads.example/x.js	not a url	*/*	0	block

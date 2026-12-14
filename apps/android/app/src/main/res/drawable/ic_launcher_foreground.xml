@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CTBrowser keyhole mark (docs/decisions/2026-12-07-rebrand-ctbrowser.md §4.1): a navy C on white,
+     open to the right, with a saffron keyhole in its counter. 108 dp adaptive canvas, content inside
+     the safe zone. tool/make_icons.py draws the same shapes as PNG. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- The mark at 2/3 around the centre: the C (54 units) spans half of the 72 a launcher shows. -->
+    <group android:pivotX="54" android:pivotY="54" android:scaleX="0.6667" android:scaleY="0.6667">
+        <!-- The C: a ring of radius 27 and 15, open ±34° to the right -->
+        <path android:fillColor="#FF0F1A2B"
+            android:pathData="M76.384,38.902 A27,27 0 1 0 76.384,69.098 L66.436,62.388 A15,15 0 1 1 66.436,45.612 Z" />
+        <!-- The keyhole: head of radius 6.2 at (54, 50), stem from y 52 to y 65 -->
+        <path android:fillColor="#FFF5B301"
+            android:pathData="M54,43.8 a6.2,6.2 0 1 1 0,12.4 a6.2,6.2 0 1 1 0,-12.4 z" />
+        <path android:fillColor="#FFF5B301"
+            android:pathData="M50.8,52 L57.2,52 L59,65 L49,65 Z" />
+    </group>
+</vector>

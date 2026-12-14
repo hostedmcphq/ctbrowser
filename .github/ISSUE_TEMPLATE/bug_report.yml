@@ -1,0 +1,55 @@
+name: Bug report
+description: Something does not work, or a page breaks or shows ads.
+labels: [bug]
+body:
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options: [Android, iOS, macOS, Windows, Linux]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: Settings > About.
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and OS version
+      placeholder: "Pixel 8, Android 16 / MacBook Air M2, macOS 26.1"
+  - type: input
+    id: site
+    attributes:
+      label: Site address
+      description: The page where it happens, if any.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps
+      placeholder: |
+        1. Open ...
+        2. Tap ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected, and what happened instead
+    validations:
+      required: true
+  - type: textarea
+    id: lists
+    attributes:
+      label: Ad blocking
+      description: Is ad blocking on for this site? Which filter lists are on? Does the problem go away with blocking off for the site?
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: Optional. Settings > About > Share diagnostics. Web addresses in it are cut to the site name.
+      render: text

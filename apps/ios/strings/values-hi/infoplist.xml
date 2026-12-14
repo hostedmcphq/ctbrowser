@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- हिन्दी: permission prompts (see values/infoplist.xml). Machine-assisted translation, waiting for a native speaker's review (docs/06 §11). -->
+<resources>
+    <string name="NSCameraUsageDescription">QR कोड स्कैन करता है, और जिन साइटों को आप अनुमति देते हैं वे कैमरा इस्तेमाल कर सकती हैं, जैसे वीडियो कॉल के लिए।</string>
+    <string name="NSFaceIDUsageDescription">जब “ऐप छोड़ने पर गुप्त टैब लॉक करें” चालू हो, तब आपके गुप्त टैब अनलॉक करता है।</string>
+    <string name="NSLocationWhenInUseUsageDescription">जिन साइटों को आप अनुमति देते हैं वे आपकी जगह इस्तेमाल कर सकती हैं, जैसे मैप के लिए।</string>
+    <string name="NSMicrophoneUsageDescription">जिन साइटों को आप अनुमति देते हैं वे माइक्रोफ़ोन इस्तेमाल कर सकती हैं, जैसे कॉल और बोलकर खोजने के लिए।</string>
+    <string name="NSPhotoLibraryAddUsageDescription">शेयर शीट से सेव की गई इमेज आपकी फ़ोटो लाइब्रेरी में जाती हैं।</string>
+    <string name="NSSpeechRecognitionUsageDescription">बोलकर खोजते समय आपकी कही बात को खोज में बदलता है।</string>
+</resources>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- App Store export (docs/decisions/2026-12-07-ios-rilis.md §3). Signing is automatic: the Apple
+     Distribution certificate of PT Billion Jaya Group is in the keychain, and xcodebuild makes the
+     App Store profiles itself with the App Store Connect key (-allowProvisioningUpdates), so no
+     profile lives in the repo. destination export writes the .ipa; uploading is a separate step,
+     on the owner's word. -->
+<plist version="1.0">
+<dict>
+  <key>method</key>
+  <string>app-store-connect</string>
+  <key>teamID</key>
+  <string>59T9LR42SG</string>
+  <key>signingStyle</key>
+  <string>automatic</string>
+  <key>destination</key>
+  <string>export</string>
+  <key>uploadSymbols</key>
+  <true/>
+  <key>manageAppVersionAndBuildNumber</key>
+  <false/>
+</dict>
+</plist>

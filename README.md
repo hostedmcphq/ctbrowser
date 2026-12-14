@@ -1,0 +1,123 @@
+# CTBrowser
+
+A small browser that blocks ads and trackers from the first page, on Android, iOS, macOS, Windows
+and Linux. One Rust core does the blocking, the history, the bookmarks and the settings; each
+platform draws its own interface on the system's web engine.
+
+- Website: https://ctbrowser.com
+- Android: [Google Play](https://play.google.com/store/apps/details?id=com.ctbrowser)
+- iOS, Mac App Store, Microsoft Store, Snap Store: in preparation
+
+## What it does
+
+- **Blocks ads and trackers by default** with [adblock-rust](https://github.com/brave/adblock-rust)
+  and standard filter lists (EasyList, EasyPrivacy and regional lists picked by country). It also
+  hides empty ad slots, runs uBlock Origin scriptlets against anti-adblock walls, and keeps a
+  per-site switch with a blocked-request count.
+- **Privacy settings in plain view:** HTTPS-first, Global Privacy Control and Do Not Track, WebRTC
+  IP leak protection, Secure DNS (DNS over HTTPS), cookie notices hidden, per-site permissions,
+  clear data on exit, and a privacy report.
+- **Incognito tabs** with their own storage. On the Mac they can lock behind Touch ID or the login
+  password.
+- **Everyday browsing:** tabs and tab groups, tab search, bookmarks, history, reading list, reader
+  mode, find in page, downloads, offline pages, desktop-site mode, and per-site user agents.
+- **13 languages:** English, Arabic, German, Spanish, French, Hindi, Indonesian, Japanese, Korean,
+  Portuguese, Russian, Turkish and Vietnamese.
+- **Small:** the macOS disk image is under 4 MB. Every feature is measured against a size budget
+  (docs/09 §8).
+- **No account, no analytics, no ads, no crash reporting service.** What the app sends, and to
+  whom, is in the [privacy policy](https://ctbrowser.com/privacy).
+
+## How it is built
+
+| Part | Path | Stack |
+|---|---|---|
+| Core | `rust/` | Rust (`ct_core`): ad blocking, filter lists, history, bookmarks, omnibox, settings, SQLite |
+| Android | `apps/android/` | Kotlin with platform Views on Android System WebView |
+| iOS | `apps/ios/` | Swift and UIKit on WKWebView; the core as an XCFramework |
+| Desktop | `apps/desktop/` | Tauri 2: a TypeScript interface, the core in process, WKWebView, WebView2 or WebKitGTK |
+| Website | `web/ctbrowser/` | Next.js static site for ctbrowser.com |
+| Tools | `tool/` | Local CI, release builds, list, string and licence generators |
+| Docs | `docs/` | Architecture, design and decisions (mostly in Indonesian); `DESIGN.md` for the visual design |
+
+On Android and Windows the core checks each request. On iOS, macOS and Linux it compiles the
+filter lists into the engine's content rules. Why each choice was made is in the architecture
+decision records in `docs/01-architecture.md` and `docs/decisions/`.
+
+## Build
+
+You need Rust (stable, see `docs/00-index.md` §3.1 for the versions in use).
+
+### Core
+
+```sh
+cd rust
+cargo test
+```
+
+### Android
+
+Needs JDK 17+, the Android SDK and NDK r27, the Android Rust targets and
+[`cargo-ndk`](https://github.com/bbqsrc/cargo-ndk).
+
+```sh
+cd apps/android
+./gradlew :app:installDevDebug        # dev flavor on a connected device or emulator
+./gradlew :app:assembleProdRelease    # release APKs per ABI (signing needs your own key.properties)
+```
+
+### iOS
+
+Needs Xcode and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
+
+```sh
+tool/build_apple.sh debug             # the core as apps/ios/Frameworks/ct_core.xcframework
+cd apps/ios && xcodegen generate      # then open CTBrowser.xcodeproj
+```
+
+### Desktop
+
+Needs Node.js and the [Tauri 2 prerequisites](https://tauri.app/start/prerequisites/) for your OS.
+
+```sh
+cd apps/desktop
+npm ci && npm run build               # the interface
+cd src-tauri && cargo run             # the app
+cargo tauri build                     # a release package for this OS
+```
+
+More in [apps/desktop/README.md](apps/desktop/README.md).
+
+### Website
+
+```sh
+cd web/ctbrowser
+npm ci && npm run dev
+```
+
+## Tests
+
+```sh
+tool/check.sh                          # Rust, Android unit tests, lint, size budget, docs
+tool/check.sh ios                      # XCTest on the iOS simulator
+tool/check.sh desktop                  # tsc, rustfmt, clippy, unit tests
+cd apps/desktop && npm test            # desktop interface tests
+tool/desktop_e2e.sh block download     # desktop end-to-end modes, hidden windows
+```
+
+## Contributing
+
+Bug reports, translations and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md)
+first: it covers the rules that keep the app small and consistent across platforms. Everyone
+taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+Security problems: please do not open a public issue. See [SECURITY.md](SECURITY.md).
+
+## License
+
+CTBrowser is licensed under the [Apache License 2.0](LICENSE). A few third-party files in this
+repository keep their own licenses, among them adblock-rust (MPL-2.0), uBlock Origin's scriptlets
+(GPL-3.0) and the Atkinson Hyperlegible Next fonts (OFL-1.1). [NOTICE](NOTICE) lists them all.
+
+The CTBrowser name and logo are trademarks of PT Billion Jaya Group and are not covered by the
+license. See [TRADEMARKS.md](TRADEMARKS.md).

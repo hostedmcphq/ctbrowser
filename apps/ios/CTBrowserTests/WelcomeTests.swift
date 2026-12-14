@@ -1,0 +1,142 @@
+import UIKit
+import XCTest
+@testable import CTBrowser
+
+/// The first-run screen and Settings › Language
+/// (docs/decisions/2026-12-05-minggu25-26-ios-tab-sistem.md §3.13, §3.14).
+@MainActor
+final class WelcomeTests: XCTestCase {
+    private var window: UIWindow?
+    private var saved: [String: Any] = [:]
+
+    override func setUp() async throws {
+        try TestCore.start()
+        try Harness.useList("! nothing\n")
+        saved = AppSettings.all
+        AppSettings.set("search_engine", "duckduckgo")
+        // Other suites may leave Maximum on: start from the default level.
+        _ = try CtCore.call("filters.setPreset", ["preset": "Standar"])
+    }
+
+    override func tearDown() async throws {
+        window?.rootViewController?.dismiss(animated: false)
+        window?.isHidden = true
+        window = nil
+        ExternalApps.opener = nil
+        for key in ["onboarding_done", "search_engine"] {
+            if let value = saved[key] { AppSettings.set(key, value) }
+        }
+        _ = try? CtCore.call("filters.setPreset", ["preset": "Standar"])
+    }
+
+    private func screen(welcome: Bool) throws -> (BrowserViewController, AppNavigationController) {
+        let vc = BrowserViewController(autoUpdate: false, restoreSession: false, welcome: welcome)
+        let nav = AppNavigationController(rootViewController: vc)
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene)
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = nav
+        window.makeKeyAndVisible()
+        self.window = window
+        return (vc, nav)
+    }
+
+    func testShownOnlyBeforeOnboardingDone() async throws {
+        AppSettings.set("onboarding_done", false)
+        XCTAssertFalse(BrowserViewController(autoUpdate: false, restoreSession: false).showsWelcome, "never in tests unless asked")
+        let (vc, nav) = try screen(welcome: true)
+        try await waitUntil(5) { nav.presentedViewController is WelcomeScreen }
+        let welcome = try XCTUnwrap(nav.presentedViewController as? WelcomeScreen)
+        XCTAssertTrue(welcome.isModalInPresentation, "a tap outside does not close it")
+        XCTAssertEqual(welcome.modalPresentationStyle, .fullScreen)
+        XCTAssertTrue(vc.holdsLinks)
+        nav.dismiss(animated: false)
+        window?.isHidden = true
+
+        AppSettings.set("onboarding_done", true)
+        let (again, againNav) = try screen(welcome: true)
+        try await Task.sleep(for: .milliseconds(400))
+        XCTAssertNil(againNav.presentedViewController)
+        XCTAssertFalse(again.holdsLinks)
+    }
+
+    func testDefaultsPreselected() throws {
+        let welcome = WelcomeScreen(adblock: nil) {}
+        welcome.loadViewIfNeeded()
+        XCTAssertEqual(welcome.titleLabel.text, L("pages_without_ads_from_the_first"))
+        XCTAssertEqual(welcome.preset, "standar")
+        XCTAssertEqual(welcome.engine, "duckduckgo")
+        XCTAssertEqual(welcome.presetCards.map(\.isSelected), [true, false])
+        XCTAssertEqual(welcome.presetCards.map(\.accessibilityLabel), [
+            L("standard") + ". " + L("ads_trackers_cookie_notices_and_app"),
+            L("maximum") + ". " + L("also_social_widgets_pop_ups_newsletter"),
+        ])
+        XCTAssertEqual(welcome.engineChips.map { $0.configuration?.title }, searchEngines.map(\.1))
+        XCTAssertEqual(welcome.engineChips.map(\.isSelected), [true, false, false, false, false, false])
+        XCTAssertTrue(welcome.startButton.isEnabled)
+        XCTAssertEqual(welcome.startButton.configuration?.title, L("start_browsing"))
+
+        // The intro's look (owner, 7 December 2026: "more modern, not just buttons"): the mark
+        // beside the wordmark, what the chosen level blocks under the two ways, engines as tiles.
+        XCTAssertNotNil(firstView(in: welcome.view) { $0 is BrandMarkView })
+        XCTAssertEqual(welcome.levelNote.text, L("ads_trackers_cookie_notices_and_app"))
+        XCTAssertTrue(welcome.engineChips.allSatisfy { $0.configuration?.image != nil }, "each engine shows its letter tile")
+        XCTAssertTrue((welcome.presetCards + welcome.engineChips).allSatisfy { Haptics.kind(for: $0) == .select }, "a choice ticks")
+        XCTAssertEqual(Haptics.kind(for: welcome.startButton), .confirm, "Start browsing is the main action")
+        XCTAssertIdentical(welcome.startButton.superview, welcome.view, "Start browsing stays on screen, outside the scrolling choices")
+
+        welcome.presetCards[1].sendActions(for: .touchUpInside)
+        welcome.engineChips[2].sendActions(for: .touchUpInside)
+        XCTAssertEqual(welcome.preset, "maksimal")
+        XCTAssertEqual(welcome.engine, "bing")
+        XCTAssertEqual(welcome.presetCards.map(\.isSelected), [false, true])
+        XCTAssertEqual(welcome.engineChips.map(\.isSelected), [false, false, true, false, false, false])
+        XCTAssertEqual(welcome.levelNote.text, L("also_social_widgets_pop_ups_newsletter"))
+    }
+
+    private func firstView(in view: UIView, where match: (UIView) -> Bool) -> UIView? {
+        if match(view) { return view }
+        for sub in view.subviews { if let hit = firstView(in: sub, where: match) { return hit } }
+        return nil
+    }
+
+    func testStartBrowsingSavesChoices() async throws {
+        AppSettings.set("onboarding_done", false)
+        let (vc, nav) = try screen(welcome: true)
+        try await waitUntil(5) { nav.presentedViewController is WelcomeScreen }
+        let welcome = try XCTUnwrap(nav.presentedViewController as? WelcomeScreen)
+        // A link that came with the first start waits for the screen.
+        let url = try XCTUnwrap(URL(string: "http://localhost:1/first"))
+        vc.handle(.open(url))
+        XCTAssertEqual(vc.heldLinks, [.open(url)])
+
+        welcome.presetCards[1].sendActions(for: .touchUpInside)
+        welcome.engineChips[3].sendActions(for: .touchUpInside)
+        welcome.startButton.sendActions(for: .touchUpInside)
+        XCTAssertFalse(welcome.startButton.isEnabled)
+        XCTAssertEqual(welcome.startButton.configuration?.title, L("saving"))
+        try await waitUntil(10) { nav.presentedViewController == nil }
+        XCTAssertTrue(AppSettings.bool("onboarding_done"))
+        XCTAssertEqual(AppSettings.string("search_engine"), "startpage")
+        XCTAssertEqual(AppSettings.string("filter_preset"), "maksimal")
+        XCTAssertFalse(vc.holdsLinks)
+        XCTAssertTrue(vc.heldLinks.isEmpty)
+        XCTAssertEqual(vc.browser.active?.url, url.absoluteString)
+    }
+
+    func testLanguageRowShowsAppLanguage() throws {
+        let vc = BrowserViewController(autoUpdate: false, restoreSession: false)
+        vc.loadViewIfNeeded()
+        let settings = SettingsScreen(host: vc, group: "appearance")
+        settings.loadViewIfNeeded()
+        let row = try XCTUnwrap(settings.tile(L("language")))
+        XCTAssertEqual(row.value, "English")
+        XCTAssertEqual(appLanguageName("id"), "Bahasa Indonesia")
+        XCTAssertEqual(appLanguageName("en"), "English")
+        var opened: [URL] = []
+        ExternalApps.opener = { opened.append($0); return true }
+        row.onTap?()
+        let deadline = Date().addingTimeInterval(5)
+        while opened.isEmpty, Date() < deadline { RunLoop.main.run(until: Date().addingTimeInterval(0.05)) }
+        XCTAssertEqual(opened, [URL(string: UIApplication.openSettingsURLString)!])
+    }
+}

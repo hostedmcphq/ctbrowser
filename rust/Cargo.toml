@@ -1,0 +1,64 @@
+[package]
+name = "ct_core"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[dependencies]
+# ADR-04: without the default `single-thread` feature so Engine is Send + Sync. Without
+# `embedded-domain-resolver`: domains come from the list as data (domain::psl, docs/09 §8.4).
+adblock = { version = "0.13.5", default-features = false, features = ["full-regex-handling"] }
+base64 = "0.22.1" # already in the tree through adblock
+anyhow = "1.0.104"
+arc-swap = "1.9.3"
+log = "0.4.35"
+parking_lot = "0.12.5"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+sha2 = "0.11.1"
+thiserror = "2.0.21"
+url = "2.5.8"
+percent-encoding = "2.3.2"
+
+# ADR-03: Android NDK exposes no public libsqlite, so SQLite is bundled there.
+[target.'cfg(not(any(target_os = "ios", target_os = "macos")))'.dependencies]
+rusqlite = { version = "0.41.1", features = ["bundled"] }
+
+[target.'cfg(any(target_os = "ios", target_os = "macos"))'.dependencies]
+rusqlite = { version = "0.41.1" }
+
+# WebKit content-blocking rules (docs/09 §3.8): iOS, and the desktop's WebKit on macOS and Linux
+# (ADR-31). Android's and Windows' libraries do not carry the converter.
+[target.'cfg(any(target_os = "ios", target_os = "macos", target_os = "linux"))'.dependencies]
+adblock = { version = "0.13.5", default-features = false, features = ["full-regex-handling", "content-blocking"] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+jni = { version = "0.22.4", default-features = false }
+
+[dev-dependencies]
+static_assertions = "1.1.0"
+# tests/psl.rs: domain::psl answers as the psl crate behind addr did.
+addr = "0.15.6"
+
+# ADR-11, opt-level per ADR-14 (Fase 0: "s" twice as fast as "z", same gzip size)
+[profile.release]
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+strip = true
+panic = "unwind"
+
+# Debug builds for the app (dev flavor, instrumented tests): no debuginfo. With it the
+# Android .so was 83 MB per ABI and did not fit the emulator; panics still name the function.
+[profile.dev]
+debug = false
+strip = "debuginfo"
+
+# adblock 0.13.5 as published, with one change in its Cargo.toml: regex without its default
+# features (vendor/adblock-0.13.5/Cargo.toml, docs/09 §8.4). MPL-2.0: the source with the change
+# stays in this folder.
+[patch.crates-io]
+adblock = { path = "vendor/adblock-0.13.5" }
+

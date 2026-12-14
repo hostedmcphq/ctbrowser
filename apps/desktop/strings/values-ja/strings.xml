@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Desktop-only text (tool/make_desktop_strings.py); the rest comes from Android strings.xml. -->
+<resources>
+    <string name="actual_size">実際のサイズ</string>
+    <string name="address_and_search">アドレスと検索</string>
+    <string name="close_window">ウインドウを閉じる</string>
+    <string name="copy">コピー</string>
+    <string name="ctbrowser_could_not_start">CTBrowserを起動できませんでした: %1$s</string>
+    <string name="cut">カット</string>
+    <string name="delete_site_data_explained_desktop">このサイトがこのコンピュータに保存した Cookie とデータが削除されます。サイトからログアウトされることがあります。</string>
+    <string name="full_screen">フルスクリーン</string>
+    <string name="hide_ctbrowser">CTBrowserを非表示</string>
+    <string name="hide_others">ほかを非表示</string>
+    <string name="last_tab">最後のタブ</string>
+    <string name="loading">読み込み中</string>
+    <string name="lock_incognito_tabs_explained_mac">Touch ID またはパスワードで再び開きます</string>
+    <string name="menu_edit">編集</string>
+    <string name="menu_file">ファイル</string>
+    <string name="menu_tab">タブ</string>
+    <string name="menu_view">表示</string>
+    <string name="menu_window">ウインドウ</string>
+    <string name="minimize">最小化</string>
+    <string name="move_tab_left">タブを左に移動</string>
+    <string name="move_tab_right">タブを右に移動</string>
+    <string name="move_to_new_window">新しいウインドウに移動</string>
+    <string name="new_window">新しいウインドウ</string>
+    <string name="next_tab">次のタブ</string>
+    <string name="no_settings_match">一致する設定はありません</string>
+    <string name="open_location">場所を開く</string>
+    <string name="paste">ペースト</string>
+    <string name="previous_tab">前のタブ</string>
+    <string name="quit_ctbrowser">CTBrowserを終了</string>
+    <string name="redo">やり直す</string>
+    <string name="safe_browsing_not_on_linux">セーフ ブラウジングは Linux では使用できません。</string>
+    <string name="search_settings">設定を検索</string>
+    <string name="secure_dns_next_start">セキュア DNS の変更は、次に CTBrowser を開いたときに反映されます</string>
+    <string name="select_all">すべてを選択</string>
+    <string name="show_all">すべてを表示</string>
+    <string name="show_bookmarks_bar">ブックマーク バーを表示</string>
+    <string name="tab_x">タブ %1$d</string>
+    <string name="zoom_in">拡大</string>
+    <string name="zoom_out">縮小</string>
+    <string name="zoom_reset_to_default">デフォルトに戻す</string>
+    <string name="zoom_window">拡大/縮小</string>
+</resources>

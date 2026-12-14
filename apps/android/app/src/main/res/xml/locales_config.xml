@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Languages the app is written in, the 13 of the store listing (tool/locales.json); Android 13+
+     lists them under App languages (docs/06 §11). -->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="en" />
+    <locale android:name="id" />
+    <locale android:name="es-419" />
+    <locale android:name="pt-BR" />
+    <locale android:name="de" />
+    <locale android:name="fr" />
+    <locale android:name="ru" />
+    <locale android:name="tr" />
+    <locale android:name="ja" />
+    <locale android:name="ko" />
+    <locale android:name="hi" />
+    <locale android:name="vi" />
+    <locale android:name="ar" />
+</locale-config>

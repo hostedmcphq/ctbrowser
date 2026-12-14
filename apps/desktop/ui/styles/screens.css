@@ -1,0 +1,357 @@
+/* Screens on desktop (docs/superpowers/specs/2026-12-12-desktop-screens-redesign-design.md): a shell
+   with a 56 px header, a 240 px sidebar and a content column of at most 720 px; outlined cards with
+   40 px rows (52 with a subtitle); the system's own dropdowns. Gaps come from 4, 8, 12, 16, 24, 32;
+   radii are 12 (cards, dialogs) and 8 (controls, sidebar items), the pill only for the search box.
+   Dials ENERGY 1 / RHYTHM 1 / MOTION 1: hover and focus states, no page transitions. */
+ct-screen { overflow: auto; user-select: text; -webkit-user-select: text; }
+ct-screen[hidden] { display: none; }
+ct-screen.framed { overflow: hidden; }
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* The shell: header across, sidebar and content under it. Only the content scrolls. */
+.shell { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 56px minmax(0, 1fr); height: 100%; }
+.shell.sided { grid-template-columns: 240px minmax(0, 1fr); }
+.shell-header { grid-column: 1 / -1; display: flex; align-items: center; gap: 16px; min-width: 0; padding-inline-end: 16px; border-bottom: 1px solid var(--line); }
+.shell-title { flex: none; display: flex; align-items: center; gap: 4px; width: 240px; box-sizing: border-box; min-width: 0; padding-inline-start: 24px; }
+.shell-name { margin: 0; min-width: 0; font-size: 18px; line-height: 24px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shell-name:focus { outline: none; }
+.shell-menu { display: none; }
+.shell-search { flex: 1; min-width: 0; display: flex; justify-content: center; }
+.shell-actions { flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 4px; min-width: 32px; }
+.search-pill {
+  display: flex; align-items: center; gap: 8px; width: 100%; max-width: 560px; height: 36px; box-sizing: border-box;
+  padding: 0 4px 0 12px; border-radius: var(--radius-pill); background: var(--field); color: var(--ink-muted);
+}
+.search-pill:focus-within { outline: 2px solid var(--accent); outline-offset: 0; }
+.search-input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: none; color: var(--ink); font: 14px var(--font); }
+.search-input::placeholder { color: var(--ink-muted); }
+.search-clear { width: 28px; height: 28px; padding: 4px; border-radius: var(--radius-pill); color: var(--ink-muted); }
+.search-clear[hidden] { display: none; }
+.shell-sidebar {
+  display: flex; flex-direction: column; justify-content: space-between; gap: 16px; min-height: 0; overflow: auto;
+  padding: 12px; box-sizing: border-box; background: var(--paper);
+}
+.shell-items { display: flex; flex-direction: column; gap: 4px; }
+.shell-item {
+  display: flex; align-items: center; gap: 12px; height: 36px; min-width: 0; flex: none;
+  padding: 0 12px; padding-inline-start: calc(12px + var(--depth, 0) * 16px);
+  border: 0; border-radius: 8px; background: none; color: var(--ink); font-size: 14px; text-align: start; cursor: default;
+}
+.shell-item .icon { flex: none; color: var(--ink-muted); }
+.shell-item-label { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.shell-item:hover { background: color-mix(in srgb, var(--ink) 4%, transparent); }
+.shell-item:focus-visible { outline-offset: -2px; }
+.shell-item[aria-current="page"] { background: var(--accent-pill); font-weight: 600; }
+.shell-item[aria-current="page"] .icon { color: var(--ink); }
+.shell-foot:empty { display: none; }
+/* Settings: Make CTBrowser your default, until it is (Android's tile, moved off the page). */
+.shell-default { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; }
+.shell-default p { margin: 0; color: var(--ink-muted); font-size: 12.5px; line-height: 18px; }
+/* Long in some languages: the label wraps inside the button instead of overflowing it. */
+ct-screen .shell-default .button { height: auto; min-height: 32px; padding-block: 6px; line-height: 18px; text-align: start; }
+.shell-content { min-width: 0; min-height: 0; overflow: auto; }
+.shell .screen-body { max-width: 720px; margin: 0 auto; padding: 24px 32px 32px; }
+/* A narrow window: the sidebar becomes a drawer behind the Menu button (the window is never under 640 px). */
+@media (max-width: 859px) {
+  .shell.sided { grid-template-columns: minmax(0, 1fr); }
+  .shell.sided .shell-menu { display: block; }
+  .shell-title { width: auto; padding-inline-start: 12px; }
+  .shell.sided .shell-sidebar { display: none; }
+  .shell.sided[data-drawer="open"] .shell-sidebar {
+    display: flex; position: absolute; z-index: 2; top: 56px; bottom: 0; inset-inline-start: 0; width: 240px;
+    border-inline-end: 1px solid var(--line);
+  }
+}
+
+/* A page in the column: its title (and Back on a sub-page), then cards. */
+.screen-body { max-width: 720px; margin: 0 auto; padding: 24px 32px 32px; }
+.screen-top { display: flex; align-items: center; gap: 8px; min-height: 32px; margin: 0 0 16px; }
+.screen-top h1 { margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; overflow-wrap: anywhere; }
+.screen-top h1:focus { outline: none; }
+.screen-top .icon-button { margin-inline-start: -8px; }
+[dir="rtl"] .screen-top .icon-button .icon, [dir="rtl"] .row-chevron .icon { transform: scaleX(-1); }
+.screen-page > .card + .card, .screen-page > .card + .screen-tools, .screen-page > .screen-tools + .card,
+.screen-page > .select-card + .card, .screen-page > .card + .select-card,
+.screen-page > .screen-note + .card { margin-top: 16px; }
+.section-title { margin: 24px 0 8px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--ink-muted); }
+.screen-top + .section-title, .screen-page > .section-title:first-child { margin-top: 0; }
+h2.group-title { margin: 24px 0 8px; font-size: 16px; line-height: 24px; font-weight: 600; }
+h2.group-title:first-child { margin-top: 0; }
+
+.card { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.card > * + * { border-top: 1px solid var(--line); }
+.row {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 40px; box-sizing: border-box;
+  padding: 8px 16px; border: 0; background: none; color: var(--ink); font: inherit; text-align: start; cursor: default;
+}
+button.row:hover { background: color-mix(in srgb, var(--ink) 4%, transparent); }
+button.row:focus-visible { outline-offset: -2px; }
+button.row:disabled { opacity: 0.45; }
+button.row:disabled:hover { background: none; }
+.row-icon { flex: none; color: var(--ink-muted); }
+.row.accent .row-icon { color: var(--ink); }
+.row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.row-title { font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
+.row.accent .row-title { font-weight: 600; }
+.row-sub { font-size: 12.5px; line-height: 18px; color: var(--ink-muted); overflow-wrap: anywhere; }
+.row-value { flex: none; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-muted); font-size: 13.5px; }
+.row-chevron { flex: none; color: var(--ink-muted); }
+/* Downloads: a file per 52 px row; a running file's 2 px bar along the
+   row's foot (DESIGN.md: progress in the accent). */
+.file-row, .row-wrap.file-row > .row { min-height: 52px; }
+.row.file-row { position: relative; }
+/* A click opens the file; the chevron would say it opens a page. */
+.file-row .row-chevron { display: none; }
+.file-progress { position: absolute; inset-inline: 16px; bottom: 6px; width: auto; height: 2px; border: 0; appearance: none; -webkit-appearance: none; background: var(--line); }
+.file-progress::-webkit-progress-bar { background: var(--line); }
+.file-progress::-webkit-progress-value { background: var(--accent); }
+.file-progress::-moz-progress-bar { background: var(--accent); }
+/* Search settings: the words that matched. */
+.row-title mark { background: var(--accent-pill); color: inherit; border-radius: 2px; }
+/* Secure DNS's Custom address: the field and Use address under the select, the problem under them. */
+.row.field-row { flex-direction: column; align-items: stretch; gap: 0; padding-top: 0; }
+.row[hidden], .problem[hidden] { display: none; }
+/* A field row with its own title (Homepage): the title over the field. */
+.row.field-row.titled { gap: 6px; padding-top: 10px; padding-bottom: 12px; }
+.field-line { display: flex; gap: 8px; }
+.field-line .field { flex: 1; min-width: 0; }
+.row-wrap { display: flex; align-items: center; }
+.row-wrap > .row { flex: 1; min-width: 0; }
+.row-actions { display: flex; align-items: center; gap: 4px; padding-inline-end: 8px; color: var(--ink-muted); }
+/* History's remove: out of the way until the row is pointed at or reached by Tab. */
+.row-actions.on-hover { opacity: 0; }
+.row-wrap:hover .row-actions.on-hover, .row-wrap:focus-within .row-actions.on-hover { opacity: 1; }
+
+/* The switch: the whole row is the control (role=switch), this is its picture. */
+.switch { position: relative; flex: none; width: 36px; height: 20px; border-radius: var(--radius-pill); background: var(--disabled); }
+.switch::after {
+  content: ""; position: absolute; top: 2px; inset-inline-start: 2px; width: 16px; height: 16px;
+  border-radius: 50%; background: var(--paper);
+}
+.row[aria-checked="true"] .switch { background: var(--accent); }
+.row[aria-checked="true"] .switch::after { inset-inline-start: 18px; background: var(--on-accent); }
+
+/* The system's own dropdown, drawn closed in the tokens. */
+.select-wrap { position: relative; flex: none; display: inline-flex; max-width: 50%; }
+.select {
+  appearance: none; -webkit-appearance: none; height: 32px; min-width: 160px; max-width: 280px; width: 100%; box-sizing: border-box;
+  padding: 0 32px 0 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--field); color: var(--ink);
+  font: 13.5px var(--font); text-overflow: ellipsis; white-space: nowrap;
+}
+.select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.select:disabled { opacity: 0.45; }
+.select-wrap .icon { position: absolute; top: 6px; inset-inline-end: 8px; pointer-events: none; color: var(--ink-muted); }
+
+/* Buttons, fields and dialogs in the screens (the chrome's pill buttons stay as they are). */
+ct-screen .button, dialog.sheet .button {
+  height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px;
+  background: none; color: var(--ink); font-size: 13.5px; font-weight: 600;
+}
+ct-screen .button.primary, dialog.sheet .button.primary { border-color: transparent; background: var(--accent); color: var(--on-accent); }
+ct-screen .button:hover:not(:disabled), dialog.sheet .button:hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 4%, transparent); }
+ct-screen .button.primary:hover:not(:disabled), dialog.sheet .button.primary:hover:not(:disabled) { background: var(--accent); filter: brightness(0.96); }
+.button:disabled { opacity: 0.45; }
+.button.wide { width: 100%; }
+.field {
+  width: 100%; box-sizing: border-box; height: 32px; padding: 0 12px; border: 1px solid var(--line);
+  border-radius: 8px; background: var(--field); color: var(--ink); font: 13.5px/1.4 var(--font);
+}
+textarea.field { height: auto; padding: 8px 12px; font: 12.5px/1.5 ui-monospace, Menlo, Consolas, monospace; resize: vertical; }
+.field-label { display: flex; flex-direction: column; gap: 4px; margin-top: 12px; color: var(--ink-muted); font-size: 12.5px; }
+dialog.sheet {
+  width: min(420px, calc(100vw - 48px)); box-sizing: border-box; padding: 24px; border: 0;
+  border-radius: 12px; background: var(--paper); color: var(--ink); font: 13.5px/1.4 var(--font);
+  box-shadow: 0 16px 48px rgb(0 0 0 / 0.28);
+}
+dialog.sheet::backdrop { background: rgb(0 0 0 / 0.32); }
+dialog.sheet h2 { margin: 0 0 12px; font-size: 16px; line-height: 24px; font-weight: 600; }
+dialog.sheet p { margin: 0; color: var(--ink-muted); font-size: 13.5px; line-height: 20px; }
+.choices { display: flex; flex-direction: column; max-height: 50vh; overflow: auto; margin: 0 -8px; }
+.choice {
+  display: flex; align-items: center; gap: 12px; min-height: 36px; padding: 0 8px; border: 0;
+  border-radius: 8px; background: none; font-size: 13.5px; text-align: start;
+}
+.choice:hover { background: var(--field); }
+.choice-mark { flex: none; width: 20px; height: 20px; }
+.sheet-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 24px; }
+
+.screen-note { margin: 8px 0 0; color: var(--ink-muted); font-size: 12.5px; line-height: 18px; }
+.screen-empty { margin: 32px 0; text-align: center; color: var(--ink-muted); font-size: 14px; }
+.screen-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.screen-tools .field { flex: 1; min-width: 200px; }
+.screen-actions { margin-top: 24px; }
+.problems:empty { display: none; }
+.problem { margin: 8px 0 0; color: var(--alert); font-size: 13px; line-height: 18px; overflow-wrap: anywhere; }
+.spacer { flex: 1; }
+.link { margin-top: 16px; padding: 8px 4px; border: 0; background: none; color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.more { height: 1px; }
+
+/* Ad blocking: this week's count, the one bold number, and the engine's state (AdblockSettingsScreen). */
+.stat { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 16px; }
+.stat-label { color: var(--ink-muted); font-size: 14px; line-height: 20px; }
+.stat-count { color: var(--ink); font-size: 40px; line-height: 1; font-weight: 600; font-variant-numeric: tabular-nums; }
+.status { display: flex; align-items: center; gap: 12px; padding: 12px 8px 12px 16px; }
+.status-title { font-size: 14px; font-weight: 600; }
+/* Two-way choice, drawn like the tab-type switch (DESIGN.md). */
+.segmented { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--field); }
+.segmented button {
+  flex: 1; height: 32px; border: 0; border-radius: 8px; background: none; color: var(--ink-muted);
+  font-size: 13.5px; font-weight: 600;
+}
+.segmented button[aria-pressed="true"] { background: var(--paper); color: var(--ink); }
+.segmented button:disabled { opacity: 0.45; }
+.editor { margin-top: 12px; }
+/* Filter lists: a group folds open (FilterListsScreen). */
+.group .group-count { flex: none; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink-muted); }
+.group .group-count.on { color: var(--ink); }
+.group[aria-expanded="true"] .row-chevron .icon { transform: rotate(180deg); }
+.row-sub.alert { color: var(--alert); }
+/* A site's letter (DESIGN.md SiteIcon, without the icon file), or its own icon in its place. */
+.site-letter {
+  flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 6px;
+  background: var(--accent-pill); color: var(--ink); font-size: 12px; font-weight: 600;
+}
+img.site-letter { background: none; object-fit: contain; padding: 0; box-sizing: border-box; }
+/* The small letter or icon of a dense row (History, Recent tabs, the privacy report's sites). */
+.site-letter.small { width: 16px; height: 16px; border-radius: 4px; font-size: 10px; }
+/* Reading list: a page per 52 px row; an unread page carries the accent dot at the row's end. */
+.reading-row > .row { min-height: 52px; }
+.unread-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+/* History: a visit on one line, the time first in tabular figures, the site after the title. */
+.row.visit { gap: 12px; }
+.row-time { flex: none; width: 56px; color: var(--ink-muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.visit-text { flex-direction: row; align-items: baseline; gap: 8px; }
+.visit-text .row-title { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.visit-site { flex: none; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-muted); font-size: 12.5px; }
+/* Bookmarks: a folder's mark beside the site letters. */
+.folder-icon { flex: none; display: grid; place-items: center; width: 20px; height: 20px; color: var(--ink-muted); }
+.row-title.strong { font-weight: 600; }
+/* Downloads: kind chips (Android's chip row). */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 12px; border-radius: 8px;
+  border: 1px solid var(--line); background: none; color: var(--ink); font-size: 13px;
+}
+.chip .icon { width: 18px; height: 18px; color: var(--ink-muted); }
+.chip[aria-pressed="true"] { border-color: transparent; background: var(--accent-pill); font-weight: 600; }
+.chip[aria-pressed="true"] .icon { color: var(--ink); }
+/* A licence to read. */
+dialog.sheet.reading { width: min(640px, calc(100vw - 48px)); }
+.reading-text {
+  max-height: 60vh; overflow: auto; margin: 0; padding: 12px; border-radius: 8px; background: var(--field);
+  font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text;
+}
+
+/* Share diagnostics: the report as it will be sent, monospace like Android's. */
+.diagnostics-report {
+  margin: 16px 0; padding: 12px 14px; border-radius: 12px; background: var(--field);
+  font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text;
+}
+
+/* The new tab page (DESIGN.md §5): the search capsule at about a quarter of the height, the sites
+   visited most below it, this week's blocking last. */
+.ntp { max-width: 760px; margin: 0 auto; padding: 22vh 24px 48px; display: flex; flex-direction: column; gap: 32px; }
+.ntp-capsule {
+  display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 20px; box-sizing: border-box;
+  border-radius: var(--radius-pill); background: var(--field); color: var(--accent); cursor: text;
+}
+.ntp-capsule:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ntp-field { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: 16px var(--font); color: var(--ink); }
+.ntp-field::placeholder { color: var(--ink-muted); }
+/* Voice search, at the capsule's end: second to typing, so muted. */
+.ntp-mic { flex: none; width: 36px; height: 36px; margin-right: -10px; padding: 6px; border: 0; border-radius: 50%; background: none; color: var(--ink-muted); }
+.ntp-mic:hover { background: var(--line); color: var(--ink); }
+.ntp-mic .icon { width: 24px; height: 24px; }
+.ntp-tiles { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 16px 8px; }
+.ntp-tile {
+  display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px 4px; border: 0;
+  border-radius: var(--radius-control); background: none; cursor: pointer; min-width: 0;
+}
+.ntp-tile:hover { background: var(--field); }
+.ntp-icon {
+  display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; box-sizing: border-box;
+  background: var(--accent-pill); color: var(--ink); font-size: 18px; font-weight: 600;
+}
+img.ntp-icon { background: var(--field); object-fit: contain; padding: 10px; }
+.ntp-name { max-width: 100%; font-size: 12px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ntp-empty { grid-column: 1 / -1; margin: 0; text-align: center; color: var(--ink-muted); }
+.ntp-week {
+  display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; align-items: baseline; text-align: start;
+  padding: 16px 20px; border: 0; border-radius: var(--radius-card); background: var(--field); color: var(--ink); cursor: pointer;
+}
+.ntp-week-label { font-size: 13px; color: var(--ink-muted); }
+.ntp-week-count { grid-row: span 2; font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ntp-week-sub { font-size: 14px; color: var(--ink-muted); }
+.ntp-week-level { grid-column: 1 / -1; font-size: 13px; color: var(--ink-muted); }
+@media (max-width: 760px) { .ntp-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* View page source (P2 Task 11; Android ViewSourceScreen): the source takes the window's width,
+   numbered monospace lines at 12 px, wrapped by default. Colours as Android's: tags in the accent,
+   attribute names in alert, values and comments muted (comments in italics); a match on
+   accent-pill, the current one on the accent. Blocks off screen are not laid out. */
+.screen-body.source-screen { max-width: none; padding: 20px 24px 40px; }
+.source-top h1 { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.source-top .icon-button[aria-pressed="true"] { background: var(--accent-pill); }
+.source-find { display: flex; align-items: center; gap: 4px; margin: -8px 0 12px; }
+.source-find[hidden] { display: none; }
+.source-cut { color: var(--alert); }
+.source-body { margin-top: 16px; }
+.source-body .screen-empty .button { margin-top: 16px; }
+.source-code {
+  overflow-x: auto; padding: 12px 0; border-radius: var(--radius-control); background: var(--field);
+  font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace; tab-size: 4; user-select: text; -webkit-user-select: text;
+}
+.source-block { content-visibility: auto; contain-intrinsic-size: auto calc(var(--lines) * 18px); }
+.source-line { display: flex; width: max-content; min-width: 100%; }
+.source-code.wrap .source-line { width: auto; }
+.source-n {
+  flex: none; box-sizing: content-box; width: var(--gutter); padding: 0 12px 0 16px; text-align: end;
+  color: var(--ink-muted); user-select: none; -webkit-user-select: none; font-variant-numeric: tabular-nums;
+}
+.source-text { flex: 1; min-width: 0; padding-inline-end: 16px; white-space: pre; }
+.source-code.wrap .source-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.k-tag { color: var(--accent); }
+.k-attr { color: var(--alert); }
+.k-value { color: var(--ink-muted); }
+.k-comment { color: var(--ink-muted); font-style: italic; }
+.hit { background: var(--accent-pill); }
+.hit.current { background: color-mix(in srgb, var(--accent) 40%, transparent); }
+/* Privacy report (Android PrivacyReportScreen): the site, then what was blocked, the other sites,
+   the cookies and the storage. A value from the page is one monospace line until its row is
+   pressed. */
+.report-site { margin: 0 4px; font-size: 18px; line-height: 1.3; font-weight: 600; overflow-wrap: anywhere; }
+.report-summary { margin: 4px 4px 0; color: var(--ink-muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.report-sub { margin: 16px 4px 8px; font-size: 14px; font-weight: 600; }
+.report-sub + .screen-note { margin-top: 0; }
+.report-value { font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
+.report-item[aria-expanded="true"] .report-value { white-space: pre-wrap; overflow-wrap: anywhere; }
+/* Welcome (first run, DESIGN.md §7): a centred column, max 560 px; the mark beside the wordmark,
+   the level as a capsule whose chosen half is the accent, the engines as 3 × 2 letter tiles with
+   an accent ring on the chosen one. The keyhole is saffron in both themes, as on the icon. */
+.welcome { max-width: 560px; margin: 0 auto; padding: 10vh 24px 48px; display: flex; flex-direction: column; }
+.welcome-brand { display: flex; align-items: center; gap: 12px; }
+.brand-mark { flex: none; width: 40px; height: 40px; }
+.brand-c { fill: var(--ink); }
+.brand-key { fill: #f5b301; }
+.wordmark-box { display: inline-flex; }
+.wordmark { width: auto; height: 22px; fill: var(--ink); }
+.welcome-title { margin: 32px 0 0; font-size: 30px; line-height: 1.1; font-weight: 600; }
+.welcome-lead { margin: 12px 0 0; font-size: 16px; line-height: 1.35; color: var(--ink-muted); }
+.welcome-heading { margin: 32px 0 12px; font-size: 16px; font-weight: 600; }
+.welcome-level { border-radius: 999px; }
+.welcome-level button { min-height: 44px; border-radius: 999px; }
+.welcome-level button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.welcome-note { margin: 10px 0 0; min-height: 2.6em; font-size: 14px; line-height: 1.3; color: var(--ink-muted); }
+.welcome-engines { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.welcome-engine {
+  display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px 4px; border: 0; border-radius: 12px;
+  background: none; color: var(--ink-muted); font: inherit; font-size: 13.5px;
+}
+.welcome-engine:hover { background: color-mix(in srgb, var(--ink) 4%, transparent); }
+.welcome-letter {
+  display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px;
+  background: var(--accent-pill); color: var(--ink); font-size: 20px; font-weight: 600;
+}
+.welcome-engine[aria-checked="true"] .welcome-letter { outline: 2px solid var(--accent); outline-offset: 3px; }
+.welcome-engine[aria-checked="true"] .welcome-engine-name { color: var(--ink); font-weight: 600; }
+.welcome-start { margin-top: 36px; min-height: 44px; }

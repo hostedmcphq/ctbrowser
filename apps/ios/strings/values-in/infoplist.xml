@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bahasa Indonesia: permission prompts (see values/infoplist.xml). -->
+<resources>
+    <string name="NSCameraUsageDescription">Memindai kode QR, dan situs yang Anda izinkan dapat memakai kamera, misalnya untuk panggilan video.</string>
+    <string name="NSFaceIDUsageDescription">Membuka kunci tab incognito Anda bila Kunci tab incognito dinyalakan.</string>
+    <string name="NSLocationWhenInUseUsageDescription">Situs yang Anda izinkan dapat memakai lokasi Anda, misalnya untuk peta.</string>
+    <string name="NSMicrophoneUsageDescription">Situs yang Anda izinkan dapat memakai mikrofon, misalnya untuk panggilan dan pencarian suara.</string>
+    <string name="NSPhotoLibraryAddUsageDescription">Gambar yang Anda simpan dari lembar bagikan masuk ke galeri foto Anda.</string>
+    <string name="NSSpeechRecognitionUsageDescription">Mengubah ucapan Anda menjadi pencarian saat Anda mencari dengan suara.</string>
+</resources>

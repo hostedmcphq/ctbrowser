@@ -1,0 +1,8 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "chrome",
+  "description": "Only the browser's own UI may call the app; page webviews get no capability.",
+  "windows": ["main"],
+  "webviews": ["chrome"],
+  "permissions": ["core:default", "allow-ct-call", "allow-open-tab", "allow-activate-tab", "allow-close-tab"]
+}

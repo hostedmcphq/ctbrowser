@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- हिन्दी: iOS-only text (see values/strings.xml). Machine-assisted translation, waiting for a native speaker's review (docs/06 §11). -->
+<resources>
+    <string name="ok">ठीक है</string>
+    <string name="incognito_tabs">गुप्त टैब</string>
+    <string name="site_settings_explained_ios">हर साइट के लिए JavaScript, पॉप-अप, कैमरा, माइक्रोफ़ोन और विज्ञापन</string>
+    <string name="files_you_downloaded_ios">आपकी डाउनलोड की गई फ़ाइलें, Files ऐप में</string>
+    <string name="expanded">बड़ा किया गया</string>
+    <string name="collapsed">छोटा किया गया</string>
+    <string name="sites_you_change_show_here_ios">जिन साइटों को आप यहां या पते के पास की शील्ड से बदलते हैं, वे यहां दिखती हैं।</string>
+    <string name="clear_history_explained">इस समय सीमा में आपके खोले गए पेज</string>
+    <string name="cookies_and_site_data">कुकी और साइट डेटा</string>
+    <string name="cookies_and_site_data_explained">इस समय सीमा में इस्तेमाल की गई साइटों से आपको साइन आउट करता है</string>
+    <string name="cached_images_and_files">कैश की गई इमेज और फ़ाइलें</string>
+    <string name="cached_images_and_files_explained">पेज फिर से नेटवर्क से लोड होते हैं</string>
+    <string name="rename">नाम बदलें</string>
+    <string name="could_not_rename_ios">%1$s का नाम नहीं बदला जा सका</string>
+    <string name="paste_and_go">चिपकाएं और जाएं</string>
+    <string name="scan_qr_code">QR कोड स्कैन करें</string>
+    <string name="point_the_camera_at_a_qr_code">कैमरे को QR कोड की ओर रखें</string>
+    <string name="listening">सुन रहा है…</string>
+    <string name="allow_voice_search_ios">बोलकर खोजने के लिए, सेटिंग में CTBrowser को माइक्रोफ़ोन और बोली पहचान की अनुमति दें।</string>
+    <string name="no_app_can_open_this_link">कोई ऐप यह लिंक नहीं खोल सकता</string>
+    <string name="open_location">पता खोलें</string>
+    <string name="next_tab">अगला टैब</string>
+    <string name="previous_tab">पिछला टैब</string>
+</resources>

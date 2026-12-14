@@ -1,0 +1,2 @@
+! Title: CTBrowser exceptions
+! Emergency fixes for sites broken by upstream lists (docs/07 §10). Loaded last.

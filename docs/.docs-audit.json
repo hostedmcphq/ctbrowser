@@ -1,0 +1,13 @@
+{
+  "ignorePaths": [
+    "android/key.properties",
+    "apps/android/app/src/main/assets/js/readability.js",
+    "apps/android/key.properties",
+    "apps/ios",
+    "rust/src/frb_generated.rs",
+    "rust/src/platform/android/legacy.rs",
+    "tool/fixtures/",
+    "tool/gen.sh"
+  ],
+  "_note": "ignorePaths = kode yang direncanakan atau yang sudah dihapus tapi disebut sebagai riwayat. Direncanakan: tool/fixtures/ (halaman demo screenshot store, Fase 6), readability.js (minggu 16), apps/ios (Fase 8). apps/android/key.properties dan android/key.properties adalah symlink lokal yang di-.gitignore (01 §8). Dihapus 4 Desember 2026 bersama kode Flutter (06 §19.3, ada di commit 8ad575a): rust/src/frb_generated.rs, rust/src/platform/android/legacy.rs, tool/gen.sh. Hapus entri rencana saat path-nya dibuat."
+}

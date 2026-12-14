@@ -1,0 +1,29 @@
+CTBrowser, iPhone için reklam engelleyicili, reklamsız ve gizli bir tarayıcıdır. Reklamları, izleyicileri ve açılır reklam pencerelerini yüklenmeden durdurur; sayfa yalnızca açtığınız içeriği gösterir. Engellenen istekler hiç indirilmez, bu yüzden mobil verinizi harcamaz.
+
+Hafif bir tarayıcı: sayfaları iOS'ta yerleşik olan WebKit motoru gösterir; bu yüzden CTBrowser kendi tarayıcı motorunu taşımaz.
+
+Telefondaki reklamları kaldırma, gezinirken: siteleri CTBrowser'da açın. Açılır reklamları ve web sayfalarındaki reklamları engeller. Diğer uygulamaların içindeki reklamlar etkilenmez.
+
+Reklamları engelleme
+• EasyList ve EasyPrivacy dahil topluluk filtre listeleri, ayrıca dilinize veya ülkenize göre otomatik seçilen bölgesel liste (Türkçe için AdGuard Turkish)
+• Standard seviyesi ya da Maximum; Maximum sosyal medya widget'larını, bülten açılır pencerelerini ve diğer rahatsız edici öğeleri de gizler
+• Çerez bildirimlerini ve reklamlardan kalan boş alanları gizler
+• Açılır reklam sekmelerini kapatır ve okuduğunuz sayfada kalmanızı sağlar
+• Kalkan simgesi sayfada kaç isteğin engellendiğini gösterir
+• Bir site bozulursa engellemeyi yalnızca o site için kapatın
+
+Gizli tarayıcı
+• Gizli sekmeler geçmiş kaydetmez; çerezleri son gizli sekmeyi kapattığınızda silinir
+• Gizli sekmeleri kilitleyin, Face ID, Touch ID veya parolanızla yeniden açın
+• Seçtiğiniz sağlayıcıyla güvenli DNS (DNS over HTTPS)
+• Varsayılan arama motoru DuckDuckGo; Google, Bing ve diğerlerine geçebilirsiniz
+• Hesap yok, analiz yok. Geçmişiniz, yer işaretleriniz ve ayarlarınız telefonunuzda kalır
+
+Günlük kullanım
+• Izgara görünümünde sekmeler ve sekme grupları
+• HTML içe ve dışa aktarmalı yer işaretleri, geçmiş ve okuma listesi
+• Okumak için sade görünüm, sayfada bul, masaüstü sitesi, metin boyutu
+• Sayfaları çevrimdışı okumak için kaydetme, indirmeler, yazdırma
+• Adres çubuğu ekranın üstünde veya altında
+
+Sorunuz mu var, ya da bir site çalışmıyor mu? support@billiongroup.net

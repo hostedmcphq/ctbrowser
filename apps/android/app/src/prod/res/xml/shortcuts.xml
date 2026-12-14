@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Long press on the launcher icon (docs/09 §11.8). One file per flavor: the intent names the
+     flavor's package, which a resource in main cannot. Keep the two files the same otherwise. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="new_tab"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_new_tab"
+        android:shortcutShortLabel="@string/new_tab"
+        android:shortcutLongLabel="@string/new_tab">
+        <intent
+            android:action="com.ctbrowser.action.NEW_TAB"
+            android:targetPackage="com.ctbrowser"
+            android:targetClass="com.ctbrowser.browser.BrowserActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="new_incognito_tab"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_incognito"
+        android:shortcutShortLabel="@string/incognito_tab"
+        android:shortcutLongLabel="@string/new_incognito_tab">
+        <intent
+            android:action="com.ctbrowser.action.NEW_INCOGNITO_TAB"
+            android:targetPackage="com.ctbrowser"
+            android:targetClass="com.ctbrowser.browser.BrowserActivity" />
+    </shortcut>
+</shortcuts>

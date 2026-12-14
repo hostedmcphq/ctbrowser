@@ -1,0 +1,29 @@
+CTBrowser ist ein privater Browser mit Werbeblocker für das iPhone, also ein Browser ohne Werbung. Er stoppt Werbung, Tracker und Werbe-Pop-ups, bevor sie laden, damit die Seite zeigt, wofür du sie geöffnet hast. Blockierte Anfragen werden nie heruntergeladen und verbrauchen kein Datenvolumen.
+
+Ein leichter Browser: Seiten werden von WebKit dargestellt, der Engine, die in iOS schon eingebaut ist. CTBrowser bringt deshalb keine eigene Browser-Engine mit.
+
+Werbung blockieren auf dem iPhone beim Surfen: Öffne Websites in CTBrowser. Er stoppt Werbe-Pop-ups und Werbung auf Webseiten. Werbung in anderen Apps bleibt unberührt.
+
+Werbeblocker und Pop-up-Blocker
+• Filterlisten der Community, darunter EasyList und EasyPrivacy, dazu eine regionale Liste, die automatisch nach Sprache oder Land gewählt wird (EasyList Germany für Deutsch)
+• Stufe Standard oder Maximum, die zusätzlich Social-Media-Widgets, Newsletter-Pop-ups und andere Störungen ausblendet
+• Blendet Cookie-Hinweise und die leeren Flächen aus, die Werbung hinterlässt
+• Schließt Tabs mit Pop-up-Werbung und lässt dich auf der Seite, die du gerade liest
+• Das Schild zeigt, wie viele Anfragen auf der Seite blockiert wurden
+• Funktioniert eine Website nicht, schalte das Blockieren nur für diese Website aus
+
+Privater Browser
+• Inkognito-Tabs speichern keinen Verlauf, und ihre Cookies werden gelöscht, wenn du den letzten Inkognito-Tab schließt
+• Sperre Inkognito-Tabs und öffne sie wieder mit Face ID, Touch ID oder deinem Code
+• Sicheres DNS (DNS over HTTPS) mit einem Anbieter deiner Wahl
+• DuckDuckGo ist die Standardsuchmaschine; du kannst zu Google, Bing und anderen wechseln
+• Kein Konto und keine Analysedienste. Verlauf, Lesezeichen und Einstellungen bleiben auf deinem Handy
+
+Für jeden Tag
+• Tabs und Tabgruppen im Raster
+• Lesezeichen mit HTML-Import und -Export, Verlauf und Leseliste
+• Vereinfachte Ansicht zum Lesen, Suche auf der Seite, Desktopversion, Textgröße
+• Seiten zum Offline-Lesen speichern, Downloads, Drucken
+• Adressleiste oben oder unten auf dem Bildschirm
+
+Fragen, oder eine Website funktioniert nicht? support@billiongroup.net

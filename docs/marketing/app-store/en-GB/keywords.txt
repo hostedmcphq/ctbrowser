@@ -1,0 +1,1 @@
+private,popup,browsing,banner,privacy,ads,tracker,cookie,secure,fast,lite,lightweight,safe,dns

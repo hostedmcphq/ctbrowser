@@ -1,0 +1,155 @@
+//! Contract of the JSON door used by the native apps (ADR-25, docs/01 §7.2).
+
+mod common;
+
+use common::TempDir;
+use ct_core::platform::dispatch::{call, METHODS};
+use serde_json::{json, Value};
+
+fn parse(s: &str) -> Value {
+    serde_json::from_str(s).expect("dispatcher answers JSON")
+}
+
+fn ok(method: &str, args: Value) -> Value {
+    let v = parse(&call(method, &args.to_string()));
+    assert!(v.get("err").is_none(), "{method}: {v}");
+    v["ok"].clone()
+}
+
+#[test]
+fn every_method_routes_and_answers_json() {
+    let dir = TempDir::new("dispatch");
+    ct_core::api::init::init_core(common::config(&dir, "en", 4096)).unwrap();
+
+    // Every listed method is known: missing arguments may fail, but never as "unknown method".
+    for m in METHODS {
+        let v = parse(&call(m, "{}"));
+        let msg = v["err"]["message"].as_str().unwrap_or("");
+        assert!(!msg.contains("unknown method"), "{m} is not routed");
+    }
+
+    // Errors keep their kind; unknown methods and bad JSON are InvalidInput.
+    let v = parse(&call("nope.nothing", "{}"));
+    assert_eq!(v["err"]["kind"], "InvalidInput");
+    let v = parse(&call("settings.getSettings", "{not json"));
+    assert_eq!(v["err"]["kind"], "InvalidInput");
+
+    // Shapes the Kotlin side relies on (docs/03 §8).
+    let s = ok("settings.getSettings", json!({}));
+    assert_eq!(s["search_engine"], "duckduckgo");
+    let mut s2 = s.clone();
+    s2["theme"] = json!("dark");
+    ok("settings.saveSettings", json!({ "settings": s2 }));
+    assert_eq!(ok("settings.getSettings", json!({}))["theme"], "dark");
+
+    let node = ok(
+        "bookmarks.addBookmark",
+        json!({ "parent_id": null, "url": "https://example.com/", "title": "Example" }),
+    );
+    assert_eq!(node["is_folder"], false);
+    let found = ok(
+        "bookmarks.findBookmark",
+        json!({ "url": "https://example.com/#x" }),
+    );
+    assert_eq!(found["id"], node["id"]);
+    assert_eq!(
+        ok(
+            "bookmarks.isBookmarked",
+            json!({ "url": "https://example.com/" })
+        ),
+        true
+    );
+
+    // Optional arguments may be left out; unit enums are strings.
+    ok(
+        "history.recordVisit",
+        json!({
+            "url": "https://news.example/a", "title": "A", "transition": "Typed", "incognito": false
+        }),
+    );
+    let page = ok("history.listHistory", json!({ "limit": 10 }));
+    assert_eq!(page.as_array().unwrap().len(), 1);
+    ok("history.clearHistory", json!({ "range": "All" }));
+
+    // Data enums are externally tagged.
+    let kind = ok("omnibox.classifyInput", json!({ "text": "kompas.com" }));
+    assert_eq!(kind["Url"]["url"], "https://kompas.com/");
+    // Selected text is always a search, even when it looks like an address or a keyword.
+    let search = ok("omnibox.searchUrl", json!({ "text": " g  kompas.com\n" }));
+    assert_eq!(search, "https://duckduckgo.com/?q=g+kompas.com");
+    // Reading list: made on first use, unread first.
+    let item = ok(
+        "bookmarks.addToReadingList",
+        json!({ "url": "https://kompas.com/read", "title": "Read later" }),
+    );
+    assert_eq!(item["unread"], true);
+    ok(
+        "bookmarks.setRead",
+        json!({ "id": item["id"], "read": true }),
+    );
+    let list = ok("bookmarks.listReadingList", json!({}));
+    assert_eq!(list[0]["unread"], false);
+    let verdict = ok(
+        "adblock.checkRequest",
+        json!({ "req": {
+            "url": "https://ads.example/x.js", "source_url": "https://news.example/",
+            "is_main_frame": false, "accept": null, "tab_id": 1
+        }}),
+    );
+    assert!(
+        verdict == json!("Allow") || verdict.get("Block").is_some() || verdict == json!("Block")
+    );
+    // A plain address passes; the answer is a Verdict like checkRequest's.
+    assert_eq!(
+        ok(
+            "adblock.checkNavigation",
+            json!({ "url": "https://news.example/a" })
+        ),
+        json!("Allow")
+    );
+    // My filters (docs/decisions/2026-12-07-setelan-via.md §5.1).
+    let r = ok(
+        "adblock.setMyFilters",
+        json!({ "text": "||mine.example^\n||bad.example^$nonsense-option" }),
+    );
+    assert_eq!(r["rules"], 1);
+    assert_eq!(r["invalid"][0]["line"], 2);
+    assert_eq!(r["invalid"][0]["text"], "||bad.example^$nonsense-option");
+    ok(
+        "adblock.addMyFilter",
+        json!({ "rule": "news.example##.promo" }),
+    );
+    ok(
+        "adblock.removeMyFilter",
+        json!({ "rule": "||mine.example^" }),
+    );
+    let mine = ok("adblock.myFilters", json!({}));
+    assert_eq!(
+        mine["text"],
+        "||bad.example^$nonsense-option\nnews.example##.promo"
+    );
+    assert_eq!(mine["rules"], 1);
+    // Site user agent and images (§5.2, §5.5).
+    ok(
+        "sites.setSiteUserAgent",
+        json!({ "url_or_host": "https://m.news.example/a", "value": "iphone" }),
+    );
+    let site = ok(
+        "sites.getSiteSettings",
+        json!({ "url_or_host": "news.example" }),
+    );
+    assert_eq!(site["user_agent"], "iphone");
+    assert_eq!(site["images"], "Default");
+    let presets = ok("sites.userAgentPresets", json!({}));
+    assert!(presets["android"].as_str().unwrap().contains("Android"));
+    assert_eq!(
+        ok(
+            "sites.sitePermission",
+            json!({ "url": "https://news.example/", "permission": "Images" })
+        ),
+        "Allow"
+    );
+    let s = ok("settings.getSettings", json!({}));
+    assert_eq!(s["images"], "always");
+    assert_eq!(s["gpc"], true);
+}

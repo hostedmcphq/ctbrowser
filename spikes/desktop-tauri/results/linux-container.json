@@ -1,0 +1,60 @@
+{
+ "os": "Ubuntu 24.04 arm64 in Docker on this Mac, Xvfb (CPU rendering), WebKitGTK 4.1",
+ "date": "2026-12-08",
+ "build": "release, no LTO or strip",
+ "gate1": {
+  "pass": true,
+  "how": "fixture: /ads728x90.png never requested, 3 of 3 first loads; content filters through webkit2gtk-sys FFI"
+ },
+ "gate2": {
+  "gate": 2,
+  "pass": true
+ },
+ "gate3": {
+  "metric": "Pss per tab (/proc smaps_rollup), 10 riverside-daily tabs after 10 s, fresh process",
+  "ram_kb": [
+   144198,
+   163194
+  ],
+  "baseline_kb": [
+   186231,
+   188464
+  ],
+  "ratio": 0.82,
+  "pass": true,
+  "note": "absolute numbers high: CPU rendering under Xvfb; RSS invalid (ps truncates WebKitWebProcess)"
+ },
+ "gate4": {
+  "gate": 4,
+  "median_ms": 199,
+  "pass": true,
+  "runs_ms": [
+   194,
+   198,
+   199,
+   228,
+   273
+  ]
+ },
+ "gate5": {
+  "deb_bytes": 6106186,
+  "appimage_bytes": 82270728,
+  "note": "the AppImage carries WebKitGTK; the deb uses the system's"
+ },
+ "review_focus": [
+  {
+   "check": "incognito-cookie",
+   "pass": true,
+   "seen": [
+    "/echo-cookie cookie=ct=1",
+    "/echo-cookie cookie="
+   ]
+  },
+  {
+   "check": "resize",
+   "height": 620.0,
+   "pass": true,
+   "y": 80.0
+  }
+ ]
+}

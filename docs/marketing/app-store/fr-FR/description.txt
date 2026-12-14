@@ -1,0 +1,29 @@
+CTBrowser est un navigateur privé avec bloqueur de publicité pour iPhone, un navigateur sans pub. Il arrête les publicités, les traqueurs et les pop-ups publicitaires avant leur chargement : la page affiche ce pour quoi vous l'avez ouverte. Les requêtes bloquées ne sont jamais téléchargées et ne consomment pas vos données mobiles.
+
+C'est un navigateur léger : les pages sont affichées par WebKit, le moteur intégré à iOS. CTBrowser n'embarque donc pas son propre moteur de navigateur.
+
+Bloquer les pubs sur iPhone pendant la navigation : ouvrez les sites dans CTBrowser. Il arrête les pop-ups et les pubs des pages web. Les pubs dans les autres applications ne changent pas.
+
+Bloqueur de pub et de pop-ups
+• Listes de filtres de la communauté, dont EasyList et EasyPrivacy, plus une liste régionale choisie automatiquement selon votre langue ou votre pays (AdGuard Français pour le français)
+• Niveau Standard, ou Maximum, qui masque aussi les widgets de réseaux sociaux, les pop-ups de newsletter et d'autres nuisances
+• Masque les bandeaux de cookies et les cases vides laissées par les pubs
+• Ferme les onglets de pop-up publicitaires et vous laisse sur la page que vous lisiez
+• Le bouclier indique combien de requêtes ont été bloquées sur la page
+• Si un site ne fonctionne plus, désactivez le blocage pour ce site uniquement
+
+Navigateur privé
+• Les onglets de navigation privée n'enregistrent pas d'historique, et leurs cookies sont supprimés à la fermeture du dernier onglet privé
+• Verrouillez les onglets privés et rouvrez-les avec Face ID, Touch ID ou votre code
+• DNS sécurisé (DNS over HTTPS) avec le fournisseur de votre choix
+• DuckDuckGo est le moteur de recherche par défaut ; vous pouvez passer à Google, Bing et d'autres
+• Pas de compte ni d'outil d'analyse. Votre historique, vos favoris et vos réglages restent sur votre téléphone
+
+Au quotidien
+• Onglets et groupes d'onglets en grille
+• Favoris avec import et export HTML, historique et liste de lecture
+• Vue simplifiée pour la lecture, recherche dans la page, version pour ordinateur, taille du texte
+• Enregistrement des pages pour les lire hors connexion, téléchargements, impression
+• Barre d'adresse en haut ou en bas de l'écran
+
+Une question, ou un site qui ne fonctionne pas ? support@billiongroup.net

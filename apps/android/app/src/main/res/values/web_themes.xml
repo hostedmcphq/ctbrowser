@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Page colour scheme follows the app's palette, not only the system (docs/09 §11.3).
+         The attribute exists from API 29 (values-v29); before that WebView pages are light. -->
+    <style name="Theme.Ct.WebLight" parent="" />
+    <style name="Theme.Ct.WebDark" parent="" />
+</resources>

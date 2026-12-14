@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Deutsch: permission prompts (see values/infoplist.xml). Machine-assisted translation, waiting for a native speaker's review (docs/06 §11). -->
+<resources>
+    <string name="NSCameraUsageDescription">Scannt QR-Codes, und Websites, denen Sie es erlauben, können die Kamera nutzen, etwa für Videoanrufe.</string>
+    <string name="NSFaceIDUsageDescription">Entsperrt Ihre Inkognito-Tabs, wenn Sie „Inkognito-Tabs beim Verlassen sperren“ einschalten.</string>
+    <string name="NSLocationWhenInUseUsageDescription">Websites, denen Sie es erlauben, können Ihren Standort nutzen, etwa für Karten.</string>
+    <string name="NSMicrophoneUsageDescription">Websites, denen Sie es erlauben, können das Mikrofon nutzen, etwa für Anrufe und die Sprachsuche.</string>
+    <string name="NSPhotoLibraryAddUsageDescription">Bilder, die Sie über das Teilen-Menü sichern, landen in Ihrer Fotomediathek.</string>
+    <string name="NSSpeechRecognitionUsageDescription">Macht aus Ihren gesprochenen Worten eine Suche, wenn Sie per Sprache suchen.</string>
+</resources>

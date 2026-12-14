@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tiếng Việt: iOS-only text (see values/strings.xml). Machine-assisted translation, waiting for a native speaker's review (docs/06 §11). -->
+<resources>
+    <string name="ok">OK</string>
+    <string name="incognito_tabs">Thẻ ẩn danh</string>
+    <string name="site_settings_explained_ios">JavaScript, cửa sổ bật lên, máy ảnh, micrô và quảng cáo theo từng trang web</string>
+    <string name="files_you_downloaded_ios">Tệp bạn đã tải xuống, trong ứng dụng Tệp</string>
+    <string name="expanded">Đã mở rộng</string>
+    <string name="collapsed">Đã thu gọn</string>
+    <string name="sites_you_change_show_here_ios">Các trang web bạn thay đổi ở đây hoặc từ biểu tượng khiên cạnh địa chỉ sẽ xuất hiện ở đây.</string>
+    <string name="clear_history_explained">Các trang bạn đã truy cập trong phạm vi thời gian này</string>
+    <string name="cookies_and_site_data">Cookie và dữ liệu trang web</string>
+    <string name="cookies_and_site_data_explained">Đăng xuất bạn khỏi các trang web đã dùng trong phạm vi thời gian này</string>
+    <string name="cached_images_and_files">Hình ảnh và tệp được lưu vào bộ nhớ đệm</string>
+    <string name="cached_images_and_files_explained">Các trang sẽ tải lại từ mạng</string>
+    <string name="rename">Đổi tên</string>
+    <string name="could_not_rename_ios">Không thể đổi tên %1$s</string>
+    <string name="paste_and_go">Dán và truy cập</string>
+    <string name="scan_qr_code">Quét mã QR</string>
+    <string name="point_the_camera_at_a_qr_code">Hướng máy ảnh vào mã QR</string>
+    <string name="listening">Đang nghe…</string>
+    <string name="allow_voice_search_ios">Để tìm kiếm bằng giọng nói, hãy cho phép CTBrowser dùng Micrô và Nhận dạng giọng nói trong Cài đặt.</string>
+    <string name="no_app_can_open_this_link">Không có ứng dụng nào mở được đường liên kết này</string>
+    <string name="open_location">Mở địa chỉ</string>
+    <string name="next_tab">Thẻ tiếp theo</string>
+    <string name="previous_tab">Thẻ trước</string>
+</resources>

@@ -1,0 +1,159 @@
+{
+  "_comment": "Play screenshot and feature graphic texts per listing language (docs/marketing/store-shots.md). *word* is the accent. Claims: under 3 MB download (09 §8.4: 2.64 MB measured in Play, 2853 KB arm64 APK estimate on 5 December 2026), no account and no analytics (07 §6). The ios object: the App Store locale, and the texts that take the place of the size claim there (no App Store download size measured yet), for tool/make_store_shots.py --ios. Languages other than en and id are machine-assisted and wait for native speakers, like the app.",
+  "en-US": {
+    "app": "en",
+    "shots": [
+      {"title": "Ads and trackers, *gone*", "sub": "Blocked before they load, and counted on every page."},
+      {"title": "The same page, *without the clutter*", "labels": ["Blocking off", "Blocking on"]},
+      {"title": "All your tabs, *at a glance*", "sub": "Search them, group them, or close several at once."},
+      {"title": "Incognito that *leaves nothing behind*", "sub": "No history, and site data goes when you close the last incognito tab."},
+      {"title": "Standard or Maximum, *your choice*", "sub": "Under 3 MB to download. No account. No analytics."}
+    ],
+    "feature": {"title": "Pages without ads, from the first one", "sub": "Under 3 MB · No account"},
+    "ios": {"asc": "en-US", "sub5": "No account. No analytics.", "badge": "No account · No analytics"}
+  },
+  "id": {
+    "app": "id",
+    "shots": [
+      {"title": "Iklan dan pelacak, *lenyap*", "sub": "Diblokir sebelum dimuat, dan dihitung di setiap halaman."},
+      {"title": "Halaman yang sama, *tanpa kerumitan*", "labels": ["Blokir mati", "Blokir aktif"]},
+      {"title": "Semua tab, *sekali lihat*", "sub": "Cari, kelompokkan, atau tutup beberapa sekaligus."},
+      {"title": "Mode samaran yang *tak meninggalkan jejak*", "sub": "Histori tidak disimpan, dan data situs dihapus saat tab samaran terakhir ditutup."},
+      {"title": "Standar atau Maksimal, *Anda yang pilih*", "sub": "Unduhan di bawah 3 MB. Tanpa akun. Tanpa analitik."}
+    ],
+    "feature": {"title": "Halaman tanpa iklan, sejak halaman pertama", "sub": "Di bawah 3 MB · Tanpa akun"},
+    "ios": {"asc": "id", "sub5": "Tanpa akun. Tanpa analitik.", "badge": "Tanpa akun · Tanpa analitik"}
+  },
+  "es-419": {
+    "app": "es-419",
+    "shots": [
+      {"title": "Anuncios y rastreadores, *fuera*", "sub": "Bloqueados antes de cargar y contados en cada página."},
+      {"title": "La misma página, *sin el desorden*", "labels": ["Bloqueo desactivado", "Bloqueo activado"]},
+      {"title": "Todas tus pestañas, *de un vistazo*", "sub": "Búscalas, agrúpalas o cierra varias a la vez."},
+      {"title": "Incógnito que *no deja rastro*", "sub": "Sin historial, y los datos de los sitios se borran al cerrar la última pestaña de incógnito."},
+      {"title": "Estándar o Máximo, *tú eliges*", "sub": "Menos de 3 MB de descarga. Sin cuenta. Sin analíticas."}
+    ],
+    "feature": {"title": "Páginas sin anuncios, desde la primera", "sub": "Menos de 3 MB · Sin cuenta"},
+    "ios": {"asc": "es-MX", "sub5": "Sin cuenta. Sin analíticas.", "badge": "Sin cuenta · Sin analíticas"}
+  },
+  "pt-BR": {
+    "app": "pt-BR",
+    "shots": [
+      {"title": "Anúncios e rastreadores, *fora*", "sub": "Bloqueados antes de carregar e contados em cada página."},
+      {"title": "A mesma página, *sem a bagunça*", "labels": ["Bloqueio desligado", "Bloqueio ligado"]},
+      {"title": "Todas as suas guias, *num relance*", "sub": "Pesquise, agrupe ou feche várias de uma vez."},
+      {"title": "Modo anônimo que *não deixa rastros*", "sub": "Sem histórico, e os dados dos sites são apagados ao fechar a última guia anônima."},
+      {"title": "Padrão ou Máximo, *você escolhe*", "sub": "Download de menos de 3 MB. Sem conta. Sem análises."}
+    ],
+    "feature": {"title": "Páginas sem anúncios, desde a primeira", "sub": "Menos de 3 MB · Sem conta"},
+    "ios": {"asc": "pt-BR", "sub5": "Sem conta. Sem análises.", "badge": "Sem conta · Sem análises"}
+  },
+  "de-DE": {
+    "app": "de",
+    "shots": [
+      {"title": "Werbung und Tracker, *weg*", "sub": "Blockiert, bevor sie laden, und auf jeder Seite gezählt."},
+      {"title": "Dieselbe Seite, *ohne Durcheinander*", "labels": ["Blockieren aus", "Blockieren an"]},
+      {"title": "Alle Tabs *auf einen Blick*", "sub": "Durchsuchen, gruppieren oder mehrere auf einmal schließen."},
+      {"title": "Inkognito, *ohne Spuren*", "sub": "Kein Verlauf, und Websitedaten werden gelöscht, wenn Sie den letzten Inkognito-Tab schließen."},
+      {"title": "Standard oder Maximal, *Sie entscheiden*", "sub": "Unter 3 MB Download. Kein Konto. Keine Analyse."}
+    ],
+    "feature": {"title": "Seiten ohne Werbung, von der ersten an", "sub": "Unter 3 MB · Kein Konto"},
+    "ios": {"asc": "de-DE", "sub5": "Kein Konto. Keine Analyse.", "badge": "Kein Konto · Keine Analyse"}
+  },
+  "fr-FR": {
+    "app": "fr",
+    "shots": [
+      {"title": "Pubs et traceurs, *disparus*", "sub": "Bloqués avant de se charger, et comptés sur chaque page."},
+      {"title": "La même page, *sans le fouillis*", "labels": ["Blocage désactivé", "Blocage activé"]},
+      {"title": "Tous vos onglets *en un coup d'œil*", "sub": "Recherchez, regroupez ou fermez-en plusieurs à la fois."},
+      {"title": "Une navigation privée *sans traces*", "sub": "Pas d'historique, et les données des sites sont effacées à la fermeture du dernier onglet privé."},
+      {"title": "Standard ou Maximum, *à vous de choisir*", "sub": "Moins de 3 Mo à télécharger. Sans compte. Sans statistiques."}
+    ],
+    "feature": {"title": "Des pages sans pub, dès la première", "sub": "Moins de 3 Mo · Sans compte"},
+    "ios": {"asc": "fr-FR", "sub5": "Sans compte. Sans statistiques.", "badge": "Sans compte · Sans statistiques"}
+  },
+  "ru-RU": {
+    "app": "ru",
+    "shots": [
+      {"title": "Реклама и трекеры *исчезли*", "sub": "Блокируются до загрузки и учитываются на каждой странице."},
+      {"title": "Та же страница, *без лишнего*", "labels": ["Блокировка выкл.", "Блокировка вкл."]},
+      {"title": "Все вкладки *перед глазами*", "sub": "Ищите, группируйте или закрывайте сразу несколько."},
+      {"title": "Инкогнито, *которое не оставляет следов*", "sub": "Без истории, а данные сайтов удаляются при закрытии последней вкладки инкогнито."},
+      {"title": "Стандартный или Максимальный: *выбирать вам*", "sub": "Загрузка меньше 3 МБ. Без аккаунта. Без аналитики."}
+    ],
+    "feature": {"title": "Страницы без рекламы с первой же", "sub": "Меньше 3 МБ · Без аккаунта"},
+    "ios": {"asc": "ru", "sub5": "Без аккаунта. Без аналитики.", "badge": "Без аккаунта · Без аналитики"}
+  },
+  "tr-TR": {
+    "app": "tr",
+    "shots": [
+      {"title": "Reklamlar ve izleyiciler *yok*", "sub": "Yüklenmeden engellenir ve her sayfada sayılır."},
+      {"title": "Aynı sayfa, *karmaşa olmadan*", "labels": ["Engelleme kapalı", "Engelleme açık"]},
+      {"title": "Tüm sekmeleriniz *bir bakışta*", "sub": "Arayın, gruplayın veya birkaçını aynı anda kapatın."},
+      {"title": "*İz bırakmayan* gizli mod", "sub": "Geçmiş tutulmaz; son gizli sekmeyi kapattığınızda site verileri silinir."},
+      {"title": "Standart veya Maksimum, *seçim sizin*", "sub": "3 MB'tan küçük indirme. Hesap yok. Analiz yok."}
+    ],
+    "feature": {"title": "İlk sayfadan itibaren reklamsız sayfalar", "sub": "3 MB'tan küçük · Hesap yok"},
+    "ios": {"asc": "tr", "sub5": "Hesap yok. Analiz yok.", "badge": "Hesap yok · Analiz yok"}
+  },
+  "ja-JP": {
+    "app": "ja",
+    "shots": [
+      {"title": "広告もトラッカーも*消える*", "sub": "読み込む前にブロックし、ページごとに件数を表示。"},
+      {"title": "同じページが*すっきり*", "labels": ["ブロック オフ", "ブロック オン"]},
+      {"title": "すべてのタブを*ひと目で*", "sub": "検索、グループ化、まとめて閉じることもできます。"},
+      {"title": "*痕跡を残さない*シークレット モード", "sub": "履歴は残らず、最後のシークレット タブを閉じるとサイトデータも削除されます。"},
+      {"title": "標準か最大か、*選ぶのはあなた*", "sub": "ダウンロードは 3 MB 未満。アカウント不要。分析なし。"}
+    ],
+    "feature": {"title": "最初のページから広告なし", "sub": "3 MB 未満 · アカウント不要"},
+    "ios": {"asc": "ja", "sub5": "アカウント不要。分析なし。", "badge": "アカウント不要 · 分析なし"}
+  },
+  "ko-KR": {
+    "app": "ko",
+    "shots": [
+      {"title": "광고와 추적기, *사라짐*", "sub": "로드되기 전에 차단하고 페이지마다 개수를 보여 줍니다."},
+      {"title": "같은 페이지, *깔끔하게*", "labels": ["차단 꺼짐", "차단 켜짐"]},
+      {"title": "모든 탭을 *한눈에*", "sub": "검색하고, 그룹으로 묶고, 여러 개를 한 번에 닫으세요."},
+      {"title": "*흔적을 남기지 않는* 시크릿 모드", "sub": "기록이 남지 않고, 마지막 시크릿 탭을 닫으면 사이트 데이터도 삭제됩니다."},
+      {"title": "표준 또는 최대, *선택은 당신*", "sub": "다운로드 3MB 미만. 계정 없음. 분석 없음."}
+    ],
+    "feature": {"title": "첫 페이지부터 광고 없이", "sub": "3MB 미만 · 계정 없음"},
+    "ios": {"asc": "ko", "sub5": "계정 없음. 분석 없음.", "badge": "계정 없음 · 분석 없음"}
+  },
+  "hi-IN": {
+    "app": "hi",
+    "shots": [
+      {"title": "विज्ञापन और ट्रैकर *गायब*", "sub": "लोड होने से पहले ब्लॉक, और हर पेज पर गिनती।"},
+      {"title": "वही पेज, *बिना भीड़-भाड़*", "labels": ["ब्लॉकिंग बंद", "ब्लॉकिंग चालू"]},
+      {"title": "सारे टैब *एक नज़र में*", "sub": "खोजें, ग्रुप बनाएँ या कई टैब एक साथ बंद करें।"},
+      {"title": "गुप्त मोड जो *कोई निशान नहीं छोड़ता*", "sub": "कोई हिस्ट्री नहीं, और आख़िरी गुप्त टैब बंद करते ही साइट डेटा मिट जाता है।"},
+      {"title": "स्टैंडर्ड या ज़्यादा से ज़्यादा, *आपकी मर्ज़ी*", "sub": "3 MB से कम डाउनलोड। कोई खाता नहीं। कोई एनालिटिक्स नहीं।"}
+    ],
+    "feature": {"title": "पहले पेज से ही बिना विज्ञापन", "sub": "3 MB से कम · कोई खाता नहीं"},
+    "ios": {"asc": "hi", "sub5": "कोई खाता नहीं। कोई एनालिटिक्स नहीं।", "badge": "कोई खाता नहीं · कोई एनालिटिक्स नहीं"}
+  },
+  "vi": {
+    "app": "vi",
+    "shots": [
+      {"title": "Quảng cáo và trình theo dõi, *biến mất*", "sub": "Bị chặn trước khi tải và được đếm trên mỗi trang."},
+      {"title": "Cùng một trang, *gọn gàng hơn*", "labels": ["Tắt chặn", "Bật chặn"]},
+      {"title": "Mọi thẻ, *chỉ trong một cái nhìn*", "sub": "Tìm kiếm, nhóm lại hoặc đóng nhiều thẻ cùng lúc."},
+      {"title": "Ẩn danh *không để lại dấu vết*", "sub": "Không lưu lịch sử, và dữ liệu trang web bị xóa khi bạn đóng thẻ ẩn danh cuối cùng."},
+      {"title": "Tiêu chuẩn hay Tối đa, *bạn chọn*", "sub": "Tải xuống dưới 3 MB. Không cần tài khoản. Không phân tích."}
+    ],
+    "feature": {"title": "Trang không có quảng cáo ngay từ trang đầu tiên", "sub": "Dưới 3 MB · Không cần tài khoản"},
+    "ios": {"asc": "vi", "sub5": "Không cần tài khoản. Không phân tích.", "badge": "Không cần tài khoản · Không phân tích"}
+  },
+  "ar": {
+    "app": "ar",
+    "shots": [
+      {"title": "الإعلانات وأدوات التتبع *اختفت*", "sub": "تُحظر قبل تحميلها، وتُعدّ في كل صفحة."},
+      {"title": "الصفحة نفسها *بلا فوضى*", "labels": ["الحظر متوقف", "الحظر مفعّل"]},
+      {"title": "كل علامات التبويب *في لمحة*", "sub": "ابحث فيها أو جمّعها أو أغلق عدة علامات معًا."},
+      {"title": "تصفح متخفٍّ *لا يترك أثرًا*", "sub": "لا يُحفظ السجل، وتُحذف بيانات المواقع عند إغلاق آخر علامة تبويب متخفية."},
+      {"title": "عادي أو أقصى، *الخيار لك*", "sub": "تنزيل أقل من 3 ميغابايت. بلا حساب. بلا تحليلات."}
+    ],
+    "feature": {"title": "صفحات بلا إعلانات من الصفحة الأولى", "sub": "أقل من 3 ميغابايت · بلا حساب"},
+    "ios": {"asc": "ar-SA", "sub5": "بلا حساب. بلا تحليلات.", "badge": "بلا حساب · بلا تحليلات"}
+  }
+}

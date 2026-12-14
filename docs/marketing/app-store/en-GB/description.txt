@@ -1,0 +1,29 @@
+CTBrowser is a private browser with a built-in ad blocker for iPhone. It stops ads, trackers and pop-up ads before they load, so you browse without ads and a page shows what you opened it for. Blocked requests are never downloaded, so they use none of your data.
+
+It is a lightweight browser. Pages are drawn by WebKit, the engine built into iOS, so CTBrowser does not carry a browser engine of its own.
+
+How to block ads on iPhone while you browse: open sites in CTBrowser. It stops pop-up ads and the ads on web pages. Ads inside other apps are not affected.
+
+Ad blocker and popup blocker
+• Community filter lists, including EasyList and EasyPrivacy, plus a regional list for your language or country, picked automatically
+• Standard preset, or Maximum, which also hides social media widgets, newsletter pop-ups and other annoyances
+• Hides cookie notices and the empty boxes that ads leave behind
+• Closes pop-up ad tabs and keeps you on the page you were reading
+• The shield shows how many requests were blocked on the page
+• If a site breaks, turn blocking off for that site only
+
+Private browser
+• Incognito tabs save no history, and their cookies are deleted when you close the last incognito tab
+• Lock incognito tabs and open them again with Face ID, Touch ID or your passcode
+• Secure DNS (DNS over HTTPS) with a provider you choose
+• DuckDuckGo is the default search engine; you can switch to Google, Bing and others
+• A privacy browser with no account and no analytics. Your history, bookmarks and settings stay on your phone
+
+Everyday browsing
+• Tabs and tab groups in a grid
+• Bookmarks with HTML import and export, history and a reading list
+• Simplified view for reading, find in page, desktop site, text size
+• Save pages to read offline, downloads, print
+• Address bar at the top or the bottom of the screen
+
+Questions, or a site that does not work: support@billiongroup.net

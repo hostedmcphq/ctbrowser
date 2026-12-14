@@ -1,0 +1,504 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSCameraUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يمسح رموز QR، ويمكن للمواقع التي تسمح لها استخدام الكاميرا، مثلًا لمكالمات الفيديو."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scannt QR-Codes, und Websites, denen Sie es erlauben, können die Kamera nutzen, etwa für Videoanrufe."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scans QR codes, and sites you allow can use the camera, for example for video calls."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escanea códigos QR, y los sitios que permitas pueden usar la cámara, por ejemplo, para videollamadas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scanne les codes QR, et les sites que vous autorisez peuvent utiliser la caméra, par exemple pour les appels vidéo."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QR कोड स्कैन करता है, और जिन साइटों को आप अनुमति देते हैं वे कैमरा इस्तेमाल कर सकती हैं, जैसे वीडियो कॉल के लिए।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memindai kode QR, dan situs yang Anda izinkan dapat memakai kamera, misalnya untuk panggilan video."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QR コードをスキャンします。許可したサイトはビデオ通話などでカメラを使用できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QR 코드를 스캔하며, 허용한 사이트는 영상 통화 등에 카메라를 사용할 수 있습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lê códigos QR, e os sites que você permitir podem usar a câmera, por exemplo, para videochamadas."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сканирует QR-коды; сайты, которым вы разрешите, могут использовать камеру, например для видеозвонков."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QR kodlarını tarar; izin verdiğiniz siteler kamerayı kullanabilir, örneğin görüntülü aramalar için."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quét mã QR, và các trang web bạn cho phép có thể dùng máy ảnh, ví dụ cho cuộc gọi video."
+          }
+        }
+      }
+    },
+    "NSFaceIDUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يفتح قفل علامات التبويب للتصفح المتخفي عند تفعيل «قفل علامات التبويب للتصفح المتخفي عند مغادرة التطبيق»."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entsperrt Ihre Inkognito-Tabs, wenn Sie „Inkognito-Tabs beim Verlassen sperren“ einschalten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlocks your incognito tabs when you turn on Lock incognito tabs."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloquea tus pestañas de incógnito cuando activas Bloquear pestañas de incógnito al salir."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déverrouille vos onglets de navigation privée quand « Verrouiller la navigation privée en quittant » est activé."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जब “ऐप छोड़ने पर गुप्त टैब लॉक करें” चालू हो, तब आपके गुप्त टैब अनलॉक करता है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Membuka kunci tab incognito Anda bila Kunci tab incognito dinyalakan."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「アプリを離れるときにシークレット タブをロック」がオンのとき、シークレット タブのロックを解除します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘앱을 나가면 시크릿 탭 잠금’을 사용하면 시크릿 탭 잠금을 해제합니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloqueia suas guias anônimas quando você ativa Bloquear guias anônimas ao sair."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разблокирует вкладки инкогнито, если включено «Блокировать вкладки инкогнито при выходе»."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çıkarken gizli sekmeleri kilitle açıkken gizli sekmelerinizin kilidini açar."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở khóa thẻ ẩn danh khi bạn bật Khóa thẻ ẩn danh khi bạn rời ứng dụng."
+          }
+        }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يمكن للمواقع التي تسمح لها استخدام موقعك الجغرافي، مثلًا للخرائط."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Websites, denen Sie es erlauben, können Ihren Standort nutzen, etwa für Karten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sites you allow can use your location, for example for maps."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los sitios que permitas pueden usar tu ubicación, por ejemplo, para mapas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les sites que vous autorisez peuvent utiliser votre position, par exemple pour les cartes."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जिन साइटों को आप अनुमति देते हैं वे आपकी जगह इस्तेमाल कर सकती हैं, जैसे मैप के लिए।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Situs yang Anda izinkan dapat memakai lokasi Anda, misalnya untuk peta."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "許可したサイトは地図などで位置情報を使用できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "허용한 사이트는 지도 등에 위치를 사용할 수 있습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os sites que você permitir podem usar sua localização, por exemplo, para mapas."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сайты, которым вы разрешите, могут использовать ваше местоположение, например для карт."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İzin verdiğiniz siteler konumunuzu kullanabilir, örneğin haritalar için."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Các trang web bạn cho phép có thể dùng vị trí của bạn, ví dụ cho bản đồ."
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يمكن للمواقع التي تسمح لها استخدام الميكروفون، مثلًا للمكالمات والبحث بالصوت."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Websites, denen Sie es erlauben, können das Mikrofon nutzen, etwa für Anrufe und die Sprachsuche."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sites you allow can use the microphone, for example for calls and voice search."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los sitios que permitas pueden usar el micrófono, por ejemplo, para llamadas y búsqueda por voz."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les sites que vous autorisez peuvent utiliser le micro, par exemple pour les appels et la recherche vocale."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जिन साइटों को आप अनुमति देते हैं वे माइक्रोफ़ोन इस्तेमाल कर सकती हैं, जैसे कॉल और बोलकर खोजने के लिए।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Situs yang Anda izinkan dapat memakai mikrofon, misalnya untuk panggilan dan pencarian suara."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "許可したサイトは通話や音声検索などでマイクを使用できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "허용한 사이트는 통화 및 음성 검색 등에 마이크를 사용할 수 있습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os sites que você permitir podem usar o microfone, por exemplo, para chamadas e pesquisa por voz."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сайты, которым вы разрешите, могут использовать микрофон, например для звонков и голосового поиска."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İzin verdiğiniz siteler mikrofonu kullanabilir, örneğin aramalar ve sesli arama için."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Các trang web bạn cho phép có thể dùng micrô, ví dụ cho cuộc gọi và tìm kiếm bằng giọng nói."
+          }
+        }
+      }
+    },
+    "NSPhotoLibraryAddUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تُحفظ الصور التي تحفظها من ورقة المشاركة في مكتبة الصور."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilder, die Sie über das Teilen-Menü sichern, landen in Ihrer Fotomediathek."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Images you save from the share sheet go to your photo library."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las imágenes que guardes desde el menú Compartir van a tu fototeca."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les images que vous enregistrez depuis le menu de partage vont dans votre photothèque."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "शेयर शीट से सेव की गई इमेज आपकी फ़ोटो लाइब्रेरी में जाती हैं।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gambar yang Anda simpan dari lembar bagikan masuk ke galeri foto Anda."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共有シートから保存した画像は写真ライブラリに保存されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "공유 시트에서 저장한 이미지는 사진 보관함에 저장됩니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As imagens que você salva pelo menu Compartilhar vão para a sua fototeca."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изображения, которые вы сохраняете через меню «Поделиться», попадают в медиатеку."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paylaşım menüsünden kaydettiğiniz resimler fotoğraf arşivinize gider."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hình ảnh bạn lưu từ bảng chia sẻ sẽ vào thư viện ảnh của bạn."
+          }
+        }
+      }
+    },
+    "NSSpeechRecognitionUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يحوّل ما تقوله إلى عملية بحث عند البحث بالصوت."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Macht aus Ihren gesprochenen Worten eine Suche, wenn Sie per Sprache suchen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turns what you say into a search when you search by voice."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Convierte lo que dices en una búsqueda cuando buscas por voz."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transforme ce que vous dites en recherche lorsque vous utilisez la recherche vocale."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बोलकर खोजते समय आपकी कही बात को खोज में बदलता है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mengubah ucapan Anda menjadi pencarian saat Anda mencari dengan suara."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音声で検索するとき、話した内容を検索語に変換します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "음성으로 검색할 때 말한 내용을 검색어로 바꿉니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transforma o que você fala em uma pesquisa quando você pesquisa por voz."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Превращает сказанное в поисковый запрос при голосовом поиске."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesle aradığınızda söylediklerinizi aramaya dönüştürür."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chuyển lời bạn nói thành tìm kiếm khi bạn tìm kiếm bằng giọng nói."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

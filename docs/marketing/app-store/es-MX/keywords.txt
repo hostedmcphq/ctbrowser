@@ -1,0 +1,1 @@
+bloqueador,publicidad,ventanas,emergentes,rastreadores,ligero,seguro,sin,quitar,celular,incognito

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ct_paper">#FFF4F5F7</color>
+    <!-- Icon background: white, the same in both themes (rebrand §4.1). -->
+    <color name="ic_launcher_background">#FFFFFFFF</color>
+    <!-- Launcher shortcuts: white with the navy mark; incognito chrome with a white mark. -->
+    <color name="shortcut_new_tab_background">#FFFFFFFF</color>
+    <color name="shortcut_incognito_background">#FF2B2D31</color>
+    <!-- Search widget (docs/09 §11.8): paper capsule, muted hint, ink icon; dark in night mode. -->
+    <color name="widget_bg">#FFF4F5F7</color>
+    <color name="widget_hint">#FF5B6472</color>
+    <color name="widget_icon">#FF0F1A2B</color>
+</resources>

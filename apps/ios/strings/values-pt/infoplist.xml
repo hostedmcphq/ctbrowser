@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Português (Brasil): permission prompts (see values/infoplist.xml). Machine-assisted translation, waiting for a native speaker's review (docs/06 §11). -->
+<resources>
+    <string name="NSCameraUsageDescription">Lê códigos QR, e os sites que você permitir podem usar a câmera, por exemplo, para videochamadas.</string>
+    <string name="NSFaceIDUsageDescription">Desbloqueia suas guias anônimas quando você ativa Bloquear guias anônimas ao sair.</string>
+    <string name="NSLocationWhenInUseUsageDescription">Os sites que você permitir podem usar sua localização, por exemplo, para mapas.</string>
+    <string name="NSMicrophoneUsageDescription">Os sites que você permitir podem usar o microfone, por exemplo, para chamadas e pesquisa por voz.</string>
+    <string name="NSPhotoLibraryAddUsageDescription">As imagens que você salva pelo menu Compartilhar vão para a sua fototeca.</string>
+    <string name="NSSpeechRecognitionUsageDescription">Transforma o que você fala em uma pesquisa quando você pesquisa por voz.</string>
+</resources>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- iOS-only text, merged into Localizable.xcstrings by tool/make_ios_strings.py. Android's
+     strings.xml stays the source for everything both apps show. -->
+<resources>
+    <string name="ok">OK</string>
+    <string name="incognito_tabs">Incognito tabs</string>
+    <string name="site_settings_explained_ios">JavaScript, pop-ups, camera, microphone and ads for each site</string>
+    <string name="files_you_downloaded_ios">Files you downloaded, in the Files app</string>
+    <string name="expanded">Expanded</string>
+    <string name="collapsed">Collapsed</string>
+    <string name="sites_you_change_show_here_ios">Sites you change, here or from the shield next to the address, show up here.</string>
+    <string name="clear_history_explained">Pages you visited in this time range</string>
+    <string name="cookies_and_site_data">Cookies and site data</string>
+    <string name="cookies_and_site_data_explained">Signs you out of the sites you used in this time range</string>
+    <string name="cached_images_and_files">Cached images and files</string>
+    <string name="cached_images_and_files_explained">Pages load from the network again</string>
+    <string name="rename">Rename</string>
+    <string name="could_not_rename_ios">%1$s could not be renamed</string>
+    <string name="paste_and_go">Paste and go</string>
+    <string name="scan_qr_code">Scan QR code</string>
+    <string name="point_the_camera_at_a_qr_code">Point the camera at a QR code</string>
+    <string name="listening">Listening…</string>
+    <string name="allow_voice_search_ios">To search by voice, allow Microphone and Speech Recognition for CTBrowser in Settings.</string>
+    <string name="no_app_can_open_this_link">No app can open this link</string>
+    <string name="open_location">Open location</string>
+    <string name="next_tab">Next tab</string>
+    <string name="previous_tab">Previous tab</string>
+</resources>

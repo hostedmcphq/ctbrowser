@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Русский: permission prompts (see values/infoplist.xml). Machine-assisted translation, waiting for a native speaker's review (docs/06 §11). -->
+<resources>
+    <string name="NSCameraUsageDescription">Сканирует QR-коды; сайты, которым вы разрешите, могут использовать камеру, например для видеозвонков.</string>
+    <string name="NSFaceIDUsageDescription">Разблокирует вкладки инкогнито, если включено «Блокировать вкладки инкогнито при выходе».</string>
+    <string name="NSLocationWhenInUseUsageDescription">Сайты, которым вы разрешите, могут использовать ваше местоположение, например для карт.</string>
+    <string name="NSMicrophoneUsageDescription">Сайты, которым вы разрешите, могут использовать микрофон, например для звонков и голосового поиска.</string>
+    <string name="NSPhotoLibraryAddUsageDescription">Изображения, которые вы сохраняете через меню «Поделиться», попадают в медиатеку.</string>
+    <string name="NSSpeechRecognitionUsageDescription">Превращает сказанное в поисковый запрос при голосовом поиске.</string>
+</resources>

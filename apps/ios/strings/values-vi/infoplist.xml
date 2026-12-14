@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tiếng Việt: permission prompts (see values/infoplist.xml). Machine-assisted translation, waiting for a native speaker's review (docs/06 §11). -->
+<resources>
+    <string name="NSCameraUsageDescription">Quét mã QR, và các trang web bạn cho phép có thể dùng máy ảnh, ví dụ cho cuộc gọi video.</string>
+    <string name="NSFaceIDUsageDescription">Mở khóa thẻ ẩn danh khi bạn bật Khóa thẻ ẩn danh khi bạn rời ứng dụng.</string>
+    <string name="NSLocationWhenInUseUsageDescription">Các trang web bạn cho phép có thể dùng vị trí của bạn, ví dụ cho bản đồ.</string>
+    <string name="NSMicrophoneUsageDescription">Các trang web bạn cho phép có thể dùng micrô, ví dụ cho cuộc gọi và tìm kiếm bằng giọng nói.</string>
+    <string name="NSPhotoLibraryAddUsageDescription">Hình ảnh bạn lưu từ bảng chia sẻ sẽ vào thư viện ảnh của bạn.</string>
+    <string name="NSSpeechRecognitionUsageDescription">Chuyển lời bạn nói thành tìm kiếm khi bạn tìm kiếm bằng giọng nói.</string>
+</resources>

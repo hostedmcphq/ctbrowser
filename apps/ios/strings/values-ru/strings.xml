@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Русский: iOS-only text (see values/strings.xml). Machine-assisted translation, waiting for a native speaker's review (docs/06 §11). -->
+<resources>
+    <string name="ok">ОК</string>
+    <string name="incognito_tabs">Вкладки инкогнито</string>
+    <string name="site_settings_explained_ios">JavaScript, всплывающие окна, камера, микрофон и реклама для каждого сайта</string>
+    <string name="files_you_downloaded_ios">Скачанные файлы в приложении «Файлы»</string>
+    <string name="expanded">Развернуто</string>
+    <string name="collapsed">Свернуто</string>
+    <string name="sites_you_change_show_here_ios">Здесь появятся сайты, которые вы изменили здесь или через значок щита рядом с адресом.</string>
+    <string name="clear_history_explained">Страницы, которые вы посетили за этот период</string>
+    <string name="cookies_and_site_data">Файлы cookie и данные сайтов</string>
+    <string name="cookies_and_site_data_explained">Вы выйдете из аккаунтов на сайтах, которые открывали за этот период</string>
+    <string name="cached_images_and_files">Изображения и файлы в кеше</string>
+    <string name="cached_images_and_files_explained">Страницы снова загрузятся из сети</string>
+    <string name="rename">Переименовать</string>
+    <string name="could_not_rename_ios">Не удалось переименовать %1$s</string>
+    <string name="paste_and_go">Вставить и перейти</string>
+    <string name="scan_qr_code">Сканировать QR-код</string>
+    <string name="point_the_camera_at_a_qr_code">Наведите камеру на QR-код</string>
+    <string name="listening">Слушаю…</string>
+    <string name="allow_voice_search_ios">Чтобы искать голосом, разрешите CTBrowser доступ к микрофону и распознаванию речи в Настройках.</string>
+    <string name="no_app_can_open_this_link">Нет приложения, которое может открыть эту ссылку</string>
+    <string name="open_location">Открыть адрес</string>
+    <string name="next_tab">Следующая вкладка</string>
+    <string name="previous_tab">Предыдущая вкладка</string>
+</resources>

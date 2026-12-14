@@ -1,0 +1,189 @@
+# CTBrowser for iOS (Fase 8, ADR-24, ADR-30). Generate with `xcodegen generate`; the .xcodeproj
+# is git-ignored. The Rust core comes from tool/build_apple.sh as Frameworks/ct_core.xcframework.
+name: CTBrowser
+options:
+  developmentLanguage: en
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    CODE_SIGN_STYLE: Automatic
+    # PT Billion Jaya Group (docs/decisions/2026-12-07-ios-rilis.md); the simulator needs no team.
+    DEVELOPMENT_TEAM: 59T9LR42SG
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+targets:
+  CTBrowser:
+    type: application
+    platform: iOS
+    sources:
+      - path: CTBrowser
+        excludes: [Info.plist]
+      # One source for the generic cosmetic script, shared with Android (docs/06 §8.3).
+      - path: ../android/app/src/main/assets/js/generic_hide.js
+        buildPhase: resources
+      # "Block element", the same picker as Android (docs/decisions/2026-12-07-setelan-via.md §5.1).
+      - path: ../android/app/src/main/assets/js/picker.js
+        buildPhase: resources
+      # Block WebRTC, the same script as Android (docs/decisions/2026-12-07-setelan-via.md §5.4).
+      - path: ../android/app/src/main/assets/js/no_webrtc.js
+        buildPhase: resources
+      # Simplified view: Mozilla Readability 0.6.0, the same files as Android (docs/09 §11.4).
+      - path: ../android/app/src/main/assets/js/readability/Readability.js
+        buildPhase: resources
+      - path: ../android/app/src/main/assets/js/readability/Readability-readerable.js
+        buildPhase: resources
+      # Atkinson Hyperlegible Next 400 and 600, the same files as Android (DESIGN.md §4).
+      - path: ../android/app/src/main/res/font/atkinson_regular.ttf
+        buildPhase: resources
+      - path: ../android/app/src/main/res/font/atkinson_semibold.ttf
+        buildPhase: resources
+    dependencies:
+      - framework: Frameworks/ct_core.xcframework
+        embed: false
+      - sdk: libsqlite3.tbd   # system SQLite on Apple platforms (ADR-03)
+      # The search widget, in PlugIns (docs/decisions/2026-12-05-minggu25-26-ios-tab-sistem.md §3.11).
+      - target: CTBrowserWidget
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ctbrowser.dev
+        PRODUCT_NAME: CTBrowser
+        TARGETED_DEVICE_FAMILY: "1"
+        # Assets.xcassets/AppIcon from tool/make_icons.py --ios (the Android monogram).
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+      # The App Store build (bundle ids registered by tool/asc.py); Debug and the tests keep .dev.
+      configs:
+        Release:
+          PRODUCT_BUNDLE_IDENTIFIER: com.ctbrowser
+    info:
+      path: CTBrowser/Info.plist
+      properties:
+        CFBundleDisplayName: CTBrowser
+        # The 13 listing languages of tool/locales.json, from Android's strings.xml
+        # (tool/make_ios_strings.py); iOS lists them under Settings → CTBrowser → Language.
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, id, es-419, pt-BR, de, fr, ru, tr, ja, ko, hi, vi, ar]
+        CFBundleShortVersionString: "1.0.0"
+        CFBundleVersion: "1"
+        # The mark without a tile on the theme's paper (DESIGN.md §7, tool/make_icons.py --splash).
+        UILaunchScreen:
+          UIColorName: LaunchPaper
+          UIImageName: LaunchMark
+          UIImageRespectsSafeAreaInsets: false
+        # http and https: Apple's condition for a default browser; ctbrowser:// for quick actions,
+        # the widget and links to the app (docs/decisions/2026-12-05-minggu25-26-ios-tab-sistem.md §3.10).
+        CFBundleURLTypes:
+          - CFBundleURLName: com.ctbrowser.web
+            CFBundleTypeRole: Viewer
+            CFBundleURLSchemes: [http, https]
+          - CFBundleURLName: com.ctbrowser
+            CFBundleTypeRole: Viewer
+            CFBundleURLSchemes: [ctbrowser]
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - UISceneConfigurationName: Default
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).SceneDelegate
+        # A browser loads http sites; app code itself only reaches https. ATS does not apply to
+        # localhost, so the tests' local server needs no exception.
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoadsInWebContent: true
+        # Downloads (Documents/Downloads) show in the Files app under On My iPhone › CTBrowser.
+        # The core's database lives in Application Support, which Files does not show.
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        # Picture-in-picture and sound with the screen locked: WebKit offers PiP only with this
+        # mode (docs/decisions/2026-12-05-minggu25-26-ios-fitur-halaman.md §3.14, App Review 2.5.4).
+        UIBackgroundModes: [audio]
+        # Sites ask through WebKit; iOS shows these once a site is allowed. Indonesian in
+        # CTBrowser/InfoPlist.xcstrings.
+        NSCameraUsageDescription: Scans QR codes, and sites you allow can use the camera, for example for video calls.
+        NSMicrophoneUsageDescription: Sites you allow can use the microphone, for example for calls and voice search.
+        NSLocationWhenInUseUsageDescription: Sites you allow can use your location, for example for maps.
+        NSSpeechRecognitionUsageDescription: Turns what you say into a search when you search by voice.
+        NSFaceIDUsageDescription: Unlocks your incognito tabs when you turn on Lock incognito tabs.
+        # The share sheet's Save Image (Share image, a downloaded image in Quick Look).
+        NSPhotoLibraryAddUsageDescription: Images you save from the share sheet go to your photo library.
+        # Only the encryption iOS itself provides (HTTPS, Secure DNS over HTTPS): exempt, so App
+        # Store Connect does not ask the export compliance questions for every build.
+        ITSAppUsesNonExemptEncryption: false
+  # The search widget: WidgetKit and SwiftUI only, no core (§3.11). Its words come from Android's
+  # strings through tool/make_ios_strings.py; its bundle id follows the app's.
+  CTBrowserWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: CTBrowserWidget
+        excludes: [Info.plist]
+      - path: ../android/app/src/main/res/font/atkinson_regular.ttf
+        buildPhase: resources
+    dependencies:
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ctbrowser.dev.widget
+        PRODUCT_NAME: CTBrowserWidget
+        TARGETED_DEVICE_FAMILY: "1"
+        SKIP_INSTALL: YES
+      configs:
+        Release:
+          PRODUCT_BUNDLE_IDENTIFIER: com.ctbrowser.widget
+    info:
+      path: CTBrowserWidget/Info.plist
+      properties:
+        CFBundleDisplayName: CTBrowser
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, id, es-419, pt-BR, de, fr, ru, tr, ja, ko, hi, vi, ar]
+        CFBundleShortVersionString: "1.0.0"
+        CFBundleVersion: "1"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+  CTBrowserTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [CTBrowserTests]
+    dependencies:
+      - target: CTBrowser
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ctbrowser.dev.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/CTBrowser.app/CTBrowser
+        BUNDLE_LOADER: $(TEST_HOST)
+  # Real touches on the simulator (long press): a separate runner drives the app.
+  CTBrowserUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - CTBrowserUITests
+      - CTBrowserTests/LocalServer.swift
+    dependencies:
+      - target: CTBrowser
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ctbrowser.dev.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: CTBrowser
+schemes:
+  CTBrowser:
+    build:
+      targets:
+        CTBrowser: all
+        CTBrowserTests: [test]
+        CTBrowserUITests: [test]
+    test:
+      targets: [CTBrowserTests, CTBrowserUITests]
+  # The App Review recording (tool/ios_review_video.sh): the Release app and the UI tests only;
+  # the unit tests need @testable, which Release does not build.
+  CTBrowserReview:
+    build:
+      targets:
+        CTBrowser: all
+        CTBrowserUITests: [test]
+    test:
+      config: Release
+      targets: [CTBrowserUITests]

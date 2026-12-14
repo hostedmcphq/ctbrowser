@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Desktop-only text (tool/make_desktop_strings.py); the rest comes from Android strings.xml. -->
+<resources>
+    <string name="actual_size">실제 크기</string>
+    <string name="address_and_search">주소 및 검색</string>
+    <string name="close_window">창 닫기</string>
+    <string name="copy">복사</string>
+    <string name="ctbrowser_could_not_start">CTBrowser를 시작할 수 없습니다: %1$s</string>
+    <string name="cut">잘라내기</string>
+    <string name="delete_site_data_explained_desktop">이 사이트가 이 컴퓨터에 저장한 쿠키와 데이터가 삭제됩니다. 로그아웃될 수 있습니다.</string>
+    <string name="full_screen">전체 화면</string>
+    <string name="hide_ctbrowser">CTBrowser 가리기</string>
+    <string name="hide_others">기타 가리기</string>
+    <string name="last_tab">마지막 탭</string>
+    <string name="loading">로드 중</string>
+    <string name="lock_incognito_tabs_explained_mac">Touch ID 또는 암호로 다시 엽니다</string>
+    <string name="menu_edit">편집</string>
+    <string name="menu_file">파일</string>
+    <string name="menu_tab">탭</string>
+    <string name="menu_view">보기</string>
+    <string name="menu_window">창</string>
+    <string name="minimize">최소화</string>
+    <string name="move_tab_left">탭을 왼쪽으로 이동</string>
+    <string name="move_tab_right">탭을 오른쪽으로 이동</string>
+    <string name="move_to_new_window">새 창으로 이동</string>
+    <string name="new_window">새 창</string>
+    <string name="next_tab">다음 탭</string>
+    <string name="no_settings_match">일치하는 설정 없음</string>
+    <string name="open_location">위치 열기</string>
+    <string name="paste">붙여넣기</string>
+    <string name="previous_tab">이전 탭</string>
+    <string name="quit_ctbrowser">CTBrowser 종료</string>
+    <string name="redo">다시 실행</string>
+    <string name="safe_browsing_not_on_linux">세이프 브라우징은 Linux에서 사용할 수 없습니다.</string>
+    <string name="search_settings">설정 검색</string>
+    <string name="secure_dns_next_start">보안 DNS 변경 사항은 다음에 CTBrowser를 열 때 적용됩니다</string>
+    <string name="select_all">모두 선택</string>
+    <string name="show_all">모두 보기</string>
+    <string name="show_bookmarks_bar">북마크바 표시</string>
+    <string name="tab_x">탭 %1$d</string>
+    <string name="zoom_in">확대</string>
+    <string name="zoom_out">축소</string>
+    <string name="zoom_reset_to_default">기본값으로 재설정</string>
+    <string name="zoom_window">확대/축소</string>
+</resources>

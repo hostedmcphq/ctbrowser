@@ -1,0 +1,272 @@
+package com.ctbrowser
+
+import com.ctbrowser.tabs.Liveness
+import com.ctbrowser.tabs.Tab
+import com.ctbrowser.tabs.TabStore
+import org.json.JSONArray
+import org.json.JSONObject
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+
+class TabStoreTest {
+    @get:Rule val dir = TemporaryFolder()
+    private val fake = FakeCore()
+    private val created = mutableListOf<String>()
+    private var incognitoEnded = 0
+
+    private fun store() = TabStore(fake.core, totalRamMb = 8192, maxLiveTabs = 0, dataDir = dir.root).apply {
+        host = object : TabStore.Host {
+            // As the browser does: the WebView loads `pending` and keeps it from loading twice.
+            override fun createWebView(tab: Tab) { created += tab.url ?: "ntp"; tab.pending = null }
+            override fun destroyWebView(tab: Tab) {}
+            override fun incognitoEnded() { incognitoEnded++ }
+        }
+    }
+
+    @Test
+    fun opensAfterTheActiveTab() {
+        val s = store()
+        val a = s.open("https://a.example/")
+        val b = s.open("https://b.example/")
+        s.activate(a.id)
+        val c = s.open("https://c.example/", background = true)
+        assertEquals(listOf(a, c, b), s.tabs)
+        assertEquals("a background tab does not take over", a.id, s.activeId)
+        assertEquals(Liveness.FROZEN, c.liveness)
+        assertEquals(listOf("https://a.example/", "https://b.example/"), created)
+    }
+
+    @Test
+    fun undoPutsTheClosedTabBackInPlaceWithoutANewVisit() {
+        val s = store()
+        val a = s.open("https://a.example/")
+        val b = s.open("https://b.example/")
+        b.title = "B page"
+        s.open("https://c.example/")
+        s.close(b.id)
+        assertEquals("https://b.example/", s.closed.first().url)
+        assertEquals("B page", s.closed.first().title)
+
+        assertTrue(s.undoClose(b.id))
+        assertEquals(listOf(a.id, b.id), s.tabs.take(2).map { it.id })
+        assertEquals("B page", b.title)
+        assertTrue("its page loads again without a history visit", b.restoring)
+        assertEquals("https://b.example/", b.pending)
+        assertTrue("it leaves the recent list again", s.closed.isEmpty())
+        assertFalse("only once", s.undoClose(b.id))
+    }
+
+    @Test
+    fun closingTheLastTabLeavesANewTabThatUndoReplaces() {
+        val s = store()
+        val a = s.open("https://a.example/")
+        s.close(a.id)
+        assertEquals(1, s.tabs.size)
+        assertTrue(s.active!!.isNewTab)
+
+        assertTrue(s.undoClose(a.id))
+        assertEquals(listOf(a.id), s.tabs.map { it.id })
+        assertEquals(a.id, s.activeId)
+    }
+
+    @Test
+    fun selectedTabsCloseTogetherAndOneUndoBringsThemAllBack() {
+        val s = store()
+        val a = s.open("https://a.example/")
+        val b = s.openInGroup("https://b.example/", a)
+        val c = s.open("https://c.example/")
+        val group = a.groupId!!
+        val before = s.tabs.map { it.id to it.groupId }
+        s.closeTabs(listOf(c.id, a.id, b.id))
+        assertEquals("the last tab leaves a new tab page", 1, s.tabs.size)
+        assertTrue(s.active!!.isNewTab)
+        assertTrue("its group went with its tabs", s.groups.isEmpty())
+        assertEquals(listOf(b.id, a.id, c.id), s.closed.take(3).map { it.id })
+
+        assertTrue("any of them undoes the whole close", s.undoClose(a.id))
+        assertEquals("each in its place, the group back", before, s.tabs.map { it.id to it.groupId })
+        assertEquals(listOf(group), s.groups.map { it.id })
+        assertTrue(s.closed.isEmpty())
+        assertFalse("only once", s.undoClose(c.id))
+    }
+
+    @Test
+    fun closingAnActiveChildReturnsToItsOpener() {
+        val s = store()
+        val a = s.open("https://a.example/")
+        s.open("https://b.example/")
+        val child = s.open("https://c.example/", parentId = a.id)
+        s.close(child.id)
+        assertEquals(a.id, s.activeId)
+    }
+
+    @Test
+    fun incognitoTabsStayOutOfRecentAndTheSession() {
+        val s = store()
+        s.open("https://a.example/")
+        val secret = s.open("https://secret.example/", incognito = true)
+        assertTrue(s.incognitoLeftOver)
+        s.saveSession()
+        val saved = fake.called("settings.saveSession").single().getJSONObject("session").getJSONArray("tabs")
+        assertEquals(1, saved.length())
+        assertEquals("https://a.example/", saved.getJSONObject(0).getString("url"))
+
+        s.close(secret.id)
+        assertTrue(s.closed.isEmpty())
+        assertEquals("the last incognito tab clears its data", 1, incognitoEnded)
+        assertFalse(s.incognitoLeftOver)
+    }
+
+    @Test
+    fun savesOnlyWhenSomethingChangedAndAfterADelay() {
+        val s = store()
+        s.open("https://a.example/")
+        assertTrue("waits, so a burst of changes is one write", fake.called("settings.saveSession").isEmpty())
+        fake.executor.runDelayed()
+        assertEquals(1, fake.called("settings.saveSession").size)
+        s.saveSession()
+        assertEquals("nothing new", 1, fake.called("settings.saveSession").size)
+    }
+
+    @Test
+    fun restoreBringsTabsBackFrozenExceptTheActiveOne() {
+        fake.on("settings.loadSession") {
+            JSONObject().put("groups", JSONArray()).put("tabs", JSONArray()
+                .put(JSONObject().put("tab_id", "t2").put("position", 1).put("url", "https://b.example/").put("title", "B").put("scroll_y", 40).put("is_active", true))
+                .put(JSONObject().put("tab_id", "t1").put("position", 0).put("url", "https://a.example/").put("title", "A").put("scroll_y", 0).put("is_active", false))
+                .put(JSONObject().put("tab_id", "c1").put("position", 0).put("url", "https://old.example/").put("title", "Old").put("closed_at", 100))
+                .put(JSONObject().put("tab_id", "c2").put("position", 1).put("url", "https://older.example/").put("title", "Older").put("closed_at", 50)))
+        }
+        val s = store()
+        var done = false
+        s.restore(reopen = true) { done = true }
+        assertTrue(done)
+        assertEquals(listOf("t1", "t2"), s.tabs.map { it.id })
+        assertEquals("t2", s.activeId)
+        val (a, b) = s.tabs
+        assertEquals(Liveness.FROZEN, a.liveness)
+        assertEquals(Liveness.LIVE, b.liveness)
+        assertTrue("restored pages are not new visits", a.restoring && b.restoring)
+        assertEquals(40, b.scrollY)
+        assertEquals("only the active tab gets a WebView", listOf("https://b.example/"), created)
+        assertEquals("closed tabs come back to Recent tabs, not as tabs", listOf("c1", "c2"), s.closed.map { it.id })
+    }
+
+    @Test
+    fun theTenNewestClosedTabsAreSavedWithTheSession() {
+        val s = store()
+        s.open("https://keep.example/")
+        val opened = (0 until 12).map { s.open("https://t$it.example/") }
+        opened.forEach { s.close(it.id) }
+        s.saveSession()
+        val rows = fake.called("settings.saveSession").single().getJSONObject("session").getJSONArray("tabs")
+        val all = (0 until rows.length()).map { rows.getJSONObject(it) }
+        assertEquals(listOf("https://keep.example/"), all.filter { !it.has("closed_at") }.map { it.getString("url") })
+        val closedRows = all.filter { it.has("closed_at") }
+        assertEquals(10, closedRows.size)
+        assertEquals("newest first", "https://t11.example/", closedRows.first().getString("url"))
+
+        s.forgetClosed("https://t11.example/")
+        assertEquals("a reopened tab leaves the list", "https://t10.example/", s.closed.first().url)
+    }
+
+    @Test
+    fun openInGroupMakesAGroupAndKeepsItsTabsTogether() {
+        val s = store()
+        val a = s.open("https://a.example/")
+        val b = s.open("https://b.example/")
+        s.activate(a.id)
+        val x = s.openInGroup("https://x.example/", a)
+        val g = s.group(a.groupId)!!
+        assertEquals("the opener joins the group made for it", g.id, x.groupId)
+        assertEquals(listOf(a, x, b), s.tabs)
+        assertEquals("the new tab waits behind", a.id, s.activeId)
+        assertEquals(Liveness.FROZEN, x.liveness)
+
+        val y = s.openInGroup("https://y.example/", x)
+        assertEquals("after the group's last tab", listOf(a, x, y, b), s.tabs)
+        assertEquals(1, s.groups.size)
+
+        val other = s.newGroup(b)
+        assertTrue("a new group takes a colour no other group has", other.color != g.color)
+        s.addToGroup(b, g.id)
+        assertEquals(listOf(a, x, y, b), s.tabs)
+        assertEquals("a group whose last tab left goes too", listOf(g.id), s.groups.map { it.id })
+
+        s.removeFromGroup(x)
+        assertNull(x.groupId)
+        assertEquals("a tab that leaves stands right after the group", listOf(a, y, b, x), s.tabs)
+    }
+
+    @Test
+    fun ungroupKeepsTheTabsAndCloseGroupSendsThemToRecent() {
+        val s = store()
+        val a = s.open("https://a.example/")
+        val b = s.openInGroup("https://b.example/", a)
+        val id = a.groupId!!
+        s.updateGroup(id, title = "  ${"r".repeat(80)}  ", color = 42)
+        assertEquals("trimmed and capped", 60, s.group(id)!!.title.length)
+        assertEquals("a colour outside the six is the last one", 5, s.group(id)!!.color)
+
+        s.ungroup(id)
+        assertTrue(s.groups.isEmpty())
+        assertEquals(listOf(a, b), s.tabs)
+        assertTrue(s.tabs.all { it.groupId == null })
+
+        val c = s.openInGroup("https://c.example/", a)
+        val keep = s.open("https://keep.example/", background = true)
+        s.closeGroup(a.groupId!!)
+        assertEquals(listOf(keep.id, b.id), s.tabs.map { it.id })
+        assertTrue(s.groups.isEmpty())
+        assertEquals(setOf(a.id, c.id), s.closed.take(2).map { it.id }.toSet())
+    }
+
+    @Test
+    fun groupsAreSavedAndComeBackWithTheirTabs() {
+        val s = store()
+        val a = s.open("https://a.example/")
+        s.openInGroup("https://b.example/", a)
+        s.updateGroup(a.groupId!!, title = "Research", color = 1)
+        s.saveSession()
+        val session = fake.called("settings.saveSession").single().getJSONObject("session")
+        val g = session.getJSONArray("groups").getJSONObject(0)
+        assertEquals("Research", g.getString("title"))
+        assertEquals(1, g.getInt("color"))
+        val rows = session.getJSONArray("tabs")
+        assertEquals(listOf(a.groupId, a.groupId), (0 until rows.length()).map { rows.getJSONObject(it).getString("group_id") })
+
+        val back = FakeCore()
+        back.on("settings.loadSession") {
+            JSONObject().put("groups", JSONArray().put(JSONObject().put("group_id", "g1").put("title", "Research").put("color", 9).put("collapsed", false)))
+                .put("tabs", JSONArray()
+                    .put(JSONObject().put("tab_id", "t1").put("position", 0).put("url", "https://a.example/").put("group_id", "g1").put("is_active", true))
+                    .put(JSONObject().put("tab_id", "t2").put("position", 1).put("url", "https://b.example/").put("group_id", "gone")))
+        }
+        val r = TabStore(back.core, totalRamMb = 8192, maxLiveTabs = 0, dataDir = dir.newFolder()).apply {
+            host = object : TabStore.Host {
+                override fun createWebView(tab: Tab) { tab.pending = null }
+                override fun destroyWebView(tab: Tab) {}
+                override fun incognitoEnded() {}
+            }
+        }
+        r.restore(reopen = true) {}
+        assertEquals("Research", r.group("g1")!!.title)
+        assertEquals("a saved colour outside the six is clamped", 5, r.group("g1")!!.color)
+        assertEquals("g1", r.get("t1")!!.groupId)
+        assertNull("a tab whose group was not saved stands alone", r.get("t2")!!.groupId)
+    }
+
+    @Test
+    fun noSessionOrOffGivesOneNewTab() {
+        val s = store()
+        s.restore(reopen = false) {}
+        assertEquals(1, s.tabs.size)
+        assertNull(s.active!!.url)
+        assertEquals("only the closed tabs are read", 1, fake.called("settings.loadSession").size)
+    }
+}

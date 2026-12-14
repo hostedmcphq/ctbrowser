@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Desktop-only text (tool/make_desktop_strings.py); the rest comes from Android strings.xml. -->
+<resources>
+    <string name="actual_size">Фактический размер</string>
+    <string name="address_and_search">Адрес и поиск</string>
+    <string name="close_window">Закрыть окно</string>
+    <string name="copy">Копировать</string>
+    <string name="ctbrowser_could_not_start">Не удалось запустить CTBrowser: %1$s</string>
+    <string name="cut">Вырезать</string>
+    <string name="delete_site_data_explained_desktop">Файлы cookie и данные, сохранённые этим сайтом на этом компьютере, будут удалены. Возможно, вы выйдете из аккаунта.</string>
+    <string name="full_screen">Полноэкранный режим</string>
+    <string name="hide_ctbrowser">Скрыть CTBrowser</string>
+    <string name="hide_others">Скрыть остальные</string>
+    <string name="last_tab">Последняя вкладка</string>
+    <string name="loading">Загрузка</string>
+    <string name="lock_incognito_tabs_explained_mac">Открывайте их снова с помощью Touch ID или пароля</string>
+    <string name="menu_edit">Правка</string>
+    <string name="menu_file">Файл</string>
+    <string name="menu_tab">Вкладка</string>
+    <string name="menu_view">Вид</string>
+    <string name="menu_window">Окно</string>
+    <string name="minimize">Свернуть</string>
+    <string name="move_tab_left">Переместить вкладку влево</string>
+    <string name="move_tab_right">Переместить вкладку вправо</string>
+    <string name="move_to_new_window">Переместить в новое окно</string>
+    <string name="new_window">Новое окно</string>
+    <string name="next_tab">Следующая вкладка</string>
+    <string name="no_settings_match">Нет подходящих настроек</string>
+    <string name="open_location">Открыть адрес</string>
+    <string name="paste">Вставить</string>
+    <string name="previous_tab">Предыдущая вкладка</string>
+    <string name="quit_ctbrowser">Завершить CTBrowser</string>
+    <string name="redo">Повторить</string>
+    <string name="safe_browsing_not_on_linux">Безопасный просмотр недоступен в Linux.</string>
+    <string name="search_settings">Поиск в настройках</string>
+    <string name="secure_dns_next_start">Изменения безопасного DNS вступят в силу при следующем запуске CTBrowser</string>
+    <string name="select_all">Выбрать все</string>
+    <string name="show_all">Показать все</string>
+    <string name="show_bookmarks_bar">Показывать панель закладок</string>
+    <string name="tab_x">Вкладка %1$d</string>
+    <string name="zoom_in">Увеличить</string>
+    <string name="zoom_out">Уменьшить</string>
+    <string name="zoom_reset_to_default">Сбросить по умолчанию</string>
+    <string name="zoom_window">Изменить масштаб</string>
+</resources>

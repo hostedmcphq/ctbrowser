@@ -1,0 +1,18 @@
+{
+  "_comment": "The app's UI languages, the 13 of the store listing (docs/06 §11): BCP 47 tag -> Android values folder, plural categories (CLDR, whole numbers). Read by tool/check_l10n.py and tool/make_ios_strings.py.",
+  "locales": {
+    "en": {"folder": "values", "plurals": ["one", "other"]},
+    "id": {"folder": "values-in", "plurals": ["other"]},
+    "es-419": {"folder": "values-es", "plurals": ["one", "many", "other"]},
+    "pt-BR": {"folder": "values-pt", "plurals": ["one", "many", "other"]},
+    "de": {"folder": "values-de", "plurals": ["one", "other"]},
+    "fr": {"folder": "values-fr", "plurals": ["one", "many", "other"]},
+    "ru": {"folder": "values-ru", "plurals": ["one", "few", "many", "other"]},
+    "tr": {"folder": "values-tr", "plurals": ["one", "other"]},
+    "ja": {"folder": "values-ja", "plurals": ["other"]},
+    "ko": {"folder": "values-ko", "plurals": ["other"]},
+    "hi": {"folder": "values-hi", "plurals": ["one", "other"]},
+    "vi": {"folder": "values-vi", "plurals": ["other"]},
+    "ar": {"folder": "values-ar", "plurals": ["zero", "one", "two", "few", "many", "other"]}
+  }
+}

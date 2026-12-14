@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Desktop-only text (tool/make_desktop_strings.py); the rest comes from Android strings.xml. -->
+<resources>
+    <string name="actual_size">Originalgröße</string>
+    <string name="address_and_search">Adresse und Suche</string>
+    <string name="close_window">Fenster schließen</string>
+    <string name="copy">Kopieren</string>
+    <string name="ctbrowser_could_not_start">CTBrowser konnte nicht starten: %1$s</string>
+    <string name="cut">Ausschneiden</string>
+    <string name="delete_site_data_explained_desktop">Cookies und Daten, die diese Website auf diesem Computer gespeichert hat, werden gelöscht. Möglicherweise wirst du abgemeldet.</string>
+    <string name="full_screen">Vollbild</string>
+    <string name="hide_ctbrowser">CTBrowser ausblenden</string>
+    <string name="hide_others">Andere ausblenden</string>
+    <string name="last_tab">Letzter Tab</string>
+    <string name="loading">Wird geladen</string>
+    <string name="lock_incognito_tabs_explained_mac">Öffnen Sie sie wieder mit Touch ID oder Ihrem Passwort</string>
+    <string name="menu_edit">Bearbeiten</string>
+    <string name="menu_file">Datei</string>
+    <string name="menu_tab">Tab</string>
+    <string name="menu_view">Darstellung</string>
+    <string name="menu_window">Fenster</string>
+    <string name="minimize">Minimieren</string>
+    <string name="move_tab_left">Tab nach links verschieben</string>
+    <string name="move_tab_right">Tab nach rechts verschieben</string>
+    <string name="move_to_new_window">In neues Fenster verschieben</string>
+    <string name="new_window">Neues Fenster</string>
+    <string name="next_tab">Nächster Tab</string>
+    <string name="no_settings_match">Keine passenden Einstellungen</string>
+    <string name="open_location">Adresse öffnen</string>
+    <string name="paste">Einfügen</string>
+    <string name="previous_tab">Vorheriger Tab</string>
+    <string name="quit_ctbrowser">CTBrowser beenden</string>
+    <string name="redo">Wiederholen</string>
+    <string name="safe_browsing_not_on_linux">Safe Browsing ist unter Linux nicht verfügbar.</string>
+    <string name="search_settings">Einstellungen durchsuchen</string>
+    <string name="secure_dns_next_start">Änderungen an Sicheres DNS gelten ab dem nächsten Start von CTBrowser</string>
+    <string name="select_all">Alles auswählen</string>
+    <string name="show_all">Alle einblenden</string>
+    <string name="show_bookmarks_bar">Lesezeichenleiste anzeigen</string>
+    <string name="tab_x">Tab %1$d</string>
+    <string name="zoom_in">Vergrößern</string>
+    <string name="zoom_out">Verkleinern</string>
+    <string name="zoom_reset_to_default">Auf Standard zurücksetzen</string>
+    <string name="zoom_window">Zoomen</string>
+</resources>

@@ -1,0 +1,638 @@
+[
+ {
+  "id": "ublock-filters",
+  "title": "uBlock filters",
+  "group": "ads",
+  "presets": [
+   "standar",
+   "maksimal"
+  ],
+  "url": "https://ublockorigin.github.io/uAssets/filters/filters.txt",
+  "lang": null,
+  "license": "GPLv3"
+ },
+ {
+  "id": "ublock-badware",
+  "title": "uBlock badware risks",
+  "group": "ads",
+  "presets": [
+   "standar",
+   "maksimal"
+  ],
+  "url": "https://ublockorigin.github.io/uAssets/filters/badware.txt",
+  "lang": null,
+  "license": "GPLv3"
+ },
+ {
+  "id": "ublock-privacy",
+  "title": "uBlock privacy",
+  "group": "privacy",
+  "presets": [
+   "standar",
+   "maksimal"
+  ],
+  "url": "https://ublockorigin.github.io/uAssets/filters/privacy.txt",
+  "lang": null,
+  "license": "GPLv3"
+ },
+ {
+  "id": "ublock-unbreak",
+  "title": "uBlock unbreak",
+  "group": "fixes",
+  "presets": [
+   "standar",
+   "maksimal"
+  ],
+  "url": "https://ublockorigin.github.io/uAssets/filters/unbreak.txt",
+  "lang": null,
+  "license": "GPLv3"
+ },
+ {
+  "id": "ublock-quick-fixes",
+  "title": "uBlock quick fixes",
+  "group": "fixes",
+  "presets": [
+   "standar",
+   "maksimal"
+  ],
+  "url": "https://ublockorigin.github.io/uAssets/filters/quick-fixes.txt",
+  "lang": null,
+  "license": "GPLv3"
+ },
+ {
+  "id": "easylist",
+  "title": "EasyList",
+  "group": "ads",
+  "presets": [
+   "standar",
+   "maksimal"
+  ],
+  "url": "https://ublockorigin.github.io/uAssets/thirdparties/easylist.txt",
+  "lang": null,
+  "license": "GPLv3 / CC BY-SA 3.0"
+ },
+ {
+  "id": "easyprivacy",
+  "title": "EasyPrivacy",
+  "group": "privacy",
+  "presets": [
+   "standar",
+   "maksimal"
+  ],
+  "url": "https://ublockorigin.github.io/uAssets/thirdparties/easyprivacy.txt",
+  "lang": null,
+  "license": "GPLv3 / CC BY-SA 3.0"
+ },
+ {
+  "id": "adguard-mobile",
+  "title": "AdGuard Mobile Ads",
+  "group": "ads",
+  "presets": [
+   "standar",
+   "maksimal"
+  ],
+  "url": "https://filters.adtidy.org/extension/ublock/filters/11.txt",
+  "lang": null,
+  "license": "GPLv3"
+ },
+ {
+  "id": "plowe",
+  "title": "Peter Lowe's list",
+  "group": "ads",
+  "presets": [
+   "standar",
+   "maksimal"
+  ],
+  "url": "https://pgl.yoyo.org/adservers/serverlist.php?hostformat=adblockplus&showintro=1&mimetype=plaintext",
+  "lang": null,
+  "license": "Site terms (unverified)"
+ },
+ {
+  "id": "easylist-cookies",
+  "title": "EasyList Cookie",
+  "group": "annoyances_light",
+  "presets": [
+   "standar",
+   "maksimal"
+  ],
+  "url": "https://ublockorigin.github.io/uAssets/thirdparties/easylist-cookies.txt",
+  "lang": null,
+  "license": "GPLv3 / CC BY-SA 3.0"
+ },
+ {
+  "id": "ublock-cookies",
+  "title": "uBlock cookie notices",
+  "group": "annoyances_light",
+  "presets": [
+   "standar",
+   "maksimal"
+  ],
+  "url": "https://ublockorigin.github.io/uAssets/filters/annoyances-cookies.txt",
+  "lang": null,
+  "license": "GPLv3"
+ },
+ {
+  "id": "adguard-app-banners",
+  "title": "AdGuard mobile app banners",
+  "group": "annoyances_light",
+  "presets": [
+   "standar",
+   "maksimal"
+  ],
+  "url": "https://filters.adtidy.org/extension/ublock/filters/20.txt",
+  "lang": null,
+  "license": "GPLv3"
+ },
+ {
+  "id": "adguard-generic",
+  "title": "AdGuard Base",
+  "group": "ads",
+  "presets": [
+   "maksimal"
+  ],
+  "url": "https://filters.adtidy.org/extension/ublock/filters/2_without_easylist.txt",
+  "lang": null,
+  "license": "GPLv3"
+ },
+ {
+  "id": "adguard-social",
+  "title": "AdGuard Social Media",
+  "group": "annoyances",
+  "presets": [
+   "maksimal"
+  ],
+  "url": "https://filters.adtidy.org/extension/ublock/filters/4.txt",
+  "lang": null,
+  "license": "GPLv3"
+ },
+ {
+  "id": "adguard-popups",
+  "title": "AdGuard Popup Overlays",
+  "group": "annoyances",
+  "presets": [
+   "maksimal"
+  ],
+  "url": "https://filters.adtidy.org/extension/ublock/filters/19.txt",
+  "lang": null,
+  "license": "GPLv3"
+ },
+ {
+  "id": "adguard-other",
+  "title": "AdGuard Other Annoyances",
+  "group": "annoyances",
+  "presets": [
+   "maksimal"
+  ],
+  "url": "https://filters.adtidy.org/extension/ublock/filters/21.txt",
+  "lang": null,
+  "license": "GPLv3"
+ },
+ {
+  "id": "adguard-widgets",
+  "title": "AdGuard Widgets",
+  "group": "annoyances",
+  "presets": [
+   "maksimal"
+  ],
+  "url": "https://filters.adtidy.org/extension/ublock/filters/22.txt",
+  "lang": null,
+  "license": "GPLv3"
+ },
+ {
+  "id": "easylist-annoyances",
+  "title": "EasyList Annoyances",
+  "group": "annoyances",
+  "presets": [
+   "maksimal"
+  ],
+  "url": "https://ublockorigin.github.io/uAssets/thirdparties/easylist-annoyances.txt",
+  "lang": null,
+  "license": "GPLv3 / CC BY-SA 3.0"
+ },
+ {
+  "id": "easylist-social",
+  "title": "EasyList Social",
+  "group": "annoyances",
+  "presets": [
+   "maksimal"
+  ],
+  "url": "https://ublockorigin.github.io/uAssets/thirdparties/easylist-social.txt",
+  "lang": null,
+  "license": "GPLv3 / CC BY-SA 3.0"
+ },
+ {
+  "id": "easylist-newsletters",
+  "title": "EasyList Newsletters",
+  "group": "annoyances",
+  "presets": [
+   "maksimal"
+  ],
+  "url": "https://ublockorigin.github.io/uAssets/thirdparties/easylist-newsletters.txt",
+  "lang": null,
+  "license": "GPLv3 / CC BY-SA 3.0"
+ },
+ {
+  "id": "easylist-notifications",
+  "title": "EasyList Notifications",
+  "group": "annoyances",
+  "presets": [
+   "maksimal"
+  ],
+  "url": "https://ublockorigin.github.io/uAssets/thirdparties/easylist-notifications.txt",
+  "lang": null,
+  "license": "GPLv3 / CC BY-SA 3.0"
+ },
+ {
+  "id": "easylist-chat",
+  "title": "EasyList Chat",
+  "group": "annoyances",
+  "presets": [
+   "maksimal"
+  ],
+  "url": "https://ublockorigin.github.io/uAssets/thirdparties/easylist-chat.txt",
+  "lang": null,
+  "license": "GPLv3 / CC BY-SA 3.0"
+ },
+ {
+  "id": "ublock-annoyances",
+  "title": "uBlock annoyances",
+  "group": "annoyances",
+  "presets": [
+   "maksimal"
+  ],
+  "url": "https://ublockorigin.github.io/uAssets/filters/annoyances.txt",
+  "lang": null,
+  "license": "GPLv3"
+ },
+ {
+  "id": "ublock-removeparam",
+  "title": "uBlock URL tracking params",
+  "group": "privacy",
+  "presets": [
+   "maksimal"
+  ],
+  "url": "https://ublockorigin.github.io/uAssets/filters/privacy-removeparam.txt",
+  "lang": null,
+  "license": "GPLv3"
+ },
+ {
+  "id": "urlhaus",
+  "title": "Online Malicious URL Blocklist",
+  "group": "security",
+  "presets": [],
+  "url": "https://malware-filter.gitlab.io/urlhaus-filter/urlhaus-filter-vivaldi-online.txt",
+  "lang": null,
+  "license": "CC0 / MIT"
+ },
+ {
+  "id": "phishing",
+  "title": "Phishing URL Blocklist",
+  "group": "security",
+  "presets": [],
+  "url": "https://malware-filter.gitlab.io/phishing-filter/phishing-filter.txt",
+  "lang": null,
+  "license": "CC0 / MIT"
+ },
+ {
+  "id": "ALB-0",
+  "title": "🇦🇱al 🇽🇰xk: Adblock List for Albania",
+  "group": "regional",
+  "presets": [],
+  "url": "https://raw.githubusercontent.com/AnXh3L0/blocklist/master/albanian-easylist-addition/Albania.txt",
+  "lang": "sq",
+  "license": "see list header"
+ },
+ {
+  "id": "ara-0",
+  "title": "🇪🇬eg 🇸🇦sa 🇲🇦ma 🇩🇿dz: Liste AR",
+  "group": "regional",
+  "presets": [],
+  "url": "https://easylist-downloads.adblockplus.org/Liste_AR.txt",
+  "lang": "ar kab",
+  "license": "see list header"
+ },
+ {
+  "id": "BGR-0",
+  "title": "🇧🇬bg: Bulgarian Adblock list",
+  "group": "regional",
+  "presets": [],
+  "url": "https://stanev.org/abp/adblock_bg.txt",
+  "lang": "bg mk",
+  "license": "see list header"
+ },
+ {
+  "id": "CHN-0",
+  "title": "🇨🇳cn 🇹🇼tw: AdGuard Chinese (中文)",
+  "group": "regional",
+  "presets": [],
+  "url": "https://filters.adtidy.org/extension/ublock/filters/224.txt",
+  "lang": "ug zh",
+  "license": "see list header"
+ },
+ {
+  "id": "CZE-0",
+  "title": "🇨🇿cz 🇸🇰sk: EasyList Czech and Slovak",
+  "group": "regional",
+  "presets": [],
+  "url": "https://raw.githubusercontent.com/tomasko126/easylistczechandslovak/master/filters.txt",
+  "lang": "cs sk",
+  "license": "see list header"
+ },
+ {
+  "id": "DEU-0",
+  "title": "🇩🇪de 🇨🇭ch 🇦🇹at: EasyList Germany",
+  "group": "regional",
+  "presets": [],
+  "url": "https://easylist.to/easylistgermany/easylistgermany.txt",
+  "lang": "de dsb hsb lb rm",
+  "license": "see list header"
+ },
+ {
+  "id": "EST-0",
+  "title": "🇪🇪ee: Eesti saitidele kohandatud filter",
+  "group": "regional",
+  "presets": [],
+  "url": "https://ubo-et.lepik.io/list.txt",
+  "lang": "et",
+  "license": "see list header"
+ },
+ {
+  "id": "FIN-0",
+  "title": "🇫🇮fi: Adblock List for Finland",
+  "group": "regional",
+  "presets": [],
+  "url": "https://raw.githubusercontent.com/finnish-easylist-addition/finnish-easylist-addition/gh-pages/Finland_adb.txt",
+  "lang": "fi",
+  "license": "see list header"
+ },
+ {
+  "id": "FRA-0",
+  "title": "🇫🇷fr 🇧🇪be 🇨🇦ca: AdGuard Français",
+  "group": "regional",
+  "presets": [],
+  "url": "https://filters.adtidy.org/extension/ublock/filters/16.txt",
+  "lang": "ar br ff fr kab lb oc son",
+  "license": "see list header"
+ },
+ {
+  "id": "GRC-0",
+  "title": "🇬🇷gr 🇨🇾cy: Greek AdBlock Filter",
+  "group": "regional",
+  "presets": [],
+  "url": "https://www.void.gr/kargig/void-gr-filters.txt",
+  "lang": "el",
+  "license": "see list header"
+ },
+ {
+  "id": "HRV-0",
+  "title": "🇭🇷hr 🇷🇸rs: Dandelion Sprout's Serbo-Croatian filters",
+  "group": "regional",
+  "presets": [],
+  "url": "https://raw.githubusercontent.com/DandelionSprout/adfilt/master/SerboCroatianList.txt",
+  "lang": "bs hr sr",
+  "license": "see list header"
+ },
+ {
+  "id": "HUN-0",
+  "title": "🇭🇺hu: hufilter",
+  "group": "regional",
+  "presets": [],
+  "url": "https://cdn.jsdelivr.net/gh/hufilter/hufilter@gh-pages/hufilter-ublock.txt",
+  "lang": "hu",
+  "license": "see list header"
+ },
+ {
+  "id": "IDN-0",
+  "title": "🇮🇩id 🇲🇾my: ABPindo",
+  "group": "regional",
+  "presets": [],
+  "url": "https://raw.githubusercontent.com/ABPindo/indonesianadblockrules/master/subscriptions/abpindo.txt",
+  "lang": "id ms",
+  "license": "see list header"
+ },
+ {
+  "id": "IND-0",
+  "title": "🇮🇳in 🇱🇰lk 🇳🇵np: IndianList",
+  "group": "regional",
+  "presets": [],
+  "url": "https://easylist-downloads.adblockplus.org/indianlist.txt",
+  "lang": "as bn gu hi kn ml mr ne pa sat si ta te",
+  "license": "see list header"
+ },
+ {
+  "id": "IRN-0",
+  "title": "🇮🇷ir: فارسی (Persian)",
+  "group": "regional",
+  "presets": [],
+  "url": "https://raw.githubusercontent.com/PersianBlocker/PersianBlocker/main/PersianBlocker.txt",
+  "lang": "fa ps tg",
+  "license": "see list header"
+ },
+ {
+  "id": "ISL-0",
+  "title": "🇮🇸is: Icelandic ABP List",
+  "group": "regional",
+  "presets": [],
+  "url": "https://raw.githubusercontent.com/brave/adblock-lists/master/custom/is.txt",
+  "lang": "is",
+  "license": "see list header"
+ },
+ {
+  "id": "ISR-0",
+  "title": "🇮🇱il: EasyList Hebrew",
+  "group": "regional",
+  "presets": [],
+  "url": "https://raw.githubusercontent.com/easylist/EasyListHebrew/master/EasyListHebrew.txt",
+  "lang": "he",
+  "license": "see list header"
+ },
+ {
+  "id": "ITA-0",
+  "title": "🇮🇹it: EasyList Italy",
+  "group": "regional",
+  "presets": [],
+  "url": "https://easylist-downloads.adblockplus.org/easylistitaly.txt",
+  "lang": "fur it lij sc",
+  "license": "see list header"
+ },
+ {
+  "id": "JPN-1",
+  "title": "🇯🇵jp: AdGuard Japanese",
+  "group": "regional",
+  "presets": [],
+  "url": "https://filters.adtidy.org/extension/ublock/filters/7.txt",
+  "lang": "ja",
+  "license": "see list header"
+ },
+ {
+  "id": "KOR-1",
+  "title": "🇰🇷kr: 한국어 (Korean)",
+  "group": "regional",
+  "presets": [],
+  "url": "https://cdn.jsdelivr.net/npm/@filteringdev/filterslists-ko@latest/dist/filterslist-uBlockOrigin-classic.txt",
+  "lang": "ko",
+  "license": "see list header"
+ },
+ {
+  "id": "LTU-0",
+  "title": "🇱🇹lt: EasyList Lithuania",
+  "group": "regional",
+  "presets": [],
+  "url": "https://raw.githubusercontent.com/EasyList-Lithuania/easylist_lithuania/master/easylistlithuania.txt",
+  "lang": "lt",
+  "license": "see list header"
+ },
+ {
+  "id": "LVA-0",
+  "title": "🇱🇻lv: Latvian List",
+  "group": "regional",
+  "presets": [],
+  "url": "https://raw.githubusercontent.com/Latvian-List/adblock-latvian/master/lists/latvian-list.txt",
+  "lang": "lv",
+  "license": "see list header"
+ },
+ {
+  "id": "MKD-0",
+  "title": "🇲🇰mk: Macedonian adBlock Filters",
+  "group": "regional",
+  "presets": [],
+  "url": "https://raw.githubusercontent.com/DeepSpaceHarbor/Macedonian-adBlock-Filters/master/Filters",
+  "lang": "mk",
+  "license": "see list header"
+ },
+ {
+  "id": "NLD-0",
+  "title": "🇳🇱nl 🇧🇪be: AdGuard Dutch",
+  "group": "regional",
+  "presets": [],
+  "url": "https://filters.adtidy.org/extension/ublock/filters/8.txt",
+  "lang": "af fy nl",
+  "license": "see list header"
+ },
+ {
+  "id": "NOR-0",
+  "title": "🇳🇴no 🇩🇰dk 🇮🇸is: Dandelion Sprouts nordiske filtre",
+  "group": "regional",
+  "presets": [],
+  "url": "https://raw.githubusercontent.com/DandelionSprout/adfilt/master/NorwegianList.txt",
+  "lang": "nb nn no da is",
+  "license": "see list header"
+ },
+ {
+  "id": "POL-0",
+  "title": "🇵🇱pl: Oficjalne Polskie Filtry do uBlocka Origin",
+  "group": "regional",
+  "presets": [],
+  "url": "https://raw.githubusercontent.com/MajkiIT/polish-ads-filter/master/polish-adblock-filters/adblock.txt",
+  "lang": "szl pl _",
+  "license": "see list header"
+ },
+ {
+  "id": "POL-3",
+  "title": "🇵🇱pl: CERT.PL's Warning List",
+  "group": "regional",
+  "presets": [],
+  "url": "https://hole.cert.pl/domains/v2/domains_ublock.txt",
+  "lang": "szl pl",
+  "license": "see list header"
+ },
+ {
+  "id": "ROU-1",
+  "title": "🇷🇴ro 🇲🇩md: Romanian Ad (ROad) Block List Light",
+  "group": "regional",
+  "presets": [],
+  "url": "https://raw.githubusercontent.com/tcptomato/ROad-Block/master/road-block-filters-light.txt",
+  "lang": "ro",
+  "license": "see list header"
+ },
+ {
+  "id": "RUS-0",
+  "title": "🇷🇺ru 🇺🇦ua 🇺🇿uz 🇰🇿kz: RU AdList",
+  "group": "regional",
+  "presets": [],
+  "url": "https://raw.githubusercontent.com/easylist/ruadlist/master/RuAdList-uBO.txt",
+  "lang": "be kk tt ru uz",
+  "license": "see list header"
+ },
+ {
+  "id": "RUS-1",
+  "title": "🇷🇺ru 🇺🇦ua 🇺🇿uz 🇰🇿kz: RU AdList: Counters",
+  "group": "regional",
+  "presets": [],
+  "url": "https://raw.githubusercontent.com/easylist/ruadlist/master/cntblock.txt",
+  "lang": null,
+  "license": "see list header"
+ },
+ {
+  "id": "spa-0",
+  "title": "🇪🇸es 🇦🇷ar 🇲🇽mx 🇨🇴co: EasyList Spanish",
+  "group": "regional",
+  "presets": [],
+  "url": "https://easylist-downloads.adblockplus.org/easylistspanish.txt",
+  "lang": "an ast ca cak es eu gl gn trs quz",
+  "license": "see list header"
+ },
+ {
+  "id": "spa-1",
+  "title": "🇪🇸es 🇦🇷ar 🇧🇷br 🇵🇹pt: AdGuard Spanish/Portuguese",
+  "group": "regional",
+  "presets": [],
+  "url": "https://filters.adtidy.org/extension/ublock/filters/9.txt",
+  "lang": "an ast ca cak es eu gl gn trs pt quz",
+  "license": "see list header"
+ },
+ {
+  "id": "SVN-0",
+  "title": "🇸🇮si: Slovenian List",
+  "group": "regional",
+  "presets": [],
+  "url": "https://raw.githubusercontent.com/betterwebleon/slovenian-list/master/filters.txt",
+  "lang": "sl",
+  "license": "see list header"
+ },
+ {
+  "id": "SWE-1",
+  "title": "🇸🇪se: Frellwit's Swedish Filter",
+  "group": "regional",
+  "presets": [],
+  "url": "https://raw.githubusercontent.com/lassekongo83/Frellwits-filter-lists/master/Frellwits-Swedish-Filter.txt",
+  "lang": "sv",
+  "license": "see list header"
+ },
+ {
+  "id": "THA-0",
+  "title": "🇹🇭th: EasyList Thailand",
+  "group": "regional",
+  "presets": [],
+  "url": "https://raw.githubusercontent.com/easylist-thailand/easylist-thailand/master/subscription/easylist-thailand.txt",
+  "lang": "th",
+  "license": "see list header"
+ },
+ {
+  "id": "TUR-0",
+  "title": "🇹🇷tr: AdGuard Turkish",
+  "group": "regional",
+  "presets": [],
+  "url": "https://filters.adtidy.org/extension/ublock/filters/13.txt",
+  "lang": "tr",
+  "license": "see list header"
+ },
+ {
+  "id": "UKR-0",
+  "title": "🇺🇦ua: AdGuard Ukrainian",
+  "group": "regional",
+  "presets": [],
+  "url": "https://filters.adtidy.org/extension/ublock/filters/23.txt",
+  "lang": "uk",
+  "license": "see list header"
+ },
+ {
+  "id": "VIE-1",
+  "title": "🇻🇳vn: ABPVN List",
+  "group": "regional",
+  "presets": [],
+  "url": "https://raw.githubusercontent.com/abpvn/abpvn/master/filter/abpvn_ublock.txt",
+  "lang": "vi",
+  "license": "see list header"
+ }
+]

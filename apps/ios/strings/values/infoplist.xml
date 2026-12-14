@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Permission prompts of Info.plist, made into apps/ios/CTBrowser/InfoPlist.xcstrings by
+     tool/make_ios_strings.py in every language of tool/locales.json. -->
+<resources>
+    <string name="NSCameraUsageDescription">Scans QR codes, and sites you allow can use the camera, for example for video calls.</string>
+    <string name="NSFaceIDUsageDescription">Unlocks your incognito tabs when you turn on Lock incognito tabs.</string>
+    <string name="NSLocationWhenInUseUsageDescription">Sites you allow can use your location, for example for maps.</string>
+    <string name="NSMicrophoneUsageDescription">Sites you allow can use the microphone, for example for calls and voice search.</string>
+    <string name="NSPhotoLibraryAddUsageDescription">Images you save from the share sheet go to your photo library.</string>
+    <string name="NSSpeechRecognitionUsageDescription">Turns what you say into a search when you search by voice.</string>
+</resources>

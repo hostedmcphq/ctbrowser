@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 日本語: permission prompts (see values/infoplist.xml). Machine-assisted translation, waiting for a native speaker's review (docs/06 §11). -->
+<resources>
+    <string name="NSCameraUsageDescription">QR コードをスキャンします。許可したサイトはビデオ通話などでカメラを使用できます。</string>
+    <string name="NSFaceIDUsageDescription">「アプリを離れるときにシークレット タブをロック」がオンのとき、シークレット タブのロックを解除します。</string>
+    <string name="NSLocationWhenInUseUsageDescription">許可したサイトは地図などで位置情報を使用できます。</string>
+    <string name="NSMicrophoneUsageDescription">許可したサイトは通話や音声検索などでマイクを使用できます。</string>
+    <string name="NSPhotoLibraryAddUsageDescription">共有シートから保存した画像は写真ライブラリに保存されます。</string>
+    <string name="NSSpeechRecognitionUsageDescription">音声で検索するとき、話した内容を検索語に変換します。</string>
+</resources>

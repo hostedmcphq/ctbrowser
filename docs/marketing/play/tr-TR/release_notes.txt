@@ -1,0 +1,7 @@
+İlk sürüm.
+• Reklamları ve izleyicileri EasyList gibi topluluk filtre listeleriyle engeller. Standart veya Maksimum'u seçin.
+• Kalkan, her sayfada neyin engellendiğini gösterir. Bir sitede engellemeyi tek dokunuşla kapatın.
+• Gizli sekmeler, sekme grupları, okuma listesi ve basitleştirilmiş görünüm.
+• Güvenli DNS, önce güvenli bağlantı ve bir site açılmadığında anlaşılır bir sayfa.
+• Güne göre indirilenler, dosya türü sekmeleriyle.
+• Hesap yok, analiz yok, 3 MB'tan küçük.

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Español (Latinoamérica): iOS-only text (see values/strings.xml). Machine-assisted translation, waiting for a native speaker's review (docs/06 §11). -->
+<resources>
+    <string name="ok">Aceptar</string>
+    <string name="incognito_tabs">Pestañas de incógnito</string>
+    <string name="site_settings_explained_ios">JavaScript, pop-ups, cámara, micrófono y anuncios de cada sitio</string>
+    <string name="files_you_downloaded_ios">Archivos descargados, en la app Archivos</string>
+    <string name="expanded">Expandido</string>
+    <string name="collapsed">Contraído</string>
+    <string name="sites_you_change_show_here_ios">Los sitios que cambies, desde aquí o desde el escudo junto a la dirección, aparecen aquí.</string>
+    <string name="clear_history_explained">Páginas que visitaste en este intervalo de tiempo</string>
+    <string name="cookies_and_site_data">Cookies y datos de sitios</string>
+    <string name="cookies_and_site_data_explained">Cierra tu sesión en los sitios que usaste en este intervalo de tiempo</string>
+    <string name="cached_images_and_files">Imágenes y archivos en caché</string>
+    <string name="cached_images_and_files_explained">Las páginas se vuelven a cargar desde la red</string>
+    <string name="rename">Cambiar nombre</string>
+    <string name="could_not_rename_ios">No se pudo cambiar el nombre de %1$s</string>
+    <string name="paste_and_go">Pegar e ir</string>
+    <string name="scan_qr_code">Escanear código QR</string>
+    <string name="point_the_camera_at_a_qr_code">Apunta la cámara a un código QR</string>
+    <string name="listening">Escuchando…</string>
+    <string name="allow_voice_search_ios">Para buscar por voz, permite el acceso al Micrófono y al Reconocimiento de voz para CTBrowser en Configuración.</string>
+    <string name="no_app_can_open_this_link">Ninguna app puede abrir este enlace</string>
+    <string name="open_location">Abrir dirección</string>
+    <string name="next_tab">Pestaña siguiente</string>
+    <string name="previous_tab">Pestaña anterior</string>
+</resources>

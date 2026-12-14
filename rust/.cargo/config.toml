@@ -1,0 +1,26 @@
+# SQLite is bundled where the system has none to share (Android now, Windows later; ADR-03); iOS
+# and macOS use the system library. What the core never uses stays out of libct_core.so
+# (docs/09 §8.4): FTS3, R*Tree, dbstat, STAT4, column metadata, extensions, soundex, JSON,
+# UTF-16, the deprecated and shared-cache APIs, progress callbacks, declared types, sqlite3_complete,
+# sqlite3_get_table, `$name` parameters (`:name` and `?` still work), memory statistics, date and
+# time functions, the authorizer, trace, EXPLAIN, introspection pragmas,
+# compile-option diagnostics and the expression depth limit. FTS5 and window functions stay:
+# the omnibox searches history with them. SQL that needs one of these fails on Android only,
+# so tests that touch it must run there too (docs/09 §8.4).
+[env]
+LIBSQLITE3_FLAGS = """\
+-USQLITE_ENABLE_FTS3 -USQLITE_ENABLE_FTS3_PARENTHESIS -USQLITE_ENABLE_RTREE \
+-USQLITE_ENABLE_DBSTAT_VTAB -USQLITE_ENABLE_STAT4 -USQLITE_ENABLE_COLUMN_METADATA \
+-USQLITE_ENABLE_LOAD_EXTENSION -USQLITE_SOUNDEX -USQLITE_ENABLE_JSON1 \
+-DSQLITE_OMIT_LOAD_EXTENSION -DSQLITE_OMIT_JSON -DSQLITE_OMIT_UTF16 -DSQLITE_OMIT_DEPRECATED \
+-DSQLITE_OMIT_SHARED_CACHE -DSQLITE_OMIT_PROGRESS_CALLBACK -DSQLITE_OMIT_DECLTYPE \
+-DSQLITE_OMIT_COMPLETE -DSQLITE_OMIT_GET_TABLE -DSQLITE_OMIT_TCL_VARIABLE \
+-DSQLITE_DEFAULT_MEMSTATUS=0 \
+-DSQLITE_OMIT_DATETIME_FUNCS -DSQLITE_OMIT_LOCALTIME -DSQLITE_OMIT_AUTHORIZATION -DSQLITE_OMIT_TRACE \
+-DSQLITE_OMIT_EXPLAIN -DSQLITE_OMIT_INTROSPECTION_PRAGMAS \
+-DSQLITE_OMIT_COMPILEOPTION_DIAGS -DSQLITE_MAX_EXPR_DEPTH=0"""
+
+# Relocations packed in Android's compact format (API 23+, minSdk 24): .rela.dyn 243 → 32 KB in
+# the arm64 libct_core.so, the same code (docs/09 §8.4).
+[target.'cfg(target_os = "android")']
+rustflags = ["-C", "link-arg=-Wl,--pack-dyn-relocs=android"]

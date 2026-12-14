@@ -1,0 +1,15 @@
+{
+  "name": "ctbrowser-desktop",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "CTBrowser desktop chrome UI (ADR-31): TypeScript compiled by tsc into ES modules, no bundler, no runtime dependency.",
+  "scripts": {
+    "build": "tsc -p ui && node ui/copy-fonts.mjs",
+    "check": "tsc -p ui --noEmit",
+    "test": "tsc -p ui && node --test ui/test"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2"
+  }
+}

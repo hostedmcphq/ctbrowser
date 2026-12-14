@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- العربية: iOS-only text (see values/strings.xml). Machine-assisted translation, waiting for a native speaker's review (docs/06 §11). -->
+<resources>
+    <string name="ok">حسنًا</string>
+    <string name="incognito_tabs">علامات التبويب للتصفح المتخفي</string>
+    <string name="site_settings_explained_ios">JavaScript والنوافذ المنبثقة والكاميرا والميكروفون والإعلانات لكل موقع</string>
+    <string name="files_you_downloaded_ios">الملفات التي نزّلتها، في تطبيق الملفات</string>
+    <string name="expanded">موسَّع</string>
+    <string name="collapsed">مطويّ</string>
+    <string name="sites_you_change_show_here_ios">تظهر هنا المواقع التي تغيّرها هنا أو من الدرع بجانب العنوان.</string>
+    <string name="clear_history_explained">الصفحات التي زرتها في هذا النطاق الزمني</string>
+    <string name="cookies_and_site_data">ملفات تعريف الارتباط وبيانات الموقع</string>
+    <string name="cookies_and_site_data_explained">يسجّل خروجك من المواقع التي استخدمتها في هذا النطاق الزمني</string>
+    <string name="cached_images_and_files">الصور والملفات المخزّنة مؤقتًا</string>
+    <string name="cached_images_and_files_explained">تُحمَّل الصفحات من الشبكة مرة أخرى</string>
+    <string name="rename">إعادة التسمية</string>
+    <string name="could_not_rename_ios">تعذّرت إعادة تسمية %1$s</string>
+    <string name="paste_and_go">لصق وانتقال</string>
+    <string name="scan_qr_code">مسح رمز QR</string>
+    <string name="point_the_camera_at_a_qr_code">وجّه الكاميرا نحو رمز QR</string>
+    <string name="listening">جارٍ الاستماع…</string>
+    <string name="allow_voice_search_ios">للبحث بالصوت، اسمح لـ CTBrowser باستخدام الميكروفون والتعرّف على الكلام في الإعدادات.</string>
+    <string name="no_app_can_open_this_link">لا يوجد تطبيق يمكنه فتح هذا الرابط</string>
+    <string name="open_location">فتح عنوان</string>
+    <string name="next_tab">علامة التبويب التالية</string>
+    <string name="previous_tab">علامة التبويب السابقة</string>
+</resources>

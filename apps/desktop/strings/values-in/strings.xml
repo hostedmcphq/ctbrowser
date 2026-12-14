@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Desktop-only text (tool/make_desktop_strings.py); the rest comes from Android strings.xml. -->
+<resources>
+    <string name="actual_size">Ukuran sebenarnya</string>
+    <string name="address_and_search">Alamat dan penelusuran</string>
+    <string name="close_window">Tutup jendela</string>
+    <string name="copy">Salin</string>
+    <string name="ctbrowser_could_not_start">CTBrowser tidak dapat dimulai: %1$s</string>
+    <string name="cut">Potong</string>
+    <string name="delete_site_data_explained_desktop">Cookie dan data yang disimpan situs ini di komputer ini dihapus. Anda mungkin keluar dari situs ini.</string>
+    <string name="full_screen">Layar penuh</string>
+    <string name="hide_ctbrowser">Sembunyikan CTBrowser</string>
+    <string name="hide_others">Sembunyikan lainnya</string>
+    <string name="last_tab">Tab terakhir</string>
+    <string name="loading">Memuat</string>
+    <string name="lock_incognito_tabs_explained_mac">Buka lagi dengan Touch ID atau kata sandi Anda</string>
+    <string name="menu_edit">Edit</string>
+    <string name="menu_file">File</string>
+    <string name="menu_tab">Tab</string>
+    <string name="menu_view">Tampilan</string>
+    <string name="menu_window">Jendela</string>
+    <string name="minimize">Minimalkan</string>
+    <string name="move_tab_left">Pindahkan tab ke kiri</string>
+    <string name="move_tab_right">Pindahkan tab ke kanan</string>
+    <string name="move_to_new_window">Pindahkan ke jendela baru</string>
+    <string name="new_window">Jendela baru</string>
+    <string name="next_tab">Tab berikutnya</string>
+    <string name="no_settings_match">Tidak ada setelan yang cocok</string>
+    <string name="open_location">Buka lokasi</string>
+    <string name="paste">Tempel</string>
+    <string name="previous_tab">Tab sebelumnya</string>
+    <string name="quit_ctbrowser">Keluar dari CTBrowser</string>
+    <string name="redo">Ulangi</string>
+    <string name="safe_browsing_not_on_linux">Penjelajahan Aman tidak tersedia di Linux.</string>
+    <string name="search_settings">Cari setelan</string>
+    <string name="secure_dns_next_start">Perubahan DNS aman berlaku saat CTBrowser dibuka lagi</string>
+    <string name="select_all">Pilih semua</string>
+    <string name="show_all">Tampilkan semua</string>
+    <string name="show_bookmarks_bar">Tampilkan bilah bookmark</string>
+    <string name="tab_x">Tab %1$d</string>
+    <string name="zoom_in">Perbesar</string>
+    <string name="zoom_out">Perkecil</string>
+    <string name="zoom_reset_to_default">Kembalikan ke default</string>
+    <string name="zoom_window">Zoom</string>
+</resources>

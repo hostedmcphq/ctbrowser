@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Türkçe: iOS-only text (see values/strings.xml). Machine-assisted translation, waiting for a native speaker's review (docs/06 §11). -->
+<resources>
+    <string name="ok">Tamam</string>
+    <string name="incognito_tabs">Gizli sekmeler</string>
+    <string name="site_settings_explained_ios">Her site için JavaScript, pop-up’lar, kamera, mikrofon ve reklamlar</string>
+    <string name="files_you_downloaded_ios">İndirdiğiniz dosyalar, Dosyalar uygulamasında</string>
+    <string name="expanded">Genişletildi</string>
+    <string name="collapsed">Daraltıldı</string>
+    <string name="sites_you_change_show_here_ios">Buradan veya adresin yanındaki kalkandan değiştirdiğiniz siteler burada görünür.</string>
+    <string name="clear_history_explained">Bu zaman aralığında ziyaret ettiğiniz sayfalar</string>
+    <string name="cookies_and_site_data">Çerezler ve site verileri</string>
+    <string name="cookies_and_site_data_explained">Bu zaman aralığında kullandığınız sitelerdeki oturumlarınızı kapatır</string>
+    <string name="cached_images_and_files">Önbelleğe alınan resimler ve dosyalar</string>
+    <string name="cached_images_and_files_explained">Sayfalar yeniden ağdan yüklenir</string>
+    <string name="rename">Yeniden adlandır</string>
+    <string name="could_not_rename_ios">%1$s yeniden adlandırılamadı</string>
+    <string name="paste_and_go">Yapıştır ve git</string>
+    <string name="scan_qr_code">QR kodu tara</string>
+    <string name="point_the_camera_at_a_qr_code">Kamerayı bir QR koduna doğrultun</string>
+    <string name="listening">Dinleniyor…</string>
+    <string name="allow_voice_search_ios">Sesle aramak için Ayarlar’da CTBrowser’a Mikrofon ve Konuşma Tanıma izni verin.</string>
+    <string name="no_app_can_open_this_link">Bu bağlantıyı açabilecek uygulama yok</string>
+    <string name="open_location">Adres aç</string>
+    <string name="next_tab">Sonraki sekme</string>
+    <string name="previous_tab">Önceki sekme</string>
+</resources>

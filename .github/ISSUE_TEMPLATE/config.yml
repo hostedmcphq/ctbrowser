@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/Caqil/ctbrowser/security/advisories/new
+    about: Please report vulnerabilities privately, not in a public issue.
+  - name: Ads a filter list misses
+    url: https://easylist.to/
+    about: Missed ads on a site are best reported to the filter list's maintainers.

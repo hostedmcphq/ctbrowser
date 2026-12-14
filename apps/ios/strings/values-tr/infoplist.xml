@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Türkçe: permission prompts (see values/infoplist.xml). Machine-assisted translation, waiting for a native speaker's review (docs/06 §11). -->
+<resources>
+    <string name="NSCameraUsageDescription">QR kodlarını tarar; izin verdiğiniz siteler kamerayı kullanabilir, örneğin görüntülü aramalar için.</string>
+    <string name="NSFaceIDUsageDescription">Çıkarken gizli sekmeleri kilitle açıkken gizli sekmelerinizin kilidini açar.</string>
+    <string name="NSLocationWhenInUseUsageDescription">İzin verdiğiniz siteler konumunuzu kullanabilir, örneğin haritalar için.</string>
+    <string name="NSMicrophoneUsageDescription">İzin verdiğiniz siteler mikrofonu kullanabilir, örneğin aramalar ve sesli arama için.</string>
+    <string name="NSPhotoLibraryAddUsageDescription">Paylaşım menüsünden kaydettiğiniz resimler fotoğraf arşivinize gider.</string>
+    <string name="NSSpeechRecognitionUsageDescription">Sesle aradığınızda söylediklerinizi aramaya dönüştürür.</string>
+</resources>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Desktop-only text (tool/make_desktop_strings.py); the rest comes from Android strings.xml. -->
+<resources>
+    <string name="actual_size">वास्तविक आकार</string>
+    <string name="address_and_search">पता और खोज</string>
+    <string name="close_window">विंडो बंद करें</string>
+    <string name="copy">कॉपी करें</string>
+    <string name="ctbrowser_could_not_start">CTBrowser शुरू नहीं हो सका: %1$s</string>
+    <string name="cut">काटें</string>
+    <string name="delete_site_data_explained_desktop">इस साइट ने इस कंप्यूटर पर जो कुकी और डेटा सहेजा है, वह मिटा दिया जाता है। आप उससे साइन आउट हो सकते हैं।</string>
+    <string name="full_screen">फ़ुल स्क्रीन</string>
+    <string name="hide_ctbrowser">CTBrowser छिपाएं</string>
+    <string name="hide_others">अन्य छिपाएं</string>
+    <string name="last_tab">आखिरी टैब</string>
+    <string name="loading">लोड हो रहा है</string>
+    <string name="lock_incognito_tabs_explained_mac">Touch ID या अपने पासवर्ड से फिर से खोलें</string>
+    <string name="menu_edit">संपादन</string>
+    <string name="menu_file">फ़ाइल</string>
+    <string name="menu_tab">टैब</string>
+    <string name="menu_view">देखें</string>
+    <string name="menu_window">विंडो</string>
+    <string name="minimize">छोटा करें</string>
+    <string name="move_tab_left">टैब को बाईं ओर ले जाएं</string>
+    <string name="move_tab_right">टैब को दाईं ओर ले जाएं</string>
+    <string name="move_to_new_window">नई विंडो में ले जाएं</string>
+    <string name="new_window">नई विंडो</string>
+    <string name="next_tab">अगला टैब</string>
+    <string name="no_settings_match">कोई मिलती-जुलती सेटिंग नहीं</string>
+    <string name="open_location">पता खोलें</string>
+    <string name="paste">चिपकाएं</string>
+    <string name="previous_tab">पिछला टैब</string>
+    <string name="quit_ctbrowser">CTBrowser से बाहर निकलें</string>
+    <string name="redo">फिर से करें</string>
+    <string name="safe_browsing_not_on_linux">सुरक्षित ब्राउज़िंग Linux पर उपलब्ध नहीं है।</string>
+    <string name="search_settings">सेटिंग खोजें</string>
+    <string name="secure_dns_next_start">सुरक्षित डीएनएस के बदलाव अगली बार CTBrowser खुलने पर लागू होंगे</string>
+    <string name="select_all">सभी चुनें</string>
+    <string name="show_all">सभी दिखाएं</string>
+    <string name="show_bookmarks_bar">बुकमार्क बार दिखाएं</string>
+    <string name="tab_x">टैब %1$d</string>
+    <string name="zoom_in">ज़ूम इन करें</string>
+    <string name="zoom_out">ज़ूम आउट करें</string>
+    <string name="zoom_reset_to_default">डिफ़ॉल्ट पर रीसेट करें</string>
+    <string name="zoom_window">ज़ूम करें</string>
+</resources>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Desktop-only text (tool/make_desktop_strings.py); the rest comes from Android strings.xml. -->
+<resources>
+    <string name="actual_size">Kích thước thực</string>
+    <string name="address_and_search">Địa chỉ và tìm kiếm</string>
+    <string name="close_window">Đóng cửa sổ</string>
+    <string name="copy">Sao chép</string>
+    <string name="ctbrowser_could_not_start">Không thể khởi động CTBrowser: %1$s</string>
+    <string name="cut">Cắt</string>
+    <string name="delete_site_data_explained_desktop">Cookie và dữ liệu mà trang web này lưu trên máy tính này sẽ bị xóa. Bạn có thể bị đăng xuất.</string>
+    <string name="full_screen">Toàn màn hình</string>
+    <string name="hide_ctbrowser">Ẩn CTBrowser</string>
+    <string name="hide_others">Ẩn các ứng dụng khác</string>
+    <string name="last_tab">Thẻ cuối cùng</string>
+    <string name="loading">Đang tải</string>
+    <string name="lock_incognito_tabs_explained_mac">Mở lại bằng Touch ID hoặc mật khẩu của bạn</string>
+    <string name="menu_edit">Sửa</string>
+    <string name="menu_file">Tệp</string>
+    <string name="menu_tab">Thẻ</string>
+    <string name="menu_view">Xem</string>
+    <string name="menu_window">Cửa sổ</string>
+    <string name="minimize">Thu nhỏ</string>
+    <string name="move_tab_left">Di chuyển thẻ sang trái</string>
+    <string name="move_tab_right">Di chuyển thẻ sang phải</string>
+    <string name="move_to_new_window">Chuyển sang cửa sổ mới</string>
+    <string name="new_window">Cửa sổ mới</string>
+    <string name="next_tab">Thẻ tiếp theo</string>
+    <string name="no_settings_match">Không có cài đặt nào khớp</string>
+    <string name="open_location">Mở địa chỉ</string>
+    <string name="paste">Dán</string>
+    <string name="previous_tab">Thẻ trước</string>
+    <string name="quit_ctbrowser">Thoát CTBrowser</string>
+    <string name="redo">Làm lại</string>
+    <string name="safe_browsing_not_on_linux">Duyệt web an toàn không khả dụng trên Linux.</string>
+    <string name="search_settings">Tìm trong cài đặt</string>
+    <string name="secure_dns_next_start">Thay đổi DNS bảo mật có hiệu lực vào lần mở CTBrowser tiếp theo</string>
+    <string name="select_all">Chọn tất cả</string>
+    <string name="show_all">Hiện tất cả</string>
+    <string name="show_bookmarks_bar">Hiện thanh dấu trang</string>
+    <string name="tab_x">Thẻ %1$d</string>
+    <string name="zoom_in">Phóng to</string>
+    <string name="zoom_out">Thu nhỏ</string>
+    <string name="zoom_reset_to_default">Đặt lại về mặc định</string>
+    <string name="zoom_window">Thu phóng</string>
+</resources>

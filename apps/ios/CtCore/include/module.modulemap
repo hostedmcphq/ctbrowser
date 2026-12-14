@@ -1,0 +1,4 @@
+module CtCoreFFI {
+    header "ct_core.h"
+    export *
+}

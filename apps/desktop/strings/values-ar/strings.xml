@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Desktop-only text (tool/make_desktop_strings.py); the rest comes from Android strings.xml. -->
+<resources>
+    <string name="actual_size">الحجم الفعلي</string>
+    <string name="address_and_search">العنوان والبحث</string>
+    <string name="close_window">إغلاق النافذة</string>
+    <string name="copy">نسخ</string>
+    <string name="ctbrowser_could_not_start">تعذّر بدء CTBrowser: %1$s</string>
+    <string name="cut">قص</string>
+    <string name="delete_site_data_explained_desktop">سيتم حذف ملفات تعريف الارتباط والبيانات التي خزّنها هذا الموقع على هذا الكمبيوتر. قد يتم تسجيل خروجك منه.</string>
+    <string name="full_screen">ملء الشاشة</string>
+    <string name="hide_ctbrowser">إخفاء CTBrowser</string>
+    <string name="hide_others">إخفاء الآخرين</string>
+    <string name="last_tab">علامة التبويب الأخيرة</string>
+    <string name="loading">جارٍ التحميل</string>
+    <string name="lock_incognito_tabs_explained_mac">افتحها مرة أخرى باستخدام Touch ID أو كلمة المرور</string>
+    <string name="menu_edit">تحرير</string>
+    <string name="menu_file">ملف</string>
+    <string name="menu_tab">علامة تبويب</string>
+    <string name="menu_view">عرض</string>
+    <string name="menu_window">نافذة</string>
+    <string name="minimize">تصغير</string>
+    <string name="move_tab_left">نقل علامة التبويب إلى اليسار</string>
+    <string name="move_tab_right">نقل علامة التبويب إلى اليمين</string>
+    <string name="move_to_new_window">نقل إلى نافذة جديدة</string>
+    <string name="new_window">نافذة جديدة</string>
+    <string name="next_tab">علامة التبويب التالية</string>
+    <string name="no_settings_match">لا توجد إعدادات مطابقة</string>
+    <string name="open_location">فتح العنوان</string>
+    <string name="paste">لصق</string>
+    <string name="previous_tab">علامة التبويب السابقة</string>
+    <string name="quit_ctbrowser">إنهاء CTBrowser</string>
+    <string name="redo">إعادة</string>
+    <string name="safe_browsing_not_on_linux">التصفح الآمن غير متاح على Linux.</string>
+    <string name="search_settings">البحث في الإعدادات</string>
+    <string name="secure_dns_next_start">تسري تغييرات DNS آمن في المرة القادمة التي يُفتح فيها CTBrowser</string>
+    <string name="select_all">تحديد الكل</string>
+    <string name="show_all">إظهار الكل</string>
+    <string name="show_bookmarks_bar">إظهار شريط الإشارات المرجعية</string>
+    <string name="tab_x">علامة التبويب %1$d</string>
+    <string name="zoom_in">تكبير</string>
+    <string name="zoom_out">تصغير</string>
+    <string name="zoom_reset_to_default">إعادة الضبط على الإعداد الافتراضي</string>
+    <string name="zoom_window">تكبير/تصغير</string>
+</resources>

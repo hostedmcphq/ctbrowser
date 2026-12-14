@@ -1,0 +1,25 @@
+[Adblock Plus 2.0]
+! Title: ct_core test fixture
+! Expires: 4 days
+! Network rules
+||ads.example^
+||tracker.example^$third-party
+||cdn.example/ads/*
+||widgets.example^$script
+||pixels.example^$image
+||frames.example^$subdocument
+||popunder.example^$domain=news.example
+||everywhere.example^$important
+@@||everywhere.example/ok.js
+@@||ads.example/allowed/*
+@@||trusted.example^$document
+/banner-ad-*.$domain=~safe.example
+||sock.example^$websocket
+! Exception does not apply against $important
+@@||everywhere.example^$domain=news.example
+! Cosmetic rules
+news.example##.sponsored
+news.example,blog.example###top-ad
+##.ad-banner
+##.generic-ad
+blog.example#@#.generic-ad

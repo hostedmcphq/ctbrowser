@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 日本語: iOS-only text (see values/strings.xml). Machine-assisted translation, waiting for a native speaker's review (docs/06 §11). -->
+<resources>
+    <string name="ok">OK</string>
+    <string name="incognito_tabs">シークレット タブ</string>
+    <string name="site_settings_explained_ios">サイトごとの JavaScript、ポップアップ、カメラ、マイク、広告</string>
+    <string name="files_you_downloaded_ios">ダウンロードしたファイル（「ファイル」アプリ）</string>
+    <string name="expanded">展開</string>
+    <string name="collapsed">折りたたみ</string>
+    <string name="sites_you_change_show_here_ios">ここやアドレスの横のシールドから変更したサイトがここに表示されます。</string>
+    <string name="clear_history_explained">この期間にアクセスしたページ</string>
+    <string name="cookies_and_site_data">Cookie とサイトデータ</string>
+    <string name="cookies_and_site_data_explained">この期間に使用したサイトからログアウトします</string>
+    <string name="cached_images_and_files">キャッシュされた画像とファイル</string>
+    <string name="cached_images_and_files_explained">ページはネットワークから再度読み込まれます</string>
+    <string name="rename">名前を変更</string>
+    <string name="could_not_rename_ios">%1$sの名前を変更できませんでした</string>
+    <string name="paste_and_go">貼り付けて移動</string>
+    <string name="scan_qr_code">QR コードをスキャン</string>
+    <string name="point_the_camera_at_a_qr_code">カメラを QR コードに向けてください</string>
+    <string name="listening">聞き取り中…</string>
+    <string name="allow_voice_search_ios">音声で検索するには、設定で CTBrowser にマイクと音声認識を許可してください。</string>
+    <string name="no_app_can_open_this_link">このリンクを開けるアプリがありません</string>
+    <string name="open_location">アドレスを開く</string>
+    <string name="next_tab">次のタブ</string>
+    <string name="previous_tab">前のタブ</string>
+</resources>

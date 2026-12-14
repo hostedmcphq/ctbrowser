@@ -1,0 +1,899 @@
+//! What a page gets from the browser, the same on every engine (docs/superpowers/plans/
+//! 2026-12-08-desktop-blocking.md): document-start scripts for a main-frame navigation, the
+//! decision about that navigation, and the answers to the page's `ct` messages.
+
+use std::collections::HashSet;
+use std::sync::Mutex;
+
+use ct_core::api::adblock;
+use ct_core::domain::model::{RequestInfo, Verdict};
+use serde::Deserialize;
+use tauri::Url;
+
+/// The cosmetic script shared with Android and iOS (docs/09 §3.5).
+const GENERIC_HIDE: &str = include_str!("../../../android/app/src/main/assets/js/generic_hide.js");
+/// iOS Shield.script, posting through `__ctPost` (docs/09 §3.8).
+const SHIELD: &str = include_str!("pagekit/shield.js");
+/// Asks for the host's CSS and scriptlets when no host script ran (a redirect to another host).
+const FALLBACK: &str = include_str!("pagekit/fallback.js");
+/// The page's icon, fetched in the page (P1 Task 2).
+const FAVICON: &str = include_str!("pagekit/favicon.js");
+/// Sound playing in the page, for the tab strip (P1 Task 3).
+const MEDIA: &str = include_str!("pagekit/media.js");
+/// A page that asks before it is left: Tabs kept in memory keeps it (P4 Task 6).
+const GUARD: &str = include_str!("pagekit/guard.js");
+/// The page's own menu: what a right click is on (P2 Task 2).
+const MENU: &str = include_str!("pagekit/menu.js");
+/// Keeps a page silent when its site has Sound blocked (macOS; the others mute the view).
+const MUTE: &str = include_str!("pagekit/mute.js");
+/// Find in page: counts and paints matches (Task 3 of the week 35 plan).
+const FIND: &str = include_str!("pagekit/find.js");
+/// generic_hide.js talks to `ctGeneric` (Android's WebMessageListener); here it goes through `ct`.
+const SHIM: &str = "window.ctGeneric={onmessage:null,postMessage:function(m){window.__ctPost(JSON.stringify({k:'generic',m:m}))}};";
+
+/// Message limits (docs/07 §4.1, as iOS).
+const MAX_BODY: usize = 1024 * 1024;
+const MAX_HREF: usize = 2048;
+const MAX_NAMES: usize = 500;
+const MAX_NAME: usize = 256;
+const MAX_ROWS: usize = 500;
+const MAX_URL: usize = 4096;
+const MAX_LINK_TEXT: usize = 300;
+const MAX_SELECTION: usize = 1000;
+/// The pointer, in CSS pixels; anything past this is a page lying.
+const MAX_POINT: f64 = 100_000.0;
+
+/// How the page reaches the app: WebKit's script message handler or WebView2's web message.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Post {
+    WebKit,
+    #[cfg_attr(not(windows), allow(dead_code))] // The Windows engine's.
+    WebView2,
+}
+
+fn prelude(post: Post) -> String {
+    let send = match post {
+        Post::WebKit => "webkit.messageHandlers.ct.postMessage(m)",
+        Post::WebView2 => "chrome.webview.postMessage(m)",
+    };
+    format!(
+        "if(typeof window.__ctPost!=='function')Object.defineProperty(window,'__ctPost',{{value:function(m){{try{{{send}}}catch(e){{}}}}}});"
+    )
+}
+
+fn js_string(s: &str) -> String {
+    serde_json::to_string(s).unwrap_or_else(|_| "\"\"".into())
+}
+
+/// The find script with `action` (search, next, previous, clear) and `query` as JSON literals.
+pub fn find_script(action: &str, query: &str) -> String {
+    let body = FIND
+        .lines()
+        .filter(|l| !l.trim_start().starts_with("//"))
+        .collect::<Vec<_>>()
+        .join("\n");
+    format!("({body})({}, {})", js_string(action), js_string(query))
+}
+
+/// The page's find answer: matches and the current one.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, serde::Serialize)]
+pub struct Found {
+    pub total: u32,
+    pub index: u32,
+}
+
+/// The find script's answer as the page gave it, read as numbers: at most 1000 matches, and the
+/// current one inside them (a page could answer anything).
+pub fn found(answer: &str) -> Found {
+    let v: serde_json::Value = serde_json::from_str(answer).unwrap_or_default();
+    let total = v["total"].as_u64().unwrap_or(0).min(1000) as u32;
+    let index = v["index"].as_u64().unwrap_or(0);
+    Found {
+        total,
+        index: if index < u64::from(total) {
+            index as u32
+        } else {
+            0
+        },
+    }
+}
+
+/// `script` runs only on `host_port` (a user script has no origin of its own).
+fn guard(host_port: &str, script: &str) -> String {
+    format!(
+        "if(location.host==={}){{\n{script}\n}}",
+        js_string(host_port)
+    )
+}
+
+/// The main frame's document-start scripts for a navigation to `url`, in order.
+pub fn page_scripts(url: &str, post: Post) -> Vec<String> {
+    let mut out = vec![prelude(post)];
+    if post == Post::WebKit {
+        out.push(SHIELD.into());
+    }
+    out.push(SHIM.into());
+    out.push(GENERIC_HIDE.into());
+    if let Ok(u) = url.parse::<Url>()
+        && matches!(u.scheme(), "http" | "https")
+        && let Some(host) = u.host_str()
+    {
+        let script = adblock::host_script(url.into());
+        if !script.is_empty() {
+            let host_port = match u.port() {
+                Some(p) => format!("{host}:{p}"),
+                None => host.to_string(),
+            };
+            out.push(guard(&host_port, &script));
+        }
+    }
+    out.push(FALLBACK.into());
+    out.push(FAVICON.into());
+    out.push(MEDIA.into());
+    out.push(GUARD.into());
+    out.push(MENU.into());
+    out
+}
+
+/// Document-start scripts for every frame of a page (P3): what its site's settings need a script
+/// for, then the scripts of the privacy switches (privacy.rs).
+#[cfg_attr(windows, allow(dead_code))] // Windows sets its privacy scripts once per tab.
+pub fn frame_scripts_for(
+    policy: &crate::site_policy::Policy,
+    settings: &ct_core::domain::model::Settings,
+) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    // Linux and Windows mute the view; WebKit on macOS has no public way to.
+    if cfg!(target_os = "macos") && !policy.sound {
+        out.push(MUTE.into());
+    }
+    out.extend(
+        crate::privacy::scripts(settings)
+            .into_iter()
+            .map(String::from),
+    );
+    out
+}
+
+/// `frame_scripts_for` with the settings as saved.
+#[cfg_attr(windows, allow(dead_code))]
+pub fn frame_scripts(policy: &crate::site_policy::Policy) -> Vec<String> {
+    let settings = ct_core::api::settings::get_settings().unwrap_or_default();
+    frame_scripts_for(policy, &settings)
+}
+
+/// `page_scripts` without the host script, for engines that set their scripts once per tab.
+#[cfg_attr(target_os = "macos", allow(dead_code))] // Linux and Windows.
+pub fn static_scripts(post: Post) -> Vec<String> {
+    page_scripts("about:blank", post)
+}
+
+/// Pages may go to the web, to about:blank and to the offline copies Open showed (offline.rs);
+/// no other file:, no javascript:, no app schemes.
+pub fn allowed(url: &Url) -> bool {
+    matches!(url.scheme(), "http" | "https")
+        || url.as_str() == "about:blank"
+        || crate::offline::allowed(url)
+}
+
+/// A link to another app (P2 Task 8): an absolute address whose scheme the web, the page itself,
+/// local files, the app and the engines' own pages do not use (mailto:, tel:, zoommtg:).
+pub fn external(url: &str) -> bool {
+    let Ok(u) = url.parse::<Url>() else {
+        return false;
+    };
+    !matches!(
+        u.scheme(),
+        "http"
+            | "https"
+            | "about"
+            | "data"
+            | "blob"
+            | "javascript"
+            | "file"
+            | "ctbrowser"
+            | "view-source"
+            | "chrome"
+            | "webkit"
+            | "tauri"
+            | "ipc"
+            | "asset"
+    )
+}
+
+/// Frames inside a page: anything but local files and the app's own schemes.
+pub fn subframe_allowed(url: &str) -> bool {
+    let scheme = url.split(':').next().unwrap_or("").to_ascii_lowercase();
+    !matches!(
+        scheme.as_str(),
+        "file" | "ctbrowser" | "tauri" | "ipc" | "asset"
+    )
+}
+
+/// What started a main-frame navigation.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+// Linux does not know it (engine/linux/nav.rs); WebView2 has no form kind.
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+pub enum NavKind {
+    Link,
+    Other,
+    BackForward,
+    Reload,
+    Form,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Decision {
+    /// Load it; `rules` says whether the filter lists apply.
+    Allow { rules: bool },
+    /// Not a web address.
+    Deny,
+    /// A `$document` rule or a host rule blocks the page (docs/09 §3.7).
+    Blocked,
+    /// `removeparam`: load this address instead.
+    Rewrite(String),
+    /// A link to another app: the navigation stops and the system opens it (apps.rs).
+    External(String),
+    /// Always use secure connections: load this https address instead (https_first.rs).
+    Upgrade(String),
+    /// The tab's https try was sent back to http: the site has no working https. The warning
+    /// shows for this http address.
+    NoHttps(String),
+}
+
+/// Hosts opened with "Open anyway", for as long as the app runs.
+static OPENED: Mutex<Option<HashSet<String>>> = Mutex::new(None);
+
+fn host(url: &str) -> Option<String> {
+    url.parse::<Url>()
+        .ok()?
+        .host_str()
+        .map(|h| h.to_ascii_lowercase())
+}
+
+pub fn open_anyway(url: &str) {
+    if let Some(h) = host(url) {
+        OPENED
+            .lock()
+            .unwrap()
+            .get_or_insert_with(HashSet::new)
+            .insert(h);
+    }
+}
+
+pub fn opened_anyway(url: &str) -> bool {
+    host(url).is_some_and(|h| {
+        OPENED
+            .lock()
+            .unwrap()
+            .as_ref()
+            .is_some_and(|s| s.contains(&h))
+    })
+}
+
+/// The main frame of tab `tab` is about to load `url`. Typed or opened addresses, links and GET
+/// redirects are checked as documents and tried over https first (https_first.rs); back/forward,
+/// reload and form posts are not (as iOS).
+pub fn decide(url: &str, kind: NavKind, get: bool, tab: u32) -> Decision {
+    let Ok(parsed) = url.parse::<Url>() else {
+        return Decision::Deny;
+    };
+    if external(url) {
+        return Decision::External(parsed.to_string());
+    }
+    if !allowed(&parsed) {
+        return Decision::Deny;
+    }
+    if parsed.as_str() == "about:blank" {
+        return Decision::Allow { rules: true };
+    }
+    let moved = matches!(kind, NavKind::Link | NavKind::Other) && get;
+    if moved {
+        if let Some(original) = crate::https_first::sent_back(tab, url) {
+            return Decision::NoHttps(original);
+        }
+        if let Some(secure) = crate::https_first::start(tab, url) {
+            return Decision::Upgrade(secure);
+        }
+    }
+    let opened = opened_anyway(url);
+    if moved && !opened {
+        match adblock::check_navigation(url.into()) {
+            Verdict::Block => return Decision::Blocked,
+            Verdict::Rewrite { url } => return Decision::Rewrite(url),
+            _ => {}
+        }
+    }
+    Decision::Allow {
+        rules: !opened && adblock::is_site_enabled(url.into()),
+    }
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum Reply {
+    /// Run this in the page.
+    Eval(String),
+    /// The tab's counters changed.
+    Counted,
+    /// The page's icon, as a clean data URL (favicons::accept).
+    Favicon(String),
+    /// The page plays sound, or stopped.
+    Audible(bool),
+    /// The page asks before it is left (`beforeunload`): its webview stays (P4 Task 6).
+    Guarded,
+    /// A right click on a link, an image or selected text: the page's own menu.
+    Menu(crate::page_menu::PageMenu),
+    /// Block element: what the picker chose (picker.rs checks the token).
+    Picked {
+        token: String,
+        selector: String,
+        count: u32,
+    },
+}
+
+#[derive(Deserialize)]
+struct Message {
+    k: String,
+    #[serde(default)]
+    m: Option<serde_json::Value>,
+    #[serde(default)]
+    h: Option<String>,
+    #[serde(default)]
+    r: Option<Vec<Vec<String>>>,
+    /// A data URL (the page's icon).
+    #[serde(default)]
+    d: Option<String>,
+    /// Sound on or off.
+    #[serde(default)]
+    a: Option<bool>,
+    /// The menu's link text, image source, selection and pointer.
+    #[serde(default)]
+    t: Option<String>,
+    #[serde(default)]
+    s: Option<String>,
+    #[serde(default)]
+    q: Option<String>,
+    #[serde(default)]
+    x: Option<f64>,
+    #[serde(default)]
+    y: Option<f64>,
+    /// Block element: the session's token, the selector and its matches.
+    #[serde(default)]
+    token: Option<String>,
+    #[serde(default)]
+    selector: Option<String>,
+    #[serde(default)]
+    count: Option<f64>,
+}
+
+#[derive(Deserialize)]
+struct Generic {
+    href: String,
+    #[serde(default)]
+    classes: Vec<serde_json::Value>,
+    #[serde(default)]
+    ids: Vec<serde_json::Value>,
+}
+
+/// At most 500 names of 1 to 256 characters.
+fn names(values: Vec<serde_json::Value>) -> Vec<String> {
+    values
+        .into_iter()
+        .filter_map(|v| v.as_str().map(str::to_string))
+        .filter(|n| !n.is_empty() && n.chars().count() <= MAX_NAME)
+        .take(MAX_NAMES)
+        .collect()
+}
+
+fn generic_eval(css: &str) -> String {
+    format!("window.__ctGenericCss&&__ctGenericCss({})", js_string(css))
+}
+
+/// The `Accept` that makes the core guess the element's type (docs/09 §3.3).
+fn accept(kind: &str) -> &'static str {
+    match kind {
+        "img" => "image/*",
+        "css" => "text/css",
+        "frame" => "text/html",
+        "xhr" => "application/json",
+        _ => "*/*",
+    }
+}
+
+/// At most `max` characters of `s` without the spaces around it; None when nothing is left.
+fn clip(s: Option<String>, max: usize) -> Option<String> {
+    let s = s?;
+    let t = s.trim();
+    (!t.is_empty()).then(|| t.chars().take(max).collect())
+}
+
+fn point(v: Option<f64>) -> Option<f64> {
+    v.filter(|v| v.is_finite()).map(|v| v.clamp(0.0, MAX_POINT))
+}
+
+/// The menu message within its limits; None without a pointer or without a link, image or
+/// selection left. Script links do nothing outside their page.
+fn menu(msg: Message) -> Option<crate::page_menu::PageMenu> {
+    let address = |a: Option<String>| a.filter(|a| a.len() <= MAX_URL && !a.is_empty());
+    let href = address(msg.h).filter(|h| {
+        !h.trim_start()
+            .get(..11)
+            .is_some_and(|p| p.eq_ignore_ascii_case("javascript:"))
+    });
+    let m = crate::page_menu::PageMenu {
+        text: href.as_ref().and(clip(msg.t, MAX_LINK_TEXT)),
+        href,
+        src: address(msg.s),
+        selection: clip(msg.q, MAX_SELECTION),
+        x: point(msg.x)?,
+        y: point(msg.y)?,
+    };
+    (m.href.is_some() || m.src.is_some() || m.selection.is_some()).then_some(m)
+}
+
+/// The most matches a pick reports.
+const MAX_MATCHES: f64 = 100_000.0;
+
+/// A `ct` message of tab `tab_id`'s main frame. Anything outside the limits gets no answer.
+pub fn on_message(tab_id: u32, body: &str) -> Option<Reply> {
+    if body.len() > MAX_BODY {
+        return None;
+    }
+    let msg: Message = serde_json::from_str(body).ok()?;
+    match msg.k.as_str() {
+        "generic" => {
+            let m: Generic = serde_json::from_str(msg.m?.as_str()?).ok()?;
+            if m.href.len() > MAX_HREF {
+                return None;
+            }
+            let css = adblock::hidden_selectors(m.href, names(m.classes), names(m.ids));
+            (!css.is_empty()).then(|| Reply::Eval(generic_eval(&css)))
+        }
+        "cosmetic" => {
+            let href = msg.h.filter(|h| h.len() <= MAX_HREF)?;
+            let payload = adblock::cosmetic_for_url(href);
+            if payload.css.is_empty() && payload.script.is_empty() {
+                return None;
+            }
+            let json = serde_json::to_string(&payload).ok()?;
+            Some(Reply::Eval(format!("window.__ctApply&&__ctApply({json})")))
+        }
+        "res" => {
+            let source = msg.h.filter(|h| h.len() <= MAX_HREF)?;
+            let mut checked = 0;
+            for row in msg.r?.into_iter().take(MAX_ROWS) {
+                let [url, kind] = row.as_slice() else {
+                    continue;
+                };
+                if url.len() > MAX_URL {
+                    continue;
+                }
+                adblock::check_request(RequestInfo {
+                    url: url.clone(),
+                    source_url: source.clone(),
+                    is_main_frame: false,
+                    accept: Some(accept(kind).into()),
+                    tab_id,
+                });
+                checked += 1;
+            }
+            (checked > 0).then_some(Reply::Counted)
+        }
+        "favicon" => crate::favicons::accept(msg.d.as_deref()?).map(Reply::Favicon),
+        "audible" => msg.a.map(Reply::Audible),
+        "guard" => Some(Reply::Guarded),
+        "menu" => menu(msg).map(Reply::Menu),
+        "picker" => Some(Reply::Picked {
+            token: msg.token?,
+            selector: msg.selector?,
+            count: msg.count.unwrap_or(0.0).clamp(0.0, MAX_MATCHES) as u32,
+        }),
+        _ => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn https_sent_back_to_http_is_no_https() {
+        crate::https_first::begin(7007, "http://sentback.example/a");
+        assert_eq!(
+            decide("http://sentback.example/", NavKind::Other, true, 7007),
+            Decision::NoHttps("http://sentback.example/a".into())
+        );
+        // Back, Forward and Reload are the person's own moves, not the site's.
+        crate::https_first::begin(7008, "http://sentback.example/a");
+        assert_ne!(
+            decide("http://sentback.example/", NavKind::BackForward, true, 7008),
+            Decision::NoHttps("http://sentback.example/a".into())
+        );
+    }
+
+    #[test]
+    fn only_a_muted_page_gets_the_mute_script() {
+        let quiet = crate::site_policy::Policy {
+            sound: false,
+            ..Default::default()
+        };
+        let settings = ct_core::domain::model::Settings::default();
+        // Linux and Windows mute the view itself; macOS has only the page script.
+        assert_eq!(
+            frame_scripts_for(&quiet, &settings)
+                .iter()
+                .any(|s| s == MUTE),
+            cfg!(target_os = "macos")
+        );
+        let loud = crate::site_policy::Policy::default();
+        assert!(
+            !frame_scripts_for(&loud, &settings)
+                .iter()
+                .any(|s| s == MUTE)
+        );
+    }
+
+    #[test]
+    fn frame_scripts_carry_the_privacy_scripts() {
+        use ct_core::domain::model::Settings;
+        let policy = crate::site_policy::Policy::default();
+        let on = Settings {
+            gpc: true,
+            ..Default::default()
+        };
+        assert!(
+            frame_scripts_for(&policy, &on)
+                .iter()
+                .any(|s| s == crate::privacy::GPC_JS)
+        );
+        let off = Settings {
+            gpc: false,
+            ..Default::default()
+        };
+        assert!(frame_scripts_for(&policy, &off).is_empty());
+    }
+
+    #[test]
+    fn mailto_tel_and_app_schemes_are_external() {
+        for u in [
+            "mailto:a@b.example",
+            "tel:+6212345678",
+            "zoommtg://zoom.us/join?confno=1",
+            "spotify:track:1",
+            "ctbrowser-test:x",
+            "itms-apps://apps.apple.com/app/id1",
+            "MAILTO:a@b.example",
+        ] {
+            assert!(external(u), "{u}");
+        }
+        assert_eq!(
+            decide("mailto:a@b.example", NavKind::Link, true, 0),
+            Decision::External("mailto:a@b.example".into())
+        );
+    }
+
+    #[test]
+    fn web_data_blob_javascript_file_are_not() {
+        for u in [
+            "https://a.example/",
+            "http://a.example/",
+            "about:blank",
+            "data:text/html,x",
+            "blob:https://a.example/1",
+            "javascript:void(0)",
+            "file:///etc/hosts",
+            "ctbrowser://newtab",
+            "view-source:https://a.example/",
+            "chrome://settings",
+            "webkit://x",
+            "tauri://localhost",
+            "ipc://localhost",
+            "asset://localhost/x",
+            "not a url",
+            "",
+        ] {
+            assert!(!external(u), "{u}");
+        }
+        // A page's way to a local file stays refused.
+        assert_eq!(
+            decide("file:///etc/hosts", NavKind::Link, true, 0),
+            Decision::Deny
+        );
+    }
+
+    const U: &str = "https://a.example/x";
+
+    #[test]
+    fn find_script_quotes_the_query() {
+        let q = "a\"b\\c</script>";
+        let script = find_script("search", q);
+        assert!(script.ends_with(&format!(
+            "(\"search\", {})",
+            serde_json::to_string(q).unwrap()
+        )));
+        assert!(
+            !script.contains("a\"b\\c"),
+            "the raw query never reaches the page"
+        );
+        assert!(script.contains("ctbrowser.find"));
+    }
+
+    #[test]
+    fn menu_message_is_clamped() {
+        let long = format!("https://a.example/{}", "x".repeat(4100));
+        let text = "t".repeat(400);
+        let sel = "s".repeat(1200);
+        let body =
+            serde_json::json!({"k": "menu", "h": long, "t": text, "s": "https://a.example/i.png",
+            "q": sel, "x": 10.5, "y": 20.0})
+            .to_string();
+        let Some(Reply::Menu(m)) = on_message(1, &body) else {
+            panic!("a menu");
+        };
+        assert_eq!(m.href, None, "a href over 4096 characters is dropped");
+        assert_eq!(m.text, None, "and its text with it");
+        assert_eq!(m.src.as_deref(), Some("https://a.example/i.png"));
+        assert_eq!(
+            m.selection.as_deref().map(|t| t.chars().count()),
+            Some(1000)
+        );
+        assert_eq!((m.x, m.y), (10.5, 20.0));
+        let body =
+            serde_json::json!({"k": "menu", "h": "https://a.example/", "t": text, "x": 1, "y": 1})
+                .to_string();
+        let Some(Reply::Menu(m)) = on_message(1, &body) else {
+            panic!("a menu");
+        };
+        assert_eq!(m.text.as_deref().map(|t| t.chars().count()), Some(300));
+        let js = on_message(
+            1,
+            r#"{"k":"menu","h":"javascript:alert(1)","t":"x","x":1,"y":1}"#,
+        );
+        assert_eq!(js, None, "a script link alone gives no menu");
+        let odd = on_message(1, r#"{"k":"menu","q":"hi","x":-5,"y":1e12}"#);
+        let Some(Reply::Menu(m)) = odd else {
+            panic!("a menu");
+        };
+        assert_eq!((m.x, m.y), (0.0, 100_000.0));
+    }
+
+    #[test]
+    fn menu_message_without_target_is_dropped() {
+        assert_eq!(on_message(1, r#"{"k":"menu","x":1,"y":1}"#), None);
+        assert_eq!(on_message(1, r#"{"k":"menu","q":"   ","x":1,"y":1}"#), None);
+        assert_eq!(
+            on_message(1, r#"{"k":"menu","h":"https://a.example/"}"#),
+            None
+        );
+    }
+
+    #[test]
+    fn a_picker_message_is_read() {
+        assert_eq!(
+            on_message(
+                1,
+                r##"{"k":"picker","token":"t","selector":"#ad","count":2}"##
+            ),
+            Some(Reply::Picked {
+                token: "t".into(),
+                selector: "#ad".into(),
+                count: 2
+            })
+        );
+        let Some(Reply::Picked { count, .. }) = on_message(
+            1,
+            r##"{"k":"picker","token":"t","selector":"#ad","count":1e9}"##,
+        ) else {
+            panic!("a pick");
+        };
+        assert_eq!(count, 100_000, "capped");
+        let Some(Reply::Picked { count, .. }) = on_message(
+            1,
+            r##"{"k":"picker","token":"t","selector":"#ad","count":-3}"##,
+        ) else {
+            panic!("a pick");
+        };
+        assert_eq!(count, 0);
+        assert_eq!(
+            on_message(1, r##"{"k":"picker","selector":"#ad"}"##),
+            None,
+            "no token"
+        );
+        assert_eq!(
+            on_message(1, r##"{"k":"picker","token":"t"}"##),
+            None,
+            "no selector"
+        );
+    }
+
+    #[test]
+    fn audible_message_reports_sound() {
+        assert_eq!(
+            on_message(1, r#"{"k":"audible","a":true}"#),
+            Some(Reply::Audible(true))
+        );
+        assert_eq!(
+            on_message(1, r#"{"k":"audible","a":false}"#),
+            Some(Reply::Audible(false))
+        );
+        assert_eq!(on_message(1, r#"{"k":"audible"}"#), None);
+    }
+
+    #[test]
+    fn found_is_clamped() {
+        assert_eq!(
+            found(r#"{"total":3,"index":1}"#),
+            Found { total: 3, index: 1 }
+        );
+        assert_eq!(
+            found(r#"{"total":99999,"index":5}"#),
+            Found {
+                total: 1000,
+                index: 5
+            }
+        );
+        assert_eq!(
+            found(r#"{"total":2,"index":7}"#),
+            Found { total: 2, index: 0 }
+        );
+        assert_eq!(
+            found(r#"{"total":-1,"index":"x"}"#),
+            Found { total: 0, index: 0 }
+        );
+        assert_eq!(found("not json"), Found { total: 0, index: 0 });
+    }
+
+    #[test]
+    fn scripts_post_through_the_os() {
+        let webkit = page_scripts(U, Post::WebKit);
+        assert!(webkit[0].contains("webkit.messageHandlers.ct.postMessage"));
+        assert!(webkit.iter().any(|s| s.contains("__ctRes")));
+        let webview2 = page_scripts(U, Post::WebView2);
+        assert!(webview2[0].contains("chrome.webview.postMessage"));
+        assert!(!webview2.iter().any(|s| s.contains("__ctRes")));
+    }
+
+    #[test]
+    fn scripts_carry_generic_hide() {
+        let generic = include_str!("../../../android/app/src/main/assets/js/generic_hide.js");
+        assert!(page_scripts(U, Post::WebKit).iter().any(|s| s == generic));
+        assert!(static_scripts(Post::WebView2).iter().any(|s| s == generic));
+    }
+
+    #[test]
+    fn host_guard_quotes_the_host() {
+        assert_eq!(
+            guard("a.example:8080", "X"),
+            "if(location.host===\"a.example:8080\"){\nX\n}"
+        );
+        assert_eq!(guard("a\"b", "X"), "if(location.host===\"a\\\"b\"){\nX\n}");
+    }
+
+    #[test]
+    fn non_web_main_frames_are_denied() {
+        for no in [
+            "file:///x",
+            "javascript:1",
+            "ctbrowser://x",
+            "data:text/html,x",
+        ] {
+            assert_eq!(decide(no, NavKind::Link, true, 0), Decision::Deny, "{no}");
+        }
+        assert_eq!(
+            decide("https://a.example/", NavKind::Link, true, 0),
+            Decision::Allow { rules: true }
+        );
+    }
+
+    #[test]
+    fn subframes_keep_srcdoc_blob_and_data() {
+        for ok in [
+            "about:srcdoc",
+            "blob:https://a.example/1",
+            "data:text/html,x",
+            "https://a.example/",
+        ] {
+            assert!(subframe_allowed(ok), "{ok}");
+        }
+        for no in [
+            "file:///etc/hosts",
+            "ctbrowser://new-tab",
+            "tauri://localhost",
+            "ipc://localhost/x",
+            "asset://localhost/x",
+        ] {
+            assert!(!subframe_allowed(no), "{no}");
+        }
+    }
+
+    #[test]
+    fn opened_anyway_drops_rules() {
+        open_anyway("https://b.example/x");
+        assert_eq!(
+            decide("https://b.example/y", NavKind::Link, true, 0),
+            Decision::Allow { rules: false }
+        );
+        assert!(opened_anyway("https://b.example/"));
+        assert!(!opened_anyway("https://c.example/"));
+    }
+
+    #[test]
+    fn messages_outside_the_limits_are_dropped() {
+        let res = |h: &str, url: &str, pad: usize| {
+            format!(
+                r#"{{"k":"res","h":"{h}","r":[["{url}","script"]],"pad":"{}"}}"#,
+                "x".repeat(pad)
+            )
+        };
+        let ad = "https://ads.example/x.js";
+        let long_href = res(
+            &format!("https://a.example/{}", "x".repeat(2049 - 18)),
+            ad,
+            0,
+        );
+        let huge = res("https://a.example/", ad, 1024 * 1024);
+        let long_url = res(
+            "https://a.example/",
+            &format!("https://ads.example/{}", "x".repeat(4097)),
+            0,
+        );
+        for body in [
+            "not json",
+            r#"{"k":"nope"}"#,
+            huge.as_str(),
+            long_href.as_str(),
+            long_url.as_str(),
+            r#"{"k":"generic","m":5}"#,
+            r#"{"k":"res","h":"https://a.example/"}"#,
+        ] {
+            assert!(
+                on_message(1, body).is_none(),
+                "{}",
+                &body[..body.len().min(60)]
+            );
+        }
+        // The same message inside the limits is answered.
+        assert_eq!(
+            on_message(1, &res("https://a.example/", ad, 10)),
+            Some(Reply::Counted)
+        );
+    }
+
+    #[test]
+    fn generic_reply_targets_generic_css() {
+        let m = r#"{"href":"https://a.example/","classes":["ad"],"ids":[]}"#;
+        let body = serde_json::json!({"k": "generic", "m": m}).to_string();
+        assert!(on_message(1, &body).is_none(), "no CSS without the core");
+        assert_eq!(
+            generic_eval("a{}"),
+            "window.__ctGenericCss&&__ctGenericCss(\"a{}\")"
+        );
+    }
+
+    #[test]
+    fn res_counts() {
+        let body =
+            r#"{"k":"res","h":"https://a.example/","r":[["https://ads.example/x.js","script"]]}"#;
+        assert_eq!(on_message(1, body), Some(Reply::Counted));
+    }
+
+    #[test]
+    fn only_web_addresses_and_blank() {
+        for ok in [
+            "https://a.example/",
+            "http://127.0.0.1:8080/x",
+            "about:blank",
+        ] {
+            assert!(allowed(&ok.parse().unwrap()), "{ok}");
+        }
+        for no in [
+            "file:///etc/hosts",
+            "javascript:alert(1)",
+            "ctbrowser://new-tab",
+            "data:text/html,x",
+            "about:config",
+        ] {
+            assert!(!allowed(&no.parse().unwrap()), "{no}");
+        }
+    }
+}

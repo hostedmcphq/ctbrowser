@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ct_paper">#FF0E141D</color>
+    <color name="widget_bg">#FF0E141D</color>
+    <color name="widget_hint">#FF9AA3B0</color>
+    <color name="widget_icon">#FFE7EAEF</color>
+</resources>

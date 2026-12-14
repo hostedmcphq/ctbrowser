@@ -1,0 +1,95 @@
+{
+ "os": "macOS 27.2 arm64 (this Mac)",
+ "date": "2026-12-08",
+ "build": "release, no LTO or strip",
+ "gate1": {
+  "pass": true,
+  "how": "fixture: /page.html and /ok.png loaded, /ads728x90.png never requested, 3 of 3 first loads",
+  "demo_site": "not run (no list download in the spike)"
+ },
+ "gate2": {
+  "gate": 2,
+  "pass": true
+ },
+ "gate3": {
+  "metric": "phys footprint per tab (top MEM), 10 riverside-daily tabs after 10 s, fresh process",
+  "ram_kb": [
+   20377,
+   21113
+  ],
+  "baseline_kb": [
+   23651,
+   23617
+  ],
+  "ratio": 0.878,
+  "pass": true,
+  "rss_runs": [
+   {
+    "footprint_per_tab_kb": 20377,
+    "gate": 3,
+    "mode": "ram",
+    "rss_per_tab_kb": 4100,
+    "rss_total_kb": 379008
+   },
+   {
+    "footprint_per_tab_kb": 23651,
+    "gate": 3,
+    "mode": "baseline",
+    "rss_per_tab_kb": 26492,
+    "rss_total_kb": 378016
+   },
+   {
+    "footprint_per_tab_kb": 21113,
+    "gate": 3,
+    "mode": "ram",
+    "rss_per_tab_kb": 36619,
+    "rss_total_kb": 593056
+   },
+   {
+    "footprint_per_tab_kb": 23617,
+    "gate": 3,
+    "mode": "baseline",
+    "rss_per_tab_kb": 30574,
+    "rss_total_kb": 429760
+   }
+  ]
+ },
+ "gate4": {
+  "gate": 4,
+  "median_ms": 759,
+  "pass": true,
+  "runs_ms": [
+   729,
+   738,
+   759,
+   763,
+   880
+  ]
+ },
+ "gate5": {
+  "dmg_bytes": 4359833,
+  "app_kb": 15520,
+  "note": "spike binary without LTO or strip"
+ },
+ "review_focus": [
+  {
+   "check": "incognito-cookie",
+   "pass": true,
+   "seen": [
+    "/echo-cookie cookie=ct=1",
+    "/echo-cookie cookie="
+   ]
+  },
+  {
+   "check": "resize",
+   "height": 620.0,
+   "pass": true,
+   "y": 80.0
+  },
+  {
+   "check": "ipc",
+   "pass": true,
+   "seen": "/ipc?ok=0&why=refused"
+  }
+ ]
+}

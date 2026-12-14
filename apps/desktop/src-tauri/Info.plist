@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Merged into the app's Info.plist by the Tauri bundler: CTBrowser opens web links and HTML
+     files, so macOS can offer it as the default browser (docs/09 §11.5). Camera and microphone
+     reach only sites the person allowed (P2 Task 7); speech recognition is voice search's, on the
+     Mac only (P4 Task 16). The words follow the iOS app's. -->
+<plist version="1.0">
+<dict>
+  <key>NSCameraUsageDescription</key>
+  <string>Sites you allow can use the camera, for example for video calls.</string>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>Sites you allow can use the microphone, for example for calls and voice search.</string>
+  <key>NSSpeechRecognitionUsageDescription</key>
+  <string>Turns what you say into a search when you search by voice.</string>
+  <key>CFBundleURLTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleURLName</key>
+      <string>Web site URL</string>
+      <key>CFBundleTypeRole</key>
+      <string>Viewer</string>
+      <key>CFBundleURLSchemes</key>
+      <array>
+        <string>http</string>
+        <string>https</string>
+      </array>
+    </dict>
+  </array>
+  <key>CFBundleDocumentTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleTypeName</key>
+      <string>HTML document</string>
+      <key>CFBundleTypeRole</key>
+      <string>Viewer</string>
+      <key>LSItemContentTypes</key>
+      <array>
+        <string>public.html</string>
+        <string>public.xhtml</string>
+      </array>
+    </dict>
+  </array>
+</dict>
+</plist>

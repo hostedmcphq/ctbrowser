@@ -1,0 +1,287 @@
+/* The chrome (88 px): tab strip 36 px on `field`, toolbar 52 px on `paper` (desktop layout,
+   docs/superpowers/plans/2026-12-08-desktop-app.md; tokens from DESIGN.md, dials ENERGY 1 /
+   RHYTHM 1 / MOTION 2). */
+html, body { margin: 0; height: 100%; overflow: hidden; }
+body {
+  display: grid; grid-template-rows: 36px 52px auto minmax(0, 1fr);
+  background: var(--paper); color: var(--ink); font: 13px/1.3 var(--font);
+  user-select: none; -webkit-user-select: none;
+}
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.icon { width: 20px; height: 20px; fill: currentColor; display: block; }
+
+/* Tab strip: the active tab takes the toolbar's colour, so it reads as joined to it. On macOS it
+   is also the title bar: the window buttons take its first 78 px (physical left in every
+   direction, as macOS keeps them there). */
+html.mac ct-tabstrip { padding-left: 86px; }
+html.mac[dir="rtl"] ct-tabstrip { padding-left: 86px; padding-right: 8px; }
+ct-tabstrip { display: flex; align-items: flex-end; gap: 4px; padding: 0 8px; background: var(--field); min-width: 0; }
+/* Tabs share the strip (tabstrip.ts tabWidth: 240 down to 40 px); past that the strip scrolls.
+   They take the width they need and no more, so New tab follows the last tab. */
+.tabs {
+  display: flex; gap: 2px; flex: 0 1 auto; min-width: 0; height: 100%; align-items: flex-end;
+  overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar { display: none; }
+/* A width, not a flex-basis: WebKit sizes .tabs from its tabs' widths, and a basis is not one. */
+.tab {
+  flex: none; width: var(--tab-w, 220px); min-width: 0; height: 30px; box-sizing: border-box;
+  display: flex; align-items: center; gap: 8px; padding: 0 4px 0 10px;
+  border-radius: var(--radius-control) var(--radius-control) 0 0;
+  color: var(--ink-muted); cursor: default;
+}
+.tab:hover { color: var(--ink); }
+.tab.active { background: var(--paper); color: var(--ink); }
+/* A selected tab (⌘-click, Shift-click): halfway to the active tab's colour, with the accent
+   line under it. */
+.tab.selected { background: color-mix(in srgb, var(--paper) 50%, var(--field)); color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent); }
+.tab.active.selected { background: var(--paper); }
+/* Tab groups (tabstrip.ts, groups.ts): the chip before a group's first tab, its colour as a 12 px
+   dot and as a 2 px bar along its tabs' bottom edge; on dark chrome the lifted colour. */
+.group-chip, .tab.in-group { --group: var(--group-l); }
+@media (prefers-color-scheme: dark) { .group-chip, .tab.in-group { --group: var(--group-d); } }
+.group-chip { flex: none; display: flex; align-items: center; height: 24px; max-width: 180px; margin: 0 2px 3px; border-radius: 12px; }
+.group-chip:hover, .group-chip:focus-within { background: color-mix(in srgb, var(--paper) 50%, var(--field)); }
+.group-toggle {
+  display: flex; align-items: center; gap: 6px; min-width: 0; height: 100%; padding: 0 2px 0 8px;
+  border: 0; border-radius: 12px; background: none; color: var(--ink); font: inherit; font-weight: 600;
+}
+/* ⋮ opens the group's panel; it keeps its room while hidden, so the strip does not shift. */
+.group-more {
+  flex: none; display: grid; place-items: center; width: 20px; height: 20px; margin-inline-end: 2px; padding: 0;
+  border: 0; border-radius: 50%; background: none; color: var(--ink-muted); visibility: hidden;
+}
+.group-more .icon { width: 16px; height: 16px; }
+.group-chip:hover .group-more, .group-chip:focus-within .group-more { visibility: visible; }
+.group-more:hover { color: var(--ink); }
+.group-chip .dot { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--group); }
+.group-chip .name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.tab.in-group { box-shadow: inset 0 -2px 0 var(--group); }
+.tab.in-group.selected { box-shadow: inset 0 -2px 0 var(--accent); }
+.tab .title { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 600; }
+.tab .initial {
+  flex: none; width: 16px; height: 16px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--accent-pill); color: var(--ink); font-size: 10px; font-weight: 600;
+}
+.tab img.initial { background: none; border-radius: 3px; object-fit: contain; }
+.tab .loading {
+  flex: none; width: 12px; height: 12px; box-sizing: border-box; border-radius: 50%;
+  border: 2px solid var(--line); border-top-color: var(--accent); animation: spin 0.8s linear infinite;
+}
+.tab .close {
+  flex: none; width: 22px; height: 22px; padding: 3px; border: 0; border-radius: 6px; background: none;
+  color: var(--ink-muted); opacity: 0;
+}
+.tab .close .icon { width: 16px; height: 16px; }
+.tab:hover .close, .tab.active .close, .tab:focus-within .close { opacity: 1; }
+.tab .close:hover { background: var(--field); color: var(--ink); }
+.tab .audio { flex: none; display: grid; color: var(--ink-muted); }
+.tab .audio .icon { width: 16px; height: 16px; }
+/* Narrow tabs: the icon only; the active tab keeps its close button. */
+.tabs.icon-only .tab { justify-content: center; gap: 2px; padding: 0 4px; }
+.tabs.icon-only .tab .title, .tabs.icon-only .tab .audio, .tabs.icon-only .tab:not(.active) .close { display: none; }
+.new-tab { margin-bottom: 1px; }
+/* Search your tabs sits at the strip's end (P4 Task 2). */
+.tab-search { margin-bottom: 1px; margin-inline-start: auto; }
+
+/* Toolbar. */
+ct-toolbar {
+  position: relative; display: flex; align-items: center; gap: 4px; padding: 0 8px;
+  background: var(--paper); border-bottom: 1px solid var(--line); min-width: 0;
+}
+.icon-button {
+  flex: none; width: 32px; height: 32px; padding: 6px; border: 0; border-radius: var(--radius-control);
+  background: none; color: var(--ink);
+}
+.icon-button:hover:not(:disabled) { background: var(--field); }
+.icon-button:disabled { color: var(--disabled); }
+/* The toolbar button as voice search, while it listens. */
+.icon-button.shortcut.on { color: var(--accent); }
+.omnibox {
+  position: relative; flex: 1; min-width: 0; height: 36px; box-sizing: border-box;
+  display: flex; align-items: center; gap: 8px; padding: 0 16px;
+  border-radius: var(--radius-pill); background: var(--field);
+}
+/* The site button: the page's connection and its shield in one place, the count as the one bold
+   accent badge (Android Chrome.kt SiteButton). */
+.site {
+  position: relative; flex: none; width: 28px; height: 28px; margin-left: -8px; padding: 5px;
+  border: 0; border-radius: 50%; background: none; color: var(--ink-muted);
+}
+.site[hidden] { display: none; }
+.site:hover { background: var(--line); }
+.site.insecure { color: var(--alert); }
+.site .icon { width: 18px; height: 18px; }
+.site .badge {
+  position: absolute; top: -2px; right: -4px; min-width: 14px; height: 14px; box-sizing: border-box;
+  padding: 0 3px; border-radius: 7px; background: var(--accent); color: var(--on-accent);
+  font-size: 9px; line-height: 14px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums;
+}
+.site .badge[hidden] { display: none; }
+.address {
+  flex: 1; min-width: 0; border: 0; outline: 0; background: none; padding: 0;
+  font: 14px var(--font); color: var(--ink); user-select: text; -webkit-user-select: text;
+}
+.address::placeholder { color: var(--ink-muted); }
+.shown { display: none; flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; cursor: text; }
+.shown .muted { color: var(--ink-muted); }
+.shown .domain { color: var(--ink); }
+/* An offline copy: a quiet outlined label before its file name, so it does not read as a site. */
+.shown .chip { display: inline-block; margin-right: 8px; padding: 0 8px; border: 1px solid var(--line); border-radius: 10px; font-size: 12px; line-height: 18px; color: var(--ink-muted); }
+/* At rest a page's address is shown domain first; typing shows the field itself. */
+ct-toolbar.has-address:not(.editing) .address { position: absolute; width: 1px; opacity: 0; }
+ct-toolbar.has-address:not(.editing) .shown { display: block; }
+.message { flex: none; max-width: 260px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--alert); font-size: 12px; }
+.message:empty { display: none; }
+.message.note { color: var(--ink-muted); }
+.note-action { flex: none; border: 0; border-radius: var(--radius-control); padding: 4px 8px; background: none; color: inherit; font: inherit; font-size: 12px; font-weight: 700; text-decoration: underline; cursor: pointer; }
+.note-action:hover { background: var(--field); }
+
+/* Loading: a 2 px accent line under the toolbar (DESIGN.md §6, progress). */
+.progress { position: absolute; left: 0; bottom: -1px; height: 2px; width: 30%; background: var(--accent); display: none; }
+ct-toolbar.loading .progress { display: block; animation: slide 1.2s ease-in-out infinite; }
+
+/* Find in page (docs/09 §11.3): the bar takes the toolbar's row, as Android's find bar takes its
+   bar's place. The capsule keeps the accent border of a field being typed in. */
+ct-toolbar[hidden], ct-findbar[hidden] { display: none; }
+ct-findbar {
+  display: flex; align-items: center; gap: 4px; padding: 0 8px;
+  background: var(--paper); border-bottom: 1px solid var(--line); min-width: 0;
+}
+.find-capsule {
+  flex: 1; min-width: 0; height: 36px; box-sizing: border-box;
+  display: flex; align-items: center; gap: 8px; padding: 0 14px 0 16px;
+  border: 2px solid var(--accent); border-radius: var(--radius-pill); background: var(--field);
+}
+.find-field {
+  flex: 1; min-width: 0; border: 0; outline: 0; background: none; padding: 0;
+  font: 14px var(--font); color: var(--ink); user-select: text; -webkit-user-select: text;
+}
+.find-field::placeholder { color: var(--ink-muted); }
+.find-count { flex: none; font-size: 13px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.find-count.none { color: var(--alert); }
+ct-findbar.incognito { background: var(--incognito); color: var(--incognito-ink); border-bottom-color: #000; }
+ct-findbar.incognito .icon-button { color: var(--incognito-ink); }
+ct-findbar.incognito .find-capsule { background: #3A3D43; border-color: #F5B301; }
+ct-findbar.incognito .find-field { color: var(--incognito-ink); }
+ct-findbar.incognito .find-field::placeholder, ct-findbar.incognito .find-count { color: #B4B9C1; }
+ct-findbar.incognito .icon-button:hover:not(:disabled) { background: #4A4E55; }
+
+/* The omnibox's star, reader and zoom icons, at its right end. */
+.omni-icon {
+  flex: none; width: 28px; height: 28px; margin-right: -8px; padding: 4px; border: 0; border-radius: 50%;
+  background: none; color: var(--ink-muted);
+}
+.omni-icon[hidden] { display: none; }
+.omni-icon:hover { background: var(--line); color: var(--ink); }
+.omni-icon.on { color: var(--accent); }
+.omni-icon .icon { width: 20px; height: 20px; }
+/* The shield (the blocked count as its badge) and Downloads, beside the menu. */
+.shield-button, .downloads-button { position: relative; }
+.shield-button[hidden], .downloads-button[hidden] { display: none; }
+.shield-button.off { color: var(--ink-muted); }
+.shield-button .badge {
+  position: absolute; top: 0; right: -2px; min-width: 14px; height: 14px; box-sizing: border-box;
+  padding: 0 3px; border-radius: 7px; background: var(--accent); color: var(--on-accent);
+  font-size: 9px; line-height: 14px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums;
+}
+.shield-button .badge[hidden] { display: none; }
+.downloads-button.running::after {
+  content: ""; position: absolute; inset: 3px; border-radius: 50%;
+  border: 2px solid var(--line); border-top-color: var(--accent); animation: spin 0.8s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) { .downloads-button.running::after { animation: none; } }
+
+/* Incognito: the toolbar turns dark in both themes (DESIGN.md §3 `incognito`). */
+ct-toolbar.incognito { background: var(--incognito); color: var(--incognito-ink); border-bottom-color: #000; }
+ct-toolbar.incognito .icon-button { color: var(--incognito-ink); }
+ct-toolbar.incognito .icon-button:disabled { color: #6B717A; }
+ct-toolbar.incognito .omnibox { background: #3A3D43; }
+ct-toolbar.incognito .address, ct-toolbar.incognito .shown .domain { color: var(--incognito-ink); }
+ct-toolbar.incognito .address::placeholder, ct-toolbar.incognito .shown .muted, ct-toolbar.incognito .site { color: #B4B9C1; }
+ct-toolbar.incognito .site:hover { background: #4A4E55; }
+ct-toolbar.incognito .message.note { color: #B4B9C1; }
+ct-toolbar.incognito .note-action:hover { background: #4A4E55; }
+ct-toolbar.incognito :focus-visible { outline-color: #F5B301; }
+.tab.incognito .initial { background: var(--incognito); color: var(--incognito-ink); }
+/* An active incognito tab joins the dark toolbar, as an active normal tab joins the light one. */
+.tab.active.incognito { background: var(--incognito); color: var(--incognito-ink); }
+.tab.active.incognito .initial { background: #3A3D43; }
+.tab.active.incognito .close { color: #B4B9C1; }
+.tab.active.incognito .close:hover { background: #3A3D43; color: var(--incognito-ink); }
+.tab.active.incognito:focus-visible { outline-color: #F5B301; }
+
+/* The status page (P2 Task 4): the chrome fills the window under the toolbar while it shows.
+   One column, the safe choice first and filled, the other quiet beside it. */
+ct-problem { display: grid; place-items: center; padding: 32px; overflow: auto; user-select: text; -webkit-user-select: text; }
+ct-problem[hidden] { display: none; }
+.problem { max-width: 520px; }
+.problem .problem-icon { width: 48px; height: 48px; margin-bottom: 16px; fill: var(--ink-muted); }
+.problem .problem-icon.alert { fill: var(--alert); }
+.problem .problem-icon.accent { fill: var(--accent); }
+.problem h1 { margin: 0 0 12px; font-size: 24px; line-height: 1.25; font-weight: 600; }
+.problem p { margin: 0 0 8px; color: var(--ink-muted); font-size: 14px; line-height: 1.45; }
+.problem .address-line { color: var(--ink); overflow-wrap: anywhere; }
+.problem .code-line { font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.problem .actions { display: flex; gap: 8px; margin-top: 24px; }
+.button {
+  height: 40px; padding: 0 20px; border: 0; border-radius: var(--radius-pill);
+  background: var(--field); color: var(--ink); font-weight: 600; cursor: default;
+}
+.button:hover { filter: brightness(0.96); }
+.button.primary { background: var(--accent); color: var(--on-accent); }
+.button.alert { color: var(--alert); }
+
+/* A blank incognito tab: the chrome fills the window on the incognito colour (docs/09 §5). */
+ct-incognito { display: grid; place-items: center; padding: 32px; overflow: auto; background: var(--incognito); color: var(--incognito-ink); }
+ct-incognito[hidden] { display: none; }
+.incognito-note { max-width: 520px; }
+.incognito-note h1 { margin: 0 0 12px; font-size: 24px; line-height: 1.25; font-weight: 600; }
+.incognito-note p { margin: 0 0 8px; color: #B4B9C1; font-size: 14px; line-height: 1.45; }
+
+.fatal { margin: 0; padding: 12px 16px; color: var(--alert); }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes slide { from { left: -30%; } to { left: 100%; } }
+@media (prefers-reduced-motion: reduce) {
+  .tab .loading { animation: none; border-color: var(--accent); }
+  ct-toolbar.loading .progress { animation: none; left: 0; width: 100%; }
+}
+
+/* The bookmarks bar (P1 Task 10): 28 px under the toolbar, its own grid row so the screens and the
+   blocked page keep theirs when it is hidden. Items are at most 160 px; what does not fit goes to ». */
+ct-problem, ct-incognito, ct-screen, .lock-cover { grid-row: 4; }
+/* Locked incognito tabs (P4 Task 14): the page area on the incognito colour, a lock and one button. */
+.lock-cover { display: grid; place-items: center; padding: 32px; background: var(--incognito); color: var(--incognito-ink); }
+.lock-cover[hidden] { display: none; }
+.lock-note { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+.lock-note .icon { width: 40px; height: 40px; fill: currentColor; }
+ct-bookmarksbar {
+  grid-row: 3; display: flex; align-items: center; gap: 4px; height: 28px; box-sizing: border-box;
+  padding: 0 8px; background: var(--paper); border-bottom: 1px solid var(--line); min-width: 0;
+}
+ct-bookmarksbar[hidden] { display: none; }
+.bm-items { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; overflow: hidden; }
+.bm-item, .bm-more {
+  flex: none; display: flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px;
+  border: 0; border-radius: var(--radius-control); background: none; font-size: 12px;
+}
+.bm-item { max-width: 160px; }
+.bm-item[hidden], .bm-more[hidden] { display: none; }
+.bm-item:hover, .bm-more:hover { background: var(--field); }
+.bm-more { width: 32px; justify-content: center; padding: 0; }
+.bm-title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.bm-icon {
+  flex: none; width: 16px; height: 16px; display: grid; place-items: center; border-radius: 4px;
+  background: var(--field); color: var(--ink-muted); font-size: 10px; font-weight: 600;
+}
+img.bm-icon { background: none; object-fit: contain; }
+.bm-folder { flex: none; display: grid; color: var(--ink-muted); }
+.bm-folder .icon { width: 16px; height: 16px; }
+/* A drag over the bar: a line where the item lands, or the folder it goes into lit. */
+.bm-item[data-drop="before"] { box-shadow: inset 2px 0 0 var(--accent); }
+.bm-item[data-drop="after"] { box-shadow: inset -2px 0 0 var(--accent); }
+[dir="rtl"] .bm-item[data-drop="before"] { box-shadow: inset -2px 0 0 var(--accent); }
+[dir="rtl"] .bm-item[data-drop="after"] { box-shadow: inset 2px 0 0 var(--accent); }
+.bm-item[data-drop="into"] { background: var(--field); }

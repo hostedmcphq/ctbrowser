@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Photos taken for a page's file upload, and images copied or shared from a page: cache only,
+     deleted after a day (BrowserActivity, PageActions). -->
+<paths>
+    <cache-path name="capture" path="capture/" />
+    <cache-path name="share" path="share/" />
+</paths>

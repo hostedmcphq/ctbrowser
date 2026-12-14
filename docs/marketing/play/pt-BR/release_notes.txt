@@ -1,0 +1,7 @@
+Primeira versão.
+• Bloqueia anúncios e rastreadores com listas de filtros da comunidade, como a EasyList. Escolha Padrão ou Máximo.
+• O escudo mostra o que foi bloqueado em cada página. Desligue o bloqueio de um site com um toque.
+• Guias anônimas, grupos de guias, lista de leitura e visualização simplificada.
+• DNS seguro, conexões seguras primeiro e uma página clara quando um site não abre.
+• Downloads por dia, com abas por tipo de arquivo.
+• Sem conta, sem análises, menos de 3 MB.

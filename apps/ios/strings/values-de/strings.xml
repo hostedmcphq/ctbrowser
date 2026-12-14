@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Deutsch: iOS-only text (see values/strings.xml). Machine-assisted translation, waiting for a native speaker's review (docs/06 §11). -->
+<resources>
+    <string name="ok">OK</string>
+    <string name="incognito_tabs">Inkognito-Tabs</string>
+    <string name="site_settings_explained_ios">JavaScript, Pop-ups, Kamera, Mikrofon und Werbung für jede Website</string>
+    <string name="files_you_downloaded_ios">Heruntergeladene Dateien, in der App „Dateien“</string>
+    <string name="expanded">Ausgeklappt</string>
+    <string name="collapsed">Eingeklappt</string>
+    <string name="sites_you_change_show_here_ios">Websites, die Sie hier oder über das Schild neben der Adresse ändern, erscheinen hier.</string>
+    <string name="clear_history_explained">Seiten, die Sie in diesem Zeitraum besucht haben</string>
+    <string name="cookies_and_site_data">Cookies und Websitedaten</string>
+    <string name="cookies_and_site_data_explained">Meldet Sie bei den Websites ab, die Sie in diesem Zeitraum genutzt haben</string>
+    <string name="cached_images_and_files">Bilder und Dateien im Cache</string>
+    <string name="cached_images_and_files_explained">Seiten werden wieder aus dem Netz geladen</string>
+    <string name="rename">Umbenennen</string>
+    <string name="could_not_rename_ios">%1$s konnte nicht umbenannt werden</string>
+    <string name="paste_and_go">Einfügen und öffnen</string>
+    <string name="scan_qr_code">QR-Code scannen</string>
+    <string name="point_the_camera_at_a_qr_code">Richten Sie die Kamera auf einen QR-Code</string>
+    <string name="listening">Hört zu…</string>
+    <string name="allow_voice_search_ios">Erlauben Sie CTBrowser in den Einstellungen Mikrofon und Spracherkennung, um per Sprache zu suchen.</string>
+    <string name="no_app_can_open_this_link">Keine App kann diesen Link öffnen</string>
+    <string name="open_location">Adresse öffnen</string>
+    <string name="next_tab">Nächster Tab</string>
+    <string name="previous_tab">Vorheriger Tab</string>
+</resources>

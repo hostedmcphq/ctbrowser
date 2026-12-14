@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- العربية: permission prompts (see values/infoplist.xml). Machine-assisted translation, waiting for a native speaker's review (docs/06 §11). -->
+<resources>
+    <string name="NSCameraUsageDescription">يمسح رموز QR، ويمكن للمواقع التي تسمح لها استخدام الكاميرا، مثلًا لمكالمات الفيديو.</string>
+    <string name="NSFaceIDUsageDescription">يفتح قفل علامات التبويب للتصفح المتخفي عند تفعيل «قفل علامات التبويب للتصفح المتخفي عند مغادرة التطبيق».</string>
+    <string name="NSLocationWhenInUseUsageDescription">يمكن للمواقع التي تسمح لها استخدام موقعك الجغرافي، مثلًا للخرائط.</string>
+    <string name="NSMicrophoneUsageDescription">يمكن للمواقع التي تسمح لها استخدام الميكروفون، مثلًا للمكالمات والبحث بالصوت.</string>
+    <string name="NSPhotoLibraryAddUsageDescription">تُحفظ الصور التي تحفظها من ورقة المشاركة في مكتبة الصور.</string>
+    <string name="NSSpeechRecognitionUsageDescription">يحوّل ما تقوله إلى عملية بحث عند البحث بالصوت.</string>
+</resources>
