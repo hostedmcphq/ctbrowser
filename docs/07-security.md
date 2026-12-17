@@ -122,7 +122,7 @@ Aliran data keluar dan kaitannya dengan formulir:
 | Favicon dari situsnya sendiri, unduhan lewat `DownloadManager` | Sama dengan memuat situs itu | Ya, bagian dari menjelajah situs yang sama |
 | Unduhan filter list | IP dan User-Agent versi app; tanpa data pengguna | Tidak ada tipe data pengguna yang terkirim |
 | Saran pencarian (≥ 2 karakter, bisa dimatikan, mati di incognito) | Teks yang diketik, ke mesin pencari pilihan | **Tidak jelas**: kode app yang mengirim; tipe data "In-app search history" |
-| Secure DNS (mati bawaan) | Nama host situs yang dibuka, ke penyedia DoH pilihan | **Tidak jelas**: kode app yang mengirim; tipe data "Web browsing history" |
+| Secure DNS (aktif bawaan dengan Cloudflare; bisa dimatikan) | Nama host situs yang dibuka, ke penyedia DoH pilihan | **Tidak jelas**: kode app yang mengirim; tipe data "Web browsing history" |
 | Penelusuran trending (nyala bawaan, bisa dimatikan, mati di incognito; docs/decisions/2026-12-07-trending.md) | Kode negara dua huruf ke ctbrowser.com, paling sering sekali per 3 jam; IP sampai ke Cloudflare, tanpa log | Kode negara dari ponsel = "Approximate location"? Diproses sesaat dan tidak disimpan, jadi kemungkinan tidak perlu dideklarasikan; pemilik memastikan di Play Console |
 | Cari gambar (Lens/Bing), pencarian suara | Alamat gambar; suara diproses layanan sistem | Tindakan spesifik pengguna (bukan *sharing*); suara tidak lewat app |
 | Android vitals | Crash/ANR | Dikumpulkan Google Play, bukan app |
@@ -135,7 +135,7 @@ Dua jawaban yang ditimbang. **Dipakai: B** (keputusan pemilik 4 Desember 2026):
 | Tipe data | | App activity → In-app search history (saran pencarian); Web browsing history (Secure DNS) |
 | Collected / shared | | Collected; tidak shared (tindakan pengguna, langsung ke layanan pilihannya) |
 | Ephemeral | | No (pihak ketiga bisa menyimpan; app tidak bisa menjamin) |
-| Required / optional | | Optional (bisa dimatikan; Secure DNS mati bawaan) |
+| Required / optional | | Optional (bisa dimatikan; Secure DNS aktif bawaan dengan Cloudflare) |
 | Tujuan | | App functionality |
 | Encrypted in transit | | Yes (semua `https`) |
 | Permintaan hapus data | | Tidak ada data di pihak kami; hapus di perangkat lewat Clear browsing data |

@@ -144,7 +144,7 @@ async function saveDns(field: string, value: unknown): Promise<void> {
  * shows an address field under the select; only a valid address is saved, and the select keeps
  * Custom while the field shows. */
 function secureDns(s: Settings): HTMLElement {
-  const stored = String(s.secure_dns ?? "off");
+  const stored = String(s.secure_dns ?? "cloudflare");
   const custom = stored.startsWith("https://");
   const field = h("input", {
     class: "field",

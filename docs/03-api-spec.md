@@ -275,7 +275,7 @@ pub struct Settings {
     pub address_bar_bottom: bool,   // false = bar di atas (default, DESIGN.md §5)
     pub restore_tabs: bool,         // buka lagi tab normal saat start (default true)
     // Minggu 14
-    pub secure_dns: String,         // off | cloudflare | quad9 | google | adguard | https://… (kustom); default off
+    pub secure_dns: String,         // cloudflare | off | quad9 | google | adguard | https://… (kustom); default cloudflare
     pub secure_dns_strict: bool,    // true = tidak jatuh ke DNS sistem bila DoH gagal (07 §12); default false
     pub popups: bool,               // default situs: false = blokir pop-up tanpa gestur
     pub third_party_cookies: bool,  // default situs: false

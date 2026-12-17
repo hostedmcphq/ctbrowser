@@ -1,7 +1,1 @@
-Bản phát hành đầu tiên.
-• Chặn quảng cáo và trình theo dõi bằng danh sách bộ lọc cộng đồng như EasyList. Chọn Tiêu chuẩn hoặc Tối đa.
-• Tấm khiên cho biết những gì bị chặn trên mỗi trang. Tắt chặn cho một trang web chỉ với một lần chạm.
-• Thẻ ẩn danh, nhóm thẻ, danh sách đọc và chế độ xem đơn giản.
-• DNS bảo mật, ưu tiên kết nối an toàn và trang thông báo rõ ràng khi không mở được trang web.
-• Tệp tải xuống theo ngày, có thẻ theo loại tệp.
-• Không cần tài khoản, không phân tích, dưới 3 MB.
+DNS bảo mật hiện được bật mặc định với Cloudflare. Bạn có thể đổi nhà cung cấp hoặc tắt tính năng này trong Cài đặt.

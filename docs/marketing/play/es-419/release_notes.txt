@@ -1,7 +1,1 @@
-Primera versión.
-• Bloquea anuncios y rastreadores con listas de filtros de la comunidad, como EasyList. Elige Estándar o Máximo.
-• El escudo muestra lo que se bloqueó en cada página. Desactiva el bloqueo de un sitio con un toque.
-• Pestañas de incógnito, grupos de pestañas, lista de lectura y vista simplificada.
-• DNS seguro, conexiones seguras primero y una página clara cuando un sitio no responde.
-• Descargas por día, con pestañas por tipo.
-• Sin cuenta, sin analíticas, menos de 3 MB.
+El DNS seguro ahora está activado de forma predeterminada con Cloudflare. Puedes cambiar el proveedor o desactivarlo en Configuración.

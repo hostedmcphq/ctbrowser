@@ -1,7 +1,1 @@
-Première version.
-• Bloque pubs et traceurs avec des listes communautaires comme EasyList. Standard ou Maximum.
-• Le bouclier montre ce qui a été bloqué sur chaque page. Désactivez le blocage d'un site d'un seul geste.
-• Onglets de navigation privée, groupes d'onglets, liste de lecture et vue simplifiée.
-• DNS sécurisé, connexions sécurisées d'abord et une page claire quand un site est injoignable.
-• Téléchargements par jour, onglets par type.
-• Sans compte, sans statistiques, moins de 3 Mo.
+Le DNS sécurisé est désormais activé par défaut avec Cloudflare. Vous pouvez changer de fournisseur ou le désactiver dans les paramètres.

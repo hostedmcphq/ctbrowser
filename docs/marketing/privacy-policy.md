@@ -1,6 +1,6 @@
 # Kebijakan privasi · CTBrowser
 
-Versi 1.3 · 7 Desember 2026 · butir 9 penelusuran trending (docs/decisions/2026-12-07-trending.md); versi 1.2 · nama baru CTBrowser dan alamat `https://ctbrowser.com/privacy` (docs/decisions/2026-12-07-rebrand-ctbrowser.md §6); live di ctbrowser.com sejak 7 Desember 2026 (pemilik: "buatkan dan publish"; docs/decisions/2026-12-07-situs-ctbrowser.md). Versi 1.1 dengan nama lama tetap live di proyek Pages sebelumnya sampai pemilik menutupnya (docs/decisions/2026-12-06-kebijakan-privasi-pages.md)
+Versi 1.4 · 17 Desember 2026 · DNS aman aktif secara default dengan Cloudflare; versi 1.3 · 7 Desember 2026 · butir 9 penelusuran trending (docs/decisions/2026-12-07-trending.md); versi 1.2 · nama baru CTBrowser dan alamat `https://ctbrowser.com/privacy` (docs/decisions/2026-12-07-rebrand-ctbrowser.md §6); live di ctbrowser.com sejak 7 Desember 2026 (pemilik: "buatkan dan publish"; docs/decisions/2026-12-07-situs-ctbrowser.md). Versi 1.1 dengan nama lama tetap live di proyek Pages sebelumnya sampai pemilik menutupnya (docs/decisions/2026-12-06-kebijakan-privasi-pages.md)
 
 Teks untuk `/privacy` (en) dan `/id/privacy` (id) di `https://ctbrowser.com`, proyek Cloudflare Pages `ctbrowser` (docs/decisions/2026-12-07-rebrand-ctbrowser.md §6). Bahasa sumber English. Setiap kalimat harus cocok dengan kode dan 07 §6; bila salah satunya berubah, teks ini ikut diubah, tanggal berlakunya diganti, lalu halaman dibuat ulang dan dideploy (perintah di docs/decisions/2026-12-06-kebijakan-privasi-pages.md).
 
@@ -9,12 +9,12 @@ Dasar tiap bagian:
 | Bagian | Dasar |
 |---|---|
 | Tanpa akun, analitik, iklan, SDK crash | 00 §1, 07 §6, ADR-27 |
-| Dua fitur opsional yang mengirim data (cocok dengan jawaban Data safety B) | 07 §6.1 |
+| Saran pencarian opsional dan DNS aman aktif bawaan; keduanya dapat dimatikan | 07 §6.1 |
 | Data di ponsel, tanpa backup Android | 02 (tabel), 07 §6 (`allowBackup="false"`) |
 | Saran pencarian ≥ 2 karakter, mati di incognito | `OmniboxService.suggest_url`, `OmniboxStore.query` |
 | Filter list, User-Agent versi app, interval 24 jam sampai 14 hari | `CtApp` (`Http`), 04 §6 (`expires_hours`) |
 | Favicon dari situsnya sendiri, tanpa cookie | `TabWebViews` (komentar favicon) |
-| Secure DNS mati bawaan, 4 penyedia | `SettingsStore.secureDns`, `DOH_RESOLVERS` |
+| Secure DNS aktif bawaan dengan Cloudflare; 4 penyedia | `SettingsStore.secureDns`, `DOH_RESOLVERS` |
 | Cari gambar (Google Lens, Bing) mengirim alamat gambar | `PageActions` |
 | `X-Requested-With` | 07 §6 |
 | Isi Share diagnostics | 06 §18.1 |
@@ -27,9 +27,9 @@ Dasar tiap bagian:
 Privacy policy
 
 CTBrowser, by Billion Group
-Effective 7 December 2026
+Effective 17 December 2026
 
-The short version: CTBrowser has no accounts, no analytics, no ads and no crash reporting service, and we have no server that receives your browsing. Two optional features send data from your phone straight to a service you choose: search suggestions (what you type in the address bar, to your search engine) and Secure DNS (the names of sites you open, to your DNS provider). Both are described below, and both can be turned off. Trending searches ask our own website, ctbrowser.com, for the popular searches in your country; only a country code is sent, and it can be turned off too.
+The short version: CTBrowser has no accounts, no analytics, no ads and no crash reporting service, and we have no server that receives your browsing. Search suggestions (what you type in the address bar, to your search engine) and Secure DNS (the names of sites you open, to your DNS provider) send data from your phone straight to those providers. Secure DNS is on by default with Cloudflare; you can change the provider or turn it off. Search suggestions can also be turned off. Trending searches ask our own website, ctbrowser.com, for the popular searches in your country; only a country code is sent, and it can be turned off too.
 
 What stays on your phone
 Your history, bookmarks, open tabs, reading list, download list, site settings, settings, the count of blocked requests per day, filter lists, page thumbnails and pages you save for offline reading are stored only inside the app on your phone, together with the cookies and site data that websites keep in Android System WebView. The app also keeps a small error log, without full web addresses. None of this is sent to us, and the app is excluded from Android backup, so it is not copied to a cloud backup either.
@@ -47,7 +47,7 @@ Like any browser, CTBrowser connects to other services to do its job. These are 
 
 4. Site icons. The app fetches a site's icon from that same site, without cookies.
 
-5. Secure DNS, if you turn it on. It is off unless you turn it on. When on, the names of the sites you open are sent, encrypted, to the DNS provider you chose (Cloudflare, Quad9, AdGuard or Google) instead of your network's DNS. That provider's privacy policy applies.
+5. Secure DNS. It is on by default with Cloudflare. The names of the sites you open are sent, encrypted, to your selected DNS provider (Cloudflare, Quad9, AdGuard or Google) instead of your network's DNS. You can change the provider or turn Secure DNS off in Settings. That provider's privacy policy applies.
 
 6. Image search, if you use it. When you choose to search for an image with Google Lens or Bing, the image's web address is sent to that search engine.
 
@@ -84,9 +84,9 @@ Billion Group, support@billiongroup.net
 Kebijakan privasi
 
 CTBrowser, oleh Billion Group
-Berlaku 7 Desember 2026
+Berlaku 17 Desember 2026
 
-Ringkasnya: CTBrowser tidak punya akun, analitik, iklan, maupun layanan laporan crash, dan kami tidak punya server yang menerima aktivitas browsing Anda. Dua fitur opsional mengirim data dari ponsel Anda langsung ke layanan pilihan Anda: saran penelusuran (yang Anda ketik di address bar, ke mesin pencari Anda) dan DNS aman (nama situs yang Anda buka, ke penyedia DNS Anda). Keduanya dijelaskan di bawah, dan keduanya bisa dimatikan. Penelusuran trending meminta daftar penelusuran populer di negara Anda ke situs kami sendiri, ctbrowser.com; yang dikirim hanya kode negara, dan fitur ini juga bisa dimatikan.
+Ringkasnya: CTBrowser tidak punya akun, analitik, iklan, maupun layanan laporan crash, dan kami tidak punya server yang menerima aktivitas browsing Anda. Saran penelusuran (yang Anda ketik di address bar, ke mesin pencari Anda) dan DNS aman (nama situs yang Anda buka, ke penyedia DNS Anda) mengirim data dari ponsel Anda langsung ke penyedia tersebut. DNS aman aktif secara default dengan Cloudflare; Anda bisa mengganti penyedia atau mematikannya. Saran penelusuran juga bisa dimatikan. Penelusuran trending meminta daftar penelusuran populer di negara Anda ke situs kami sendiri, ctbrowser.com; yang dikirim hanya kode negara, dan fitur ini juga bisa dimatikan.
 
 Yang tetap di ponsel Anda
 Histori, bookmark, tab yang terbuka, daftar bacaan, daftar unduhan, setelan per situs, setelan app, jumlah request yang diblokir per hari, daftar filter, gambar mini halaman dan halaman yang Anda simpan untuk dibaca offline hanya tersimpan di dalam app di ponsel Anda, bersama cookie dan data situs yang disimpan situs di Android System WebView. App juga menyimpan log galat kecil tanpa alamat web lengkap. Semua ini tidak dikirim ke kami, dan app tidak ikut backup Android, jadi tidak tersalin ke backup cloud.
@@ -104,7 +104,7 @@ Seperti browser lain, CTBrowser terhubung ke layanan lain untuk bekerja. Ini daf
 
 4. Ikon situs. App mengambil ikon situs dari situs itu sendiri, tanpa cookie.
 
-5. DNS aman, bila Anda mengaktifkannya. Fitur ini mati sampai Anda mengaktifkannya. Saat aktif, nama situs yang Anda buka dikirim terenkripsi ke penyedia DNS pilihan Anda (Cloudflare, Quad9, AdGuard atau Google), menggantikan DNS jaringan Anda. Kebijakan privasi penyedia itu berlaku.
+5. DNS aman. Fitur ini aktif secara default dengan Cloudflare. Nama situs yang Anda buka dikirim terenkripsi ke penyedia DNS pilihan Anda (Cloudflare, Quad9, AdGuard atau Google), menggantikan DNS jaringan Anda. Anda bisa mengganti penyedia atau mematikan DNS aman di Setelan. Kebijakan privasi penyedia itu berlaku.
 
 6. Cari gambar, bila Anda memakainya. Saat Anda memilih mencari gambar dengan Google Lens atau Bing, alamat web gambar itu dikirim ke mesin pencari tersebut.
 

@@ -1,7 +1,1 @@
-Rilis pertama.
-• Memblokir iklan dan pelacak dengan daftar filter komunitas seperti EasyList. Pilih Standar atau Maksimal.
-• Perisai menunjukkan apa yang diblokir di tiap halaman. Matikan pemblokiran untuk satu situs dengan sekali ketuk.
-• Tab samaran, grup tab, daftar bacaan, dan tampilan sederhana.
-• DNS aman, koneksi aman lebih dulu, dan halaman yang jelas saat situs tidak bisa dibuka.
-• Download per hari, dengan tab gambar, video, dokumen, APK.
-• Tanpa akun, tanpa analitik, di bawah 3 MB.
+DNS aman kini aktif secara default dengan Cloudflare. Anda bisa mengganti penyedia DNS atau mematikannya di Setelan.

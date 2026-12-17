@@ -412,7 +412,7 @@ pub struct Settings {
     pub address_bar_bottom: bool,
     /// Reopen the last session's tabs at start (docs/09 §2.6).
     pub restore_tabs: bool,
-    /// DNS over HTTPS (ADR-22): off | cloudflare | quad9 | adguard | google | an https:// URL.
+    /// DNS over HTTPS (ADR-22): Cloudflare by default; off, another resolver, or an https:// URL.
     pub secure_dns: String,
     /// With Secure DNS on, never fall back to the network's DNS (docs/07 §12).
     pub secure_dns_strict: bool,
@@ -487,7 +487,7 @@ impl Default for Settings {
             onboarding_done: false,
             address_bar_bottom: false,
             restore_tabs: true,
-            secure_dns: "off".into(),
+            secure_dns: "cloudflare".into(),
             secure_dns_strict: false,
             download_ask: true,
             download_wifi_only_mb: 0,

@@ -41,6 +41,8 @@ fn settings_persist_per_field() {
             ..Settings::default()
         }
     );
+    assert_eq!(s.secure_dns, "cloudflare");
+    s.secure_dns = "off".into();
     s.search_engine = "brave".into();
     s.max_live_tabs = 4;
     ctx.settings.save(s.clone()).unwrap();

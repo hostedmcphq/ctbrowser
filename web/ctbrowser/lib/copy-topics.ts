@@ -150,7 +150,7 @@ const en: Record<PageId, TopicCopy> = {
           title: "Privacy and security",
           rows: [
             { label: "Always use secure connections", sub: "Opens sites with https:// first and warns you before one that doesn't support it", toggle: "on" },
-            { label: "Secure DNS", value: "Off", go: true },
+            { label: "Secure DNS", value: "Cloudflare", go: true },
             { label: "Block WebRTC", toggle: "off" },
             { label: "Ask sites not to sell or share my data", sub: "Global Privacy Control", toggle: "on" },
             { label: "Clear data on exit", toggle: "off" },
@@ -527,7 +527,7 @@ const id: Record<PageId, TopicCopy> = {
           title: "Privasi dan keamanan",
           rows: [
             { label: "Selalu gunakan koneksi aman", sub: "Membuka situs dengan https:// lebih dulu dan memberi peringatan sebelum membuka situs yang tidak mendukungnya", toggle: "on" },
-            { label: "DNS aman", value: "Nonaktif", go: true },
+            { label: "DNS aman", value: "Cloudflare", go: true },
             { label: "Blokir WebRTC", toggle: "off" },
             { label: "Minta situs tidak menjual atau membagikan data saya", sub: "Global Privacy Control", toggle: "on" },
             { label: "Hapus data saat keluar", toggle: "off" },

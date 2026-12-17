@@ -1,7 +1,1 @@
-First release.
-• Blocks ads and trackers with community filter lists such as EasyList. Choose Standard or Maximum.
-• The shield shows what was blocked on each page. Turn blocking off for a site in one tap.
-• Incognito tabs, tab groups, reading list and simplified view.
-• Secure DNS, secure connections first, and a clear page when a site can't be reached.
-• Downloads grouped by day, with tabs for images, videos, documents and APK files.
-• No account, no analytics, under 3 MB.
+Secure DNS is now enabled by default with Cloudflare. You can change the provider or turn it off in Settings.

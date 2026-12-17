@@ -1,7 +1,1 @@
-Erste Version.
-• Blockiert Werbung und Tracker mit Filterlisten der Community wie EasyList. Wählen Sie Standard oder Maximal.
-• Das Schild zeigt, was auf jeder Seite blockiert wurde. Blockieren für eine Website mit einem Tippen ausschalten.
-• Inkognito-Tabs, Tabgruppen, Leseliste und vereinfachte Ansicht.
-• Sicheres DNS, sichere Verbindungen zuerst und eine klare Seite, wenn eine Website nicht erreichbar ist.
-• Downloads nach Tag, mit Tabs nach Dateityp.
-• Kein Konto, keine Analyse, unter 3 MB.
+Sicheres DNS ist jetzt standardmäßig mit Cloudflare aktiviert. Sie können den Anbieter in den Einstellungen ändern oder DNS ausschalten.

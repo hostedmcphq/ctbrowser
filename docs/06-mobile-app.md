@@ -325,8 +325,8 @@ android {
         applicationId = "com.ctbrowser"
         minSdk = 24
         targetSdk = 36
-        versionName = "1.0.0"
-        versionCode = 110000          // dihitung dari versionName (§16)
+        versionName = "1.0.1"
+        versionCode = 110001          // dihitung dari versionName (§16)
     }
     buildFeatures { buildConfig = true }   // BuildConfig.FLAVOR_NAME, MEASURE (core.Bench, hanya dev), VERSION_NAME (01 §8)
     androidResources { localeFilters += listOf("en", "id") }
@@ -399,7 +399,7 @@ Tes instrumented memakai flavor `dev` saja; menjalankan tes terhadap paket `prod
 
 ## 16. Rilis
 
-- Versi: `versionName` semver; `versionCode` = 100000 + major×10000 + minor×100 + patch (contoh 1.0.0 → 110000), dihitung `build.gradle.kts` dari `versionName`; minor dan patch di bawah 100. Rumus lama 10000 + major×1000 + minor×100 + patch (1.0.0 → 11000) diganti 5 Desember 2026 (persetujuan pemilik), lihat di bawah. Build Flutter memakai `1.0.0+N`; nilai N tertinggi yang pernah terpasang di perangkat uji adalah 2001, jadi build native selalu lebih tinggi dan terpasang sebagai pembaruan. 5 Desember 2026 dua AAB 1.0.0 diunggah ke internal testing sebagai draft untuk mengukur ukuran unduhan di Play (09 §8.4): `versionCode` 11001 (`.so` tanpa kompresi) dan 11002 (`.so` terkompresi, sama dengan repo). Kode itu terpakai permanen dan bertabrakan dengan rumus lama untuk 1.0.1 dan 1.0.2. Karena itu rumus digeser sebelum rilis publik pertama, dan 1.0.0 kini 110000.
+- Versi: `versionName` semver; `versionCode` = 100000 + major×10000 + minor×100 + patch (contoh 1.0.0 → 110000), dihitung `build.gradle.kts` dari `versionName`; minor dan patch di bawah 100. Rumus lama 10000 + major×1000 + minor×100 + patch (1.0.0 → 11000) diganti 5 Desember 2026 (persetujuan pemilik), lihat di bawah. Build Flutter memakai `1.0.0+N`; nilai N tertinggi yang pernah terpasang di perangkat uji adalah 2001, jadi build native selalu lebih tinggi dan terpasang sebagai pembaruan. 5 Desember 2026 dua AAB 1.0.0 diunggah ke internal testing sebagai draft untuk mengukur ukuran unduhan di Play (09 §8.4): `versionCode` 11001 (`.so` tanpa kompresi) dan 11002 (`.so` terkompresi, sama dengan repo). Kode itu terpakai permanen dan bertabrakan dengan rumus lama untuk 1.0.1 dan 1.0.2. Karena itu rumus digeser sebelum rilis publik pertama, dan 1.0.0 kini 110000. Rilis patch 17 Desember 2026: 1.0.1 (`versionCode` 110001), DNS aman aktif bawaan dengan Cloudflare.
 - Unggah ke Play (internal, closed, production) **hanya atas perintah pemilik**.
 - Aplikasi yang belum pernah dipublikasikan: rilis yang didorong lewat API tidak otomatis dikirim untuk review; kirim dari Play Console.
 - Uji di perangkat memakai flavor `dev` (kunci debug, `adb install -r`, data tetap). Flavor `prod` release ditandatangani upload key sejak 4 Desember 2026, jadi tidak terpasang di atas app `prod` lama yang ditandatangani kunci debug; app dari Play ditandatangani kunci Play App Signing dan juga butuh uninstal app lama (ekspor bookmark dulu).

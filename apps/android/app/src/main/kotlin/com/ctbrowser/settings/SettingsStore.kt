@@ -41,7 +41,7 @@ class SettingsStore(private val core: Core, initial: JSONObject) {
     val clearOnExit get() = json.optBoolean("clear_on_exit", false)
     val clearOnExitTypes get() = json.optString("clear_on_exit_types", "tabs,history,cookies,cache")
     /** "off", a resolver id (net/SecureDns.kt) or an https:// URL (docs/09 §10). */
-    val secureDns get() = json.optString("secure_dns", "off")
+    val secureDns get() = json.optString("secure_dns", "cloudflare")
     val secureDnsStrict get() = json.optBoolean("secure_dns_strict", false)
     val downloadAsk get() = json.optBoolean("download_ask", true)
     /** Downloads of at least this many MB wait for an unmetered network; 0 = off. */
