@@ -92,6 +92,8 @@ pub const METHODS: &[&str] = &[
     "history.searchHistory",
     "history.topSites",
     "history.deleteHistory",
+    "history.deleteHistoryForUrl",
+    "history.deleteHistoryForHost",
     "history.clearHistory",
     "bookmarks.listChildren",
     "bookmarks.addBookmark",
@@ -212,6 +214,8 @@ fn route(method: &str, a: &Value) -> Result<Value, CtError> {
         }
         "history.topSites" => out(history::top_sites(arg(a, "limit")?)?),
         "history.deleteHistory" => out(history::delete_history(arg(a, "ids")?)?),
+        "history.deleteHistoryForUrl" => out(history::delete_history_for_url(arg(a, "url")?)?),
+        "history.deleteHistoryForHost" => out(history::delete_history_for_host(arg(a, "host")?)?),
         "history.clearHistory" => out(history::clear_history(arg(a, "range")?)?),
 
         "bookmarks.listChildren" => out(bookmarks::list_children(arg(a, "parent_id")?)?),

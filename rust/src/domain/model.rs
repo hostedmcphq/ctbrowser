@@ -440,6 +440,8 @@ pub struct Settings {
     pub incognito_lock: bool,
     /// "" = the new tab page, else an http(s) URL.
     pub homepage: String,
+    /// User-pinned websites on the new tab page.
+    pub home_shortcuts: Vec<HomeShortcut>,
     /// The button beside the address: new_tab | share | bookmark | voice | none.
     pub toolbar_shortcut: String,
     /// The new tab page's "Rate CTBrowser" card was tapped or closed; it never shows again.
@@ -464,6 +466,12 @@ pub struct Settings {
     /// Desktop: the bookmarks bar under the toolbar on every page, not only the new tab page
     /// (docs/superpowers/plans/2026-12-09-desktop-p1-ui.md, Task 10). Phones ignore it.
     pub bookmarks_bar: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct HomeShortcut {
+    pub title: String,
+    pub url: String,
 }
 
 /// The kinds `Settings.clear_on_exit_types` may name.
@@ -501,6 +509,7 @@ impl Default for Settings {
             dark_sites: false,
             incognito_lock: false,
             homepage: String::new(),
+            home_shortcuts: Vec::new(),
             toolbar_shortcut: "new_tab".into(),
             rate_card_done: false,
             clear_on_exit: false,

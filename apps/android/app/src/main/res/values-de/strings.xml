@@ -415,6 +415,15 @@
     <string name="this_page_could_not_be_printed">Diese Seite konnte nicht gedruckt werden</string>
     <string name="add_to_home_screen">Zum Startbildschirm hinzufügen</string>
     <string name="add">Hinzufügen</string>
+    <string name="invalid_shortcut_name">Gib einen Namen mit 1–64 Zeichen ein</string>
+    <string name="invalid_website_address">Gib eine HTTP- oder HTTPS-Adresse ein</string>
+    <string name="too_many_shortcuts">Du kannst bis zu 32 Verknüpfungen hinzufügen</string>
+    <string name="shortcut_already_added">Diese Verknüpfung wurde bereits hinzugefügt</string>
+    <string name="remove_shortcut_question">Verknüpfung „%1$s“ entfernen?</string>
+    <string name="could_not_save_settings">Verknüpfung konnte nicht gespeichert werden. Versuche es erneut</string>
+    <string name="delete_site_history_question">Gesamten Verlauf für %1$s löschen?</string>
+    <string name="remove_history_entry_question">„%1$s“ aus dem Verlauf entfernen?</string>
+    <string name="could_not_remove_history_x">Verlauf konnte nicht entfernt werden: %1$s</string>
     <string name="your_home_screen_can_t_add_shortcuts">Ihre Startbildschirm-App kann keine Verknüpfungen hinzufügen</string>
     <string name="added_to_home_screen">Zum Startbildschirm hinzugefügt</string>
     <string name="find_in_page">Auf Seite suchen</string>

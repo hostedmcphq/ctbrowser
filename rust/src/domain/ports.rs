@@ -36,6 +36,8 @@ pub trait HistoryRepo: Send + Sync {
     ) -> Result<Vec<HistoryEntry>>;
     fn search(&self, fts_query: &str, limit: u32) -> Result<Vec<HistoryEntry>>;
     fn delete(&self, ids: &[i64]) -> Result<()>;
+    fn delete_url(&self, url: &str) -> Result<()>;
+    fn delete_host(&self, host: &str) -> Result<()>;
     /// Removes visits at or after `since`; returns the number of history rows removed.
     fn clear(&self, since: i64) -> Result<u32>;
     /// Retention of docs/02 §12; returns removed history rows.

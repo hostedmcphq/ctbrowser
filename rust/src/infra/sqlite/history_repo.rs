@@ -122,6 +122,20 @@ impl HistoryRepo for Db {
         })
     }
 
+    fn delete_url(&self, url: &str) -> Result<()> {
+        self.write(|c| {
+            c.execute("DELETE FROM history WHERE url = ?1", [url])?;
+            Ok(())
+        })
+    }
+
+    fn delete_host(&self, host: &str) -> Result<()> {
+        self.write(|c| {
+            c.execute("DELETE FROM history WHERE host = ?1", [host])?;
+            Ok(())
+        })
+    }
+
     fn clear(&self, since: i64) -> Result<u32> {
         self.write(|c| {
             let tx = c.transaction()?;

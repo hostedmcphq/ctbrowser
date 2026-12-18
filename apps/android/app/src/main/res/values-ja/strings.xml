@@ -413,6 +413,15 @@
     <string name="this_page_could_not_be_printed">このページを印刷できませんでした</string>
     <string name="add_to_home_screen">ホーム画面に追加</string>
     <string name="add">追加</string>
+    <string name="invalid_shortcut_name">1～64文字の名前を入力してください</string>
+    <string name="invalid_website_address">HTTP または HTTPS のアドレスを入力してください</string>
+    <string name="too_many_shortcuts">ショートカットは最大32件まで追加できます</string>
+    <string name="shortcut_already_added">このショートカットはすでに追加されています</string>
+    <string name="remove_shortcut_question">「%1$s」のショートカットを削除しますか？</string>
+    <string name="could_not_save_settings">ショートカットを保存できませんでした。もう一度お試しください</string>
+    <string name="delete_site_history_question">%1$s の履歴をすべて削除しますか？</string>
+    <string name="remove_history_entry_question">「%1$s」を履歴から削除しますか？</string>
+    <string name="could_not_remove_history_x">履歴を削除できませんでした: %1$s</string>
     <string name="your_home_screen_can_t_add_shortcuts">お使いのホームアプリではショートカットを追加できません</string>
     <string name="added_to_home_screen">ホーム画面に追加しました</string>
     <string name="find_in_page">ページ内検索</string>

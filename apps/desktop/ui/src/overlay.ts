@@ -65,12 +65,19 @@ const kinds: Record<string, Render> = {
           : row.kind === "local"
             ? [row.source === "Bookmark" ? "star" : "history", row.title || row.url, row.url]
             : ["search", row.query, ""];
-      list.append(
-        h("button", { class: `suggest-row${active}`, type: "button", role: "option", "aria-selected": String(!!active), onclick: () => send({ action: "pick", index }) },
-          h("span", { class: "suggest-icon" }, icon(glyph)),
-          h("span", { class: "suggest-text" }, h("span", { class: "suggest-title" }, title), sub ? h("span", { class: "suggest-sub" }, sub) : null),
-        ),
+      const item = h(
+        "button",
+        { class: `suggest-row${active}`, type: "button", role: "option", "aria-selected": String(!!active), onclick: () => send({ action: "pick", index }) },
+        h("span", { class: "suggest-icon" }, icon(glyph)),
+        h("span", { class: "suggest-text" }, h("span", { class: "suggest-title" }, title), sub ? h("span", { class: "suggest-sub" }, sub) : null),
       );
+      if (row.kind === "local" && row.source !== "Bookmark") {
+        item.addEventListener("contextmenu", (event) => {
+          event.preventDefault();
+          send({ action: "remove-history", url: row.url, title: row.title });
+        });
+      }
+      list.append(item);
     });
     body.append(list);
   },

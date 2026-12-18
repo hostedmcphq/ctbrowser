@@ -261,3 +261,31 @@ fn top_sites_one_per_host() {
         "typed visit weighs 4x"
     );
 }
+
+#[test]
+fn delete_history_by_url_and_host() {
+    let dir = TempDir::new("history_delete_scope");
+    let ctx = context(&dir);
+    let h = &ctx.history;
+    h.record_visit(
+        "https://news.example.com/article",
+        "Article",
+        Transition::Link,
+        false,
+    )
+    .unwrap();
+    h.record_visit("https://news.example.com/", "Home", Transition::Link, false)
+        .unwrap();
+    h.record_visit("https://other.example/", "Other", Transition::Link, false)
+        .unwrap();
+
+    h.delete_url("https://other.example/").unwrap();
+    let remaining = h.list(None, 50).unwrap();
+    assert_eq!(remaining.len(), 2);
+    assert!(remaining
+        .iter()
+        .all(|entry| entry.url.contains("news.example.com")));
+
+    h.delete_host("news.example.com").unwrap();
+    assert!(h.list(None, 50).unwrap().is_empty());
+}

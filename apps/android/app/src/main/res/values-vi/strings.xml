@@ -413,6 +413,15 @@
     <string name="this_page_could_not_be_printed">Không in được trang này</string>
     <string name="add_to_home_screen">Thêm vào màn hình chính</string>
     <string name="add">Thêm</string>
+    <string name="invalid_shortcut_name">Nhập tên gồm 1–64 ký tự</string>
+    <string name="invalid_website_address">Nhập địa chỉ HTTP hoặc HTTPS</string>
+    <string name="too_many_shortcuts">Bạn có thể thêm tối đa 32 lối tắt</string>
+    <string name="shortcut_already_added">Lối tắt này đã được thêm</string>
+    <string name="remove_shortcut_question">Xóa lối tắt “%1$s”?</string>
+    <string name="could_not_save_settings">Không thể lưu lối tắt. Hãy thử lại</string>
+    <string name="delete_site_history_question">Xóa toàn bộ lịch sử của %1$s?</string>
+    <string name="remove_history_entry_question">Xóa “%1$s” khỏi lịch sử?</string>
+    <string name="could_not_remove_history_x">Không thể xóa lịch sử: %1$s</string>
     <string name="your_home_screen_can_t_add_shortcuts">Màn hình chính của bạn không thêm được lối tắt</string>
     <string name="added_to_home_screen">Đã thêm vào màn hình chính</string>
     <string name="find_in_page">Tìm trong trang</string>

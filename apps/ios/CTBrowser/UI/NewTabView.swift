@@ -11,6 +11,35 @@ enum SiteTint {
     }
 }
 
+private final class SiteTileMenuDelegate: NSObject, UIContextMenuInteractionDelegate {
+    private let menuProvider: () -> UIMenu?
+
+    init(menuProvider: @escaping () -> UIMenu?) {
+        self.menuProvider = menuProvider
+    }
+
+    func contextMenuInteraction(_ interaction: UIContextMenuInteraction,
+                                configurationForMenuAtLocation location: CGPoint) -> UIContextMenuConfiguration? {
+        guard let menu = menuProvider() else { return nil }
+        return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { _ in menu }
+    }
+}
+
+private final class SiteTileControl: UIControl {
+    private var menuDelegate: SiteTileMenuDelegate?
+
+    init(menuProvider: (() -> UIMenu?)? = nil) {
+        super.init(frame: .zero)
+        if let menuProvider {
+            let delegate = SiteTileMenuDelegate(menuProvider: menuProvider)
+            menuDelegate = delegate
+            addInteraction(UIContextMenuInteraction(delegate: delegate))
+        }
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+}
 /// The CTBrowser mark drawn in code (DESIGN.md §7, Android `BrandMark`), so no image ships for it:
 /// a C in the theme's `ink`, open to the right by ±34°, holding the saffron keyhole.
 final class BrandMarkView: UIView {
@@ -72,6 +101,9 @@ private final class CapsuleLabel: UILabel {
 final class NewTabView: UIView {
     var onSearch: (() -> Void)?
     var onOpen: ((String) -> Void)?
+    var onAddShortcut: (() -> Void)?
+    var onShortcutMenu: ((String, String) -> UIMenu?)?
+    var onSiteHistoryMenu: ((String, String) -> UIMenu?)?
     /// Voice search from the box; nil (no recognizer) hides the mic.
     var onVoice: (() -> Void)? {
         didSet { micButton.isHidden = onVoice == nil }
@@ -267,43 +299,86 @@ final class NewTabView: UIView {
         incognitoBody.isHidden = !incognito
 
         let sites = incognito ? [] : ((try? CtCore.call("history.topSites", ["limit": 8]) as? [[String: Any]]) ?? [])
-        buildTiles(sites, ink: ink)
-        tiles.isHidden = sites.isEmpty
-        empty.isHidden = incognito || !sites.isEmpty
+        let shortcuts = incognito ? [] : ((AppSettings.all["home_shortcuts"] as? [[String: Any]]) ?? []).compactMap { item -> (String, String)? in
+            guard let title = item["title"] as? String, let url = item["url"] as? String,
+                  !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                  let parsed = URLComponents(string: url),
+                  ["http", "https"].contains(parsed.scheme?.lowercased() ?? ""), parsed.host != nil else { return nil }
+            return (title, url)
+        }
+        buildTiles(sites, shortcuts: shortcuts, ink: ink)
+        tiles.isHidden = incognito
+        empty.isHidden = incognito || !sites.isEmpty || !shortcuts.isEmpty
 
         let days = incognito ? [] : ((try? CtCore.call("adblock.statsSummary", ["days": 7]) as? [[String: Any]]) ?? [])
         buildWeek(days, incognito: incognito)
     }
 
-    private func buildTiles(_ sites: [[String: Any]], ink: UIColor) {
+    private func buildTiles(_ sites: [[String: Any]], shortcuts: [(String, String)], ink: UIColor) {
         tiles.arrangedSubviews.forEach { $0.removeFromSuperview() }
-        tileTitles = sites.map { ($0["host"] as? String ?? "").replacingOccurrences(of: "www.", with: "") }
+        tileTitles = shortcuts.map { $0.0 } + sites.map { ($0["host"] as? String ?? "").replacingOccurrences(of: "www.", with: "") } + [L("add")]
         var row: UIStackView?
-        for (i, site) in sites.enumerated() {
-            if i % 4 == 0 {
+        var index = 0
+        func nextRow() {
+            if index % 4 == 0 {
                 row = UIStackView()
                 row?.axis = .horizontal
                 row?.distribution = .fillEqually
                 row?.alignment = .top
                 tiles.addArrangedSubview(row!)
             }
-            row?.addArrangedSubview(tile(name: tileTitles[i], url: site["url"] as? String ?? "", ink: ink))
         }
+        for (title, url) in shortcuts {
+            nextRow()
+            row?.addArrangedSubview(tile(name: title, url: url, ink: ink, menuProvider: { [weak self] in
+                self?.onShortcutMenu?(title, url)
+            }))
+            index += 1
+        }
+        for site in sites {
+            nextRow()
+            let name = (site["host"] as? String ?? "").replacingOccurrences(of: "www.", with: "")
+            let host = site["host"] as? String ?? name
+            let url = site["url"] as? String ?? ""
+            row?.addArrangedSubview(tile(name: name, url: url, ink: ink, menuProvider: { [weak self] in
+                self?.onSiteHistoryMenu?(url, host)
+            }))
+            index += 1
+        }
+        nextRow()
+        row?.addArrangedSubview(tile(name: L("add"), url: nil, symbol: "plus", ink: ink, action: { [weak self] in
+            self?.onAddShortcut?()
+        }))
+        index += 1
         if let row, row.arrangedSubviews.count < 4 {
             for _ in row.arrangedSubviews.count..<4 { row.addArrangedSubview(UIView()) }
         }
     }
 
-    private func tile(name: String, url: String, ink: UIColor) -> UIView {
-        let button = UIControl()
+    private func tile(name: String, url: String?, symbol: String? = nil, ink: UIColor, menuProvider: (() -> UIMenu?)? = nil, action: (() -> Void)? = nil) -> UIView {
+        let button = SiteTileControl(menuProvider: menuProvider)
         let square = UILabel()
-        square.text = name.first.map { String($0).uppercased() }
+        square.text = symbol == nil ? name.first.map { String($0).uppercased() } : nil
         square.font = Theme.font(.title)
         square.textColor = .white
         square.textAlignment = .center
-        square.backgroundColor = SiteTint.color(for: name)
+        square.backgroundColor = symbol == nil ? SiteTint.color(for: name) : Theme.color(.accent)
         square.layer.cornerRadius = 18
         square.clipsToBounds = true
+        if let symbol {
+            let mark = UIImageView(image: UIImage(systemName: symbol))
+            mark.tintColor = .white
+            mark.contentMode = .scaleAspectFit
+            mark.translatesAutoresizingMaskIntoConstraints = false
+            mark.isUserInteractionEnabled = false
+            square.addSubview(mark)
+            NSLayoutConstraint.activate([
+                mark.centerXAnchor.constraint(equalTo: square.centerXAnchor),
+                mark.centerYAnchor.constraint(equalTo: square.centerYAnchor),
+                mark.widthAnchor.constraint(equalToConstant: 28),
+                mark.heightAnchor.constraint(equalToConstant: 28),
+            ])
+        }
         let label = UILabel()
         label.text = name
         label.font = Theme.font(.caption)
@@ -327,8 +402,10 @@ final class NewTabView: UIView {
         ])
         button.isAccessibilityElement = true
         button.accessibilityLabel = name
-        button.accessibilityTraits = .link
-        button.addAction(UIAction { [weak self] _ in self?.onOpen?(url) }, for: .touchUpInside)
+        button.accessibilityTraits = symbol == nil ? .link : .button
+        button.addAction(UIAction { [weak self] _ in
+            if let action { action() } else if let url { self?.onOpen?(url) }
+        }, for: .touchUpInside)
         return button
     }
 

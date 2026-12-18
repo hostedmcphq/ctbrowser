@@ -21,6 +21,7 @@ final class SuggestionsView: UIView, UITableViewDataSource, UITableViewDelegate 
     var onCopy: ((String) -> Void)?
     var onShare: ((String) -> Void)?
     var onDismiss: (() -> Void)?
+    var onRemoveHistory: ((String) -> Bool)?
     private(set) var rows: [Row] = []
     private let table = UITableView(frame: .zero, style: .plain)
     private var remoteTask: Task<Void, Never>?
@@ -188,6 +189,26 @@ final class SuggestionsView: UIView, UITableViewDataSource, UITableViewDelegate 
     func tableView(_ tableView: UITableView, shouldHighlightRowAt indexPath: IndexPath) -> Bool {
         if case .trendingHeader = rows[indexPath.row] { return false }
         return true
+    }
+
+    func tableView(_ tableView: UITableView, trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath) -> UISwipeActionsConfiguration? {
+        guard rows.indices.contains(indexPath.row),
+              case let .local(_, url, bookmark) = rows[indexPath.row],
+              !bookmark else { return nil }
+        let remove = UIContextualAction(style: .destructive, title: L("remove_from_history")) { [weak self] _, _, complete in
+            guard let self, self.onRemoveHistory?(url) == true else {
+                complete(false)
+                return
+            }
+            // The list may have changed since the swipe: find the row again by its address.
+            if let row = self.rows.firstIndex(where: { if case let .local(_, u, false) = $0 { u == url } else { false } }) {
+                self.rows.remove(at: row)
+                tableView.deleteRows(at: [IndexPath(row: row, section: 0)], with: .automatic)
+            }
+            complete(true)
+        }
+        remove.image = UIImage(systemName: "trash")
+        return UISwipeActionsConfiguration(actions: [remove])
     }
 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {

@@ -18,6 +18,8 @@ export interface Settings {
   max_live_tabs: number;
   /** "" is the new tab page; else an http(s) address (Home button, P4 Task 8). */
   homepage: string;
+  /** User-added sites shown on the new tab page. */
+  home_shortcuts?: { title: string; url: string }[];
   /** share | voice | none | new_tab | bookmark; desktop shows only Share or Voice (P4 Task 9). */
   toolbar_shortcut: string;
   download_ask: boolean;

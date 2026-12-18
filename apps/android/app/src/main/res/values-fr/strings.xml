@@ -417,6 +417,15 @@
     <string name="this_page_could_not_be_printed">Impossible d’imprimer cette page</string>
     <string name="add_to_home_screen">Ajouter à l’écran d’accueil</string>
     <string name="add">Ajouter</string>
+    <string name="invalid_shortcut_name">Saisissez un nom de 1 à 64 caractères</string>
+    <string name="invalid_website_address">Saisissez une adresse HTTP ou HTTPS</string>
+    <string name="too_many_shortcuts">Vous pouvez ajouter jusqu’à 32 raccourcis</string>
+    <string name="shortcut_already_added">Ce raccourci a déjà été ajouté</string>
+    <string name="remove_shortcut_question">Supprimer le raccourci « %1$s » ?</string>
+    <string name="could_not_save_settings">Impossible d’enregistrer le raccourci. Réessayez</string>
+    <string name="delete_site_history_question">Supprimer tout l’historique de %1$s ?</string>
+    <string name="remove_history_entry_question">Retirer « %1$s » de l’historique ?</string>
+    <string name="could_not_remove_history_x">Impossible de supprimer l’historique : %1$s</string>
     <string name="your_home_screen_can_t_add_shortcuts">Votre écran d’accueil ne peut pas ajouter de raccourcis</string>
     <string name="added_to_home_screen">Ajouté à l’écran d’accueil</string>
     <string name="find_in_page">Rechercher dans la page</string>

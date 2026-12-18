@@ -418,6 +418,15 @@
     <string name="this_page_could_not_be_printed">No se pudo imprimir esta página</string>
     <string name="add_to_home_screen">Agregar a la pantalla principal</string>
     <string name="add">Agregar</string>
+    <string name="invalid_shortcut_name">Ingresa un nombre de 1 a 64 caracteres</string>
+    <string name="invalid_website_address">Ingresa una dirección HTTP o HTTPS</string>
+    <string name="too_many_shortcuts">Puedes agregar hasta 32 accesos directos</string>
+    <string name="shortcut_already_added">Este acceso directo ya se agregó</string>
+    <string name="remove_shortcut_question">¿Quitar el acceso directo «%1$s»?</string>
+    <string name="could_not_save_settings">No se pudo guardar el acceso directo. Inténtalo de nuevo</string>
+    <string name="delete_site_history_question">¿Borrar todo el historial de %1$s?</string>
+    <string name="remove_history_entry_question">¿Quitar «%1$s» del historial?</string>
+    <string name="could_not_remove_history_x">No se pudo quitar el historial: %1$s</string>
     <string name="your_home_screen_can_t_add_shortcuts">Tu pantalla principal no puede agregar accesos directos</string>
     <string name="added_to_home_screen">Se agregó a la pantalla principal</string>
     <string name="find_in_page">Buscar en la página</string>

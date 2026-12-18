@@ -196,7 +196,9 @@ fn a_move_at_the_top_counts_only_what_the_tree_shows() {
     b.add_to_reading_list("https://kompas.com/r", "R").unwrap();
     let one = b.add_bookmark(None, "https://one.example/", "One").unwrap();
     let two = b.add_bookmark(None, "https://two.example/", "Two").unwrap();
-    let three = b.add_bookmark(None, "https://three.example/", "Three").unwrap();
+    let three = b
+        .add_bookmark(None, "https://three.example/", "Three")
+        .unwrap();
     let shown = || {
         b.children(None)
             .unwrap()
@@ -212,5 +214,9 @@ fn a_move_at_the_top_counts_only_what_the_tree_shows() {
     b.move_to(one.id, None, 2).unwrap();
     assert_eq!(shown(), ["Three", "Two", "One"]);
     let _ = two;
-    assert_eq!(b.reading_list().unwrap().len(), 1, "the Reading list keeps its page");
+    assert_eq!(
+        b.reading_list().unwrap().len(),
+        1,
+        "the Reading list keeps its page"
+    );
 }

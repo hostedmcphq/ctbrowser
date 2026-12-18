@@ -321,6 +321,10 @@ final class BrowserViewController: UIViewController, ScreenHost {
                 guard let self else { return }
                 if key == "address_bar_bottom" { return self.applyBarPosition() }
                 if key == "toolbar_shortcut" { return self.refreshShortcut() }
+                if key == "home_shortcuts" {
+                    self.newTabView.reload(incognito: self.browser.active?.incognito == true)
+                    return
+                }
                 guard key == "adblock" else { return }
                 self.switchHost = nil
                 self.render()
@@ -375,12 +379,25 @@ final class BrowserViewController: UIViewController, ScreenHost {
             self?.topBar.endEditing()
             self?.share(url)
         }
+        suggestions.onRemoveHistory = { [weak self] url in
+            guard let self else { return false }
+            do {
+                _ = try CtCore.call("history.deleteHistoryForUrl", ["url": url])
+                return true
+            } catch {
+                self.showSnack(L("could_not_remove_history_x", error.localizedDescription))
+                return false
+            }
+        }
         newTabView.onSearch = { [weak self] in self?.topBar.beginEditing(text: "") }
         newTabView.onProtection = { [weak self] in self?.show(.adblock) }
         newTabView.onOpen = { [weak self] url in
             guard let self, let tab = self.browser.active, let target = URL(string: url) else { return }
             self.browser.load(target, in: tab)
         }
+        newTabView.onAddShortcut = { [weak self] in self?.addHomeShortcut() }
+        newTabView.onShortcutMenu = { [weak self] title, url in self?.homeShortcutMenu(title: title, url: url) }
+        newTabView.onSiteHistoryMenu = { [weak self] url, host in self?.homeSiteHistoryMenu(url: url, host: host) }
         blockedView.onBack = { [weak self] in
             guard let self, let tab = self.browser.active else { return }
             self.browser.back(tab)
@@ -404,6 +421,95 @@ final class BrowserViewController: UIViewController, ScreenHost {
     }
 
     // MARK: Drawing
+
+    private func addHomeShortcut() {
+        let alert = UIAlertController(title: L("add"), message: nil, preferredStyle: .alert)
+        alert.addTextField { field in
+            field.placeholder = L("name")
+            field.autocapitalizationType = .words
+            field.clearButtonMode = .whileEditing
+        }
+        alert.addTextField { field in
+            field.placeholder = L("address")
+            field.text = "https://"
+            field.keyboardType = .URL
+            field.autocapitalizationType = .none
+            field.autocorrectionType = .no
+            field.clearButtonMode = .whileEditing
+        }
+        alert.addAction(UIAlertAction(title: L("cancel"), style: .cancel))
+        alert.addAction(UIAlertAction(title: L("add"), style: .default) { [weak self, weak alert] _ in
+            guard let self else { return }
+            let title = alert?.textFields?.first?.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            let rawURL = alert?.textFields?.dropFirst().first?.text ?? ""
+            guard !title.isEmpty, title.count <= 64 else { return self.showSnack(L("invalid_shortcut_name")) }
+            guard let url = Self.normalizedHomeShortcutURL(rawURL) else { return self.showSnack(L("invalid_website_address")) }
+            var shortcuts = AppSettings.all["home_shortcuts"] as? [[String: Any]] ?? []
+            guard shortcuts.count < 32 else { return self.showSnack(L("too_many_shortcuts")) }
+            guard !shortcuts.contains(where: { $0["url"] as? String == url }) else { return self.showSnack(L("shortcut_already_added")) }
+            shortcuts.append(["title": title, "url": url])
+            if !AppSettings.set("home_shortcuts", shortcuts) { self.showSnack(L("could_not_save_settings")) }
+        })
+        present(alert, animated: true)
+    }
+
+    private func confirmRemoveHomeShortcut(title: String, url: String) {
+        confirmSheet(on: self, title: L("delete"), message: L("remove_shortcut_question", title), action: L("delete")) {
+            var shortcuts = AppSettings.all["home_shortcuts"] as? [[String: Any]] ?? []
+            shortcuts.removeAll { $0["url"] as? String == url }
+            if !AppSettings.set("home_shortcuts", shortcuts) { self.showSnack(L("could_not_save_settings")) }
+        }
+    }
+
+    private func confirmRemoveSiteHistory(host: String) {
+        confirmSheet(on: self, title: L("remove_from_history"), message: L("delete_site_history_question", host), action: L("delete")) { [weak self] in
+            guard let self else { return }
+            do {
+                _ = try CtCore.call("history.deleteHistoryForHost", ["host": host])
+                self.newTabView.reload(incognito: self.browser.active?.incognito ?? false)
+            } catch {
+                self.showSnack(L("could_not_remove_history_x", error.localizedDescription))
+            }
+        }
+    }
+
+    private func homeShortcutMenu(title: String, url: String) -> UIMenu {
+        UIMenu(children: [
+            UIAction(title: L("open_in_new_tab"), image: UIImage(systemName: "plus.square")) { [weak self] _ in
+                self?.openInNewTab(url, incognito: false)
+            },
+            UIAction(title: L("open_in_incognito_tab"), image: UIImage(systemName: "theatermasks")) { [weak self] _ in
+                self?.openInNewTab(url, incognito: true)
+            },
+            UIAction(title: L("remove_from_list"), image: UIImage(systemName: "trash"), attributes: .destructive) { [weak self] _ in
+                self?.confirmRemoveHomeShortcut(title: title, url: url)
+            },
+        ])
+    }
+
+    private func homeSiteHistoryMenu(url: String, host: String) -> UIMenu {
+        UIMenu(children: [
+            UIAction(title: L("open_in_new_tab"), image: UIImage(systemName: "plus.square")) { [weak self] _ in
+                self?.openInNewTab(url, incognito: false)
+            },
+            UIAction(title: L("open_in_incognito_tab"), image: UIImage(systemName: "theatermasks")) { [weak self] _ in
+                self?.openInNewTab(url, incognito: true)
+            },
+            UIAction(title: L("remove_from_history"), image: UIImage(systemName: "trash"), attributes: .destructive) { [weak self] _ in
+                self?.confirmRemoveSiteHistory(host: host)
+            },
+        ])
+    }
+
+    private static func normalizedHomeShortcutURL(_ raw: String) -> String? {
+        let value = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !value.isEmpty else { return nil }
+        let candidate = value.contains("://") ? value : "https://\(value)"
+        guard let components = URLComponents(string: candidate),
+              ["http", "https"].contains(components.scheme?.lowercased() ?? ""),
+              let host = components.host, !host.isEmpty else { return nil }
+        return components.url?.absoluteString
+    }
 
     private func render() {
         guard let tab = browser.active else { return }

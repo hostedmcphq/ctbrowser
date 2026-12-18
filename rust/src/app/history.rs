@@ -121,6 +121,16 @@ impl HistoryService {
         self.repo.delete(ids)
     }
 
+    pub fn delete_url(&self, url: &str) -> Result<()> {
+        self.flush()?;
+        self.repo.delete_url(url)
+    }
+
+    pub fn delete_host(&self, host: &str) -> Result<()> {
+        self.flush()?;
+        self.repo.delete_host(host)
+    }
+
     pub fn clear(&self, range: ClearRange) -> Result<u32> {
         self.flush()?;
         self.repo.clear(range.since(now_ms()))

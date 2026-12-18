@@ -123,6 +123,25 @@ final class ChromeTests: XCTestCase {
         XCTAssertTrue(vc.newTabView.tileTitles.contains("ct-top-site.example"), "\(vc.newTabView.tileTitles)")
     }
 
+    func testNewTabPageShowsSavedCustomShortcutAndAddTile() {
+        let previous = AppSettings.all["home_shortcuts"]
+        defer { if let previous { AppSettings.set("home_shortcuts", previous) } }
+        XCTAssertTrue(AppSettings.set("home_shortcuts", [["title": "My site", "url": "https://custom.example/"]]))
+        let vc = screen()
+        XCTAssertTrue(vc.newTabView.tileTitles.contains("My site"))
+        XCTAssertTrue(vc.newTabView.tileTitles.contains(L("add")))
+    }
+
+    func testNewTabTileMenusOfferOpenAndRemoveActions() throws {
+        let vc = screen()
+        let shortcut = try XCTUnwrap(vc.newTabView.onShortcutMenu?("My site", "https://custom.example/"))
+        let history = try XCTUnwrap(vc.newTabView.onSiteHistoryMenu?("https://history.example/", "history.example"))
+        let expectedShortcut = [L("open_in_new_tab"), L("open_in_incognito_tab"), L("remove_from_list")]
+        let expectedHistory = [L("open_in_new_tab"), L("open_in_incognito_tab"), L("remove_from_history")]
+        XCTAssertEqual(shortcut.children.compactMap { ($0 as? UIAction)?.title }, expectedShortcut)
+        XCTAssertEqual(history.children.compactMap { ($0 as? UIAction)?.title }, expectedHistory)
+    }
+
     /// The mark and the wordmark over the field, voice in it where there is a recognizer, and the
     /// week with its blocking level from the first day (owner, 7 December 2026).
     func testNewTabPageCarriesTheMarkAndTheWeek() {

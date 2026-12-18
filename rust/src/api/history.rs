@@ -35,6 +35,14 @@ pub fn delete_history(ids: Vec<i64>) -> Result<(), CtError> {
     Ok(ctx()?.history.delete(&ids)?)
 }
 
+pub fn delete_history_for_url(url: String) -> Result<(), CtError> {
+    Ok(ctx()?.history.delete_url(&url)?)
+}
+
+pub fn delete_history_for_host(host: String) -> Result<(), CtError> {
+    Ok(ctx()?.history.delete_host(&host)?)
+}
+
 pub fn clear_history(range: ClearRange) -> Result<u32, CtError> {
     Ok(ctx()?.history.clear(range)?)
 }

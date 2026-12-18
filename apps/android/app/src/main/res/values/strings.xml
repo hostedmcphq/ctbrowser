@@ -414,6 +414,15 @@
     <string name="this_page_could_not_be_printed">This page could not be printed</string>
     <string name="add_to_home_screen">Add to Home screen</string>
     <string name="add">Add</string>
+    <string name="invalid_shortcut_name">Enter a name of 1–64 characters</string>
+    <string name="invalid_website_address">Enter a valid HTTP or HTTPS address</string>
+    <string name="too_many_shortcuts">You can add up to 32 shortcuts</string>
+    <string name="shortcut_already_added">This shortcut has already been added</string>
+    <string name="remove_shortcut_question">Remove “%1$s” shortcut?</string>
+    <string name="could_not_save_settings">Could not save the shortcut. Try again</string>
+    <string name="delete_site_history_question">Delete all history for %1$s?</string>
+    <string name="remove_history_entry_question">Remove “%1$s” from history?</string>
+    <string name="could_not_remove_history_x">Could not remove history: %1$s</string>
     <string name="your_home_screen_can_t_add_shortcuts">Your Home screen app can\'t add shortcuts</string>
     <string name="added_to_home_screen">Added to Home screen</string>
     <string name="find_in_page">Find in page</string>

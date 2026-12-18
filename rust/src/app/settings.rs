@@ -171,6 +171,9 @@ fn validate(s: &Settings) -> Result<()> {
     if !homepage_ok(&s.homepage) {
         return bad("homepage");
     }
+    if !home_shortcuts_ok(&s.home_shortcuts) {
+        return bad("home_shortcuts");
+    }
     if !TOOLBAR_SHORTCUTS.contains(&s.toolbar_shortcut.as_str()) {
         return bad("toolbar_shortcut");
     }
@@ -186,6 +189,16 @@ fn validate(s: &Settings) -> Result<()> {
     Ok(())
 }
 
+fn home_shortcuts_ok(shortcuts: &[crate::domain::model::HomeShortcut]) -> bool {
+    shortcuts.len() <= 32
+        && shortcuts.iter().all(|shortcut| {
+            !shortcut.title.trim().is_empty()
+                && shortcut.title.chars().count() <= 64
+                && shortcut.url.len() <= 2048
+                && crate::domain::url::normalize(&shortcut.url).is_some()
+        })
+}
+
 /// Each field that fails [`validate`] goes back to its default.
 fn repair(s: &mut Settings, d: &Settings) {
     if !secure_dns_ok(&s.secure_dns) {
@@ -199,6 +212,9 @@ fn repair(s: &mut Settings, d: &Settings) {
     }
     if !homepage_ok(&s.homepage) {
         s.homepage = d.homepage.clone();
+    }
+    if !home_shortcuts_ok(&s.home_shortcuts) {
+        s.home_shortcuts = d.home_shortcuts.clone();
     }
     if !TOOLBAR_SHORTCUTS.contains(&s.toolbar_shortcut.as_str()) {
         s.toolbar_shortcut = d.toolbar_shortcut.clone();
@@ -239,5 +255,18 @@ mod tests {
     fn old_settings_without_language_still_load() {
         let s: Settings = serde_json::from_str(r#"{"search_engine":"bing"}"#).unwrap();
         assert_eq!(s.language, "");
+        assert!(s.home_shortcuts.is_empty());
+    }
+
+    #[test]
+    fn home_shortcuts_only_accept_bounded_http_sites() {
+        let mut s = Settings::default();
+        s.home_shortcuts.push(crate::domain::model::HomeShortcut {
+            title: "Example".into(),
+            url: "https://example.com/".into(),
+        });
+        assert!(validate(&s).is_ok());
+        s.home_shortcuts[0].url = "javascript:alert(1)".into();
+        assert!(validate(&s).is_err());
     }
 }

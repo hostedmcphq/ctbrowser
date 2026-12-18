@@ -485,7 +485,17 @@ class BrowserActivity : Activity(), TabStore.Host {
             addView(webHost, MATCH_PARENT, MATCH_PARENT)
         }
         content.addView(refresh, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
-        ntp = NewTabView(this, palette, graph.core, { tabs.faviconFile(it) }, { navigate(it, typed = false) }, { omnibox.startEditing() }) { visible ->
+        ntp = NewTabView(
+            this,
+            palette,
+            graph.core,
+            { tabs.faviconFile(it) },
+            { navigate(it, typed = false) },
+            { omnibox.startEditing() },
+            { addHomeShortcut() },
+            { anchor, title, url -> homeShortcutMenu(anchor, title, url) },
+            { anchor, url, host -> homeSiteHistoryMenu(anchor, url, host) },
+        ) { visible ->
             pageSearchVisible = visible
             if (tabs.active?.isNewTab == true && !omnibox.isEditing) bar.showOmnibox(!visible)
         }
@@ -536,6 +546,14 @@ class BrowserActivity : Activity(), TabStore.Host {
             override fun copied() = snack(t(R.string.link_copied))
             override fun pasteAndGo() = this@BrowserActivity.pasteAndGo()
             override fun insert(text: String) = omnibox.insert(text)
+            override fun removeHistory(url: String) {
+                graph.core.executor.run({
+                    graph.core.call("history.deleteHistoryForUrl", JSONObject().put("url", url))
+                }) { result ->
+                    result.onFailure { snack(t(R.string.could_not_remove_history_x, it.message.orEmpty())) }
+                    refreshSuggestions()
+                }
+            }
         }
         suggestions.addressKeys = addressKeysFor(DeviceInfo.country(this))
         return root
@@ -1431,6 +1449,132 @@ class BrowserActivity : Activity(), TabStore.Host {
         webviews.imagesChanged()
         if (!graph.settings.hideToolbarOnScroll) barHider?.show()
         toolbarPrefs()
+    }
+
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (Theme.palette(this) != palette) recreate()
+    }
+
+    private fun addHomeShortcut() {
+        val p = palette
+        val sheet = Sheet(this, p)
+        sheet.title(t(R.string.add))
+        val name = inputField(this, p, "", t(R.string.name))
+        val address = inputField(this, p, "https://", t(R.string.address), url = true)
+        for (field in listOf(name, address)) {
+            sheet.content.addView(field, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
+                setMargins(dp(20), 0, dp(20), dp(8))
+            })
+        }
+        sheet.content.addView(sheetActions(this, p, sheet, t(R.string.add)) {
+            val title = name.text.toString().trim()
+            val url = normalizeShortcutUrl(address.text.toString())
+            if (title.isEmpty() || title.length > 64 || url == null) {
+                snack(t(if (url == null) R.string.invalid_website_address else R.string.invalid_shortcut_name))
+                return@sheetActions
+            }
+            val current = graph.settings.json.optJSONArray("home_shortcuts") ?: org.json.JSONArray()
+            if (current.length() >= 32) {
+                snack(t(R.string.too_many_shortcuts))
+                return@sheetActions
+            }
+            if ((0 until current.length()).any { current.optJSONObject(it)?.optString("url") == url }) {
+                snack(t(R.string.shortcut_already_added))
+                return@sheetActions
+            }
+            val updated = org.json.JSONArray(current.toString())
+                .put(JSONObject().put("title", title).put("url", url))
+            saveHomeShortcuts(updated)
+        })
+        sheet.show()
+    }
+
+    private fun homeShortcutMenu(anchor: View, title: String, url: String) {
+        val menu = PopupMenu(this, chromePalette(), anchor, rowDp = 48)
+        menu.item(R.drawable.ic_tab, t(R.string.open_in_new_tab)) { openInNewTab(url, incognito = false) }
+        if (DeviceInfo.multiProfile) {
+            menu.item(R.drawable.ic_visibility_off, t(R.string.open_in_incognito_tab)) { openInNewTab(url, incognito = true) }
+        }
+        menu.divider()
+        menu.item(R.drawable.ic_close, t(R.string.remove_from_list)) { removeHomeShortcut(title, url) }
+        menu.show()
+    }
+
+    private fun homeSiteHistoryMenu(anchor: View, url: String, host: String) {
+        val menu = PopupMenu(this, chromePalette(), anchor, rowDp = 48)
+        menu.item(R.drawable.ic_tab, t(R.string.open_in_new_tab)) { openInNewTab(url, incognito = false) }
+        if (DeviceInfo.multiProfile) {
+            menu.item(R.drawable.ic_visibility_off, t(R.string.open_in_incognito_tab)) { openInNewTab(url, incognito = true) }
+        }
+        menu.divider()
+        menu.item(R.drawable.ic_close, t(R.string.remove_from_history)) { removeSiteHistory(host) }
+        menu.show()
+    }
+
+    private fun removeHomeShortcut(title: String, url: String) {
+        val p = palette
+        confirmSheet(this, p, t(R.string.delete), t(R.string.remove_shortcut_question, title), t(R.string.delete)) {
+            val current = graph.settings.json.optJSONArray("home_shortcuts") ?: return@confirmSheet
+            val updated = org.json.JSONArray()
+            for (i in 0 until current.length()) {
+                val item = current.optJSONObject(i) ?: continue
+                if (item.optString("url") != url) updated.put(item)
+            }
+            saveHomeShortcuts(updated)
+        }
+    }
+
+    private fun removeSiteHistory(host: String) {
+        confirmSheet(
+            this,
+            palette,
+            t(R.string.remove_from_history),
+            t(R.string.delete_site_history_question, host),
+            t(R.string.delete),
+        ) {
+            graph.core.executor.run({
+                graph.core.call("history.deleteHistoryForHost", JSONObject().put("host", host))
+            }) { result ->
+                result.fold(
+                    { ntp.refresh() },
+                    { snack(t(R.string.could_not_remove_history_x, it.message.orEmpty())) },
+                )
+            }
+        }
+    }
+
+    private fun refreshSuggestions() {
+        val query = omniboxStore.state.query
+        omniboxStore.query(
+            query,
+            allowInline = false,
+            incognito = tabs.active?.incognito == true,
+            suggestionsOn = graph.settings.suggestions,
+            trendingOn = graph.settings.trending,
+        )
+    }
+
+    private fun normalizeShortcutUrl(value: String): String? {
+        val input = value.trim()
+        if (input.isEmpty()) return null
+        val candidate = if (input.contains("://")) input else "https://$input"
+        val uri = android.net.Uri.parse(candidate)
+        return candidate.takeIf {
+            candidate.length <= 2048 && uri.scheme?.lowercase() in listOf("http", "https") && !uri.host.isNullOrBlank()
+        }
+    }
+
+    private fun saveHomeShortcuts(shortcuts: org.json.JSONArray) {
+        val settings = JSONObject(graph.settings.json.toString()).put("home_shortcuts", shortcuts)
+        graph.core.executor.run({
+            graph.core.call("settings.saveSettings", JSONObject().put("settings", settings))
+        }) { result ->
+            result.fold(
+                { graph.settings.reload { ntp.refresh() } },
+                { snack(t(R.string.could_not_save_settings)) },
+            )
+        }
     }
 
     /** My filters changed: host scripts carry the user's element rules from the next navigation. */

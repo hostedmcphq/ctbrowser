@@ -419,6 +419,15 @@
     <string name="this_page_could_not_be_printed">Не удалось распечатать страницу</string>
     <string name="add_to_home_screen">Добавить на главный экран</string>
     <string name="add">Добавить</string>
+    <string name="invalid_shortcut_name">Введите имя длиной от 1 до 64 символов</string>
+    <string name="invalid_website_address">Введите адрес HTTP или HTTPS</string>
+    <string name="too_many_shortcuts">Можно добавить не более 32 ярлыков</string>
+    <string name="shortcut_already_added">Этот ярлык уже добавлен</string>
+    <string name="remove_shortcut_question">Удалить ярлык «%1$s»?</string>
+    <string name="could_not_save_settings">Не удалось сохранить ярлык. Попробуйте ещё раз</string>
+    <string name="delete_site_history_question">Удалить всю историю для %1$s?</string>
+    <string name="remove_history_entry_question">Удалить «%1$s» из истории?</string>
+    <string name="could_not_remove_history_x">Не удалось удалить историю: %1$s</string>
     <string name="your_home_screen_can_t_add_shortcuts">Ваш главный экран не поддерживает ярлыки</string>
     <string name="added_to_home_screen">Добавлено на главный экран</string>
     <string name="find_in_page">Найти на странице</string>

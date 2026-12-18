@@ -411,6 +411,15 @@
     <string name="this_page_could_not_be_printed">Halaman ini tidak dapat dicetak</string>
     <string name="add_to_home_screen">Tambahkan ke layar utama</string>
     <string name="add">Tambahkan</string>
+    <string name="invalid_shortcut_name">Masukkan nama dengan 1–64 karakter</string>
+    <string name="invalid_website_address">Masukkan alamat HTTP atau HTTPS yang valid</string>
+    <string name="too_many_shortcuts">Anda dapat menambahkan hingga 32 pintasan</string>
+    <string name="shortcut_already_added">Pintasan ini sudah ditambahkan</string>
+    <string name="remove_shortcut_question">Hapus pintasan “%1$s”?</string>
+    <string name="could_not_save_settings">Pintasan tidak dapat disimpan. Coba lagi</string>
+    <string name="delete_site_history_question">Hapus semua histori untuk %1$s?</string>
+    <string name="remove_history_entry_question">Hapus “%1$s” dari histori?</string>
+    <string name="could_not_remove_history_x">Histori tidak dapat dihapus: %1$s</string>
     <string name="your_home_screen_can_t_add_shortcuts">Aplikasi layar utama Anda tidak dapat menambahkan pintasan</string>
     <string name="added_to_home_screen">Ditambahkan ke layar utama</string>
     <string name="find_in_page">Cari di halaman</string>

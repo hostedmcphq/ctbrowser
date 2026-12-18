@@ -30,6 +30,7 @@ import com.ctbrowser.ui.dp
 import com.ctbrowser.ui.dpf
 import com.ctbrowser.ui.icon
 import com.ctbrowser.ui.iconButton
+import com.ctbrowser.ui.oval
 import com.ctbrowser.ui.whenTapped
 import com.ctbrowser.ui.ripple
 import com.ctbrowser.ui.rounded
@@ -180,8 +181,14 @@ class NewTabView(
     private val iconFor: (String) -> File?,
     private val onOpen: (String) -> Unit,
     private val onSearch: () -> Unit,
+    private val onAddShortcut: () -> Unit,
+    private val onShortcutMenu: (View, String, String) -> Unit,
+    private val onSiteHistoryMenu: (View, String, String) -> Unit,
     private val onSearchVisible: (Boolean) -> Unit,
 ) : FrameLayout(context) {
+    private data class Shortcut(val title: String, val url: String)
+    private data class RefreshData(val top: JSONArray, val stats: JSONArray, val blocked: Int, val shortcuts: List<Shortcut>)
+
     private val scroll = ScrollView(context)
     private val column = LinearLayout(context)
     private val search = LinearLayout(context)
@@ -289,15 +296,21 @@ class NewTabView(
             val top = core.call("history.topSites", JSONObject().put("limit", 16)) as? JSONArray ?: JSONArray()
             val stats = core.call("adblock.statsSummary", JSONObject().put("days", 7)) as? JSONArray ?: JSONArray()
             val year = if (rateDue) core.call("adblock.statsSummary", JSONObject().put("days", 365)) as? JSONArray ?: JSONArray() else JSONArray()
-            Triple(top, stats, (0 until year.length()).sumOf { year.getJSONObject(it).optInt("requests_blocked") })
+            val settings = core.call("settings.getSettings") as? JSONObject ?: JSONObject()
+            val shortcutJson = settings.optJSONArray("home_shortcuts") ?: JSONArray()
+            val shortcuts = (0 until shortcutJson.length()).mapNotNull { i ->
+                shortcutJson.optJSONObject(i)?.let { Shortcut(it.optString("title"), it.optString("url")) }
+                    ?.takeIf { it.title.isNotBlank() && (it.url.startsWith("https://", true) || it.url.startsWith("http://", true)) }
+            }
+            RefreshData(top, stats, (0 until year.length()).sumOf { year.getJSONObject(it).optInt("requests_blocked") }, shortcuts)
         }) { r ->
-            val (top, stats, blocked) = r.getOrNull() ?: return@run
+            val data = r.getOrNull() ?: return@run
             val seen = HashSet<String>()
-            val sites = (0 until top.length()).map { top.getJSONObject(it) }
+            val sites = (0 until data.top.length()).map { data.top.getJSONObject(it) }
                 .filter { seen.add(DisplayUrl.of(it.getString("url")).domain) }.take(8)
-            showTiles(sites)
-            showWeek(stats)
-            showRate(if (rateDue && blocked >= RATE_AFTER_BLOCKED) blocked else 0)
+            showTiles(sites, data.shortcuts)
+            showWeek(data.stats)
+            showRate(if (rateDue && data.blocked >= RATE_AFTER_BLOCKED) data.blocked else 0)
         }
     }
 
@@ -335,30 +348,70 @@ class NewTabView(
         const val RATE_AFTER_DAYS = 7
     }
 
-    private fun showTiles(sites: List<JSONObject>) {
+    private fun showTiles(sites: List<JSONObject>, shortcuts: List<Shortcut>) {
         tiles.removeAllViews()
-        empty.visibility = if (sites.isEmpty()) VISIBLE else GONE
+        empty.visibility = if (sites.isEmpty() && shortcuts.isEmpty()) VISIBLE else GONE
         val cell = (width - dp(40)) / 4
+        for (shortcut in shortcuts) {
+            val domain = DisplayUrl.of(shortcut.url).domain
+            addTile(
+                shortcut.title,
+                SiteIconView(context, palette).apply { set(domain, iconFor(domain)) },
+                cell,
+                onLongClick = { anchor -> onShortcutMenu(anchor, shortcut.title, shortcut.url); true },
+            ) { onOpen(shortcut.url) }
+        }
         for (s in sites) {
             val url = s.getString("url")
             val domain = DisplayUrl.of(url).domain
-            val tile = LinearLayout(context).apply {
-                orientation = LinearLayout.VERTICAL
-                gravity = Gravity.CENTER_HORIZONTAL
-                setPadding(0, dp(6), 0, dp(10))
-                background = ripple(palette, null, rounded(Color.WHITE, dpf(16f)))
-                contentDescription = t(R.string.open_x, domain)
-                addView(SiteIconView(context, palette).apply { set(domain, iconFor(domain)) }, LinearLayout.LayoutParams(dp(56), dp(56)))
-                addView(TextView(context).apply {
-                    text = domain.substringBefore('.')
-                    style(12.5f, palette.ink)
-                    gravity = Gravity.CENTER
-                    setSingleLine(); ellipsize = TextUtils.TruncateAt.END
-                }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(8) })
-                whenTapped { onOpen(url) }
-            }
-            tiles.addView(tile, GridLayout.LayoutParams().apply { width = cell; height = WRAP_CONTENT; bottomMargin = dp(8) })
+            val host = s.getString("host")
+            addTile(
+                domain.substringBefore('.'),
+                SiteIconView(context, palette).apply { set(domain, iconFor(domain)) },
+                cell,
+                onLongClick = { anchor -> onSiteHistoryMenu(anchor, url, host); true },
+            ) { onOpen(url) }
         }
+        val add = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(0, dp(6), 0, dp(10))
+            background = ripple(palette, null, rounded(Color.WHITE, dpf(16f)))
+            contentDescription = t(R.string.add)
+            addView(ImageView(context).apply {
+                setImageDrawable(icon(context, R.drawable.ic_add, 0xFFFFFFFF.toInt()))
+                background = oval(palette.accent)
+                scaleType = ImageView.ScaleType.CENTER
+            }, LinearLayout.LayoutParams(dp(56), dp(56)))
+            addView(TextView(context).apply {
+                text = t(R.string.add)
+                style(12.5f, palette.ink)
+                gravity = Gravity.CENTER
+                setSingleLine(); ellipsize = TextUtils.TruncateAt.END
+            }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(8) })
+            whenTapped { onAddShortcut() }
+        }
+        tiles.addView(add, GridLayout.LayoutParams().apply { width = cell; height = WRAP_CONTENT; bottomMargin = dp(8) })
+    }
+
+    private fun addTile(title: String, iconView: View, cell: Int, onLongClick: ((View) -> Boolean)? = null, onClick: () -> Unit) {
+        val tile = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(0, dp(6), 0, dp(10))
+            background = ripple(palette, null, rounded(Color.WHITE, dpf(16f)))
+            contentDescription = t(R.string.open_x, title)
+            addView(iconView, LinearLayout.LayoutParams(dp(56), dp(56)))
+            addView(TextView(context).apply {
+                text = title
+                style(12.5f, palette.ink)
+                gravity = Gravity.CENTER
+                setSingleLine(); ellipsize = TextUtils.TruncateAt.END
+            }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(8) })
+            whenTapped { onClick() }
+            if (onLongClick != null) setOnLongClickListener { onLongClick(it) }
+        }
+        tiles.addView(tile, GridLayout.LayoutParams().apply { width = cell; height = WRAP_CONTENT; bottomMargin = dp(8) })
     }
 
     /** This week's real block count with one bar per day (stats_daily, docs/02). */

@@ -1,10 +1,26 @@
 // The omnibox's suggestions (docs/superpowers/plans/2026-12-09-desktop-p1-ui.md, Task 6; Android
 // Suggestions.kt): the list under the field, drawn in the overlay (it opens over the page). Typing
 // stays in the field: the list never takes focus, the arrow keys move its highlight from here.
-import { call } from "./ipc.js";
+import { call, core } from "./ipc.js";
 import { lang, t } from "./i18n.js";
 import { LocalSuggestion, Row, completion, listHeight, rowText, rows } from "./suggestrows.js";
 import { TabInfo } from "./types.js";
+import { notify, rowMenu } from "./screens/kit.js";
+
+/**
+ * A history suggestion's right-click: the system menu's one row removes it (Android and iOS swipe).
+ * Not window.confirm: WKWebView has no panel for it, so it answers false at once on macOS.
+ */
+export function askRemoveHistory(url: string, done: () => void): void {
+  rowMenu([{ id: "remove", label: t("remove_from_history") }], (id) => {
+    if (id !== "remove") return;
+    void core("history.deleteHistoryForUrl", { url })
+      .then(done)
+      .catch((error: unknown) =>
+        notify(t("could_not_remove_history_x", error instanceof Error ? error.message : String(error))),
+      );
+  });
+}
 
 /** "Trending in Indonesia" for the country of `locale`. */
 function trendingTitle(locale: string): string {
@@ -138,9 +154,16 @@ export class Suggest {
   }
 
   /** What the overlay says: a row picked, the page's link copied or shared, or Edit address. */
-  event(e: { action: string; index?: number }): void {
+  event(e: { action: string; index?: number; url?: string; title?: string }): void {
     window.clearTimeout(this.closing);
     if (e.action === "pick" && typeof e.index === "number") this.pick(e.index);
+    else if (e.action === "remove-history" && e.url) {
+      // The right-click moved focus to the overlay: typing goes back to the field after the removal.
+      askRemoveHistory(e.url, () => {
+        this.input.focus();
+        this.changed();
+      });
+    }
     else if (e.action === "edit") {
       this.close();
       this.input.focus();

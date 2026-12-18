@@ -10,6 +10,7 @@ import android.os.Looper
 import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.FrameLayout
@@ -35,6 +36,7 @@ import com.ctbrowser.ui.style
 import org.json.JSONArray
 import org.json.JSONObject
 import com.ctbrowser.ui.t
+import kotlin.math.abs
 
 /** One local suggestion (`Suggestion`, docs/03 §6.6). */
 data class LocalSuggestion(val title: String, val url: String, val bookmark: Boolean, val inline: String?)
@@ -144,6 +146,7 @@ class SuggestionsView(context: Context, private var palette: Palette) : FrameLay
         fun pasteAndGo()
         /** An address key above the keyboard: [text] goes in at the cursor. */
         fun insert(text: String)
+        fun removeHistory(url: String)
     }
 
     var listener: Listener? = null
@@ -250,6 +253,7 @@ class SuggestionsView(context: Context, private var palette: Palette) : FrameLay
                 domainText(context, l.url, palette),
                 onTap = { listener?.openUrl(l.url) },
                 fill = { listener?.fill(l.url) },
+                onSwipeDelete = if (l.bookmark) null else ({ listener?.removeHistory(l.url) }),
             )
         }
         for (q in s.remote.filter { it != s.query }) {
@@ -281,7 +285,15 @@ class SuggestionsView(context: Context, private var palette: Palette) : FrameLay
         background = oval(palette.field)
     }
 
-    private fun row(res: Int, title: String, subtitle: CharSequence?, strong: Boolean = false, onTap: () -> Unit, fill: (() -> Unit)? = null): View =
+    private fun row(
+        res: Int,
+        title: String,
+        subtitle: CharSequence?,
+        strong: Boolean = false,
+        onTap: () -> Unit,
+        fill: (() -> Unit)? = null,
+        onSwipeDelete: (() -> Unit)? = null,
+    ): View =
         LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -305,7 +317,57 @@ class SuggestionsView(context: Context, private var palette: Palette) : FrameLay
             }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginStart = dp(14); topMargin = dp(6); bottomMargin = dp(6) })
             if (fill != null) addView(iconButton(context, palette, R.drawable.ic_north_west, t(R.string.edit_before_opening), iconDp = 20, color = palette.inkMuted) { fill() })
             else addView(View(context), LinearLayout.LayoutParams(dp(12), 1))
+            if (onSwipeDelete != null) enableSwipeDelete(this, onSwipeDelete)
         }
+
+    private fun enableSwipeDelete(view: View, onDelete: () -> Unit) {
+        val slop = ViewConfiguration.get(context).scaledTouchSlop
+        var downX = 0f
+        var downY = 0f
+        var swiping = false
+        view.setOnTouchListener { v, event ->
+            when (event.actionMasked) {
+                android.view.MotionEvent.ACTION_DOWN -> {
+                    downX = event.rawX
+                    downY = event.rawY
+                    swiping = false
+                    false
+                }
+                android.view.MotionEvent.ACTION_MOVE -> {
+                    val dx = event.rawX - downX
+                    val dy = event.rawY - downY
+                    if (swiping || (abs(dx) > slop && abs(dx) > abs(dy))) {
+                        swiping = true
+                        v.parent?.requestDisallowInterceptTouchEvent(true)
+                        v.translationX = dx.coerceIn(-dp(160).toFloat(), dp(160).toFloat())
+                    }
+                    swiping
+                }
+                android.view.MotionEvent.ACTION_UP -> {
+                    if (!swiping) return@setOnTouchListener false
+                    v.parent?.requestDisallowInterceptTouchEvent(false)
+                    if (abs(v.translationX) >= dp(88)) {
+                        v.animate()
+                            .translationX(if (v.translationX < 0) -v.width.toFloat() else v.width.toFloat())
+                            .alpha(0f)
+                            .setDuration(150)
+                            .withEndAction { onDelete() }
+                            .start()
+                    } else {
+                        v.animate().translationX(0f).setDuration(120).start()
+                    }
+                    true
+                }
+                android.view.MotionEvent.ACTION_CANCEL -> {
+                    if (!swiping) return@setOnTouchListener false
+                    v.parent?.requestDisallowInterceptTouchEvent(false)
+                    v.animate().translationX(0f).setDuration(120).start()
+                    true
+                }
+                else -> swiping
+            }
+        }
+    }
 
     /** The page in the tab, with the actions people reach for from the address bar. */
     private fun currentPage(url: String, title: String): View = LinearLayout(context).apply {

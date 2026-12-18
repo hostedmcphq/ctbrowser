@@ -424,6 +424,15 @@
     <string name="this_page_could_not_be_printed">تعذّرت طباعة هذه الصفحة</string>
     <string name="add_to_home_screen">إضافة إلى الشاشة الرئيسية</string>
     <string name="add">إضافة</string>
+    <string name="invalid_shortcut_name">أدخل اسمًا من 1 إلى 64 حرفًا</string>
+    <string name="invalid_website_address">أدخل عنوان HTTP أو HTTPS</string>
+    <string name="too_many_shortcuts">يمكنك إضافة ما يصل إلى 32 اختصارًا</string>
+    <string name="shortcut_already_added">تمت إضافة هذا الاختصار بالفعل</string>
+    <string name="remove_shortcut_question">إزالة الاختصار «%1$s»؟</string>
+    <string name="could_not_save_settings">تعذّر حفظ الاختصار. حاول مرة أخرى</string>
+    <string name="delete_site_history_question">حذف السجلّ بالكامل لـ %1$s؟</string>
+    <string name="remove_history_entry_question">إزالة «%1$s» من السجلّ؟</string>
+    <string name="could_not_remove_history_x">تعذّرت إزالة السجلّ: %1$s</string>
     <string name="your_home_screen_can_t_add_shortcuts">لا يمكن للشاشة الرئيسية إضافة اختصارات</string>
     <string name="added_to_home_screen">تمت الإضافة إلى الشاشة الرئيسية</string>
     <string name="find_in_page">البحث في الصفحة</string>
