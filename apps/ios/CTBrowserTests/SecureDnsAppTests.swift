@@ -84,6 +84,7 @@ final class SecureDnsAppTests: XCTestCase {
     private func privacyRows(_ settings: SettingsScreen) -> [String] { settings.titles }
 
     func testSettingsPrivacyRows() {
+        AppSettings.set("secure_dns", "off")  // on by default since 17 December 2026
         let vc = BrowserViewController(autoUpdate: false, restoreSession: false)
         vc.loadViewIfNeeded()
         let settings = SettingsScreen(host: vc, group: "privacy")

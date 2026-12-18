@@ -100,13 +100,14 @@ final class HttpsFirstTests: XCTestCase {
     }
 
     func testPrivacyRowsOrder() {
+        AppSettings.set("secure_dns", "cloudflare")  // the default; other tests' tearDown turns it off
         let vc = BrowserViewController(autoUpdate: false, restoreSession: false)
         vc.loadViewIfNeeded()
         let settings = SettingsScreen(host: vc, group: "privacy")
         settings.loadViewIfNeeded()
         XCTAssertEqual(settings.titles, [
-            L("clear_browsing_data"), L("clear_data_on_exit"), L("site_settings"), L("always_use_secure_connections"), L("secure_dns"), L("send_do_not_track"), L("ask_sites_not_to_sell_my_data"), L("block_webrtc"),
-            L("lock_incognito_tabs"),
+            L("clear_browsing_data"), L("clear_data_on_exit"), L("site_settings"), L("always_use_secure_connections"), L("secure_dns"), L("only_secure_dns"), L("send_do_not_track"), L("ask_sites_not_to_sell_my_data"),
+            L("block_webrtc"), L("lock_incognito_tabs"),
         ])
         settings.tile(L("send_do_not_track"))?.onSwitch?(true)
         XCTAssertTrue(AppSettings.bool("do_not_track"))
