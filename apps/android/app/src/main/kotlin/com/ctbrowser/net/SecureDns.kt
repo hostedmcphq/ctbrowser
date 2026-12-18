@@ -50,6 +50,16 @@ class DohClient(private val urls: List<String>) {
         val cache = caches[if (incognito) 1 else 0]
         val now = System.currentTimeMillis()
         cache[host]?.takeIf { it.expires > now }?.let { return it.addresses }
+        if (com.ctbrowser.core.Bench.ON) {
+            val begin = android.os.SystemClock.elapsedRealtime()
+            return lookupUncached(host, cache, now).also {
+                com.ctbrowser.core.Bench.log("doh $host ms=${android.os.SystemClock.elapsedRealtime() - begin} n=${it.size}")
+            }
+        }
+        return lookupUncached(host, cache, now)
+    }
+
+    private fun lookupUncached(host: String, cache: ConcurrentHashMap<String, Entry>, now: Long): List<InetAddress> {
         for (url in urls) {
             if ((downUntil[url] ?: 0) > now) continue
             val v4 = runCatching { query(url, host, TYPE_A) }.getOrNull()

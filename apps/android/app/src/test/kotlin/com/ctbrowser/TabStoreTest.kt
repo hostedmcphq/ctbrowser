@@ -133,6 +133,37 @@ class TabStoreTest {
         assertEquals("nothing new", 1, fake.called("settings.saveSession").size)
     }
 
+    /** The system restarted the app for a link: the link's tab opens before the saved tabs are back. */
+    @Test
+    fun aTabOpenedWhileTheSessionLoadsStaysInFront() {
+        lateinit var s: TabStore
+        lateinit var link: Tab
+        fake.on("settings.loadSession") {
+            link = s.open("https://link.example/")
+            JSONObject().put("groups", JSONArray()).put("tabs", JSONArray()
+                .put(JSONObject().put("tab_id", "t1").put("position", 0).put("url", "https://a.example/").put("title", "A").put("is_active", true)))
+        }
+        s = store()
+        s.restore(reopen = true) {}
+        assertEquals("the saved tabs come back before it", listOf("t1", link.id), s.tabs.map { it.id })
+        assertEquals(link.id, s.activeId)
+        assertEquals("only the link's tab gets a WebView", listOf("https://link.example/"), created)
+    }
+
+    @Test
+    fun aTabOpenedWhileAnEmptySessionLoadsIsTheOnlyTab() {
+        lateinit var s: TabStore
+        lateinit var link: Tab
+        fake.on("settings.loadSession") {
+            link = s.open("https://link.example/")
+            JSONObject().put("groups", JSONArray()).put("tabs", JSONArray())
+        }
+        s = store()
+        s.restore(reopen = true) {}
+        assertEquals("no new tab page beside it", listOf(link.id), s.tabs.map { it.id })
+        assertEquals(link.id, s.activeId)
+    }
+
     @Test
     fun restoreBringsTabsBackFrozenExceptTheActiveOne() {
         fake.on("settings.loadSession") {

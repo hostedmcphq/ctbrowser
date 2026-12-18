@@ -165,6 +165,8 @@ class BrowserActivity : Activity(), TabStore.Host {
         // A recreated Activity (theme change) keeps its intent: its link is already open.
         val link = if (savedInstanceState != null) null else intent?.takeIf { it.action == Intent.ACTION_VIEW }?.dataString
         val shortcut = if (savedInstanceState != null) null else intent?.action?.takeIf { it in SHORTCUT_ACTIONS }
+        // A link from another app, timed in dev builds (docs/09 §8): to its tab's first paint and load.
+        if (Bench.ON && link != null) { Bench.mark("link"); Bench.loadBegin(link) }
         if (tabs.tabs.isEmpty()) {
             // Clear data on exit: on a cold start the data goes before tabs come back (§5.3).
             if (graph.settings.clearOnExit) {
@@ -174,9 +176,13 @@ class BrowserActivity : Activity(), TabStore.Host {
             }
         } else {
             tabs.reattach()
-            link?.let { openInNewTab(it, incognito = false) }
+            link?.let {
+                openInNewTab(it, incognito = false)
+                if (Bench.ON) Bench.loadTab = tabs.activeId
+            }
             render()
             shortcut?.let { launcherShortcut(it) }
+            tabsStarted()
         }
         if (!graph.settings.onboardingDone) {
             navigator.push(WelcomeScreen(this, palette, graph.core, graph.settings, graph.adblock) { navigator.pop() })
@@ -197,11 +203,34 @@ class BrowserActivity : Activity(), TabStore.Host {
         tabs.restore(graph.settings.restoreTabs) {
             // Pages wait until WebView uses the Secure DNS proxy, so no name leaks at start.
             graph.secureDns.whenReady {
-                link?.let { openInNewTab(it, incognito = false) }
+                if (Bench.ON) Bench.mark("secure_dns_ready")
+                link?.let {
+                    openInNewTab(it, incognito = false)
+                    if (Bench.ON) Bench.loadTab = tabs.activeId
+                }
                 render()
                 shortcut?.let { launcherShortcut(it) }
+                tabsStarted()
             }
         }
+    }
+
+    /**
+     * False until the saved tabs are back and WebView uses the Secure DNS proxy. A link or
+     * shortcut that comes sooner waits for it: when the system restarts the app for a link, the
+     * link arrives through [onNewIntent] while the session still loads, and the restored tabs
+     * would otherwise take the front back from it.
+     */
+    private var started = false
+    private val afterStart = ArrayList<() -> Unit>()
+
+    private fun whenStarted(action: () -> Unit) {
+        if (started) action() else afterStart += action
+    }
+
+    private fun tabsStarted() {
+        started = true
+        afterStart.toList().also { afterStart.clear() }.forEach { it() }
     }
 
     /**
@@ -323,13 +352,17 @@ class BrowserActivity : Activity(), TabStore.Host {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         if (Bench.ON) intent.getStringExtra("bench")?.let { bench(it, intent); return }
-        if (intent.action == Intent.ACTION_VIEW) intent.dataString?.let {
+        if (intent.action == Intent.ACTION_VIEW) intent.dataString?.let { url ->
             navigator.popAll()
             closeFind()
+            if (Bench.ON) { Bench.mark("link"); Bench.loadBegin(url) }
             // Links from other apps and Home screen shortcuts open in a normal tab, as in Chrome.
-            openInNewTab(it, incognito = false)
+            whenStarted {
+                openInNewTab(url, incognito = false)
+                if (Bench.ON) Bench.loadTab = tabs.activeId
+            }
         }
-        if (intent.action in SHORTCUT_ACTIONS) launcherShortcut(intent.action!!)
+        intent.action?.takeIf { it in SHORTCUT_ACTIONS }?.let { action -> whenStarted { launcherShortcut(action) } }
     }
 
     /**

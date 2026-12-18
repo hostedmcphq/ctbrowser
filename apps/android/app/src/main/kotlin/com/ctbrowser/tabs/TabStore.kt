@@ -559,8 +559,12 @@ class TabStore(
             val rows = r.getOrNull()?.optJSONArray("tabs")
             closed.addAll(closedFrom(rows))
             val saved = rows?.let { a -> (0 until a.length()).map { a.getJSONObject(it) }.filter { it.isNull("closed_at") || !it.has("closed_at") } }
+            // A tab opened while the session loaded (a link the system restarted the app for)
+            // stays in front, after the saved tabs.
+            val opened = tabs.toList()
             if (saved.isNullOrEmpty()) {
-                open(); done(); return@run
+                if (opened.isEmpty()) open()
+                done(); return@run
             }
             val items = saved.sortedBy { it.optInt("position") }
             val now = System.currentTimeMillis()
@@ -570,6 +574,7 @@ class TabStore(
                 }
             }
             var activeIdSaved: String? = null
+            val restored = mutableListOf<Tab>()
             for (s in items) {
                 val tab = Tab(s.getString("tab_id"), nextRuntimeId++, false, null)
                 tab.url = s.getString("url")
@@ -584,9 +589,10 @@ class TabStore(
                 val thumb = File(thumbsDir, "${tab.id}.jpg")
                 if (thumb.exists()) tab.thumbnail = BitmapFactory.decodeFile(thumb.path)
                 if (s.optBoolean("is_active")) activeIdSaved = tab.id
-                tabs.add(tab)
+                restored += tab
             }
-            switchTo(activeIdSaved ?: tabs.last().id)
+            tabs.addAll(0, restored)
+            switchTo(activeId.takeIf { id -> opened.any { it.id == id } } ?: activeIdSaved ?: tabs.last().id)
             done()
         }
     }
