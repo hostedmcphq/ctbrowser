@@ -12,6 +12,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.Message
+import android.os.SystemClock
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
@@ -55,6 +56,11 @@ import com.ctbrowser.ui.whenTapped
 import com.ctbrowser.ui.text
 import org.json.JSONObject
 import com.ctbrowser.ui.t
+
+/** `pauseTimers` is global and outlives an activity: the next one resumes what this one paused. */
+private var timersPaused = false
+/** When [BrowserActivity.trimWebCache] last counted the WebView cache (elapsed realtime). */
+private var cacheCheckedAt = 0L
 
 /**
  * The browser shell (docs/06 §6, §8): the bar (top or bottom), every live tab's WebView with only
@@ -444,12 +450,18 @@ class BrowserActivity : Activity(), TabStore.Host {
     override fun onStart() {
         super.onStart()
         stopped = false
+        if (timersPaused) tabs.tabs.firstNotNullOfOrNull { it.web }?.let { it.resumeTimers(); timersPaused = false }
+        tabs.active?.web?.onResume()
         if (incognitoLocked) render()
     }
 
     override fun onStop() {
         super.onStop()
         stopped = true
+        // Away, pages run no timers or animations (docs/09 §2.3 rule 4); pauseTimers holds for every WebView.
+        tabs.active?.web?.onPause()
+        tabs.tabs.firstNotNullOfOrNull { it.web }?.let { it.pauseTimers(); timersPaused = true }
+        trimWebCache()
         // Incognito tabs lock while the app is away (docs/09 §11.4).
         if (graph.settings.incognitoLock && tabs.tabs.any { it.incognito } && IncognitoLock.available(this)) incognitoLocked = true
         // The picture-in-picture window was closed: the video stops with it.
@@ -457,6 +469,22 @@ class BrowserActivity : Activity(), TabStore.Host {
         tabs.changed()
         tabs.saveSession()
         graph.executor.execute { runCatching { graph.core.call("init.flush") } }
+    }
+
+    /**
+     * The WebView's disk cache back under [WebCache.LIMIT], cleared while the app is away. At most
+     * every six hours: counting the cache reads thousands of files.
+     */
+    private fun trimWebCache() {
+        val now = SystemClock.elapsedRealtime()
+        if (cacheCheckedAt != 0L && now - cacheCheckedAt < 6 * 3_600_000L) return
+        cacheCheckedAt = now
+        val dir = cacheDir
+        Thread({
+            if (WebCache.over(dir)) main.post {
+                if (stopped) tabs.tabs.firstOrNull { !it.incognito && it.web != null }?.web?.clearCache(true)
+            }
+        }, "web-cache").apply { priority = Thread.MIN_PRIORITY }.start()
     }
 
     override fun onTrimMemory(level: Int) {
@@ -911,6 +939,8 @@ class BrowserActivity : Activity(), TabStore.Host {
         if (Bench.ON) Bench.mark("webview_create")
         val web = webviews.create(tab)
         if (Bench.ON) Bench.mark("webview_created")
+        // Timers paused while no WebView was left to resume them on (onStart).
+        if (timersPaused && !stopped) { web.resumeTimers(); timersPaused = false }
         web.visibility = if (tab.id == tabs.activeId) View.VISIBLE else View.INVISIBLE
         webHost.addView(web, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         val msg = tab.openerMessage

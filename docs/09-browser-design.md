@@ -74,6 +74,7 @@ Pengguna bisa menimpa di Pengaturan (`max_live_tabs`, 03 §6.8). Aturan `TabStor
 3. Sebelum dibekukan: ambil thumbnail (06 §8.5), simpan `scroll_y` lewat `getScrollY`, lalu lepas WebView dari hierarki dan `destroy()`.
 4. Tab latar yang hidup dijeda: `WebView.onPause()`; `pauseTimers` hanya saat seluruh app ke latar (global untuk semua WebView). Tab aktif `onResume()`.
 5. Memulihkan tab beku: buat WebView baru dengan URL tersimpan, setelah `onPageFinished` gulir ke `scroll_y`.
+6. Cache disk WebView (`cacheDir/WebView`: cache HTTP dan kode JavaScript) dibatasi 100 MB (`WebCache.LIMIT`). WebView tidak punya setelan ukuran cache, dan Chromium memperbesarnya mengikuti ruang kosong: di Redmi Note 17 Pro, cache ini mencapai 326 MB (19 Desember 2026). Saat app ke latar, paling sering sekali per 6 jam, utas berprioritas rendah menghitung ukurannya. Bila lewat batas, `clearCache(true)` dipanggil pada WebView tab normal.
 
 ### 2.4 Pengalih tab
 
