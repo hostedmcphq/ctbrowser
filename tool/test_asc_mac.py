@@ -337,7 +337,8 @@ class ReleaseRerun(Release):
         made = self.posts(store, "/v1/appStoreVersions")[0][2]["data"]
         self.assertEqual(made["attributes"], {"platform": "MAC_OS", "versionString": "1.1.0", "releaseType": "AFTER_APPROVAL"})
         detail = self.posts(store, "/v1/appStoreReviewDetails")[0][2]["data"]
-        self.assertEqual(detail["attributes"]["notes"], "Answers to 2.1.")
+        expected_mac_notes = m.MAC_REVIEW_NOTES.read_text(encoding="utf-8").strip()
+        self.assertEqual(detail["attributes"]["notes"], "Answers to 2.1.\n\n" + expected_mac_notes)
         self.assertEqual(detail["relationships"]["appStoreVersion"]["data"]["id"], "NEWV")
 
 

@@ -1,0 +1,3 @@
+Secure DNS and the network.server entitlement:
+
+While Secure DNS is on (Settings, on by default), CTBrowser starts an HTTP CONNECT proxy bound to 127.0.0.1 on an ephemeral port. The app's WebKit page views use this local proxy to resolve site names through the selected DNS-over-HTTPS provider and tunnel page connections. The proxy uses a random per-run credential supplied only to the app's page views. It listens only on the loopback interface and is not reachable from other devices on the network. The com.apple.security.network.server entitlement is required for this local listener.

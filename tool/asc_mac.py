@@ -39,6 +39,7 @@ PROFILE = "CTBrowser Mac App Store"
 BUNDLE_ID = "BPW8YMZ89L"  # com.ctbrowser, registered UNIVERSAL (docs/decisions/2026-12-07-ios-rilis.md)
 RENEW_DAYS = 30
 LISTING = pathlib.Path(__file__).resolve().parent.parent / "docs" / "marketing" / "app-store"
+MAC_REVIEW_NOTES = LISTING / "review_notes_mac.txt"
 TAG = re.compile(r"desktop-v(\d+\.\d+\.\d+)")
 # A version in one of these states is in Apple's hands or out: a rerun reports it and stops.
 SKIP = {"WAITING_FOR_REVIEW", "IN_REVIEW", "PENDING_DEVELOPER_RELEASE", "PROCESSING_FOR_APP_STORE", "READY_FOR_SALE"}
@@ -199,15 +200,15 @@ def whats_new(locale: str) -> str | None:
 
 
 def copy_review_detail(version_id: str) -> None:
-    """The reviewer asks the same questions of both platforms, so the Mac version gets the iOS
-    version's contact and notes. Values are never printed."""
+    """Copy the iOS contact details and append Mac-specific notes. Values are never printed."""
     ios = asc.call("GET", f"/v1/apps/{asc.APP}/appStoreVersions?filter[platform]=IOS&limit=1")["data"]
-    if not ios:
-        return
-    source = asc.call("GET", f"/v1/appStoreVersions/{ios[0]['id']}?include=appStoreReviewDetail").get("included", [])
-    if not source:
-        return
-    attrs = {k: v for k, v in source[0]["attributes"].items() if k in REVIEW_FIELDS and v is not None}
+    attrs = {}
+    if ios:
+        source = asc.call("GET", f"/v1/appStoreVersions/{ios[0]['id']}?include=appStoreReviewDetail").get("included", [])
+        if source:
+            attrs = {k: v for k, v in source[0]["attributes"].items() if k in REVIEW_FIELDS and v is not None}
+    mac_notes = MAC_REVIEW_NOTES.read_text(encoding="utf-8").strip()
+    attrs["notes"] = "\n\n".join(filter(None, (attrs.get("notes", "").strip(), mac_notes)))
     have = asc.call("GET", f"/v1/appStoreVersions/{version_id}?include=appStoreReviewDetail").get("included", [])
     if have:
         asc.call("PATCH", f"/v1/appStoreReviewDetails/{have[0]['id']}",
