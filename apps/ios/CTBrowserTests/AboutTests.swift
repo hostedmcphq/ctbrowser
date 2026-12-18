@@ -2,6 +2,9 @@ import UIKit
 import XCTest
 @testable import CTBrowser
 
+/// Android's versionCode since 19 December 2026 (BrandTests pins it).
+private var appBuild: String { Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "" }
+
 /// About, licences, filter list authors, diagnostics (docs/decisions/2026-12-05-minggu25-26-ios-layar-data.md §3.7).
 @MainActor
 final class AboutTests: XCTestCase {
@@ -24,9 +27,9 @@ final class AboutTests: XCTestCase {
         about.loadViewIfNeeded()
         XCTAssertEqual(about.titles, ["CTBrowser", L("version"), L("feedback"), L("share_diagnostics"),
                                       L("open_source"), L("open_source_licences"), L("filter_list_authors")])
-        XCTAssertEqual(about.tile(L("version"))?.value, "\(appVersion) (1)")
+        XCTAssertEqual(about.tile(L("version"))?.value, "\(appVersion) (\(appBuild))")
         about.tile(L("version"))?.onTap?()
-        XCTAssertEqual(UIPasteboard.general.string, "CTBrowser \(appVersion) (1)")
+        XCTAssertEqual(UIPasteboard.general.string, "CTBrowser \(appVersion) (\(appBuild))")
     }
 
     func testLicencesOfWhatTheAppCarries() throws {
@@ -75,7 +78,7 @@ final class AboutTests: XCTestCase {
         let screen = try XCTUnwrap(nav.topViewController as? DiagnosticsScreen)
         screen.loadViewIfNeeded()
         let report = screen.report
-        XCTAssertTrue(report.hasPrefix("CTBrowser \(appVersion) (1)"))
+        XCTAssertTrue(report.hasPrefix("CTBrowser \(appVersion) (\(appBuild))"))
         for part in ["iOS ", "Settings", "ad blocking", "Filter lists", "Error log",
                      "secure DNS off, https-first on, do not track off", "text size 100%"] {
             XCTAssertTrue(report.contains(part), part)

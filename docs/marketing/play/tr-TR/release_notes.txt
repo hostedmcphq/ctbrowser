@@ -1,1 +1,3 @@
-Güvenli DNS artık Cloudflare ile varsayılan olarak açık. Ayarlar'dan sağlayıcıyı değiştirebilir veya kapatabilirsiniz.
+• Yeni sekme sayfasına kendi kısayollarınızı ekleyin.
+• Bir siteyi kutucuğuna uzun basarak geçmişten kaldırın veya bir geçmiş önerisini kaydırarak silin.
+• Diğer uygulamalardaki bağlantılar artık hemen açılıyor; Android, CTBrowser'ı arka planda kapatmış olsa bile.

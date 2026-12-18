@@ -64,8 +64,9 @@ targets:
         # (tool/make_ios_strings.py); iOS lists them under Settings → CTBrowser → Language.
         CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [en, id, es-419, pt-BR, de, fr, ru, tr, ja, ko, hi, vi, ar]
-        CFBundleShortVersionString: "1.0.0"
-        CFBundleVersion: "1"
+        # Android's versionName and versionCode (docs/06 §16), checked by tool/check_ios_version.py.
+        CFBundleShortVersionString: "1.0.2"
+        CFBundleVersion: "110002"
         # The mark without a tile on the theme's paper (DESIGN.md §7, tool/make_icons.py --splash).
         UILaunchScreen:
           UIColorName: LaunchPaper
@@ -95,9 +96,9 @@ targets:
         # The core's database lives in Application Support, which Files does not show.
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true
-        # Picture-in-picture and sound with the screen locked: WebKit offers PiP only with this
-        # mode (docs/decisions/2026-12-05-minggu25-26-ios-fitur-halaman.md §3.14, App Review 2.5.4).
-        UIBackgroundModes: [audio]
+        # No UIBackgroundModes: App Review rejected `audio` under 2.5.4 (19 December 2026), so
+        # WebKit offers no picture-in-picture and a page's sound stops in the background
+        # (docs/decisions/2026-12-05-minggu25-26-ios-fitur-halaman.md §3.14).
         # Sites ask through WebKit; iOS shows these once a site is allowed. Indonesian in
         # CTBrowser/InfoPlist.xcstrings.
         NSCameraUsageDescription: Scans QR codes, and sites you allow can use the camera, for example for video calls.
@@ -138,8 +139,8 @@ targets:
         CFBundleDisplayName: CTBrowser
         CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [en, id, es-419, pt-BR, de, fr, ru, tr, ja, ko, hi, vi, ar]
-        CFBundleShortVersionString: "1.0.0"
-        CFBundleVersion: "1"
+        CFBundleShortVersionString: "1.0.2"
+        CFBundleVersion: "110002"
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
   CTBrowserTests:

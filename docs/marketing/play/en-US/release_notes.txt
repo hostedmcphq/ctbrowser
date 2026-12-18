@@ -1,1 +1,3 @@
-Secure DNS is now enabled by default with Cloudflare. You can change the provider or turn it off in Settings.
+• Add your own shortcuts to the new tab page.
+• Remove a site from history with a long press on its tile, or swipe away a history suggestion.
+• Links from other apps now open right away, even after Android closed CTBrowser in the background.

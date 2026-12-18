@@ -62,6 +62,7 @@ for part in "${parts[@]}"; do
       # Simulator only (owner, 4 December 2026). Prints the test counts; fails on any failure.
       python3 -I tool/make_ios_strings.py --check   # text from Android's strings.xml
       python3 -I tool/make_licenses.py --ios --check  # About › Open source licences
+      python3 -I tool/check_ios_version.py  # Android's version and build number (docs/06 §16)
       tool/build_apple.sh
       log=$(mktemp)
       (cd apps/ios && xcodegen generate --quiet && xcodebuild test -project CTBrowser.xcodeproj \

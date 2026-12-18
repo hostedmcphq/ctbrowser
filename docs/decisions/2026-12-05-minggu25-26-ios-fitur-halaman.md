@@ -287,6 +287,8 @@ Bila `do_not_track` menyala, muatan yang dimulai app memakai `URLRequest` dengan
 
 Tombol PiP pada pemutar layar penuh WebKit, dan PiP otomatis saat keluar app, diperiksa di simulator.
 
+**Dicabut 19 Desember 2026.** App Review menolak 1.0.0 dengan Guideline 2.5.4: reviewer tidak bisa memutar suara saat app di latar belakang. Pemilik memilih menghapus `audio` dari `UIBackgroundModes`, karena tidak punya iPhone untuk merekam bukti. Akibatnya WebKit tidak lagi menawarkan PiP, dan suara halaman berhenti saat app keluar layar. Kategori `.playback` tetap dipakai, jadi suara halaman terdengar walau sakelar Ring/Silent di posisi senyap. `BrandTests.testNoBackgroundModes` menjaga keputusan ini.
+
 **Cari teks terpilih:**
 
 - `BrowserViewController.buildMenu(with:)` menambah aksi Search ke menu edit teks, memakai kunci string yang sama dengan ActionMode Android;

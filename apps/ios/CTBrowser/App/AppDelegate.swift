@@ -7,7 +7,8 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
-        // Media keeps playing in picture-in-picture and with the screen locked (§3.14).
+        // A page's sound plays with the Ring/Silent switch on silent. Not in the background:
+        // App Review rejected the audio background mode (2.5.4, §3.14).
         try? AVAudioSession.sharedInstance().setCategory(.playback)
         return true
     }

@@ -1,1 +1,3 @@
-Sicheres DNS ist jetzt standardmäßig mit Cloudflare aktiviert. Sie können den Anbieter in den Einstellungen ändern oder DNS ausschalten.
+• Füge der Seite „Neuer Tab“ eigene Verknüpfungen hinzu.
+• Entferne eine Website aus dem Verlauf, indem du lange auf ihre Kachel tippst, oder wische einen Verlaufsvorschlag weg.
+• Links aus anderen Apps öffnen sich jetzt sofort, auch nachdem Android CTBrowser im Hintergrund beendet hat.

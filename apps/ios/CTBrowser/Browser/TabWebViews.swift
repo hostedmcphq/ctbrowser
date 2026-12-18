@@ -99,7 +99,8 @@ final class TabWebViews: NSObject, WKNavigationDelegate, WKUIDelegate {
         if configuration == nil {
             config.websiteDataStore = tab.incognito ? incognitoDataStore() : .default()
             config.allowsInlineMediaPlayback = true
-            // Picture-in-picture (§3.14) and Force enable zoom (§3.13). A child window gets its
+            // Picture-in-picture (§3.14; WebKit offers it only with the audio background mode, which
+            // App Review refused) and Force enable zoom (§3.13). A child window gets its
             // opener's configuration from WebKit, these included.
             config.allowsPictureInPictureMediaPlayback = true
             config.ignoresViewportScaleLimits = AppSettings.bool("force_zoom")

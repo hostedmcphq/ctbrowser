@@ -1,1 +1,3 @@
-El DNS seguro ahora está activado de forma predeterminada con Cloudflare. Puedes cambiar el proveedor o desactivarlo en Configuración.
+• Agrega tus propios accesos directos a la página de pestaña nueva.
+• Quita un sitio del historial manteniendo presionado su mosaico, o desliza una sugerencia del historial.
+• Los enlaces de otras apps ahora se abren al instante, incluso después de que Android cerrara CTBrowser en segundo plano.

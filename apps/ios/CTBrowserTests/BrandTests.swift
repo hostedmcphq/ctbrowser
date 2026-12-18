@@ -7,7 +7,14 @@ final class BrandTests: XCTestCase {
     func testBundleNameAndVersion() {
         XCTAssertEqual(Bundle.main.bundleIdentifier, "com.ctbrowser.dev")
         XCTAssertEqual(Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String, "CTBrowser")
-        XCTAssertEqual(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String, "1.0.0")
+        XCTAssertEqual(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String, "1.0.2")
+        XCTAssertEqual(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String, "110002", "Android's versionCode")
+    }
+
+    /// No background modes: App Review rejected `audio` under 2.5.4 (19 December 2026), since a
+    /// page's sound stops when the app leaves the screen.
+    func testNoBackgroundModes() {
+        XCTAssertNil(Bundle.main.object(forInfoDictionaryKey: "UIBackgroundModes"))
     }
 
     func testQuickActionsUseTheNewScheme() throws {

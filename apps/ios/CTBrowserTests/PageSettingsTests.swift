@@ -61,8 +61,9 @@ final class PageSettingsTests: XCTestCase {
         XCTAssertEqual(later.pageZoom, 1.5, accuracy: 0.001)
     }
 
-    func testBackgroundAudioForPip() {
-        XCTAssertTrue((Bundle.main.object(forInfoDictionaryKey: "UIBackgroundModes") as? [String])?.contains("audio") == true)
+    /// Page sound plays with the Ring/Silent switch on silent. No background audio since App
+    /// Review 2.5.4 (BrandTests.testNoBackgroundModes).
+    func testPlaybackAudioSession() {
         XCTAssertEqual(AVAudioSession.sharedInstance().category, .playback)
     }
 
