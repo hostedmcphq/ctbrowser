@@ -20,6 +20,9 @@ class ReadAloud(context: Context, private val onChange: () -> Unit) {
     /** The chunk being read, and where play picks up after a pause. */
     private var at = 0
 
+    /** [at], for tests. */
+    val position get() = at
+
     /** True once an engine is bound; until then (or without one) the control stays hidden. */
     var available = false
         private set
@@ -88,7 +91,7 @@ class ReadAloud(context: Context, private val onChange: () -> Unit) {
         onChange()
     }
 
-    /** Reader closed or app away: silent, and the next play starts from the top. */
+    /** Reader closed: silent, and the next play starts from the top. */
     fun stop() {
         pause()
         at = 0

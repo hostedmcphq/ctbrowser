@@ -76,7 +76,7 @@ class MyScriptsScreen(private val browser: BrowserActivity) :
                 addView(text(activity, script.optString("name"), 16f, p.ink, bold = true))
                 addView(text(activity, sites, 13f, p.inkMuted).apply { maxLines = 2; setPadding(0, activity.dp(2), 0, 0) })
                 isClickable = true
-                whenTapped { browser.navigator.push(ScriptEditorScreen(browser, id, script.optString("source"))) }
+                whenTapped { browser.navigator.push(ScriptEditorScreen(browser, id, script.optString("source"), script.optBoolean("enabled", true))) }
                 contentDescription = "${t(R.string.edit_script)}. ${script.optString("name")}"
             }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
             addView(themedSwitch(activity, p).apply {
@@ -102,7 +102,7 @@ class MyScriptsScreen(private val browser: BrowserActivity) :
                 val source = r.getOrNull()
                 when {
                     source == null -> browser.snack(t(R.string.could_not_read_the_file))
-                    source.length > MAX_CHARS -> browser.snack(t(R.string.script_too_large))
+                    scriptTooLarge(source) -> browser.snack(t(R.string.script_too_large))
                     else -> browser.navigator.push(ScriptEditorScreen(browser, null, source))
                 }
             }
@@ -113,7 +113,7 @@ class MyScriptsScreen(private val browser: BrowserActivity) :
     private fun read(uri: Uri): String? = browser.contentResolver.openInputStream(uri)?.use { input ->
         val out = java.io.ByteArrayOutputStream()
         val buffer = ByteArray(16 * 1024)
-        while (out.size() <= MAX_CHARS) {
+        while (out.size() <= MAX_BYTES) {
             val n = input.read(buffer)
             if (n < 0) break
             out.write(buffer, 0, n)
@@ -122,15 +122,34 @@ class MyScriptsScreen(private val browser: BrowserActivity) :
     }
 
     companion object {
-        const val MAX_CHARS = 1_048_576
+        /** The core's limit, in UTF-8 bytes. */
+        const val MAX_BYTES = 1_048_576
 
         const val TEMPLATE = "// ==UserScript==\n// @name        New script\n// @match       https://example.com/*\n" +
             "// @run-at      document-end\n// ==/UserScript==\n\n"
     }
 }
 
+/** Larger than the core takes (`script over 1 MB`). */
+internal fun scriptTooLarge(source: String) = source.toByteArray(Charsets.UTF_8).size > MyScriptsScreen.MAX_BYTES
+
+/** The message for the core's refusal of a script. */
+internal fun scriptRefusal(message: String?): Int = when {
+    "1 MB" in message.orEmpty() -> R.string.script_too_large
+    "not a valid pattern" in message.orEmpty() -> R.string.script_bad_match
+    else -> R.string.script_needs_match
+}
+
+/** What Undo after Delete saves again: the stored text (not unsaved edits) and its switch. */
+internal fun undoArgs(source: String, enabled: Boolean): JSONObject = JSONObject().put("source", source).put("enabled", enabled)
+
 /** One script's source; Save checks the header in the core, Delete offers Undo. */
-class ScriptEditorScreen(private val browser: BrowserActivity, private var id: Long?, source: String) :
+class ScriptEditorScreen(
+    private val browser: BrowserActivity,
+    private var id: Long?,
+    private val stored: String,
+    private val enabled: Boolean = true,
+) :
     ListScreen(browser, browser.palette, t(if (id == null) R.string.add_script else R.string.edit_script), { browser.navigator.pop() }) {
     private val core = browser.graph.core
     private val editor = EditText(activity).apply {
@@ -142,7 +161,7 @@ class ScriptEditorScreen(private val browser: BrowserActivity, private var id: L
         setHorizontallyScrolling(false)
         background = rounded(p.field, activity.dpf(12f))
         setPadding(activity.dp(12), activity.dp(12), activity.dp(12), activity.dp(12))
-        setText(source)
+        setText(stored)
         contentDescription = t(R.string.edit_script)
         tag = "script_text"
     }
@@ -166,7 +185,7 @@ class ScriptEditorScreen(private val browser: BrowserActivity, private var id: L
         core.executor.run({ core.call("scripts.save", args) as JSONObject }) { r ->
             val e = r.exceptionOrNull()
             if (e is CoreException && e.kind == "InvalidInput") {
-                browser.snack(t(if ("1 MB" in e.message.orEmpty()) R.string.script_too_large else R.string.script_needs_match))
+                browser.snack(t(scriptRefusal(e.message)))
                 return@run
             }
             val saved = r.getOrNull() ?: return@run
@@ -179,13 +198,12 @@ class ScriptEditorScreen(private val browser: BrowserActivity, private var id: L
 
     private fun delete() {
         val gone = id ?: return
-        val source = editor.text.toString()
         core.executor.run({ core.call("scripts.delete", JSONObject().put("id", gone)) }) { r ->
             if (r.isFailure) return@run
             browser.userScriptsChanged()
             browser.navigator.pop()
             browser.snack(t(R.string.script_deleted), t(R.string.undo)) {
-                core.executor.run({ core.call("scripts.save", JSONObject().put("source", source)) }) {
+                core.executor.run({ core.call("scripts.save", undoArgs(stored, enabled)) }) {
                     browser.userScriptsChanged()
                     browser.navigator.top?.onResume()
                 }

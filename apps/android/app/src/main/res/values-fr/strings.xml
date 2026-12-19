@@ -673,6 +673,7 @@
     <string name="import_user_js">Importer un fichier .user.js</string>
     <string name="no_scripts_yet">Aucun script pour l\'instant. Ajoutez-en un ou importez un fichier .user.js.</string>
     <string name="script_needs_match">Ajoutez une ligne @match ou @include pour indiquer au script ses sites.</string>
+    <string name="script_bad_match">Cette ligne @match n’est pas un motif valide. Utilisez une forme comme https://example.com/*.</string>
     <string name="script_too_large">Ce script dépasse 1 Mo.</string>
     <string name="scripts_note">Un script s\'exécute sur les sites de ses lignes @match, dans les onglets normaux uniquement, jamais en navigation privée. N\'ajoutez que du code de confiance : il peut lire et modifier ces pages.</string>
     <string name="script_deleted">Script supprimé</string>

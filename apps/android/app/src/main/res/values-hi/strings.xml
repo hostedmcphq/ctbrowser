@@ -660,6 +660,7 @@
     <string name="import_user_js">.user.js फ़ाइल इंपोर्ट करें</string>
     <string name="no_scripts_yet">अभी कोई स्क्रिप्ट नहीं है। एक जोड़ें या .user.js फ़ाइल इंपोर्ट करें।</string>
     <string name="script_needs_match">\@match या @include पंक्ति जोड़ें, ताकि स्क्रिप्ट को उसकी साइटें पता हों।</string>
+    <string name="script_bad_match">यह @match मान्य पैटर्न नहीं है। https://example.com/* जैसा रूप इस्तेमाल करें।</string>
     <string name="script_too_large">यह स्क्रिप्ट 1 MB से बड़ी है।</string>
     <string name="scripts_note">स्क्रिप्ट अपनी @match पंक्तियों में दी गई साइटों पर चलती है, सिर्फ़ सामान्य टैब में, गुप्त टैब में कभी नहीं। सिर्फ़ भरोसेमंद कोड जोड़ें: यह उन पेजों को पढ़ और बदल सकता है।</string>
     <string name="script_deleted">स्क्रिप्ट मिटा दी गई</string>

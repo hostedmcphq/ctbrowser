@@ -674,6 +674,7 @@
     <string name="import_user_js">Importar archivo .user.js</string>
     <string name="no_scripts_yet">Aún no hay scripts. Añade uno o importa un archivo .user.js.</string>
     <string name="script_needs_match">Añade una línea @match o @include para que el script sepa en qué sitios funciona.</string>
+    <string name="script_bad_match">Esta línea @match no es un patrón válido. Usa una forma como https://example.com/*.</string>
     <string name="script_too_large">Este script ocupa más de 1 MB.</string>
     <string name="scripts_note">Un script se ejecuta en los sitios de sus líneas @match, solo en pestañas normales, nunca en incógnito. Añade solo código en el que confíes: puede leer y cambiar esas páginas.</string>
     <string name="script_deleted">Script eliminado</string>

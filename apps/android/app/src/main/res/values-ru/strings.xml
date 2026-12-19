@@ -686,6 +686,7 @@
     <string name="import_user_js">Импортировать файл .user.js</string>
     <string name="no_scripts_yet">Скриптов пока нет. Добавьте скрипт или импортируйте файл .user.js.</string>
     <string name="script_needs_match">Добавьте строку @match или @include, чтобы скрипт знал свои сайты.</string>
+    <string name="script_bad_match">Эта строка @match не является допустимым шаблоном. Используйте вид https://example.com/*.</string>
     <string name="script_too_large">Этот скрипт больше 1 МБ.</string>
     <string name="scripts_note">Скрипт работает на сайтах из своих строк @match, только в обычных вкладках, никогда в режиме инкогнито. Добавляйте только код, которому доверяете: он может читать и менять эти страницы.</string>
     <string name="script_deleted">Скрипт удалён</string>

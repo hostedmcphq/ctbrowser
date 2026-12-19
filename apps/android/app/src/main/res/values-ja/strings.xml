@@ -647,6 +647,7 @@
     <string name="import_user_js">.user.js ファイルを読み込む</string>
     <string name="no_scripts_yet">スクリプトはまだありません。追加するか、.user.js ファイルを読み込んでください。</string>
     <string name="script_needs_match">\@match または @include の行を追加して、スクリプトを動かすサイトを指定してください。</string>
+    <string name="script_bad_match">この @match は有効なパターンではありません。https://example.com/* のような形にしてください。</string>
     <string name="script_too_large">このスクリプトは 1 MB を超えています。</string>
     <string name="scripts_note">スクリプトは @match 行のサイトで、通常のタブでのみ動きます。シークレット タブでは動きません。信頼できるコードだけを追加してください。そのページを読み取り、変更できます。</string>
     <string name="script_deleted">スクリプトを削除しました</string>

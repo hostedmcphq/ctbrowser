@@ -532,6 +532,14 @@ class TopBar(context: Context, palette: Palette, val omnibox: OmniboxView) : Lin
         return swiping
     }
 
+    /** No tab that way: the bar nudges toward the swipe and settles back (250 ms). */
+    fun bounce(step: Int) {
+        if (!Theme.animate()) return
+        animate().cancel()
+        translationX = -step * dp(16).toFloat()
+        animate().translationX(0f).setDuration(250).setInterpolator(EASE_OUT).start()
+    }
+
     @android.annotation.SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: android.view.MotionEvent): Boolean {
         if (e.actionMasked == android.view.MotionEvent.ACTION_UP && swiping) {

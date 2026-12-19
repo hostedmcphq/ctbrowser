@@ -12,6 +12,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.ctbrowser.browser.BrowserActivity
 import com.ctbrowser.browser.TopBar
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -35,12 +36,13 @@ class BarSwipeDeviceTest {
     /** Two normal tabs, a then b; returns their ids. */
     private fun twoTabs(s: ActivityScenario<BrowserActivity>, base: String): Pair<String, String> {
         waitFor(s, "the tab session") { it.graph.tabs.active != null }
-        s.onActivity { it.graph.tabs.closeAll(incognito = false) }
-        s.onActivity { it.openInNewTab("${base}a") }
+        // Incognito tabs an earlier test left would take the new tabs into incognito.
+        s.onActivity { it.graph.tabs.closeAll(incognito = true); it.graph.tabs.closeAll(incognito = false) }
+        s.onActivity { it.openInNewTab("${base}a", incognito = false) }
         waitFor(s, "page a") { a -> a.graph.tabs.active?.let { it.url == "${base}a" && !it.loading } == true }
         var first = ""
         s.onActivity { first = it.graph.tabs.activeId!! }
-        s.onActivity { it.openInNewTab("${base}b") }
+        s.onActivity { it.openInNewTab("${base}b", incognito = false) }
         waitFor(s, "page b") { a -> a.graph.tabs.active?.let { it.url == "${base}b" && !it.loading } == true }
         var second = ""
         s.onActivity { second = it.graph.tabs.activeId!! }
@@ -54,6 +56,10 @@ class BarSwipeDeviceTest {
             s.onActivity { it.graph.tabs.activate(first) }
             waitFor(s, "the first tab") { it.graph.tabs.activeId == first }
             swipe(s, left = true)
+            s.onActivity { a ->
+                val page = find(a.window.decorView) { it is com.ctbrowser.browser.PageRefreshLayout }!!.parent as View
+                if (com.ctbrowser.ui.Theme.animate()) assertNotEquals("the page slides in", 0f, page.translationX)
+            }
             waitFor(s, "the second tab") { it.graph.tabs.activeId == second }
             swipe(s, left = false)
             waitFor(s, "back to the first tab") { it.graph.tabs.activeId == first }
@@ -80,12 +86,23 @@ class BarSwipeDeviceTest {
     @Test
     fun aSwipePastTheLastTabKeepsIt(): Unit = server().use { server ->
         ActivityScenario.launch(BrowserActivity::class.java).use { s ->
-            val (_, second) = twoTabs(s, server.base)
+            twoTabs(s, server.base)
+            // The last normal tab as the list stands now, whatever an earlier test left behind.
+            var last = ""
             var before = ""
-            s.onActivity { before = order(it) }
+            s.onActivity { a ->
+                last = a.graph.tabs.tabs.last { !it.incognito }.id
+                a.graph.tabs.activate(last)
+                before = order(a)
+            }
+            waitFor(s, "the last tab") { it.graph.tabs.activeId == last }
             swipe(s, left = true)
+            s.onActivity { a ->
+                if (com.ctbrowser.ui.Theme.animate()) assertNotEquals("a small bounce instead", 0f, bar(a).translationX)
+            }
             SystemClock.sleep(500)
-            s.onActivity { assertEquals("no tab after the last: $before, then ${order(it)}", second, it.graph.tabs.activeId) }
+            s.onActivity { assertEquals("no tab after the last: $before, then ${order(it)}", last, it.graph.tabs.activeId) }
+            s.onActivity { assertEquals("the bar back in place", 0f, bar(it).translationX) }
             s.onActivity { it.graph.tabs.closeAll(incognito = false) }
         }
     }

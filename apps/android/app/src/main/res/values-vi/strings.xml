@@ -647,6 +647,7 @@
     <string name="import_user_js">Nhập tệp .user.js</string>
     <string name="no_scripts_yet">Chưa có tập lệnh nào. Hãy thêm một tập lệnh hoặc nhập tệp .user.js.</string>
     <string name="script_needs_match">Hãy thêm dòng @match hoặc @include để tập lệnh biết trang của nó.</string>
+    <string name="script_bad_match">Dòng @match này không phải mẫu hợp lệ. Hãy dùng dạng như https://example.com/*.</string>
     <string name="script_too_large">Tập lệnh này lớn hơn 1 MB.</string>
     <string name="scripts_note">Tập lệnh chạy trên các trang trong dòng @match của nó, chỉ trong thẻ thường, không bao giờ trong thẻ ẩn danh. Chỉ thêm mã bạn tin tưởng: mã có thể đọc và thay đổi các trang đó.</string>
     <string name="script_deleted">Đã xóa tập lệnh</string>

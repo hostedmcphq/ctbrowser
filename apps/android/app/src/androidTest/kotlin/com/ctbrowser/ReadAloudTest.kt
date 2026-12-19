@@ -100,6 +100,25 @@ class ReadAloudTest {
         }
     }
 
+    /** Back from the Home Screen, Play goes on from the paragraph that was reading, not the title. */
+    @Test
+    fun leavingTheAppKeepsThePlace(): Unit = server().use { server ->
+        ActivityScenario.launch(BrowserActivity::class.java).use { s ->
+            val screen = reader(s, server.base)
+            assumeTrue("this device has a speech engine", screen.speech.available)
+            s.onActivity { a -> find(a.window.decorView) { it.tag == "reader_read_aloud" }!!.performClick() }
+            waitFor(s, "the first paragraph") { screen.speech.position >= 1 }
+            var place = 0
+            s.onActivity { place = screen.speech.position }
+            s.moveToState(Lifecycle.State.CREATED)
+            SystemClock.sleep(500)
+            assertFalse(screen.speech.speaking)
+            assertEquals(place, screen.speech.position)
+            s.moveToState(Lifecycle.State.RESUMED)
+            s.onActivity { screen.speech.stop() }
+        }
+    }
+
     private fun find(v: View, match: (View) -> Boolean): View? {
         if (v.isShown && match(v)) return v
         if (v is ViewGroup) for (i in 0 until v.childCount) find(v.getChildAt(i), match)?.let { return it }

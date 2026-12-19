@@ -660,6 +660,7 @@
     <string name="import_user_js">.user.js-Datei importieren</string>
     <string name="no_scripts_yet">Noch keine Skripte. Fügen Sie eines hinzu oder importieren Sie eine .user.js-Datei.</string>
     <string name="script_needs_match">Fügen Sie eine @match- oder @include-Zeile hinzu, damit das Skript seine Websites kennt.</string>
+    <string name="script_bad_match">Diese @match-Zeile ist kein gültiges Muster. Verwenden Sie eine Form wie https://example.com/*.</string>
     <string name="script_too_large">Dieses Skript ist größer als 1 MB.</string>
     <string name="scripts_note">Ein Skript läuft auf den Websites aus seinen @match-Zeilen, nur in normalen Tabs, nie im Inkognito-Modus. Fügen Sie nur Code hinzu, dem Sie vertrauen: Er kann diese Seiten lesen und ändern.</string>
     <string name="script_deleted">Skript gelöscht</string>

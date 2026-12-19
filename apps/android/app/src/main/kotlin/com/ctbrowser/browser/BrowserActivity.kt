@@ -467,11 +467,28 @@ class BrowserActivity : ComponentActivity(), TabStore.Host {
         if (incognitoLocked) render()
     }
 
+    /**
+     * A swipe on the bar (docs/superpowers/specs/2026-12-19-five-features-design.md §4): the next or
+     * previous tab of the same kind, its page sliding in from the side it came from (200 ms); past
+     * the first or last tab only the bar gives a small bounce.
+     */
+    private fun swipeTab(step: Int) {
+        val next = tabs.neighbour(step) ?: return bar.bounce(step)
+        captureActive()
+        tabs.activate(next.id)
+        if (!Theme.animate()) return
+        content.animate().cancel()
+        content.translationX = content.width * 0.3f * step
+        content.alpha = 0.6f
+        content.animate().translationX(0f).alpha(1f).setDuration(200).setInterpolator(com.ctbrowser.ui.EASE_OUT).start()
+    }
+
     override fun onStop() {
         super.onStop()
         stopped = true
-        // Read aloud never goes on in the background (docs/superpowers/specs/2026-12-19-five-features-design.md §1).
-        readAloud?.stop()
+        // Read aloud never goes on in the background (docs/superpowers/specs/2026-12-19-five-features-design.md §1);
+        // paused, so Play after the return goes on from the paragraph that was reading.
+        readAloud?.pause()
         // Away, pages run no timers or animations (docs/09 §2.3 rule 4); pauseTimers holds for every WebView.
         tabs.active?.web?.onPause()
         tabs.tabs.firstNotNullOfOrNull { it.web }?.let { it.pauseTimers(); timersPaused = true }
@@ -538,7 +555,7 @@ class BrowserActivity : ComponentActivity(), TabStore.Host {
         barBox = FrameLayout(this)
         barBox.addView(bar, FrameLayout.LayoutParams(MATCH_PARENT, dp(52)))
         barBox.addView(progress, FrameLayout.LayoutParams(MATCH_PARENT, dp(2), Gravity.BOTTOM))
-        bar.onSwipe = { step -> tabs.neighbour(step)?.let { captureActive(); tabs.activate(it.id) } }
+        bar.onSwipe = { step -> swipeTab(step) }
         bar.onPull = { openSwitcher() }
         groupStrip = GroupStrip(this, { tabs.faviconFile(it) },
             onTab = { if (it.id != tabs.activeId) { captureActive(); tabs.activate(it.id) } },

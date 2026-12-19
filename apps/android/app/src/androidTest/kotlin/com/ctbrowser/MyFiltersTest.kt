@@ -120,16 +120,33 @@ class MyFiltersTest {
             ActivityScenario.launch(BrowserActivity::class.java).use { s ->
                 s.onActivity { a -> a.openInNewTab(server.base + "proc", incognito = false) }
                 waitFor(s, "the first page") { a -> a.graph.tabs.active!!.let { it.url == server.base + "proc" && !it.loading } }
-                s.onActivity { a ->
-                    a.graph.tabs.active!!.web!!.evaluateJavascript(
-                        "var l=document.createElement('a');l.href='$linked';document.body.appendChild(l);l.click()", null)
+                // A link the page follows itself; tapped again if the first tap came before the page could take it.
+                var reached = false
+                for (attempt in 1..3) {
+                    s.onActivity { a ->
+                        a.graph.tabs.active!!.web!!.evaluateJavascript(
+                            "var l=document.createElement('a');l.href='$linked';l.textContent='go';document.body.appendChild(l);l.click()", null)
+                    }
+                    reached = reachedWithin(s, 10_000) { a -> a.graph.tabs.active!!.let { it.url == linked && !it.loading } }
+                    if (reached) break
                 }
-                waitFor(s, "the linked page") { a -> a.graph.tabs.active!!.let { it.url == linked && !it.loading } }
+                check(reached) { "timed out waiting for the linked page" }
                 waitFor(s, "the sponsored box hidden") { a -> display(a, ".sp") == "none" }
                 waitFor(s, "the :has box hidden") { a -> display(a, ".has") == "none" }
                 waitFor(s, "the news box shown") { a -> display(a, ".news") == "block" }
             }
         }
+    }
+
+    private fun reachedWithin(s: ActivityScenario<BrowserActivity>, ms: Long, ready: (BrowserActivity) -> Boolean): Boolean {
+        val deadline = SystemClock.uptimeMillis() + ms
+        var ok = false
+        while (!ok && SystemClock.uptimeMillis() < deadline) {
+            InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+            s.onActivity { ok = ready(it) }
+            if (!ok) SystemClock.sleep(150)
+        }
+        return ok
     }
 
     @Volatile private var lastDisplay = ""

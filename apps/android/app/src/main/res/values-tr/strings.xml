@@ -660,6 +660,7 @@
     <string name="import_user_js">.user.js dosyasını içe aktar</string>
     <string name="no_scripts_yet">Henüz betik yok. Bir tane ekleyin veya bir .user.js dosyasını içe aktarın.</string>
     <string name="script_needs_match">Betiğin sitelerini bilmesi için bir @match veya @include satırı ekleyin.</string>
+    <string name="script_bad_match">Bu @match geçerli bir kalıp değil. https://example.com/* gibi bir biçim kullanın.</string>
     <string name="script_too_large">Bu betik 1 MB\'tan büyük.</string>
     <string name="scripts_note">Betik, @match satırlarındaki sitelerde yalnızca normal sekmelerde çalışır, Gizli sekmelerde asla çalışmaz. Yalnızca güvendiğiniz kodu ekleyin: bu sayfaları okuyabilir ve değiştirebilir.</string>
     <string name="script_deleted">Betik silindi</string>

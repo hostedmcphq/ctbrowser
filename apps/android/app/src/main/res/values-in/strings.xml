@@ -644,6 +644,7 @@
     <string name="import_user_js">Impor file .user.js</string>
     <string name="no_scripts_yet">Belum ada skrip. Tambahkan satu, atau impor file .user.js.</string>
     <string name="script_needs_match">Tambahkan baris @match atau @include agar skrip tahu situsnya.</string>
+    <string name="script_bad_match">Baris @match ini bukan pola yang valid. Gunakan bentuk seperti https://example.com/*.</string>
     <string name="script_too_large">Skrip ini lebih dari 1 MB.</string>
     <string name="scripts_note">Skrip berjalan di situs pada baris @match-nya, hanya di tab biasa, tidak pernah di tab samaran. Tambahkan hanya kode yang Anda percaya: kode itu bisa membaca dan mengubah halaman tersebut.</string>
     <string name="script_deleted">Skrip dihapus</string>

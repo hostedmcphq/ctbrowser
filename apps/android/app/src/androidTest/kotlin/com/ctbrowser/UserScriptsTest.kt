@@ -12,6 +12,9 @@ import com.ctbrowser.browser.BrowserActivity
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -166,6 +169,37 @@ class UserScriptsTest {
             s.onActivity { a -> a.navigator.popAll() }
             open(s, server.base + "a", "Page")
             waitFor(s, "the saved script on the page") { a -> mark(a) == "ui" }
+        }
+    }
+
+    /** Undo after Delete brings back what was stored, switch included, not the unsaved edit. */
+    @Test
+    fun undoPutsBackTheStoredScriptWithItsSwitch() {
+        save("http://localhost/*", "document.documentElement.dataset.us='kept'", enabled = false)
+        ActivityScenario.launch(BrowserActivity::class.java).use { s ->
+            s.onActivity { a -> a.openScreen("my_scripts") }
+            waitFor(s, "the script listed") { a -> shown(a, "http://localhost/*") }
+            s.onActivity { a ->
+                var row = find(a.window.decorView) { it is android.widget.TextView && it.text.toString() == "http://localhost/*" }!!
+                while (!row.isClickable) row = row.parent as View
+                row.performClick()
+            }
+            waitFor(s, "the editor") { a -> find(a.window.decorView) { it.tag == "script_text" } != null }
+            s.onActivity { a ->
+                (find(a.window.decorView) { it.tag == "script_text" } as EditText).setText("// unsaved edit")
+                find(a.window.decorView) { it.tag == "script_delete" }!!.performClick()
+            }
+            waitFor(s, "the Undo") { a -> shown(a, a.getString(R.string.undo)) }
+            assertEquals(0, (app.graph.core.call("scripts.list") as JSONArray).length())
+            s.onActivity { a ->
+                find(a.window.decorView) { it is android.widget.TextView && it.text.toString() == a.getString(R.string.undo) }!!.performClick()
+            }
+            // The core is not called on the UI thread, so this polls here rather than in onActivity.
+            val deadline = SystemClock.uptimeMillis() + 20_000
+            while ((app.graph.core.call("scripts.list") as JSONArray).length() != 1 && SystemClock.uptimeMillis() < deadline) SystemClock.sleep(150)
+            val back = (app.graph.core.call("scripts.list") as JSONArray).getJSONObject(0)
+            assertFalse("the switch stays off", back.getBoolean("enabled"))
+            assertTrue("the stored text: ${back.getString("source")}", "'kept'" in back.getString("source"))
         }
     }
 

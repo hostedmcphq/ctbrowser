@@ -674,6 +674,7 @@
     <string name="import_user_js">Importar arquivo .user.js</string>
     <string name="no_scripts_yet">Ainda não há scripts. Adicione um ou importe um arquivo .user.js.</string>
     <string name="script_needs_match">Adicione uma linha @match ou @include para o script saber em quais sites rodar.</string>
+    <string name="script_bad_match">Esta linha @match não é um padrão válido. Use uma forma como https://example.com/*.</string>
     <string name="script_too_large">Este script tem mais de 1 MB.</string>
     <string name="scripts_note">Um script roda nos sites das suas linhas @match, só em guias normais, nunca em guias anônimas. Adicione só código em que você confia: ele pode ler e alterar essas páginas.</string>
     <string name="script_deleted">Script excluído</string>

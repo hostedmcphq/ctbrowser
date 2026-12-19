@@ -659,6 +659,7 @@
     <string name="import_user_js">Import .user.js file</string>
     <string name="no_scripts_yet">No scripts yet. Add one, or import a .user.js file.</string>
     <string name="script_needs_match">Add a @match or @include line so the script knows its sites.</string>
+    <string name="script_bad_match">This @match is not a valid pattern. Use a form like https://example.com/*.</string>
     <string name="script_too_large">This script is over 1 MB.</string>
     <string name="scripts_note">A script runs on the sites in its @match lines, in normal tabs only, never in incognito. Add only code you trust: it can read and change those pages.</string>
     <string name="script_deleted">Script deleted</string>

@@ -713,6 +713,7 @@
     <string name="import_user_js">استيراد ملف ‎.user.js</string>
     <string name="no_scripts_yet">لا توجد نصوص برمجية بعد. أضف واحدًا أو استورد ملف ‎.user.js.</string>
     <string name="script_needs_match">أضف سطر @match أو @include ليعرف النص البرمجي مواقعه.</string>
+    <string name="script_bad_match">سطر @match هذا ليس نمطًا صالحًا. استخدم صيغة مثل https://example.com/*.</string>
     <string name="script_too_large">هذا النص البرمجي أكبر من 1 ميغابايت.</string>
     <string name="scripts_note">يعمل النص البرمجي على المواقع المذكورة في أسطر @match، في علامات التبويب العادية فقط، ولا يعمل أبدًا في التصفح المتخفي. أضف فقط شيفرة تثق بها: فهي تستطيع قراءة تلك الصفحات وتغييرها.</string>
     <string name="script_deleted">تم حذف النص البرمجي</string>
