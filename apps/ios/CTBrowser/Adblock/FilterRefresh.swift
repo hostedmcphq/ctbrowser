@@ -3,9 +3,10 @@ import Foundation
 import os
 
 /// The filter lists while the app is closed (docs/superpowers/specs/2026-12-19-five-features-design.md §2):
-/// a `BGAppRefreshTask` at most twice a day, when iOS picks the moment. It downloads what is due
-/// and rebuilds the engine; WebKit's rules follow at the next start, whose `ContentRules.prepare`
-/// sees a new key and compiles again.
+/// a `BGAppRefreshTask` at most twice a day, when iOS picks the moment. It turns Secure DNS on as
+/// stored, downloads what is due and rebuilds the engine; WebKit's rules follow when the app comes
+/// back to the screen (`AdblockService.returnedToForeground`) or at the next start, whose
+/// `ContentRules.prepare` sees a new key and compiles again.
 enum FilterRefresh {
     static let identifier = "com.ctbrowser.filters"
     /// Lists are due after a day; half that keeps them within one day of fresh.
@@ -35,6 +36,28 @@ enum FilterRefresh {
         }
     }
 
+    /// New lists since WebKit's rules were last compiled; read once by `takeUpdated`.
+    @MainActor private static var updatedInBackground = false
+
+    @MainActor static func markUpdated() {
+        updatedInBackground = true
+    }
+
+    @MainActor static func takeUpdated() -> Bool {
+        defer { updatedInBackground = false }
+        return updatedInBackground
+    }
+
+    /// Secure DNS as stored before the first download: a launch in the background shows no page,
+    /// so nothing else has started the proxy, and iOS may have closed its socket meanwhile.
+    @MainActor static func networkReady() async {
+        let dns = SecureDns.shared
+        if dns.active { dns.restartIfNeeded() } else { dns.applySettings() }
+        await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
+            dns.whenReady { done.resume() }
+        }
+    }
+
     private static func run(_ task: BGAppRefreshTask) {
         schedule()
         nonisolated(unsafe) let task = task
@@ -44,7 +67,9 @@ enum FilterRefresh {
             } catch {
                 return task.setTaskCompleted(success: false)
             }
+            await networkReady()
             let outcome = await FilterUpdater().run(force: false)
+            if outcome.updated > 0 { await markUpdated() }
             task.setTaskCompleted(success: outcome.planned == 0 || outcome.failed < outcome.planned)
         }
         task.expirationHandler = { work.cancel() }

@@ -93,6 +93,23 @@ final class AdblockScreenTests: XCTestCase {
         XCTAssertTrue(ad.titles.contains(L("also_hides_social_widgets_pop_ups")))
     }
 
+    /// Review finding 4: lists a background refresh brought reach WebKit when the app comes back.
+    func testBackgroundUpdateReachesWebKitOnReturn() async throws {
+        let (vc, _) = screen()
+        try await waitUntil(15) { vc.browser.webViews.rulesVersion >= 1 }
+        // The image list also counts once it is compiled; wait for it so only returns count.
+        await vc.browser.webViews.imageListReady?.value
+        try await waitUntil(15) { vc.browser.webViews.rulesVersion >= 2 }
+        let before = vc.browser.webViews.rulesVersion
+        await vc.adblock.returnedToForeground()
+        XCTAssertEqual(vc.browser.webViews.rulesVersion, before, "nothing new, nothing compiled")
+        FilterRefresh.markUpdated()
+        await vc.adblock.returnedToForeground()
+        XCTAssertGreaterThan(vc.browser.webViews.rulesVersion, before)
+        await vc.adblock.returnedToForeground()
+        XCTAssertEqual(vc.browser.webViews.rulesVersion, before + 1, "once per refresh")
+    }
+
     func testListSwitchAppliesWhenLeaving() async throws {
         let (vc, _) = screen()
         try await waitUntil(15) { vc.browser.webViews.rulesVersion >= 1 }

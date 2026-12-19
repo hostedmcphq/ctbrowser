@@ -30,6 +30,22 @@ final class SecureDnsAppTests: XCTestCase {
         return fake
     }
 
+    /// Review finding 5: a background refresh turns Secure DNS on before it downloads, though no
+    /// page has started.
+    func testBackgroundRefreshUsesSecureDns() async throws {
+        let fake = FakeResolver([:])
+        dns.makeResolver = { _ in fake }
+        AppSettings.set("secure_dns", "cloudflare")
+        try await waitUntil(10) { self.dns.ready && self.dns.active }
+        // Stored on, not running: a launch in the background shows no page that would start it.
+        dns.apply(choice: "off", strict: false)
+        XCTAssertFalse(dns.active)
+        await FilterRefresh.networkReady()
+        XCTAssertTrue(dns.ready)
+        XCTAssertTrue(dns.active)
+        XCTAssertEqual(dns.appSession.configuration.proxyConfigurations.count, 1)
+    }
+
     func testOffLeavesStoresDirect() {
         dns.apply(choice: "off", strict: false)
         XCTAssertFalse(dns.active)

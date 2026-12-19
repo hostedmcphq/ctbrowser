@@ -107,12 +107,19 @@ final class Cosmetics: NSObject, WKScriptMessageHandlerWithReply {
         .then(function(r){if(r&&window.ctGeneric.onmessage)window.ctGeneric.onmessage({data:r})})}};
         """
 
-    /// Android's HostScripts.FALLBACK with an asynchronous answer (WebKit has no synchronous bridge).
-    private static let fallback = #"""
+    /// Android's HostScripts.FALLBACK with an asynchronous answer (WebKit has no synchronous bridge),
+    /// with the core's procedural runner for the payload's `procedural` rules. Built once, after
+    /// the core started.
+    private static let fallback = fallbackTemplate.replacingOccurrences(
+        of: "__CT_RUNNER__", with: (try? CtCore.call("adblock.proceduralRunner")) as? String ?? "function(){}")
+
+    private static let fallbackTemplate = #"""
         (function(){if(window.top!==window||window.__ctHost)return;window.__ctHost=1;
         var h=window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.ctCosmetic;if(!h)return;
+        var run=__CT_RUNNER__;
         h.postMessage(location.href).then(function(p){if(!p)return;if(p.generichide)window.__ctGenericHide=true;
         if(p.css){var s=document.createElement('style');s.textContent=p.css;(document.head||document.documentElement).appendChild(s)}
+        if(p.procedural&&p.procedural.length)run(p.procedural);
         if(p.script){try{(0,eval)('(function(){\nconst scriptletGlobals = {};\n'+p.script+'\n})();')}catch(e){}}});})();
         """#
 }

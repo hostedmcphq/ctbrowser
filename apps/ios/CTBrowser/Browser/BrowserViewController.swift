@@ -313,11 +313,13 @@ final class BrowserViewController: UIViewController, ScreenHost {
                 WebCache.trimIfNeeded()
             }
         }
-        // iOS may have closed the Secure DNS listener while the app was suspended.
+        // iOS may have closed the Secure DNS listener while the app was suspended, and a background
+        // refresh may have brought lists WebKit has not compiled.
         NotificationCenter.default.addObserver(forName: UIScene.willEnterForegroundNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated {
                 SecureDns.shared.restartIfNeeded()
                 self?.foregroundSince = Date()
+                if let adblock = self?.adblock { Task { await adblock.returnedToForeground() } }
             }
         }
         // Ad blocking on or off for the whole app: the counter reads the switch again.

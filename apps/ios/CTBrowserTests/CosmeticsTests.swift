@@ -13,9 +13,10 @@ final class CosmeticsTests: XCTestCase {
         let page = """
             <div class="ct-host-ad">h</div><div class="ct-ip-ad">i</div><div class="ct-generic-ad">g</div>
             <div class="ct-proc-ad">Sponsored</div><div class="ct-proc-news">News</div>
+            <div class="ct-proc-ip">Sponsored</div><div class="ct-has"><span>Sponsored</span></div><div class="ct-has-not"><span>News</span></div>
             """
         server = try LocalServer(routes: [
-            "/list.txt": .text("[Adblock Plus 2.0]\n! test\nlocalhost##.ct-host-ad\nlocalhost##div:has-text(Sponsored)\n127.0.0.1##.ct-ip-ad\n##.ct-generic-ad\n"),
+            "/list.txt": .text("[Adblock Plus 2.0]\n! test\nlocalhost##.ct-host-ad\nlocalhost##div:has-text(Sponsored)\n127.0.0.1##.ct-ip-ad\n127.0.0.1##div.ct-proc-ip:has-text(Sponsored)\n127.0.0.1##div:has(> span:has-text(Sponsored))\n##.ct-generic-ad\n"),
             "/page.html": .text(page, type: "text/html"),
         ])
         base = "http://localhost:\(server.port)"
@@ -69,5 +70,48 @@ final class CosmeticsTests: XCTestCase {
         XCTAssertEqual(browser.webView.url?.absoluteString, target)
         let ipAd = try await display(browser.webView, ".ct-ip-ad")
         XCTAssertEqual(ipAd, "none")
+    }
+
+    /// Review finding 3: after a redirect to another host the procedural rules hold, :has around
+    /// :has-text included.
+    func testProceduralAfterCrossHostRedirect() async throws {
+        let target = "http://127.0.0.1:\(server.port)/page.html"
+        let redirect = try LocalServer(routes: ["/go": .init(status: 302, headers: ["Location": target])])
+        defer { redirect.stop() }
+        let browser = try await browse("http://localhost:\(redirect.port)/go")
+        XCTAssertEqual(browser.webView.url?.absoluteString, target)
+        let proc = try await display(browser.webView, ".ct-proc-ip")
+        let has = try await display(browser.webView, ".ct-has")
+        let other = try await display(browser.webView, ".ct-has-not")
+        XCTAssertEqual(proc, "none")
+        XCTAssertEqual(has, "none")
+        XCTAssertEqual(other, "block")
+    }
+
+    /// Review finding 2: when no host script was prepared, the fallback runs the procedural rules
+    /// of the payload too, not only its CSS.
+    func testFallbackRunsProceduralRules() async throws {
+        _ = try await browse("http://127.0.0.1:\(server.port)/page.html")
+        let config = WKWebViewConfiguration()
+        let cosmetics = Cosmetics.bundled()
+        cosmetics.attach(config.userContentController)
+        let web = WKWebView(frame: CGRect(x: 0, y: 0, width: 320, height: 480), configuration: config)
+        web.load(URLRequest(url: try XCTUnwrap(URL(string: "http://127.0.0.1:\(server.port)/page.html"))))
+        try await waitLoaded(web)
+        var css: String?
+        var proc: String?
+        for _ in 0..<50 {
+            css = try await display(web, ".ct-ip-ad")
+            proc = try await display(web, ".ct-proc-ip")
+            if css == "none", proc == "none" { break }
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        XCTAssertEqual(css, "none", "the fallback ran")
+        XCTAssertEqual(proc, "none")
+        let has = try await display(web, ".ct-has")
+        let other = try await display(web, ".ct-has-not")
+        XCTAssertEqual(has, "none")
+        XCTAssertEqual(other, "block")
+        withExtendedLifetime(cosmetics) {}
     }
 }

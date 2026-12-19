@@ -85,6 +85,12 @@ final class AdblockService {
         await recompile()
     }
 
+    /// Back on the screen: lists a background refresh brought (`FilterRefresh`) reach WebKit, once.
+    func returnedToForeground() async {
+        guard FilterRefresh.takeUpdated() else { return }
+        await recompile()
+    }
+
     private func recompile() async {
         if let lists = try? await rules.prepare() { browser.setRules(lists) }
     }
