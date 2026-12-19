@@ -129,7 +129,7 @@ final class TabSwitcherView: UIView, UICollectionViewDataSource, UICollectionVie
             let item = NSCollectionLayoutItem(layoutSize: .init(widthDimension: .fractionalWidth(0.5), heightDimension: .fractionalHeight(1)))
             item.contentInsets = .init(top: 6, leading: 6, bottom: 6, trailing: 6)
             let width = env.container.effectiveContentSize.width / 2
-            let group = NSCollectionLayoutGroup.horizontal(layoutSize: .init(widthDimension: .fractionalWidth(1), heightDimension: .absolute(width * 1.32)), subitems: [item])
+            let group = NSCollectionLayoutGroup.horizontal(layoutSize: .init(widthDimension: .fractionalWidth(1), heightDimension: .absolute(width * 1.32 * 0.9)), subitems: [item])
             let section = NSCollectionLayoutSection(group: group)
             section.contentInsets = .init(top: 4, leading: 10, bottom: 96, trailing: 10)
             return section

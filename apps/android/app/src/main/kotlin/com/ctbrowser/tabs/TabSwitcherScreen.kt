@@ -574,7 +574,8 @@ class TabSwitcherScreen(private val activity: BrowserActivity, private val p: Pa
                 }
             }
             val w = (parent.width - parent.paddingLeft - parent.paddingRight) / (grid.layoutManager as GridLayoutManager).spanCount
-            card.layoutParams = RecyclerView.LayoutParams(MATCH_PARENT, (w / 0.66f).toInt()).apply {
+            // 10 % shorter than a page's shape (owner, 19 December 2026): more cards on a screen.
+            card.layoutParams = RecyclerView.LayoutParams(MATCH_PARENT, (w / 0.66f * 0.9f).toInt()).apply {
                 setMargins(ctx.dp(4), ctx.dp(7), ctx.dp(4), ctx.dp(7))
             }
             return Holder(card, icon, dot, name, close, check, thumb, preview)
