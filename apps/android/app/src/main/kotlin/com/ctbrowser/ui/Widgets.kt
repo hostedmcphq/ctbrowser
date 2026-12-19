@@ -18,6 +18,8 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import com.ctbrowser.R
 
 /** `easeOutCubic` (DESIGN.md §6). */
@@ -190,16 +192,9 @@ class Sheet(private val activity: Activity, private val palette: Palette, privat
         val basePad = content.paddingBottom
         // The window draws under the system bars: pad for the navigation bar and the keyboard. A
         // sheet on the bar keeps clear of the system bar on its open side instead.
-        scrim.setOnApplyWindowInsetsListener { _, insets ->
-            val top: Int
-            val bottom: Int
-            if (Build.VERSION.SDK_INT >= 30) {
-                top = insets.getInsets(android.view.WindowInsets.Type.statusBars()).top
-                bottom = insets.getInsets(android.view.WindowInsets.Type.navigationBars() or android.view.WindowInsets.Type.ime()).bottom
-            } else @Suppress("DEPRECATION") {
-                top = insets.systemWindowInsetTop
-                bottom = insets.systemWindowInsetBottom
-            }
+        ViewCompat.setOnApplyWindowInsetsListener(scrim) { _, insets ->
+            val top = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top
+            val bottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars() or WindowInsetsCompat.Type.ime()).bottom
             val h = if (host.height > 0) host.height else activity.resources.displayMetrics.heightPixels
             if (edge == 0) {
                 content.setPadding(0, 0, 0, basePad + bottom)
@@ -373,10 +368,8 @@ object Snack {
             }, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = ctx.dp(8) })
         }
         // Above the navigation bar and the keyboard, which the host draws under.
-        val inset = host.rootWindowInsets?.let {
-            if (Build.VERSION.SDK_INT >= 30) it.getInsets(android.view.WindowInsets.Type.navigationBars() or android.view.WindowInsets.Type.ime()).bottom
-            else @Suppress("DEPRECATION") it.systemWindowInsetBottom
-        } ?: 0
+        val inset = ViewCompat.getRootWindowInsets(host)
+            ?.getInsets(WindowInsetsCompat.Type.navigationBars() or WindowInsetsCompat.Type.ime())?.bottom ?: 0
         val lp = FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply {
             setMargins(ctx.dp(16), 0, ctx.dp(16), ctx.dp(bottomDp) + inset)
         }

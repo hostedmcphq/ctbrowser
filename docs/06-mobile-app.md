@@ -127,7 +127,7 @@ Back sistem (`onBackInvokedDispatcher` di API 33+, `onBackPressed` di bawahnya) 
 |---|---|---|
 | Browser | `BrowserActivity` (root) | Selalu ada |
 | Pengalih tab | `TabSwitcherScreen` | Zoom (DESIGN.md §6, `TabZoom`): gambar halaman (`PixelCopy`, API 26+) mengecil ke kartu tab aktif saat masuk dan kartu yang diketuk membesar ke halaman saat keluar, 240 ms `EASE_OUT`; halaman asli disembunyikan selama gerak. `Screen.enter`/`exit` memberi layar animasinya sendiri; tanpa gambar (API < 26, animasi sistem mati) dan untuk New tab, tab incognito baru, tutup semua, atau tab baru dalam grup dipakai geser biasa. Tutup tab memberi Snack "Tab closed" dengan Undo di tempat tombol New tab; snack itu hilang bersama pengalih. Menu ⋮ memakai `PopupMenu`; Back menutup menu popup lebih dulu (`BrowserActivity.back`), lalu mode pilih, lalu isi kolom cari. Mode pilih menutup tab lewat `TabStore.closeTabs` (satu Undo untuk semua) dan menyimpan bookmark lewat `bookmarkPages` (`isBookmarked` lalu `addBookmark` di executor). Keyboard kolom halaman ditutup saat tab aktif berganti |
-| Onboarding | `WelcomeScreen` | Sekali, `onboarding_done` di Settings Rust. Setelah "Mulai menjelajah", Android menampilkan dialog sistem untuk menjadikan CTBrowser browser default (Android 10+, bila belum default; keputusan pemilik 19 Desember 2026) |
+| Onboarding | `WelcomeScreen` | Sekali, `onboarding_done` di Settings Rust. Setelah "Mulai menjelajah", Android menampilkan dialog sistem untuk menjadikan CTBrowser browser default (Android 10+, bila belum default; keputusan pemilik 19 Desember 2026). iOS tidak punya dialog itu: muncul peringatan "Jadikan CTBrowser browser default?" dengan tombol "Buka Pengaturan" (halaman Pengaturan app, baris Default Browser App), bila belum default |
 | Bookmarks | `BookmarksScreen` | Mengembalikan `OpenUrl(url, newTab)` |
 | History | `HistoryScreen` | Mengembalikan `OpenUrl` |
 | Downloads | `DownloadsScreen` | Minggu 14 |
@@ -319,14 +319,14 @@ Token DESIGN.md §3 ditulis sekali di `ui/Theme.kt` (set terang dan gelap). `ui/
 ```kotlin
 android {
     namespace = "com.ctbrowser"
-    compileSdk = 36
+    compileSdk = 37
     ndkVersion = "27.0.12077973"
     defaultConfig {
         applicationId = "com.ctbrowser"
         minSdk = 24
         targetSdk = 36
-        versionName = "1.0.1"
-        versionCode = 110001          // dihitung dari versionName (§16)
+        versionName = "1.0.4"
+        versionCode = 110004          // dihitung dari versionName (§16)
     }
     buildFeatures { buildConfig = true }   // BuildConfig.FLAVOR_NAME, MEASURE (core.Bench, hanya dev), VERSION_NAME (01 §8)
     androidResources { localeFilters += listOf("en", "id") }

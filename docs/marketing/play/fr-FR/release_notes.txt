@@ -1,3 +1,4 @@
 • Consomme moins de batterie : les pages s’arrêtent quand CTBrowser est en arrière-plan.
 • Prend moins de place : le cache des pages reste sous 100 Mo.
 • Après la configuration, faites de CTBrowser votre navigateur par défaut en un geste.
+• Les vidéos en plein écran occupent désormais tout l'écran, y compris sur Android 10 et versions antérieures.

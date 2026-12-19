@@ -1,3 +1,4 @@
 • Lebih hemat baterai: halaman berhenti berjalan saat CTBrowser di latar belakang.
 • Lebih hemat ruang: cache halaman tetap di bawah 100 MB.
 • Setelah penyiapan, jadikan CTBrowser browser default dengan satu ketukan.
+• Video layar penuh kini memenuhi seluruh layar juga di Android 10 dan versi lebih lama.

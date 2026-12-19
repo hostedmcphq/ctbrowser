@@ -2,7 +2,6 @@ package com.ctbrowser.browser
 
 import com.ctbrowser.core.Bench
 import android.annotation.SuppressLint
-import android.app.Activity
 import android.content.ComponentCallbacks2
 import android.content.Intent
 import android.content.res.Configuration
@@ -19,15 +18,19 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
-import android.view.WindowInsets
-import android.view.WindowInsetsController
 import android.view.WindowManager
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
-import android.window.OnBackInvokedDispatcher
+import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.enableEdgeToEdge
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.ctbrowser.CtApp
 import com.ctbrowser.R
@@ -68,7 +71,7 @@ private var cacheCheckedAt = 0L
  * [Navigator]. WebViews sit directly in the View hierarchy (ADR-24); the chrome stays fixed
  * while scrolling (ADR-21).
  */
-class BrowserActivity : Activity(), TabStore.Host {
+class BrowserActivity : ComponentActivity(), TabStore.Host {
     val graph by lazy { (application as CtApp).graph }
     private val downloads by lazy { DownloadFlow(this) }
     private val permissions by lazy { PermissionBroker(this) }
@@ -146,6 +149,8 @@ class BrowserActivity : Activity(), TabStore.Host {
         wirePageCallbacks()
         omniboxStore = OmniboxStore(graph.core, graph.http, this)
         if (Bench.ON) Bench.mark("before_ui")
+        // Edge to edge on every Android version; edgeToEdge() pads for the bars.
+        enableEdgeToEdge()
         setContentView(buildUi())
         watchFirstFrame()
         edgeToEdge()
@@ -260,7 +265,8 @@ class BrowserActivity : Activity(), TabStore.Host {
         outState.putStringArrayList(STATE_SCREENS, ArrayList(navigator.routes))
     }
 
-    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+    @Deprecated("ComponentActivity prefers the Activity Result API; requestPermissions still works")
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == DownloadFlow.REQUEST_STORAGE) {
             downloads.onStoragePermission(grantResults.firstOrNull() == android.content.pm.PackageManager.PERMISSION_GRANTED)
@@ -655,42 +661,34 @@ class BrowserActivity : Activity(), TabStore.Host {
         )
     }
 
-    /** targetSdk 36 draws edge to edge: pad for system bars and the keyboard ourselves. */
+    /**
+     * Edge to edge on every Android version (`enableEdgeToEdge`, Play's edge-to-edge checks):
+     * pad for the system bars and the keyboard ourselves.
+     */
     private fun edgeToEdge() {
-        window.statusBarColor = Color.TRANSPARENT
-        window.navigationBarColor = Color.TRANSPARENT
-        if (Build.VERSION.SDK_INT >= 30) window.setDecorFitsSystemWindows(false)
-        else @Suppress("DEPRECATION") {
-            root.systemUiVisibility = View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-        }
-        root.setOnApplyWindowInsetsListener { _, insets ->
-            if (Build.VERSION.SDK_INT >= 30) {
-                val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
-                val ime = insets.getInsets(WindowInsets.Type.ime())
-                imeShown = insets.isVisible(WindowInsets.Type.ime())
-                if (imeShown) barHider?.show()
-                column.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, ime.bottom))
-                for (i in 0 until root.childCount) {
-                    val v = root.getChildAt(i)
-                    if (v !== column && customView !== v && v.tag != Snack.TAG) v.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, ime.bottom))
-                }
-            } else @Suppress("DEPRECATION") {
-                column.setPadding(insets.systemWindowInsetLeft, insets.systemWindowInsetTop, insets.systemWindowInsetRight, insets.systemWindowInsetBottom)
+        ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+            imeShown = insets.isVisible(WindowInsetsCompat.Type.ime())
+            if (imeShown) barHider?.show()
+            val bottom = maxOf(bars.bottom, ime.bottom)
+            column.setPadding(bars.left, bars.top, bars.right, bottom)
+            for (i in 0 until root.childCount) {
+                val v = root.getChildAt(i)
+                if (v !== column && customView !== v && v.tag != Snack.TAG) v.setPadding(bars.left, bars.top, bars.right, bottom)
             }
             insets
         }
         navigator.onChanged = { root.requestApplyInsets(); systemBars() }
+        systemBars()
     }
 
     /** Status and navigation bar icons dark on light chrome, light on dark or incognito chrome. */
     private fun systemBars() {
         val dark = if (navigator.isEmpty) chromePalette().dark else palette.dark
-        if (Build.VERSION.SDK_INT >= 30) {
-            val flags = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
-            window.insetsController?.setSystemBarsAppearance(if (dark) 0 else flags, flags)
-        } else @Suppress("DEPRECATION") {
-            root.systemUiVisibility = if (dark) root.systemUiVisibility and View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR.inv()
-            else root.systemUiVisibility or View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = !dark
+            isAppearanceLightNavigationBars = !dark
         }
     }
 
@@ -1338,15 +1336,12 @@ class BrowserActivity : Activity(), TabStore.Host {
 
     // ---------- back ----------
 
+    /** Every back, on every Android version (gesture, button, predictive back), goes to [back]. */
     private fun backCallback() {
-        if (Build.VERSION.SDK_INT >= 33) {
-            onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT) { back() }
-        }
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() = back()
+        })
     }
-
-    @SuppressLint("GestureBackNavigation") // API 33+ goes through the callback above
-    @Deprecated("API < 33; API 33+ uses OnBackInvokedDispatcher")
-    override fun onBackPressed() = back()
 
     /** Back, in order: screen, editing, full screen, page history, opener tab, new tab page, leave. */
     fun back() {
@@ -1369,6 +1364,8 @@ class BrowserActivity : Activity(), TabStore.Host {
     }
 
     /** Escape leaves the omnibox like back does; browser shortcuts for physical keyboards. */
+    // Activity.dispatchKeyEvent is public API; androidx.core marks its own override restricted.
+    @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (event.keyCode == KeyEvent.KEYCODE_ESCAPE && event.action == KeyEvent.ACTION_UP && (omnibox.isEditing || findBar != null)) {
             if (omnibox.isEditing) stopEditing() else closeFind()
@@ -1462,9 +1459,9 @@ class BrowserActivity : Activity(), TabStore.Host {
         customCallback = callback
         view.setBackgroundColor(Color.BLACK)
         root.addView(view, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
-        if (Build.VERSION.SDK_INT >= 30) window.insetsController?.apply {
-            hide(WindowInsets.Type.systemBars())
-            systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            hide(WindowInsetsCompat.Type.systemBars())
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         }
         requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR
         updatePip()
@@ -1499,7 +1496,7 @@ class BrowserActivity : Activity(), TabStore.Host {
         customView = null
         customCallback?.onCustomViewHidden()
         customCallback = null
-        if (Build.VERSION.SDK_INT >= 30) window.insetsController?.show(WindowInsets.Type.systemBars())
+        WindowCompat.getInsetsController(window, window.decorView).show(WindowInsetsCompat.Type.systemBars())
         requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
         videoAspect = null
         updatePip()

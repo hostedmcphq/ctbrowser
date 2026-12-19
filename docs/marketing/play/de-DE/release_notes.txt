@@ -1,3 +1,4 @@
 • Weniger Akkuverbrauch: Seiten laufen nicht weiter, während CTBrowser im Hintergrund ist.
 • Weniger Speicher: Der Seiten-Cache bleibt unter 100 MB.
 • Nach der Einrichtung machst du CTBrowser mit einem Tippen zum Standardbrowser.
+• Vollbildvideos füllen jetzt auch unter Android 10 und älter den ganzen Bildschirm.

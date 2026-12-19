@@ -79,9 +79,9 @@ Versi bertanda "terverifikasi" dicek pada tanggal yang disebut di baris itu (cra
 | Komponen | Versi | Catatan |
 |---|---|---|
 | Rust | 1.99.1 (terverifikasi 4 Desember 2026, lokal) | Edition 2021; target iOS `aarch64-apple-ios` dan `aarch64-apple-ios-sim` |
-| Android Gradle Plugin | 9.1.0 (terverifikasi 2 Desember 2026, lokal) | |
-| Kotlin | 2.4.0 (terverifikasi 2 Desember 2026, lokal) | Plugin `org.jetbrains.kotlin.android` |
-| Gradle | 9.3.1 (terverifikasi 2 Desember 2026, wrapper lokal) | |
+| Android Gradle Plugin | 9.5.3 (terverifikasi 19 Desember 2026, Google Maven) | DSL baru dan Kotlin bawaan AGP (`android.newDsl`, `android.builtInKotlin` default); compileSdk 37, targetSdk 36 |
+| Kotlin | 2.5.0 (terverifikasi 19 Desember 2026, Maven Central) | Kotlin bawaan AGP 9; versinya dipilih lewat classpath `kotlin-gradle-plugin` di `apps/android/build.gradle.kts` |
+| Gradle | 9.9.4 (terverifikasi 19 Desember 2026, services.gradle.org) | |
 | Android NDK | 27.0.12077973 (r27, terpasang lokal) | 28.2 juga terpasang; versi dikunci di `ndkVersion` minggu 9 |
 | `cargo-ndk` | 4.1.2 (terverifikasi 2 Desember 2026, crates.io) | Membangun `libct_core.so` per ABI dari task Gradle `buildRust` (01 §7.3), menggantikan Cargokit |
 | JDK | 17+ | Untuk Gradle dan AGP |

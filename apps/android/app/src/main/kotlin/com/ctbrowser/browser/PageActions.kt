@@ -301,7 +301,12 @@ class PageActions(private val activity: BrowserActivity) {
                 .setIcon(Icon.createWithAdaptiveBitmap(launcherIcon(domain, adaptive = true, size = activity.dp(108))))
                 .setIntent(open)
                 .build()
-            runCatching { sm.requestPinShortcut(info, null) }.onFailure { activity.snack(t(R.string.your_home_screen_can_t_add_shortcuts)) }
+            // ShortcutManager talks to the launcher: off the main thread (@WorkerThread since API 37).
+            Thread({
+                if (runCatching { sm.requestPinShortcut(info, null) }.isFailure) {
+                    activity.runOnUiThread { activity.snack(t(R.string.your_home_screen_can_t_add_shortcuts)) }
+                }
+            }, "ct-pin").start()
         } else {
             @Suppress("DEPRECATION")
             val add = Intent("com.android.launcher.action.INSTALL_SHORTCUT")

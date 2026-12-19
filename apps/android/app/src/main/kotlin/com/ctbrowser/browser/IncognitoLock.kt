@@ -37,9 +37,10 @@ object IncognitoLock {
             @Suppress("DEPRECATION")
             return context.getSystemService(BiometricManager::class.java)?.canAuthenticate() == BiometricManager.BIOMETRIC_SUCCESS
         }
-        @Suppress("DEPRECATION")
-        return context.packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_FINGERPRINT) &&
-            context.getSystemService(android.hardware.fingerprint.FingerprintManager::class.java)?.hasEnrolledFingerprints() == true
+        // Android 9: FingerprintManager, which left the SDK in API 37 but is still on the phone.
+        if (!context.packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_FINGERPRINT)) return false
+        val fingerprints = context.getSystemService("fingerprint") ?: return false
+        return runCatching { fingerprints.javaClass.getMethod("hasEnrolledFingerprints").invoke(fingerprints) == true }.getOrDefault(false)
     }
 
     /** Shows the system's unlock prompt; [done] gets true once the person is through. */

@@ -1,3 +1,4 @@
 • Tiết kiệm pin hơn: trang dừng chạy khi CTBrowser ở chế độ nền.
 • Tốn ít dung lượng hơn: bộ nhớ đệm trang luôn dưới 100 MB.
 • Sau khi thiết lập, đặt CTBrowser làm trình duyệt mặc định chỉ với một lần chạm.
+• Video toàn màn hình giờ chiếm trọn màn hình cả trên Android 10 trở về trước.

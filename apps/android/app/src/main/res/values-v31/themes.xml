@@ -4,8 +4,6 @@
          (drawable-night-xxxhdpi), from the splash mode of tool/make_icons.py (DESIGN.md §7). -->
     <style name="Theme.Ct" parent="@android:style/Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/ct_paper</item>
-        <item name="android:statusBarColor">@color/ct_paper</item>
-        <item name="android:navigationBarColor">@color/ct_paper</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:colorAccent">#FF0F1A2B</item>
         <item name="android:fontFamily">@font/atkinson_regular</item>

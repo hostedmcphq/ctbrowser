@@ -1,3 +1,4 @@
 • Uses less battery: pages stop running while CTBrowser is in the background.
 • Takes less space: the page cache stays under 100 MB.
 • After setup, make CTBrowser your default browser in one tap.
+• Full-screen video now covers the whole screen on Android 10 and earlier too.

@@ -1,9 +1,7 @@
 import java.util.Properties
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
 }
 
 // Play upload key (docs/01 §8): apps/android/key.properties and upload.jks, both git-ignored and
@@ -14,14 +12,14 @@ val uploadKey = rootProject.file("key.properties").takeIf { it.exists() }?.let {
 
 android {
     namespace = "com.ctbrowser"
-    compileSdk = 36
+    compileSdk = 37
     ndkVersion = "27.0.12077973"
 
     defaultConfig {
         applicationId = "com.ctbrowser"
         minSdk = 24
         targetSdk = 36
-        versionName = "1.0.3"
+        versionName = "1.0.4"
         // docs/06 §16: 100000 + major×10000 + minor×100 + patch (1.0.0 → 110000). Above every
         // Flutter build and the size-check bundles 11001–11002 already in Play.
         versionCode = versionName!!.split(".").map(String::toInt).let { (major, minor, patch) ->
@@ -113,12 +111,14 @@ android {
     }
 }
 
-kotlin {
-    compilerOptions { jvmTarget = JvmTarget.JVM_17 }
-}
-
 dependencies {
     implementation("androidx.webkit:webkit:1.18.0")
+    // ComponentActivity's enableEdgeToEdge, and the latest of what Play services build on (Play
+    // Console flags the fragment 1.1.0 and activity 1.0.0 they ask for).
+    implementation("androidx.activity:activity:1.13.1")
+    implementation("androidx.core:core:1.20.0")
+    implementation("androidx.fragment:fragment:1.9.2")
+    implementation("com.google.android.gms:play-services-basement:18.12.1")
     // Google Play's rating dialog (docs/06 §18).
     implementation("com.google.android.play:review:2.0.2")
     implementation("androidx.recyclerview:recyclerview:1.4.0")
@@ -141,7 +141,7 @@ fun jniOut(profile: String) = layout.buildDirectory.dir("rustJniLibs/$profile").
 
 fun cargoNdk(profile: String) = tasks.register<Exec>("buildRust${profile.replaceFirstChar { it.uppercase() }}") {
     workingDir = rustDir
-    environment("ANDROID_NDK_HOME", android.sdkDirectory.resolve("ndk/27.0.12077973").path)
+    environment("ANDROID_NDK_HOME", androidComponents.sdkComponents.sdkDirectory.get().asFile.resolve("ndk/27.0.12077973").path)
     commandLine(
         "cargo", "ndk",
         "-t", "arm64-v8a", "-t", "armeabi-v7a", "-t", "x86_64",

@@ -13,6 +13,8 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 
 /**
  * A menu anchored to the button that opened it (docs/10 §4 `PopupMenu`): a `field` card, radius
@@ -141,11 +143,8 @@ class PopupMenu(private val activity: Activity, private val palette: Palette, pr
 
     /** Status bar and navigation bar heights: the menu stays between them. */
     private fun systemInsets(): Pair<Int, Int> {
-        val w = host.rootWindowInsets ?: return 0 to 0
-        return if (Build.VERSION.SDK_INT >= 30) {
-            val i = w.getInsets(android.view.WindowInsets.Type.systemBars())
-            i.top to i.bottom
-        } else @Suppress("DEPRECATION") (w.systemWindowInsetTop to w.systemWindowInsetBottom)
+        val i = ViewCompat.getRootWindowInsets(host)?.getInsets(WindowInsetsCompat.Type.systemBars()) ?: return 0 to 0
+        return i.top to i.bottom
     }
 
     companion object {

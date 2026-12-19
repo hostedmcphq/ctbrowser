@@ -1,3 +1,4 @@
 • Daha az pil: CTBrowser arka plandayken sayfalar çalışmayı durdurur.
 • Daha az yer: sayfa önbelleği 100 MB'ın altında kalır.
 • Kurulumdan sonra CTBrowser'ı tek dokunuşla varsayılan tarayıcınız yapın.
+• Tam ekran videolar artık Android 10 ve önceki sürümlerde de tüm ekranı kaplıyor.
