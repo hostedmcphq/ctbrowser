@@ -49,7 +49,7 @@ browser foot, settings search; settings it flips are put back), the P4 tabs and 
 `welcome` (the first run page shows only in this mode), `dock` (macOS), `lock` (Touch ID answers
 through a switch in the e2e build), `diagnostics`, `wifiwait` (the network is forced expensive and
 the fixture serves a 21 MB file), and in `src/e2e/page.rs` `shortcut`, `reading` and `voice` (only
-this mode has voice search; it hears "hello world" and opens no microphone), `profiles` (macOS; it also
+this mode has voice search; it hears "hello world" and opens no microphone), `profiles` (it also
 times a switch with 12 open pages on each side) and `profiles-left` (what a switch, a closed tab or
 a closed window leaves behind: downloads, files waiting for Wi-Fi, searches, Clear browsing data),
 and the session pairs, each in order on one

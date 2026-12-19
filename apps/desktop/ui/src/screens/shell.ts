@@ -22,24 +22,13 @@ export interface SidebarItem {
   depth?: number;
 }
 
-const GROUPS = ["search", "privacy", "appearance", "tabs", "downloads", "accessibility"];
-
-/** Whether this system keeps profiles apart (macOS): Settings lists them only then. */
-let profiles = false;
-
-export function setProfilesShown(on: boolean): void {
-  profiles = on;
-}
-
-export function profilesShown(): boolean {
-  return profiles;
-}
+const GROUPS = ["profiles", "search", "privacy", "appearance", "tabs", "downloads", "accessibility"];
 
 /** Which shell draws `ctbrowser://<root>/<sub>`, and its current sidebar item. */
 export function placeOf(root: string, sub: string): Place {
   switch (root) {
     case "settings":
-      return { shell: "settings", item: GROUPS.includes(sub) || (profiles && sub === "profiles") ? sub : "adblock" };
+      return { shell: "settings", item: GROUPS.includes(sub) ? sub : "adblock" };
     case "adblock":
       return { shell: "settings", item: "adblock" };
     case "site-settings":
@@ -68,7 +57,7 @@ export function sidebarItems(shell: ShellKind): SidebarItem[] {
     case "settings":
       return [
         { id: "adblock", label: t("ad_blocking"), icon: "shield", url: "ctbrowser://adblock" },
-        ...(profiles ? [group("profiles", t("profiles"), "person")] : []),
+        group("profiles", t("profiles"), "person"),
         group("search", t("search"), "search"),
         group("privacy", t("privacy_and_security"), "lock"),
         group("appearance", t("appearance"), "contrast"),

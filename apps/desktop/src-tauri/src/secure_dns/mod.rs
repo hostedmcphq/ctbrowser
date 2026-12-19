@@ -207,6 +207,20 @@ pub fn apply_settings(app: &tauri::AppHandle) {
     let _ = app;
 }
 
+/// `builder` with the arguments every webview of the run starts with. Windows only: WebView2 makes
+/// no webview on a data folder that is already open with other arguments (secure_dns/windows.rs).
+pub fn with_arguments(
+    app: &tauri::AppHandle,
+    builder: tauri::webview::WebviewBuilder<tauri::Wry>,
+) -> tauri::webview::WebviewBuilder<tauri::Wry> {
+    #[cfg(windows)]
+    if let Ok(data) = crate::core::folder(app) {
+        return builder.additional_browser_args(&windows::browser_args(&data));
+    }
+    let _ = app;
+    builder
+}
+
 /// A new page webview: on Linux its proxy and its answer to the proxy's 407, on Windows that
 /// answer (macOS sets both on the data store).
 pub fn configure_page(webview: &tauri::Webview, incognito: bool) {

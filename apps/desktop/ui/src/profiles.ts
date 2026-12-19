@@ -26,7 +26,6 @@ export interface ProfileInfo {
 
 /** What `profiles_list` answers. */
 export interface ProfileList {
-  supported: boolean;
   active: string;
   max: number;
   profiles: ProfileInfo[];

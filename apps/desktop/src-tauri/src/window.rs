@@ -135,16 +135,8 @@ pub fn create(app: &AppHandle, n: u32, bounds: Option<&WindowState>) -> tauri::R
     #[cfg(target_os = "macos")]
     traffic_lights(&window);
     let chrome_view = WebviewBuilder::new(chrome(n), WebviewUrl::App("index.html".into()));
-    // Windows: the same arguments as the pages (secure_dns/windows.rs).
-    #[cfg(windows)]
-    let chrome_view = match crate::core::folder(app) {
-        Ok(data) => {
-            chrome_view.additional_browser_args(&crate::secure_dns::windows::browser_args(&data))
-        }
-        Err(_) => chrome_view,
-    };
     window.add_child(
-        chrome_view,
+        crate::secure_dns::with_arguments(app, chrome_view),
         LogicalPosition::new(0.0, 0.0),
         LogicalSize::new(w, layout::top()),
     )?;

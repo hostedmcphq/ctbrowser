@@ -35,7 +35,6 @@ import type { FindBar } from "./findbar.js";
 import type { Incognito } from "./incognito.js";
 import type { Screen } from "./screens/screen.js";
 import { closeDialogs, setNotifier, setOmnibox, showProfile } from "./screens/kit.js";
-import { setProfilesShown } from "./screens/shell.js";
 import type { ProfileList } from "./profiles.js";
 import { getSettings } from "./settings.js";
 import type { TabStrip } from "./tabstrip.js";
@@ -128,7 +127,6 @@ async function profilesChanged(running: number): Promise<void> {
     closeDialogs();
     bar.profileOpened(running);
   }
-  setProfilesShown(list.supported);
   bar.setProfile(list);
   // A list drawn before this was known was searched for the other profile.
   if (screen.shows("settings") || (other && (screen.shows("history") || screen.shows("downloads")))) screen.refresh();

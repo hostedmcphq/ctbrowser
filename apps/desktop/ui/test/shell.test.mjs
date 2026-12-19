@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 
 globalThis.HTMLElement = class {};
 globalThis.customElements = { define() {} };
-const { placeOf, setProfilesShown, sidebarItems } = await import("../dist/screens/shell.js");
+const { placeOf, sidebarItems } = await import("../dist/screens/shell.js");
 
 const cases = [
   ["settings", "", "settings", "adblock"], ["settings", "search", "settings", "search"],
@@ -29,7 +29,7 @@ test("place_of_every_address", () => {
 test("appearance_sits_between_privacy_and_tabs", () => {
   assert.deepEqual(
     sidebarItems("settings").map((i) => i.id),
-    ["adblock", "search", "privacy", "appearance", "tabs", "downloads", "accessibility", "about"],
+    ["adblock", "profiles", "search", "privacy", "appearance", "tabs", "downloads", "accessibility", "about"],
   );
   assert.equal(placeOf("settings", "appearance").item, "appearance");
 });
@@ -45,10 +45,7 @@ test("reading_list_is_a_bookmarks_item", () => {
   assert.deepEqual(placeOf("bookmarks", "reading"), { shell: "bookmarks", item: "reading" });
 });
 
-test("profiles_follow_ad_blocking_where_they_work", () => {
-  assert.equal(placeOf("settings", "profiles").item, "adblock");
-  setProfilesShown(true);
+test("profiles_follow_ad_blocking", () => {
   assert.deepEqual(sidebarItems("settings").slice(0, 3).map((i) => i.id), ["adblock", "profiles", "search"]);
   assert.equal(placeOf("settings", "profiles").item, "profiles");
-  setProfilesShown(false);
 });

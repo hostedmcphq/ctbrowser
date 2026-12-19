@@ -1067,13 +1067,10 @@ pub async fn downloads_recent() -> Vec<serde_json::Value> {
         .collect()
 }
 
-/// The profiles (the toolbar's avatar, its panel, Settings › Profiles). `supported` is false where
-/// web data cannot be kept apart: the chrome then shows none of it.
+/// The profiles (the toolbar's avatar, its panel, Settings › Profiles).
 #[tauri::command]
-pub async fn profiles_list(app: AppHandle) -> Result<serde_json::Value, String> {
-    let mut v = serde_json::to_value(crate::profiles::list(&app)?).map_err(|e| e.to_string())?;
-    v["supported"] = serde_json::json!(crate::profiles::supported());
-    Ok(v)
+pub async fn profiles_list(app: AppHandle) -> Result<ct_core::domain::model::Profiles, String> {
+    crate::profiles::list(&app)
 }
 
 /// A new profile, not opened yet.

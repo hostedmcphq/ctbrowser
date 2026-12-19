@@ -1,22 +1,20 @@
 //! Profiles (docs/superpowers/specs/2026-12-19-profiles-design.md): the core keeps each profile's
-//! history, bookmarks, session and downloads; this module keeps its web data apart. On macOS every
-//! profile but Main has a WebKit data store of its own, named by the profile's id; Main keeps the
-//! default store, where today's data is. Linux and Windows do not show the feature yet (`supported`),
-//! so their only profile is Main.
+//! history, bookmarks, session and downloads; this module keeps its web data apart. Main's is where
+//! it always was, in the engine's default place. Every other profile has its own (`on_web_data`):
+//! macOS a WebKit data store named by the profile's id, Windows a WebView2 profile of that name in
+//! Main's user data folder (one browser process for all), Linux a folder of its own inside the one
+//! the core deletes with the profile.
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, RwLock};
+use std::time::Duration;
 
 use ct_core::api::profiles as core;
 use ct_core::domain::model::{MAIN_PROFILE, Profile, Profiles};
-use tauri::{AppHandle, Emitter, EventTarget, Manager};
+use tauri::webview::WebviewBuilder;
+use tauri::{AppHandle, Emitter, EventTarget, Manager, Wry};
 
 use crate::main_thread::on_main;
 use crate::tabs::Tabs;
-
-/// Whether web data can be kept apart here: the profile UI shows only then.
-pub const fn supported() -> bool {
-    cfg!(target_os = "macos")
-}
 
 /// The active profile's id, read when the core starts and set by a switch. Kept here: it is asked
 /// for on the main thread, and a core that cannot answer must never make it Main.
@@ -55,8 +53,7 @@ pub fn while_active<T>(id: &str, act: impl FnOnce() -> T) -> Option<T> {
     (active_id() == id).then(act)
 }
 
-/// The bytes of a profile's id; None for Main, whose store has no identifier.
-#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+/// The bytes of a profile's id; None for Main, whose web data has no identifier.
 pub fn uuid_bytes(id: &str) -> Option<[u8; 16]> {
     if id.len() != 36 {
         return None;
@@ -99,13 +96,77 @@ fn new_id() -> Result<String, String> {
     Ok(id)
 }
 
+/// The folder of profile `id`, not Main, which the core deletes with it.
+fn own_dir(data: &Path, id: &str) -> PathBuf {
+    data.join("profiles").join(id)
+}
+
 /// Where profile `id` keeps its site icons, below the data folder: Main where they always were, the
 /// others in the folder the core deletes with the profile.
 pub fn icons_in(data: &Path, id: &str) -> PathBuf {
     match id {
         MAIN_PROFILE => data.join("favicons"),
-        _ => data.join("profiles").join(id).join("favicons"),
+        _ => own_dir(data, id).join("favicons"),
     }
+}
+
+/// Linux: where profile `id` keeps its web data; None for Main, whose data is in the engine's own
+/// folder.
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
+fn web_dir(data: &Path, id: &str) -> Option<PathBuf> {
+    uuid_bytes(id)?;
+    Some(own_dir(data, id).join("web"))
+}
+
+/// `builder` on the web data of `profile`. Not for an incognito page, whose data is its own.
+pub fn on_web_data(
+    app: &AppHandle,
+    builder: WebviewBuilder<Wry>,
+    profile: &str,
+) -> tauri::Result<WebviewBuilder<Wry>> {
+    #[cfg(target_os = "linux")]
+    {
+        // Without the folder no page: it would open on Main's logins.
+        let data =
+            crate::core::folder(app).map_err(|e| tauri::Error::Io(std::io::Error::other(e)))?;
+        Ok(match web_dir(&data, profile) {
+            Some(dir) => builder.data_directory(dir),
+            None => builder,
+        })
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = app;
+        Ok(match uuid_bytes(profile) {
+            Some(id) => builder.profile_identifier(id),
+            None => builder,
+        })
+    }
+}
+
+/// Whether the engine keeps web data for profile `id`, not Main. Not on the main thread.
+#[cfg_attr(all(target_os = "macos", not(feature = "e2e")), allow(dead_code))]
+pub fn web_kept(app: &AppHandle, id: &str) -> bool {
+    #[cfg(target_os = "linux")]
+    {
+        let _ = app;
+        crate::core::dir()
+            .and_then(|data| web_dir(&data, id))
+            .is_some_and(|dir| dir.exists())
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let found = tauri::async_runtime::block_on(app.fetch_profile_identifiers());
+        uuid_bytes(id).is_some_and(|b| found.map_or(true, |f| f.contains(&b)))
+    }
+}
+
+/// Every profile's id, Main's first; only Main's when the core cannot say.
+pub fn ids() -> Vec<String> {
+    core::list().map_or_else(
+        |_| vec![MAIN_PROFILE.to_string()],
+        |p| p.profiles.into_iter().map(|p| p.id).collect(),
+    )
 }
 
 /// Every profile's icon folder (Clear data on exit clears them all).
@@ -113,11 +174,7 @@ pub fn icon_dirs() -> Vec<PathBuf> {
     let Some(data) = crate::core::dir() else {
         return Vec::new();
     };
-    let ids = core::list().map_or_else(
-        |_| vec![MAIN_PROFILE.to_string()],
-        |p| p.profiles.into_iter().map(|p| p.id).collect(),
-    );
-    ids.iter().map(|id| icons_in(&data, id)).collect()
+    ids().iter().map(|id| icons_in(&data, id)).collect()
 }
 
 /// The profiles opened in this run: one left in this run comes back with its tabs, one opened for
@@ -137,9 +194,66 @@ fn first_open(opened: &mut Vec<String>, id: &str) -> bool {
     first
 }
 
-/// The data stores of `found` that none of the profiles `all` owns. Without Main in it the list is
+/// How often, and how long apart, the data of a deleted profile is asked to go while something of
+/// the engine still holds it.
+const TRIES: u32 = 20;
+const AGAIN: Duration = Duration::from_millis(500);
+
+/// Deletes `dir`, `tries` times with `pause` between: Windows keeps a file that is still open, and
+/// WebKitGTK may write one more after the folder went. False when it is still there; the core takes
+/// it at the next start.
+fn remove_folder(dir: &Path, tries: u32, pause: Duration) -> bool {
+    for n in 0..tries {
+        if n > 0 {
+            std::thread::sleep(pause);
+        }
+        let _ = std::fs::remove_dir_all(dir);
+    }
+    !dir.exists()
+}
+
+/// Deletes what WebKit (macOS) or WebView2 (Windows) keeps for the profile of `bytes`, on a thread
+/// of its own. Both refuse while a page of it is still closing; what stays after that, the next
+/// start's sweep takes.
+#[cfg(any(target_os = "macos", windows))]
+fn remove_web(app: &AppHandle, bytes: [u8; 16]) {
+    let app = app.clone();
+    std::thread::spawn(move || {
+        for n in 0..TRIES {
+            if n > 0 {
+                std::thread::sleep(AGAIN);
+            }
+            if tauri::async_runtime::block_on(app.remove_profile(bytes)).is_ok() {
+                return;
+            }
+        }
+    });
+}
+
+/// Removes the web data no profile owns (a deletion cut short). Linux needs none: there it is in
+/// the profile's folder, and the core removes those no profile owns.
+#[cfg(any(target_os = "macos", windows))]
+fn sweep(app: &AppHandle) {
+    let app = app.clone();
+    std::thread::spawn(move || {
+        use tauri::async_runtime::block_on;
+        // Found first, then the list: a profile made meanwhile is in the list.
+        let Ok(found) = block_on(app.fetch_profile_identifiers()) else {
+            return;
+        };
+        let Ok(all) = core::list() else {
+            return;
+        };
+        let ids: Vec<String> = all.profiles.into_iter().map(|p| p.id).collect();
+        for bytes in unowned(found, &ids) {
+            let _ = block_on(app.remove_profile(bytes));
+        }
+    });
+}
+
+/// The web data of `found` that none of the profiles `all` owns. Without Main in it the list is
 /// not whole, and nothing is known to be unowned.
-#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+#[cfg_attr(target_os = "linux", allow(dead_code))]
 fn unowned(found: Vec<[u8; 16]>, all: &[String]) -> Vec<[u8; 16]> {
     if !all.iter().any(|id| id == MAIN_PROFILE) {
         return Vec::new();
@@ -153,17 +267,18 @@ pub fn opening(id: &str) -> bool {
     first_open(&mut OPENED.lock().unwrap(), id)
 }
 
-/// The app starts in its last profile: opened, and data stores no profile owns (a deletion cut
-/// short) go. Never in an e2e run, whose data folder does not know the other runs' profiles.
+/// The app starts in its last profile: opened, and web data no profile owns goes. Never in an e2e or
+/// a debug run: its data folder does not know the profiles of the installed app, whose web data may
+/// be in the same place.
 pub fn started(app: &AppHandle) {
     let id = active_id();
     crate::downloads::forget_stale(&id);
     opening(&id);
-    #[cfg(target_os = "macos")]
-    if !crate::window::checking() {
-        let _ = on_main(app, mac::sweep);
+    #[cfg(any(target_os = "macos", windows))]
+    if !crate::window::checking() && !cfg!(debug_assertions) {
+        sweep(app);
     }
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(target_os = "linux")]
     let _ = app;
 }
 
@@ -182,33 +297,22 @@ pub fn list(app: &AppHandle) -> Result<Profiles, String> {
     Ok(all)
 }
 
-fn here() -> Result<(), String> {
-    if supported() {
-        Ok(())
-    } else {
-        Err("profiles are not on this system".into())
-    }
-}
-
 /// A new profile; it does not open by itself.
 pub fn create(app: &AppHandle, name: String, color: u8) -> Result<Profile, String> {
-    here()?;
     let made = core::create(new_id()?, name, color).map_err(said)?;
     changed(app);
     Ok(made)
 }
 
 pub fn update(app: &AppHandle, id: String, name: String, color: u8) -> Result<Profile, String> {
-    here()?;
     let saved = core::update(id, name, color).map_err(said)?;
     changed(app);
     Ok(saved)
 }
 
 /// Deletes profile `id` (never Main or the active one) with everything it kept here; downloaded
-/// files stay. A data store WebKit still holds goes at the next start (`started`).
+/// files stay.
 pub fn delete(app: &AppHandle, id: &str) -> Result<(), String> {
-    here()?;
     if id == MAIN_PROFILE || id == active_id() {
         return Err("the main and the active profile stay".into());
     }
@@ -223,6 +327,22 @@ pub fn delete(app: &AppHandle, id: &str) -> Result<(), String> {
         let gone = id.to_string();
         on_main(app, move |a| mac::remove(a, &gone))?;
     }
+    // Emptied first, as on macOS: WebView2 may hold the profile's files until the app quits.
+    #[cfg(windows)]
+    if let Some(bytes) = uuid_bytes(id) {
+        let (app, id) = (app.clone(), id.to_string());
+        std::thread::spawn(move || {
+            if web_kept(&app, &id) {
+                let _ = crate::site_data::clear(&app, &id, None, true, true);
+            }
+            remove_web(&app, bytes);
+        });
+    }
+    // What the core could not take of its folder, or was written there since.
+    if let Some(data) = crate::core::dir() {
+        let dir = own_dir(&data, id);
+        std::thread::spawn(move || remove_folder(&dir, TRIES, AGAIN));
+    }
     changed(app);
     Ok(())
 }
@@ -230,7 +350,6 @@ pub fn delete(app: &AppHandle, id: &str) -> Result<(), String> {
 /// Opens profile `id` in the whole app. False when incognito tabs are open and `force` is not set:
 /// they close on a switch, so the chrome asks first.
 pub fn switch(app: &AppHandle, id: String, force: bool) -> Result<bool, String> {
-    here()?;
     if !opened(&id) {
         crate::downloads::forget_stale(&id);
     }
@@ -266,17 +385,15 @@ pub use mac::{page_store, stores, web_store};
 #[cfg(target_os = "macos")]
 mod mac {
     use std::cell::RefCell;
-    use std::ptr::NonNull;
-    use std::time::Duration;
 
     use block2::RcBlock;
     use objc2::MainThreadMarker;
     use objc2::rc::Retained;
-    use objc2_foundation::{NSArray, NSDate, NSError, NSUUID};
+    use objc2_foundation::{NSDate, NSUUID};
     use objc2_web_kit::WKWebsiteDataStore;
     use tauri::AppHandle;
 
-    use super::{active_id, core, uuid_bytes};
+    use super::{active_id, uuid_bytes};
 
     thread_local! {
         /// The active profile's store with its id, kept so its Secure DNS proxy stays set.
@@ -324,10 +441,7 @@ mod mac {
 
     /// Every profile's store (Clear data on exit, the cache limit).
     pub fn stores(mtm: MainThreadMarker) -> Vec<Retained<WKWebsiteDataStore>> {
-        match core::list() {
-            Ok(all) => all.profiles.iter().map(|p| open(&p.id, mtm)).collect(),
-            Err(_) => vec![open(super::MAIN_PROFILE, mtm)],
-        }
+        super::ids().iter().map(|id| open(id, mtm)).collect()
     }
 
     /// Deletes what profile `id` kept in WebKit: its data at once, then the store itself.
@@ -339,7 +453,7 @@ mod mac {
             s.borrow_mut().take_if(|(of, _)| of == id);
         });
         let app = app.clone();
-        let emptied = RcBlock::new(move || remove_store(&app, bytes, 20));
+        let emptied = RcBlock::new(move || super::remove_web(&app, bytes));
         unsafe {
             open(id, mtm).removeDataOfTypes_modifiedSince_completionHandler(
                 &WKWebsiteDataStore::allWebsiteDataTypes(mtm),
@@ -348,73 +462,6 @@ mod mac {
             );
         }
     }
-
-    /// WebKit refuses while a page of the store is still closing: asked again `tries` times, each
-    /// half a second later; after that the next start's sweep takes it.
-    fn remove_store(app: &AppHandle, bytes: [u8; 16], tries: u32) {
-        let Some(mtm) = MainThreadMarker::new() else {
-            return;
-        };
-        let app = app.clone();
-        let done = RcBlock::new(move |error: *mut NSError| {
-            if error.is_null() || tries == 0 {
-                return;
-            }
-            let app = app.clone();
-            std::thread::spawn(move || {
-                std::thread::sleep(Duration::from_millis(500));
-                let again = app.clone();
-                let _ = app.run_on_main_thread(move || remove_store(&again, bytes, tries - 1));
-            });
-        });
-        unsafe {
-            WKWebsiteDataStore::removeDataStoreForIdentifier_completionHandler(
-                &NSUUID::from_bytes(bytes),
-                &done,
-                mtm,
-            );
-        }
-    }
-
-    /// Removes the stores no profile owns.
-    pub fn sweep(app: &AppHandle) {
-        let app = app.clone();
-        identifiers(move |found| {
-            let Ok(all) = core::list() else {
-                return;
-            };
-            let ids: Vec<String> = all.profiles.into_iter().map(|p| p.id).collect();
-            for bytes in super::unowned(found, &ids) {
-                remove_store(&app, bytes, 0);
-            }
-        });
-    }
-
-    /// The identifiers of every store WebKit keeps for this app.
-    pub fn identifiers(f: impl Fn(Vec<[u8; 16]>) + 'static) {
-        let Some(mtm) = MainThreadMarker::new() else {
-            return;
-        };
-        let got = RcBlock::new(move |ids: NonNull<NSArray<NSUUID>>| {
-            let ids = unsafe { ids.as_ref() };
-            f(ids.iter().map(|u| u.as_bytes()).collect());
-        });
-        unsafe { WKWebsiteDataStore::fetchAllDataStoreIdentifiers(&got, mtm) };
-    }
-}
-
-/// e2e: whether WebKit still keeps a store for profile `id`.
-#[cfg(all(feature = "e2e", target_os = "macos"))]
-pub fn store_kept(app: &AppHandle, id: &str) -> bool {
-    let (tx, rx) = std::sync::mpsc::channel();
-    let bytes = uuid_bytes(id);
-    let _ = on_main(app, move |_| {
-        mac::identifiers(move |found| {
-            let _ = tx.send(bytes.is_some_and(|b| found.contains(&b)));
-        })
-    });
-    rx.recv_timeout(std::time::Duration::from_secs(5))
-        .unwrap_or(true)
 }
 
 #[cfg(test)]
@@ -474,8 +521,61 @@ mod tests {
     }
 
     #[test]
-    fn profiles_need_web_data_kept_apart() {
-        assert_eq!(supported(), cfg!(target_os = "macos"));
+    fn linux_keeps_web_data_in_the_folder_the_core_deletes() {
+        let data = Path::new("/data");
+        let id = "00112233-4455-6677-8899-aabbccddeeff";
+        // Main's is the engine's own folder, where today's logins are.
+        assert_eq!(web_dir(data, MAIN_PROFILE), None);
+        assert_eq!(
+            web_dir(data, id),
+            Some(data.join("profiles").join(id).join("web"))
+        );
+        // Nothing that is no id gets a path.
+        assert_eq!(web_dir(data, "../main"), None);
+    }
+
+    fn folder(name: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("ct-profiles-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("web")).unwrap();
+        std::fs::write(dir.join("web/cookies"), "x").unwrap();
+        dir
+    }
+
+    #[test]
+    fn a_folder_written_to_after_the_delete_goes_too() {
+        let dir = folder("late");
+        let late = dir.clone();
+        let writer = std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(60));
+            std::fs::create_dir_all(late.join("web")).unwrap();
+            std::fs::write(late.join("web/cookies"), "late").unwrap();
+        });
+        assert!(remove_folder(&dir, 10, Duration::from_millis(30)));
+        writer.join().unwrap();
+        assert!(!dir.exists());
+    }
+
+    #[test]
+    fn a_folder_that_is_not_there_is_gone() {
+        assert!(remove_folder(
+            Path::new("/no/such/ct-profile"),
+            2,
+            Duration::from_millis(1)
+        ));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_folder_still_held_is_left_to_the_next_start() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = folder("held");
+        let mode = |m| std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(m)).unwrap();
+        mode(0o500);
+        let gone = remove_folder(&dir, 2, Duration::from_millis(1));
+        mode(0o700);
+        assert!(!gone);
+        assert!(remove_folder(&dir, 1, Duration::from_millis(1)));
     }
 
     #[test]

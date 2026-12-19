@@ -1,6 +1,6 @@
 // Settings › Profiles (docs/superpowers/specs/2026-12-19-profiles-design.md; Android ProfilesScreen):
 // every profile with its avatar and tab count, each opening its name, colour and Delete; then Add
-// while there is room. Settings draws it only where profiles work (`profiles_list` supported).
+// while there is room.
 import { call } from "../ipc.js";
 import { plural, t } from "../i18n.js";
 import { MAIN, avatar, freeColor, incognitoQuestion, profileForm, profileMenu, profileName, type ProfileInfo, type ProfileList } from "../profiles.js";

@@ -95,6 +95,9 @@ pub mod tabs {
     pub struct TabInfo {
         pub incognito: bool,
     }
+    pub fn profile_of(_id: u32) -> String {
+        crate::profiles::active_id()
+    }
     pub fn sign_in(_id: u32, _host: String, _http: bool, _reply: crate::prompts::Reply) {}
     pub fn external(_id: u32, _url: String, _gesture: bool) {}
     pub fn permission(
@@ -117,6 +120,39 @@ pub mod tabs {
     ) {
     }
     pub fn http_error(_id: u32, _url: String, _status: u16) {}
+}
+
+/// What the Windows files ask of src-tauri/src/profiles.rs, with the real signatures.
+pub mod profiles {
+    use std::path::{Path, PathBuf};
+
+    use tauri::webview::WebviewBuilder;
+
+    pub fn active_id() -> String {
+        ct_core::domain::model::MAIN_PROFILE.into()
+    }
+    pub fn while_active<T>(_id: &str, act: impl FnOnce() -> T) -> Option<T> {
+        Some(act())
+    }
+    pub fn icons_in(data: &Path, _id: &str) -> PathBuf {
+        data.join("favicons")
+    }
+    pub fn icon_dirs() -> Vec<PathBuf> {
+        Vec::new()
+    }
+    pub fn ids() -> Vec<String> {
+        Vec::new()
+    }
+    pub fn web_kept(_app: &tauri::AppHandle, _id: &str) -> bool {
+        false
+    }
+    pub fn on_web_data(
+        _app: &tauri::AppHandle,
+        builder: WebviewBuilder<tauri::Wry>,
+        _profile: &str,
+    ) -> tauri::Result<WebviewBuilder<tauri::Wry>> {
+        Ok(builder)
+    }
 }
 
 /// main.rs's `web_host`, with its body.

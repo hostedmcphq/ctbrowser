@@ -1,5 +1,12 @@
 //! The part of ct_core the Windows engine and pagekit use, with the real signatures
 //! (rust/src/api/adblock.rs, rust/src/domain/model.rs).
+pub mod app {
+    pub mod adblock {
+        pub fn procedural_runner() -> String {
+            String::new()
+        }
+    }
+}
 pub mod domain {
     pub mod url {
         pub fn registrable_domain(_url_or_host: &str) -> Option<String> {
@@ -7,6 +14,7 @@ pub mod domain {
         }
     }
     pub mod model {
+        pub const MAIN_PROFILE: &str = "main";
         /// The settings fields the Windows build reads.
         #[derive(Default)]
         pub struct Settings {
@@ -44,6 +52,11 @@ pub mod domain {
             pub script: String,
             pub generichide: bool,
         }
+        impl CosmeticPayload {
+            pub fn is_empty(&self) -> bool {
+                self.css.is_empty() && self.script.is_empty()
+            }
+        }
         #[derive(Debug, Clone, Copy, PartialEq, Eq)]
         pub enum SitePermission {
             Javascript,
@@ -66,6 +79,12 @@ pub mod domain {
     }
 }
 pub mod api {
+    /// The person's own scripts (rust/src/api/scripts.rs).
+    pub mod scripts {
+        pub fn for_url(_url: String) -> Result<Vec<String>, String> {
+            Ok(Vec::new())
+        }
+    }
     /// Site settings (rust/src/api/sites.rs).
     pub mod sites {
         use crate::domain::model::{PermissionState, SitePermission};

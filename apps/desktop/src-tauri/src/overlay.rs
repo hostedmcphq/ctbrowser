@@ -46,8 +46,9 @@ fn radius(kind: &str) -> f64 {
 
 /// Window `n`'s overlay, hidden until something opens.
 pub fn create(window: &Window, n: u32) -> tauri::Result<()> {
+    let view = WebviewBuilder::new(label(n), WebviewUrl::App("overlay.html".into()));
     let view = window.add_child(
-        WebviewBuilder::new(label(n), WebviewUrl::App("overlay.html".into())),
+        crate::secure_dns::with_arguments(window.app_handle(), view),
         LogicalPosition::new(0.0, 0.0),
         LogicalSize::new(1.0, 1.0),
     )?;

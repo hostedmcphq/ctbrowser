@@ -12,7 +12,6 @@ setStrings("en", { profile_main: "Main", tabs_count: "{1} tabs", "tabs_count.one
 
 const WORK = "00112233-4455-6677-8899-aabbccddeeff";
 const list = (active, extra = []) => ({
-  supported: true,
   active,
   max: 5,
   profiles: [{ id: "main", name: "", color: 0, tabs: 1 }, { id: WORK, name: "Work", color: 3, tabs: 4 }, ...extra],

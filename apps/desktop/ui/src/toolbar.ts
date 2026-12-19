@@ -190,14 +190,14 @@ export class Toolbar extends HTMLElement {
     });
   }
 
-  /** The active profile's avatar, right before ⋮, where profiles work; not in an incognito tab. */
+  /** The active profile's avatar, right before ⋮, once the profiles are known; not in an incognito tab. */
   private hasProfiles = false;
   private readonly profile = h("button", { class: "icon-button profile-button", type: "button", hidden: true, "aria-haspopup": "dialog", onclick: () => void this.openProfiles() });
 
   /** The active profile changed: another one, or its name or colour. */
   setProfile(list: ProfileList): void {
     const active = list.profiles.find((p) => p.id === list.active);
-    this.hasProfiles = list.supported && !!active;
+    this.hasProfiles = !!active;
     this.profile.hidden = !this.hasProfiles || !!this.tab?.incognito;
     if (!active) return;
     const label = t("profile_x", profileName(active));

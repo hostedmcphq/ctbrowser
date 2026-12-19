@@ -1,10 +1,7 @@
 //! A page webview below the chrome. It starts on about:blank, gets the engine's blocking, and only
 //! then navigates, so its first page never loads without the filters (docs/decisions/2026-12-08-g-desktop.md).
 use tauri::webview::WebviewBuilder;
-use tauri::{LogicalPosition, LogicalSize, Url, Webview, WebviewUrl, Window};
-
-#[cfg(windows)]
-use tauri::Manager;
+use tauri::{LogicalPosition, LogicalSize, Manager, Url, Webview, WebviewUrl, Window};
 
 use crate::engine::Engine;
 use crate::layout;
@@ -32,29 +29,24 @@ pub fn create(
         )
         .incognito(incognito),
     );
-    // macOS: every incognito tab on one shared jar (crate::incognito).
+    // macOS: a profile's store opened here, so its first page already goes through Secure DNS.
     #[cfg(target_os = "macos")]
     let _store = objc2::MainThreadMarker::new()
         .filter(|_| !incognito)
         .map(|mtm| crate::profiles::page_store(profile, mtm));
-    #[cfg(target_os = "macos")]
-    let builder = match crate::incognito::configuration().filter(|_| incognito) {
-        Some(config) => builder.with_webview_configuration(config),
-        // A profile's tabs on its own store, opened above so its first page already goes through
-        // Secure DNS. Main has no identifier: the default store.
-        None => match crate::profiles::uuid_bytes(profile) {
-            Some(id) if !incognito => builder.profile_identifier(id),
-            _ => builder,
-        },
-    };
-    // Windows: every webview of the run starts with the same arguments (secure_dns/windows.rs).
-    #[cfg(windows)]
-    let builder = match crate::core::folder(window.app_handle()) {
-        Ok(data) => {
-            builder.additional_browser_args(&crate::secure_dns::windows::browser_args(&data))
+    let builder = if incognito {
+        // macOS: every incognito tab on one shared jar (crate::incognito).
+        #[cfg(target_os = "macos")]
+        match crate::incognito::configuration() {
+            Some(config) => builder.with_webview_configuration(config),
+            None => builder,
         }
-        Err(_) => builder,
+        #[cfg(not(target_os = "macos"))]
+        builder
+    } else {
+        crate::profiles::on_web_data(window.app_handle(), builder, profile)?
     };
+    let builder = crate::secure_dns::with_arguments(window.app_handle(), builder);
     let webview = window.add_child(builder, LogicalPosition::new(x, y), LogicalSize::new(w, h))?;
     if let Err(e) = engine.install(&webview, tab) {
         eprintln!("engine install failed for {label}: {e}");

@@ -155,16 +155,16 @@ pub fn run(app: &AppHandle, base: &str, log: &fixture::Log) -> bool {
     let _ = profiles::switch(app, work.id.clone(), true);
     let refused = profiles::delete(app, &work.id).is_err() && profiles::delete(app, &main).is_err();
     let _ = profiles::switch(app, main.clone(), true);
-    let kept = profiles::store_kept(app, &work.id);
+    let kept = profiles::web_kept(app, &work.id);
     let folder = crate::core::dir()
         .map(|d| d.join("profiles").join(&work.id))
         .expect("data");
     let there = folder.is_dir();
     let deleted = profiles::delete(app, &work.id).is_ok();
-    let gone = !folder.exists()
+    let gone = poll_for(Duration::from_secs(15), || !folder.exists())
         && ct_core::api::profiles::list().is_ok_and(|p| p.profiles.len() == 1)
         && poll_for(Duration::from_secs(15), || {
-            !profiles::store_kept(app, &work.id)
+            !profiles::web_kept(app, &work.id)
         });
 
     let _ = ct_core::api::settings::save_settings(settings);

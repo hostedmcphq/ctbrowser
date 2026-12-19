@@ -22,7 +22,6 @@ import { voiceAvailable } from "../voice.js";
 import { renderAdblockMain } from "./adblock.js";
 import { marked, matches } from "./find.js";
 import { profilesSettings } from "./profiles.js";
-import { profilesShown } from "./shell.js";
 import { card, go, headerSearch, note, notify, os, page, plainPage, redraw, row, selectRow, setSidebarCurrent } from "./kit.js";
 import { registerScreen, registerShellView, registerSidebarFoot } from "./screen.js";
 
@@ -58,7 +57,7 @@ const GROUPS: Record<Group, () => string> = {
 };
 
 function isGroup(sub: string): sub is Group {
-  return sub in GROUPS && (sub !== "profiles" || profilesShown());
+  return sub in GROUPS;
 }
 
 /** The group's title, for the search's section headings. */
