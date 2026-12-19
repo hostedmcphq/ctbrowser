@@ -48,26 +48,41 @@ class CtApp : Application() {
         // other core work exists (the dispatcher otherwise never runs on the main thread).
         val settings = runCatching { Core.unwrap(CtCore.call("settings.getSettings", "{}")) as JSONObject }.getOrElse { JSONObject() }
         Log.i("CT_START", "initCore+settings ms=${(System.nanoTime() - start) / 1_000_000}")
-        graph = AppGraph(this, settings, ram)
+        graph = AppGraph(this, settings, profiles(), ram)
         if (com.ctbrowser.core.Bench.ON) com.ctbrowser.core.Bench.mark("app_created")
     }
+
+    /**
+     * `profiles.list` for the first frame's tabs, icons and avatar. A WebView without profiles (an
+     * older one put back) starts in Main: another profile's tabs would use Main's logins.
+     */
+    private fun profiles(): JSONObject = runCatching {
+        fun list() = Core.unwrap(CtCore.call("profiles.list", "{}")) as JSONObject
+        val now = list()
+        val main = com.ctbrowser.profiles.Profiles.MAIN
+        if (now.optString("active") == main || DeviceInfo.multiProfile) return@runCatching now
+        Core.unwrap(CtCore.call("profiles.switch", JSONObject().put("id", main).toString()))
+        list()
+    }.getOrElse { JSONObject() }
 }
 
 /** Manual DI (docs/01 §6.1). */
-class AppGraph(app: CtApp, settings: JSONObject, val totalRamMb: Int) {
+class AppGraph(app: CtApp, settings: JSONObject, profiles: JSONObject, val totalRamMb: Int) {
     val executor = CoreExecutor()
     val core = Core(executor)
     val http = Http(CtApp.userAgent(BuildConfig.VERSION_NAME)).also { it.proxy = { secureDns.proxyForApp() } }
     val settings = SettingsStore(core, settings)
+    val profiles = com.ctbrowser.profiles.Profiles(core, app.filesDir, profiles)
     val filters = FilterUpdateCoordinator(core, http)
     val adblock = AdblockStatusStore(core, filters)
-    val downloads = com.ctbrowser.downloads.DownloadGateway(app, core)
+    val downloads = com.ctbrowser.downloads.DownloadGateway(app, core, this.profiles)
     /** Process wide like WebView's proxy setting; applied by the browser before its first page. */
     val secureDns = com.ctbrowser.net.SecureDns { r -> android.os.Handler(android.os.Looper.getMainLooper()).post(r) }
     val genericScript: String = app.assets.open("js/generic_hide.js").bufferedReader().use { it.readText() }
 
     /** Process scope: tabs outlive a recreated Activity (theme change); WebViews do not. */
-    val tabs = com.ctbrowser.tabs.TabStore(core, totalRamMb, this.settings.maxLiveTabs, app.filesDir).apply {
+    val tabs = com.ctbrowser.tabs.TabStore(core, totalRamMb, this.settings.maxLiveTabs, app.filesDir,
+        this.profiles.active.id, this.profiles.dir(this.profiles.active.id)).apply {
         desktopByDefault = this@AppGraph.settings.desktopModeDefault
     }
 }

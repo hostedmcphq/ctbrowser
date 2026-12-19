@@ -1,9 +1,8 @@
 package com.ctbrowser.settings
 
-import android.webkit.CookieManager
-import android.webkit.WebStorage
-import android.webkit.WebView
 import com.ctbrowser.browser.BrowserActivity
+import com.ctbrowser.tabs.TabStore
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 
@@ -25,26 +24,24 @@ object ClearOnExit {
     }
 
     /**
-     * Clears [types] as Clear browsing data does with "All time"; "tabs" also empties the closed
-     * list and the saved session. [done] runs on the main thread when all of it is gone.
+     * Clears [types] of every profile as Clear browsing data does with "All time"; "tabs" also
+     * empties the closed list and the saved session. [done] runs on the main thread when all of
+     * it is gone.
      */
     fun clear(browser: BrowserActivity, types: Set<String>, done: () -> Unit) {
         val g = browser.graph
         if ("tabs" in types) g.tabs.forgetAll()
+        val ids = g.profiles.all.map { it.id }
         g.core.executor.run({
-            if ("history" in types) {
-                g.core.call("history.clearHistory", JSONObject().put("range", "All"))
-                File(g.tabs.iconDir.path).deleteRecursively()
-            }
+            if ("history" in types) g.core.call("history.clearHistory", JSONObject().put("range", "All"))
             if ("tabs" in types) g.core.call("settings.saveSession", JSONObject().put("session", JSONObject()))
-        }) {
-            if ("cache" in types) WebView(browser).apply { clearCache(true); destroy() }
-            if ("cookies" in types) {
-                WebStorage.getInstance().deleteAllData()
-                CookieManager.getInstance().removeAllCookies { CookieManager.getInstance().flush(); done() }
-            } else {
-                done()
+            if (ids.size > 1) g.core.call("profiles.clearOthers", JSONObject().put("types", JSONArray(types.toList())))
+            for (id in ids) {
+                if ("history" in types) File(g.profiles.dir(id), TabStore.ICONS).deleteRecursively()
+                if ("tabs" in types) File(g.profiles.dir(id), TabStore.THUMBS).deleteRecursively()
             }
+        }) {
+            g.profiles.clearWeb(browser, ids, cookies = "cookies" in types, cache = "cache" in types, done)
         }
     }
 }

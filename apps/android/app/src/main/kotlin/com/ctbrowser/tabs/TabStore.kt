@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.webkit.WebView
 import com.ctbrowser.core.Core
+import com.ctbrowser.profiles.Profiles
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -112,8 +113,11 @@ class TabStore(
     private val core: Core,
     totalRamMb: Int,
     maxLiveTabs: Int,
-    /** `filesDir`: thumbnails, site icons and the incognito mark live under it. */
+    /** `filesDir`: the incognito mark lives under it. */
     private val dataDir: File,
+    /** The profile the tabs belong to, and the folder of its thumbnails and site icons. */
+    private var profile: String = Profiles.MAIN,
+    private var home: File = dataDir,
 ) {
     interface Host {
         /** Make the tab's WebView (and load `pending`); called when a live tab needs one. */
@@ -144,8 +148,8 @@ class TabStore(
     private var dirty = false
     private val saveLater = Runnable { saveSession() }
 
-    val thumbsDir = File(dataDir, "thumbs")
-    val iconDir = File(dataDir, "site_icons")
+    val thumbsDir get() = File(home, THUMBS)
+    val iconDir get() = File(home, ICONS)
     private val incognitoMark = File(dataDir, "incognito.open")
 
     /** The last run ended with incognito tabs open (killed app): clear them at start. */
@@ -495,10 +499,11 @@ class TabStore(
         if (bitmap == null) return
         tab.thumbnail = bitmap
         if (tab.incognito) return
+        val dir = thumbsDir // the tab's profile, whichever is active when the job runs
         core.executor.execute {
             runCatching {
-                thumbsDir.mkdirs()
-                File(thumbsDir, "${tab.id}.jpg").outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 60, it) }
+                dir.mkdirs()
+                File(dir, "${tab.id}.jpg").outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 60, it) }
             }
         }
     }
@@ -522,6 +527,15 @@ class TabStore(
         core.executor.cancel(saveLater)
         if (!dirty) return
         dirty = false
+        val of = profile
+        val args = JSONObject().put("session", session()).put("profile", of)
+        // One lane with the profile change, so saves keep their order.
+        core.executor.serial {
+            if (runCatching { core.call("settings.saveSession", args) }.isFailure) core.executor.post { if (profile == of) dirty = true }
+        }
+    }
+
+    private fun session(): JSONObject {
         val snaps = JSONArray()
         for (t in tabs) {
             val url = t.url ?: continue
@@ -538,10 +552,46 @@ class TabStore(
         closed.take(SAVED_CLOSED).forEachIndexed { i, c ->
             snaps.put(JSONObject().put("tab_id", c.id).put("position", i).put("url", c.url).put("title", c.title).put("closed_at", c.closedAt))
         }
-        val session = JSONObject().put("tabs", snaps).put("groups", groupsJson)
-        core.executor.run({ core.call("settings.saveSession", JSONObject().put("session", session)) }) { r ->
-            if (r.isFailure) dirty = true
-        }
+        return JSONObject().put("tabs", snaps).put("groups", groupsJson)
+    }
+
+    // ---------- profiles ----------
+
+    /**
+     * Before a change of profile: the session to save with it. Incognito tabs close and every
+     * WebView goes down, so no page of this profile runs on in the next one. The other tabs wait
+     * for [enterProfile], or for [stay] when the change fails.
+     */
+    fun leaveProfile(): JSONObject {
+        val session = session()
+        core.executor.cancel(saveLater)
+        dirty = false
+        val incognito = tabs.filter { it.incognito }
+        incognito.forEach(::forget)
+        tabs.removeAll(incognito)
+        groups.removeAll { g -> tabs.none { it.groupId == g.id } }
+        if (incognito.isNotEmpty()) endIncognito()
+        tabs.forEach(::freeze)
+        return session
+    }
+
+    /** The tabs of profile [id], whose thumbnails and icons are in [dir]; as [restore] at start. */
+    fun enterProfile(id: String, dir: File, reopen: Boolean, done: () -> Unit) {
+        core.executor.cancel(saveLater)
+        dirty = false
+        tabs.clear()
+        groups.clear()
+        closed.clear()
+        undo = emptyList()
+        activeId = null
+        profile = id
+        home = dir
+        restore(reopen, done)
+    }
+
+    /** The change of profile after [leaveProfile] failed: the same tabs go on. */
+    fun stay() {
+        if (tabs.isEmpty()) open() else switchTo(activeId.takeIf { get(it ?: "") != null } ?: tabs.last().id)
     }
 
     /** Restores the saved session: the active tab live, the others frozen (docs/09 §2.6). */
@@ -549,8 +599,10 @@ class TabStore(
         File(dataDir, "favicons").deleteRecursively()
         if (!reopen) {
             // A new tab at once; the recently closed list still comes back.
+            val of = profile
             open(); done()
             core.executor.run({ core.call("settings.loadSession") as? JSONObject }) { r ->
+                if (profile != of) return@run
                 r.getOrNull()?.let { s -> closedFrom(s.optJSONArray("tabs")).forEach { closed.addLast(it) } }
             }
             return
@@ -616,11 +668,15 @@ class TabStore(
         return !f.exists() || System.currentTimeMillis() - f.lastModified() > 7L * 86_400_000
     }
 
-    private companion object {
+    companion object {
+        /** Folders under a profile's own (`Profiles.dir`). */
+        const val THUMBS = "thumbs"
+        const val ICONS = "site_icons"
+
         /** Closed tabs kept in memory, and how many of them the session saves (docs/09 §11.1). */
-        const val MAX_CLOSED = 25
-        const val SAVED_CLOSED = 10
-        const val MAX_GROUP_TITLE = 60
+        private const val MAX_CLOSED = 25
+        private const val SAVED_CLOSED = 10
+        private const val MAX_GROUP_TITLE = 60
     }
 }
 

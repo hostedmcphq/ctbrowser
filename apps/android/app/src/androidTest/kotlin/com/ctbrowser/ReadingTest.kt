@@ -107,12 +107,12 @@ class ReadingTest {
             val url = server.base + "site"
             ActivityScenario.launch(BrowserActivity::class.java).use { s ->
                 open(s, url, "Fixture")
-                waitFor(s, "the cookies") { SiteData.cookieNames(url).containsAll(listOf("first", "second")) }
+                waitFor(s, "the cookies") { SiteData.cookieNames(url, it.graph.profiles).containsAll(listOf("first", "second")) }
 
                 var done = false
-                s.onActivity { a -> SiteData.delete(url, a.graph.tabs.active!!.web) { done = true } }
+                s.onActivity { a -> SiteData.delete(url, a.graph.tabs.active!!.web, a.graph.profiles) { done = true } }
                 waitFor(s, "the delete") { done }
-                assertTrue(SiteData.cookieNames(url).isEmpty())
+                s.onActivity { a -> assertTrue(SiteData.cookieNames(url, a.graph.profiles).isEmpty()) }
 
                 var stored: String? = null
                 s.onActivity { a -> a.graph.tabs.active!!.web!!.evaluateJavascript("localStorage.getItem('k')") { stored = it } }

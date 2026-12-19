@@ -12,9 +12,6 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
-import android.webkit.CookieManager
-import android.webkit.WebStorage
-import android.webkit.WebView
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.ImageView
@@ -304,11 +301,7 @@ class ClearDataScreen(private val browser: BrowserActivity) :
                 if (all) File(icons.path).deleteRecursively()
             }
         }) { r ->
-            if (cookies) {
-                CookieManager.getInstance().removeAllCookies(null)
-                WebStorage.getInstance().deleteAllData()
-            }
-            if (cache) WebView(activity).apply { clearCache(true); destroy() }
+            g.profiles.clearWeb(activity, listOf(g.profiles.active.id), cookies, cache)
             if (r.isSuccess) {
                 browser.navigator.pop()
                 browser.snack(t(R.string.browsing_data_cleared))

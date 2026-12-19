@@ -285,7 +285,7 @@ class ViewSourceScreen(
     }
 
     private fun load() {
-        val jar = SiteCookies.manager(incognito)
+        val jar = browser.graph.profiles.cookies(incognito)
         val language = android.os.LocaleList.getDefault().toLanguageTags()
         val http = browser.graph.http
         thread(name = "view-source") {

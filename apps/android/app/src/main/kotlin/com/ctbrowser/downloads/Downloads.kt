@@ -1,6 +1,5 @@
 package com.ctbrowser.downloads
 
-import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.DownloadManager
 import android.content.ActivityNotFoundException
@@ -37,16 +36,13 @@ import android.text.format.Formatter
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
-import android.webkit.CookieManager
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.webkit.ProfileStore
 import com.ctbrowser.CtApp
 import com.ctbrowser.R
 import com.ctbrowser.browser.BrowserActivity
 import com.ctbrowser.core.Core
-import com.ctbrowser.core.DeviceInfo
 import com.ctbrowser.core.DisplayUrl
 import com.ctbrowser.ui.ListScreen
 import com.ctbrowser.ui.Sheet
@@ -103,7 +99,7 @@ data class Download(
  * list, the system does the transfer and owns the real status. `blob:`/`data:` files made by a
  * page are written here directly ([saveBytes]).
  */
-class DownloadGateway(private val app: Context, private val core: Core) {
+class DownloadGateway(private val app: Context, private val core: Core, private val profiles: com.ctbrowser.profiles.Profiles) {
     companion object {
         const val OFFLINE_DIR = "offline"
 
@@ -157,23 +153,21 @@ class DownloadGateway(private val app: Context, private val core: Core) {
 
     private fun record(url: String, name: String, mime: String?, systemId: Long?, incognito: Boolean, done: (Result<Download>) -> Unit) {
         val args = JSONObject().put("url", url).put("file_name", name).put("mime", mime ?: JSONObject.NULL)
-            .put("system_id", systemId ?: JSONObject.NULL).put("incognito", incognito)
+            .put("system_id", systemId ?: JSONObject.NULL).put("incognito", incognito).put("profile", profiles.active.id)
         core.async("downloads.createDownload", args, { Download.of(it as JSONObject) }, done)
     }
 
-    @SuppressLint("RequiresFeature")
-    private fun cookies(url: String, incognito: Boolean): String? = runCatching {
-        if (incognito) {
-            if (!DeviceInfo.multiProfile) null
-            else ProfileStore.getInstance().getProfile(DeviceInfo.INCOGNITO_PROFILE)?.cookieManager?.getCookie(url)
-        } else CookieManager.getInstance().getCookie(url)
-    }.getOrNull()
+    private fun cookies(url: String, incognito: Boolean): String? = runCatching { profiles.cookies(incognito)?.getCookie(url) }.getOrNull()
 
-    /** The list, newest first, with running transfers brought up to date from the system. */
-    fun refresh(done: (Result<List<Download>>) -> Unit) = core.executor.run({ sync() }, done)
+    /** The active profile's list, newest first, with running transfers brought up to date from the system. */
+    fun refresh(done: (Result<List<Download>>) -> Unit) {
+        val profile = profiles.active.id
+        core.executor.run({ sync(profile) }, done)
+    }
 
-    private fun sync(): List<Download> {
-        val all = Download.list(core.call("downloads.listDownloads"))
+    /** Names its [profile] in every call: ids repeat between profiles, and a switch can come in between. */
+    private fun sync(profile: String): List<Download> {
+        val all = Download.list(core.call("downloads.listDownloads", JSONObject().put("profile", profile)))
         val active = all.filter { it.active && it.systemId != null }
         if (active.isEmpty()) return all
         val rows = HashMap<Long, Triple<DownloadState, Long, String?>>()
@@ -199,11 +193,11 @@ class DownloadGateway(private val app: Context, private val core: Core) {
             val size = total.takeIf { it > 0 } ?: d.total
             if (state == d.status && size == d.total) return@map d
             core.call("downloads.updateDownloadStatus", JSONObject().put("id", d.id).put("status", state.name)
-                .put("total", size ?: JSONObject.NULL).put("local_uri", uri ?: d.localUri ?: JSONObject.NULL))
+                .put("total", size ?: JSONObject.NULL).put("local_uri", uri ?: d.localUri ?: JSONObject.NULL).put("profile", profile))
             if (!state.let { it == DownloadState.Pending || it == DownloadState.Running || it == DownloadState.Paused }) received.remove(d.systemId)
             // The system adds "-1" when the name is taken: the list shows the file's real name.
             val saved = if (state == DownloadState.Done) shownName(uri)?.takeIf { it != d.fileName } else null
-            if (saved != null) runCatching { core.call("downloads.renameDownload", JSONObject().put("id", d.id).put("file_name", saved)) }
+            if (saved != null) runCatching { core.call("downloads.renameDownload", JSONObject().put("id", d.id).put("file_name", saved).put("profile", profile)) }
             d.copy(status = state, total = size, localUri = uri ?: d.localUri, fileName = saved ?: d.fileName)
         }
     }
@@ -294,6 +288,7 @@ class DownloadGateway(private val app: Context, private val core: Core) {
      * folder through `MediaStore` (API 29+) or as a completed `DownloadManager` entry below that.
      */
     fun saveBytes(url: String, name: String, mime: String?, bytes: ByteArray, incognito: Boolean, done: (Result<Download>) -> Unit) {
+        val profile = profiles.active.id
         core.executor.run({
             val type = mime?.ifEmpty { null } ?: "application/octet-stream"
             var systemId: Long? = null
@@ -325,10 +320,10 @@ class DownloadGateway(private val app: Context, private val core: Core) {
                 saved = file.name
             }
             val args = JSONObject().put("url", url.take(2048)).put("file_name", saved).put("mime", type)
-                .put("system_id", systemId ?: JSONObject.NULL).put("incognito", incognito)
+                .put("system_id", systemId ?: JSONObject.NULL).put("incognito", incognito).put("profile", profile)
             val d = Download.of(core.call("downloads.createDownload", args) as JSONObject)
             core.call("downloads.updateDownloadStatus", JSONObject().put("id", d.id).put("status", DownloadState.Done.name)
-                .put("total", bytes.size).put("local_uri", uri))
+                .put("total", bytes.size).put("local_uri", uri).put("profile", profile))
             d.copy(status = DownloadState.Done, total = bytes.size.toLong(), localUri = uri)
         }, done)
     }

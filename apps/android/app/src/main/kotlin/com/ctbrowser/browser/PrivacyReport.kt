@@ -11,10 +11,8 @@ import android.webkit.CookieManager
 import android.webkit.WebView
 import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.webkit.ProfileStore
 import com.ctbrowser.R
 import com.ctbrowser.core.CtCore
-import com.ctbrowser.core.DeviceInfo
 import com.ctbrowser.settings.PermissionState
 import com.ctbrowser.settings.SiteDetailScreen
 import com.ctbrowser.settings.SitePermission
@@ -43,12 +41,6 @@ object SiteCookies {
         header.orEmpty().split(';').map { it.trim() }.filter { it.isNotEmpty() }
             .map { part -> part.substringBefore('=').trim() to (if ('=' in part) part.substringAfter('=') else "") }
             .filter { it.first.isNotEmpty() }
-
-    /** The cookie jar of a tab: incognito tabs have their own profile (ADR-23). */
-    fun manager(incognito: Boolean): CookieManager? =
-        if (!incognito) CookieManager.getInstance()
-        else if (!DeviceInfo.multiProfile) null
-        else runCatching { ProfileStore.getInstance().getProfile(DeviceInfo.INCOGNITO_PROFILE)?.cookieManager }.getOrNull()
 
     fun list(url: String, manager: CookieManager?): List<Pair<String, String>> =
         parse(runCatching { manager?.getCookie(url) }.getOrNull())
@@ -162,7 +154,7 @@ class PrivacyReportScreen(
 ) : ListScreen(browser, browser.palette, t(R.string.privacy_report), { browser.navigator.pop() }) {
     private val g = browser.graph
     private val url = tab.url.orEmpty()
-    private val jar = SiteCookies.manager(tab.incognito)
+    private val jar = g.profiles.cookies(tab.incognito)
     private val cookieBox = box()
     private val storageBox = box()
     private var otherSites: List<String> = emptyList()
@@ -296,7 +288,7 @@ class PrivacyReportScreen(
         }
         button(storageBox, t(R.string.delete_all_site_data)) {
             confirmSheet(activity, p, t(R.string.delete_data_for_x, SiteData.label(url)), t(R.string.delete_site_data_explained), t(R.string.delete)) {
-                SiteData.delete(url, tab.web, tab.incognito) {
+                SiteData.delete(url, tab.web, g.profiles, tab.incognito) {
                     close()
                     onDataDeleted()
                 }

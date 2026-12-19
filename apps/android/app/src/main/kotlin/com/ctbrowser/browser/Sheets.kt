@@ -19,6 +19,7 @@ import com.ctbrowser.R
 import com.ctbrowser.core.CtCore
 import com.ctbrowser.core.Format
 import com.ctbrowser.core.Core
+import com.ctbrowser.profiles.Profiles
 import com.ctbrowser.ui.Haptic
 import com.ctbrowser.ui.Palette
 import com.ctbrowser.ui.Sheet
@@ -211,7 +212,7 @@ fun Core.siteEnabledNow(url: String): Boolean = CtCore.isSiteEnabled(url)
  * Back returns to the summary. [onClosed] gets true when the site switch changed, so the page
  * reloads with the new setting.
  */
-fun showSiteSheet(activity: Activity, p: Palette, core: Core, url: String, tabId: Int, certificate: SslCertificate?, bypassed: Boolean,
+fun showSiteSheet(activity: Activity, p: Palette, core: Core, profiles: Profiles, url: String, tabId: Int, certificate: SslCertificate?, bypassed: Boolean,
                   incognito: Boolean = false, anchor: View? = null, onReader: (() -> Unit)? = null, onAdblockSettings: () -> Unit = {},
                   onSiteSettings: (() -> Unit)? = null, onReport: (() -> Unit)? = null, onClosed: (Boolean) -> Unit) {
     val sheet = Sheet(activity, p, anchor)
@@ -358,7 +359,7 @@ fun showSiteSheet(activity: Activity, p: Palette, core: Core, url: String, tabId
             }
         }
         // Cookies and storage one by one live in the privacy report (§5.2), opened at Cookies.
-        val cookies = SiteData.cookieNames(url, incognito).size
+        val cookies = SiteData.cookieNames(url, profiles, incognito).size
         val count = text(activity, com.ctbrowser.ui.tp(R.plurals.cookies_count, cookies), 14f, p.inkMuted)
         if (onReport != null) sheet.row(R.drawable.ic_cookie, t(R.string.cookies_and_site_data), end = count, into = summary) { onReport() }
         if (onSiteSettings != null) sheet.row(R.drawable.ic_tune, t(R.string.site_settings), into = summary) { onSiteSettings() }
@@ -435,8 +436,8 @@ fun showSiteSheet(activity: Activity, p: Palette, core: Core, url: String, tabId
  * storage goes through `WebStorage.deleteOrigin`.
  */
 object SiteData {
-    fun cookieNames(url: String, incognito: Boolean = false): List<String> =
-        SiteCookies.list(url, SiteCookies.manager(incognito)).map { it.first }.distinct()
+    fun cookieNames(url: String, profiles: Profiles, incognito: Boolean = false): List<String> =
+        SiteCookies.list(url, profiles.cookies(incognito)).map { it.first }.distinct()
 
     fun label(url: String): String = com.ctbrowser.core.DisplayUrl.of(url).domain
 
@@ -450,23 +451,21 @@ object SiteData {
         "try{if(navigator.serviceWorker)w.push(navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})}))}catch(e){}" +
         "return w.length})()"
 
-    fun delete(url: String, web: android.webkit.WebView?, incognito: Boolean = false, done: () -> Unit) {
+    fun delete(url: String, web: android.webkit.WebView?, profiles: Profiles, incognito: Boolean = false, done: () -> Unit) {
         val same = web?.url?.let { android.net.Uri.parse(it) }?.let { it.scheme + "://" + it.encodedAuthority } ==
             android.net.Uri.parse(url).let { it.scheme + "://" + it.encodedAuthority }
-        deleteCookies(url, incognito)
+        deleteCookies(url, profiles, incognito)
         if (web != null && same) web.evaluateJavascript(CLEAR_JS) { web.postDelayed(done, 150) } else done()
     }
 
     /** Each cookie the page can see goes one by one ([SiteCookies]); then the origin's storage. */
-    private fun deleteCookies(url: String, incognito: Boolean) {
+    private fun deleteCookies(url: String, profiles: Profiles, incognito: Boolean) {
         val uri = android.net.Uri.parse(url)
         if (uri.host == null) return
-        val cm = SiteCookies.manager(incognito) ?: return
+        val cm = profiles.cookies(incognito) ?: return
         for ((name, _) in SiteCookies.list(url, cm).distinctBy { it.first }) SiteCookies.expire(url, name, cm)
         cm.flush()
-        val storage = if (!incognito) android.webkit.WebStorage.getInstance()
-            else runCatching { androidx.webkit.ProfileStore.getInstance().getProfile(com.ctbrowser.core.DeviceInfo.INCOGNITO_PROFILE)?.webStorage }.getOrNull()
-        storage?.deleteOrigin("${uri.scheme}://${uri.encodedAuthority}")
+        profiles.storage(incognito)?.deleteOrigin("${uri.scheme}://${uri.encodedAuthority}")
     }
 }
 

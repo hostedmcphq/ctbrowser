@@ -72,6 +72,7 @@ class TabWebViews(
     /** Hosts whose certificate error the person accepted, this session, in every tab. */
     val certBypass: MutableSet<String>,
     private val prefs: SettingsStore,
+    private val profiles: com.ctbrowser.profiles.Profiles,
     /** The app shows its dark palette: pages get their dark style (docs/09 §11.3). */
     private val dark: () -> Boolean,
 ) {
@@ -153,7 +154,7 @@ class TabWebViews(
         // Incognito: its own profile, set before the WebView is used (ADR-23).
         if (tab.incognito && DeviceInfo.multiProfile) {
             runCatching { WebViewCompat.setProfile(web, DeviceInfo.INCOGNITO_PROFILE) }
-        }
+        } else profiles.apply(web)
         web.isVerticalScrollBarEnabled = false
         web.isHorizontalScrollBarEnabled = false
         if (android.os.Build.VERSION.SDK_INT >= 26) web.importantForAutofill = android.view.View.IMPORTANT_FOR_AUTOFILL_YES
@@ -758,11 +759,11 @@ class TabWebViews(
         if (!store.wantsFavicon(domain)) return
         view.evaluateJavascript(ICON_JS) { raw ->
             val href = raw?.trim('"')?.takeIf { it.startsWith("http") } ?: return@evaluateJavascript
+            val f = store.faviconFile(domain) ?: return@evaluateJavascript // the active profile's, now
             core.executor.execute {
                 runCatching {
                     val res = http.get(href, timeoutMs = 8000, maxBytes = 256 * 1024)
                     if (res.status == 200 && res.body.size >= 64) {
-                        val f = store.faviconFile(domain) ?: return@runCatching
                         f.parentFile?.mkdirs()
                         f.writeBytes(res.body)
                     }

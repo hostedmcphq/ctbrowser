@@ -300,4 +300,80 @@ class TabStoreTest {
         assertNull(s.active!!.url)
         assertEquals("only the closed tabs are read", 1, fake.called("settings.loadSession").size)
     }
+
+    // ---------- profiles (docs/superpowers/specs/2026-12-19-profiles-design.md) ----------
+
+    private fun session(vararg urls: String) = JSONObject().put("groups", JSONArray()).put("tabs", JSONArray(
+        urls.mapIndexed { i, u -> JSONObject().put("tab_id", "t$i").put("position", i).put("url", u).put("is_active", i == 0) }))
+
+    @Test
+    fun aSessionIsSavedForItsProfile() {
+        val s = store()
+        s.open("https://a.example/")
+        s.saveSession()
+        assertEquals("main", fake.called("settings.saveSession").single().getString("profile"))
+    }
+
+    @Test
+    fun leavingAProfileHandsOverItsSessionAndSavesNothingLater() {
+        val s = store()
+        s.open("https://a.example/")
+        s.open("https://secret.example/", incognito = true)
+        val left = s.leaveProfile()
+        assertEquals("https://a.example/", left.getJSONArray("tabs").getJSONObject(0).getString("url"))
+        assertEquals("incognito tabs never reach a session", 1, left.getJSONArray("tabs").length())
+        assertEquals("they close with the profile", 1, incognitoEnded)
+
+        fake.on("settings.loadSession") { session("https://shop.example/") }
+        s.enterProfile("b", dir.newFolder("b"), reopen = true) {}
+        val before = fake.called("settings.saveSession").size
+        fake.executor.runDelayed()
+        assertTrue("the old tabs are not written to the new profile",
+            fake.called("settings.saveSession").drop(before).all { it.getString("profile") == "b" &&
+                it.getJSONObject("session").getJSONArray("tabs").getJSONObject(0).getString("url") == "https://shop.example/" })
+    }
+
+    @Test
+    fun enteringAProfileBringsItsOwnTabsAndFolders() {
+        val s = store()
+        val a = s.open("https://a.example/")
+        s.open("https://gone.example/").also { s.close(it.id) }
+        val thumb = java.io.File(s.thumbsDir, "${a.id}.jpg").apply { parentFile!!.mkdirs(); writeText("x") }
+        s.leaveProfile()
+        fake.on("settings.loadSession") { session("https://shop.example/") }
+        val home = dir.newFolder("b")
+        var done = false
+        s.enterProfile("b", home, reopen = true) { done = true }
+        assertTrue(done)
+        assertEquals(listOf("https://shop.example/"), s.tabs.map { it.url })
+        assertEquals("t0", s.activeId)
+        assertTrue("recently closed tabs belong to the other profile", s.closed.isEmpty())
+        assertEquals(java.io.File(home, "thumbs"), s.thumbsDir)
+        assertEquals(java.io.File(home, "site_icons"), s.iconDir)
+        assertTrue("the other profile keeps its thumbnails", thumb.exists())
+    }
+
+    @Test
+    fun enteringWithoutReopenGivesOneNewTab() {
+        val s = store()
+        s.open("https://a.example/")
+        s.leaveProfile()
+        fake.on("settings.loadSession") { session("https://shop.example/") }
+        s.enterProfile("b", dir.newFolder("b"), reopen = false) {}
+        assertEquals(1, s.tabs.size)
+        assertTrue(s.active!!.isNewTab)
+    }
+
+    @Test
+    fun aRefusedChangeGoesOnWithTheSameTabs() {
+        val s = store()
+        val a = s.open("https://a.example/")
+        val b = s.open("https://b.example/")
+        s.leaveProfile()
+        created.clear()
+        s.stay()
+        assertEquals(listOf(a.id, b.id), s.tabs.map { it.id })
+        assertEquals(b.id, s.activeId)
+        assertEquals("the page in view comes back", listOf("https://b.example/"), created)
+    }
 }

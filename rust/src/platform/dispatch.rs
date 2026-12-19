@@ -290,6 +290,7 @@ fn route(method: &str, a: &Value) -> Result<Value, CtError> {
             arg(a, "mime")?,
             arg(a, "system_id")?,
             arg(a, "incognito")?,
+            arg(a, "profile")?,
         )?),
         "downloads.updateDownloadStatus" => out(downloads::update_download_status(
             arg(a, "id")?,
@@ -298,7 +299,7 @@ fn route(method: &str, a: &Value) -> Result<Value, CtError> {
             arg(a, "local_uri")?,
             arg(a, "profile")?,
         )?),
-        "downloads.listDownloads" => out(downloads::list_downloads()?),
+        "downloads.listDownloads" => out(downloads::list_downloads(arg(a, "profile")?)?),
         "downloads.renameDownload" => out(downloads::rename_download(
             arg(a, "id")?,
             arg(a, "file_name")?,

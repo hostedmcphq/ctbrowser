@@ -142,7 +142,7 @@ class BrowserActivity : ComponentActivity(), TabStore.Host {
         // Before any WebView loads: WebView's proxy decides how pages look up names (ADR-22).
         graph.secureDns.apply(graph.settings.secureDns, graph.settings.secureDnsStrict)
         if (Bench.ON) Bench.mark("secure_dns")
-        webviews = TabWebViews(this, graph.core, graph.http, tabs, scripts, certBypass, graph.settings) { palette.dark }
+        webviews = TabWebViews(this, graph.core, graph.http, tabs, scripts, certBypass, graph.settings, graph.profiles) { palette.dark }
         val metered = MeteredWatch(this) { webviews.imagesChanged() }
         meteredWatch = metered
         webviews.metered = { metered.metered }
@@ -503,8 +503,8 @@ class BrowserActivity : ComponentActivity(), TabStore.Host {
     }
 
     /**
-     * The WebView's disk cache back under [WebCache.LIMIT], cleared while the app is away. At most
-     * every six hours: counting the cache reads thousands of files.
+     * The WebView's disk cache back under [WebCache.LIMIT], cleared in every profile while the app
+     * is away. At most every six hours: counting the cache reads thousands of files.
      */
     private fun trimWebCache() {
         val now = SystemClock.elapsedRealtime()
@@ -513,7 +513,7 @@ class BrowserActivity : ComponentActivity(), TabStore.Host {
         val dir = cacheDir
         Thread({
             if (WebCache.over(dir)) main.post {
-                if (stopped) tabs.tabs.firstOrNull { !it.incognito && it.web != null }?.web?.clearCache(true)
+                if (stopped) graph.profiles.clearWeb(this, graph.profiles.all.map { it.id }, cookies = false, cache = true)
             }
         }, "web-cache").apply { priority = Thread.MIN_PRIORITY }.start()
     }
@@ -873,7 +873,7 @@ class BrowserActivity : ComponentActivity(), TabStore.Host {
                         retry = retry,
                         back = { back() },
                         open = { url -> tab.error = null; navigate(url, typed = false) },
-                        clearCookiesAndRetry = { tab.url?.let { u -> SiteData.delete(u, null, tab.incognito) { retry() } } ?: retry() },
+                        clearCookiesAndRetry = { tab.url?.let { u -> SiteData.delete(u, null, graph.profiles, tab.incognito) { retry() } } ?: retry() },
                         secureDns = secureDnsOffer(tab),
                     ))
                 }
@@ -1693,7 +1693,7 @@ class BrowserActivity : ComponentActivity(), TabStore.Host {
         val tab = tabs.active ?: return
         val url = tab.url ?: return
         val reader = tab.readerable && tab.httpWarning == null && tab.blockedPage == null
-        showSiteSheet(this, chromePalette(), graph.core, url, tab.runtimeId, tab.web?.certificate, bypassed(tab), tab.incognito, barBox,
+        showSiteSheet(this, chromePalette(), graph.core, graph.profiles, url, tab.runtimeId, tab.web?.certificate, bypassed(tab), tab.incognito, barBox,
             onReader = if (reader) ({ openReader(tab) }) else null,
             onAdblockSettings = { openScreen("adblock") },
             onSiteSettings = { openScreen("site:${com.ctbrowser.settings.SiteDetailScreen.hostOf(url)}") },
