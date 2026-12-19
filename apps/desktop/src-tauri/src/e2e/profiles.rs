@@ -94,6 +94,8 @@ pub fn run(app: &AppHandle, base: &str, log: &fixture::Log) -> bool {
         tabs.snapshot(tabs.focused().unwrap()).active
     })
     .expect("active");
+    // Other modes on the same data leave downloads of that name.
+    let had = downloads_named("slow-check", None).len();
     tab_eval(app, slow, "document.getElementById('file').click(); 1");
     let going = poll(|| profiles_running() == 1);
     let before = strips(app);
@@ -119,7 +121,7 @@ pub fn run(app: &AppHandle, base: &str, log: &fixture::Log) -> bool {
     let _ = on_main(app, move |a| a.state::<Tabs>().close(a, named));
     // Main's download ends in Main's list, unseen here; its webview goes with it.
     let landed = poll_for(Duration::from_secs(20), || {
-        downloads_named("slow-check", Some(main.clone())) == ["Done"]
+        downloads_named("slow-check", Some(main.clone())) == vec!["Done"; had + 1]
     }) && downloads_named("slow-check", None).is_empty();
     let rested = poll(|| app.get_webview(&crate::tabs::label(slow)).is_none());
 
@@ -167,6 +169,7 @@ pub fn run(app: &AppHandle, base: &str, log: &fixture::Log) -> bool {
             !profiles::web_kept(app, &work.id)
         });
 
+    tidy();
     let _ = ct_core::api::settings::save_settings(settings);
     on_main(app, crate::settings_applied);
     let checks = json!({"going": going, "stays": stays, "switched": switched, "one": one, "closed": closed,
@@ -353,13 +356,10 @@ pub fn left(app: &AppHandle, base: &str) -> bool {
     // What one profile searched for is not on the other's screens.
     let mut searches = serde_json::Map::new();
     for (address, label) in [
-        ("ctbrowser://history", "search_history"),
-        ("ctbrowser://downloads", "search_downloads"),
+        ("ctbrowser://history", crate::i18n::tr("search_history")),
+        ("ctbrowser://downloads", crate::i18n::tr("search_downloads")),
     ] {
-        let field = format!(
-            "document.querySelector('.search-input[aria-label=\"{}\"]')",
-            crate::i18n::tr(label)
-        );
+        let field = format!("document.querySelector('.search-input[aria-label=\"{label}\"]')");
         let show = || {
             on_main(app, move |a| {
                 let tabs = a.state::<Tabs>();
@@ -423,6 +423,7 @@ pub fn left(app: &AppHandle, base: &str) -> bool {
     for d in dl::list_downloads(None).unwrap_or_default() {
         let _ = crate::downloads::remove(d.id, true);
     }
+    tidy();
     let _ = ct_core::api::settings::save_settings(settings);
     let checks = json!({"tab_closed": tab_closed, "stale": stale, "moved": moved, "same": same, "waited": waited, "clear_refused": refused, "cleared": cleared,
         "search_history": searches["ctbrowser://history"], "search_downloads": searches["ctbrowser://downloads"],
@@ -434,6 +435,18 @@ pub fn left(app: &AppHandle, base: &str) -> bool {
         json!({"check": "profiles-left", "pass": pass, "checks": checks, "main": in_main, "work": in_work, "files": files}),
     );
     pass
+}
+
+/// Takes the files these modes downloaded off the folder, which a deleted profile leaves there: the
+/// other download modes count on theirs being new.
+fn tidy() {
+    let dir = std::env::var("CT_DESKTOP_DOWNLOADS").unwrap_or_default();
+    for f in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+        let name = f.file_name().to_string_lossy().into_owned();
+        if name.starts_with("slow-check") || name.starts_with("big-check") {
+            let _ = std::fs::remove_file(f.path());
+        }
+    }
 }
 
 fn profiles_running() -> usize {

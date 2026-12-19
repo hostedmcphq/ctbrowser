@@ -167,7 +167,7 @@ export class Toolbar extends HTMLElement {
 
   /** Downloads: shows after the run's first download, turns while one runs. */
   private running = 0;
-  /** The toolbar button (shortcutShown), right before ⋮. */
+  /** The toolbar button (shortcutShown), right before the avatar. */
   private readonly shortcut = h("button", { class: "icon-button shortcut", type: "button", hidden: true });
   private shortcutKind: "share" | "voice" | null = null;
   private readonly downloads = h("button", {

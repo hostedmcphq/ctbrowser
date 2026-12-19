@@ -76,11 +76,12 @@ fn shortcut(app: &AppHandle, base: &str) -> bool {
     let url = format!("{base}/page.html");
     let page = navigate(app, a, url.clone()) && loaded(app, a, "/page.html");
     let more = serde_json::to_string(&crate::i18n::tr("more_options")).unwrap_or_default();
+    // Then the avatar of the profile, then ⋮.
     let placed = || {
         chrome_eval(
             app,
             format!(
-                "(() => {{ const b = document.querySelector('ct-toolbar .shortcut'); return !!b && !b.hidden && b.nextElementSibling?.getAttribute('aria-label') === {more} }})()"
+                "(() => {{ const b = document.querySelector('ct-toolbar .shortcut'); const p = b?.nextElementSibling; return !!p && !b.hidden && p.classList.contains('profile-button') && p.nextElementSibling?.getAttribute('aria-label') === {more} }})()"
             ),
         ) == "true"
     };
