@@ -617,8 +617,6 @@
     <string name="source">Fuente</string>
     <string name="list_credits_note">CTBrowser descarga estas listas de sus autores y busca actualizaciones cada pocos días. Cada lista conserva su propia licencia. Toca una lista para verla.</string>
     <string name="starter_list_credit">Hasta la primera descarga, una lista inicial corta bloquea las redes publicitarias más grandes. Cada uno de sus dominios también lo bloquea EasyList o EasyPrivacy, de The EasyList authors (GPLv3 o CC BY-SA 3.0).</string>
-    <string name="rate_card_body">Hasta ahora se bloquearon %1$s anuncios y rastreadores. Una calificación en Google Play ayuda a otros a encontrar un navegador sin anuncios.</string>
-    <string name="rate_on_google_play">Calificar en Google Play</string>
     <string name="my_filters">Mis filtros</string>
     <string name="my_filters_about">Tus propias reglas, revisadas antes que las listas</string>
     <string name="my_filters_note">Una regla por línea, escrita como en uBlock Origin y AdGuard. Las líneas que no son reglas se quedan aquí, pero no hacen nada.</string>

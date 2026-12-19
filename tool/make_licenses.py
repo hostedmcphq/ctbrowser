@@ -38,7 +38,8 @@ OUT_DESKTOP = ROOT / "apps" / "desktop" / "ui" / "licences.js"
 DESKTOP_TARGETS = ("aarch64-apple-darwin", "x86_64-pc-windows-msvc", "x86_64-unknown-linux-gnu")
 LICENSE_FILES = ("LICENSE", "LICENCE", "COPYING", "NOTICE", "COPYRIGHT", "UNLICENSE")
 
-# Maven groups in the APK and their licence (all Apache 2.0 today).
+# Maven groups in the APK and their licence: Apache 2.0, except Google Play's rating dialog
+# (docs/06 §18) and the Play services parts it brings, under Google's own terms (MAVEN_TEXT).
 MAVEN = {
     "androidx.": ("Apache-2.0", "https://developer.android.com/jetpack/androidx"),
     "org.jetbrains.kotlin": ("Apache-2.0", "https://kotlinlang.org"),
@@ -46,6 +47,13 @@ MAVEN = {
     "org.jetbrains:annotations": ("Apache-2.0", "https://github.com/JetBrains/java-annotations"),
     "com.google.guava": ("Apache-2.0", "https://github.com/google/guava"),
     "org.jspecify": ("Apache-2.0", "https://jspecify.dev"),
+    "com.google.android.gms:": ("Android SDK License", "https://developer.android.com/studio/terms.html"),
+    "com.google.android.play:": ("Play Core SDK Terms of Service", "https://developer.android.com/guide/playcore/license"),
+}
+# The text shown for a licence that is not Apache 2.0, from apps/android/licenses.
+MAVEN_TEXT = {
+    "Android SDK License": "Android-SDK-License.txt",
+    "Play Core SDK Terms of Service": "Play-Core-SDK-Terms.txt",
 }
 
 
@@ -159,7 +167,8 @@ def android(texts: Texts) -> list[dict]:
         match = next(((lic, url) for prefix, (lic, url) in MAVEN.items() if artifact.startswith(prefix)), None)
         if match is None:
             sys.exit(f"{artifact}: unknown licence; add its group to MAVEN after checking it")
-        out.append({"name": artifact, "version": version, "license": match[0], "url": match[1], "texts": [apache]})
+        text = texts.add(read(LICENSES / MAVEN_TEXT[match[0]])) if match[0] in MAVEN_TEXT else apache
+        out.append({"name": artifact, "version": version, "license": match[0], "url": match[1], "texts": [text]})
     return out
 
 

@@ -602,8 +602,6 @@
     <string name="source">Source</string>
     <string name="list_credits_note">CTBrowser downloads these lists from their authors and checks them for updates every few days. Each list keeps its own licence. Tap a list to see it.</string>
     <string name="starter_list_credit">Until the first download, a short starter list blocks the largest ad networks. Each of its domains is also blocked by EasyList or EasyPrivacy, by The EasyList authors (GPLv3 or CC BY-SA 3.0).</string>
-    <string name="rate_card_body">%1$s ads and trackers blocked so far. A rating on Google Play helps others find a browser without ads.</string>
-    <string name="rate_on_google_play">Rate on Google Play</string>
     <string name="my_filters">My filters</string>
     <string name="my_filters_about">Your own rules, checked before the lists</string>
     <string name="my_filters_note">One rule per line, written as in uBlock Origin and AdGuard. Lines that are not rules stay here but do nothing.</string>

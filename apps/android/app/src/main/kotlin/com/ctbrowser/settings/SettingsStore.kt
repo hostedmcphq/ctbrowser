@@ -61,7 +61,6 @@ class SettingsStore(private val core: Core, initial: JSONObject) {
     val homepage get() = json.optString("homepage", "")
     /** new_tab | share | bookmark | voice | none */
     val toolbarShortcut get() = json.optString("toolbar_shortcut", "new_tab")
-    val rateCardDone get() = json.optBoolean("rate_card_done", false)
 
     fun addListener(l: (JSONObject) -> Unit) = listeners.add(l)
     fun removeListener(l: (JSONObject) -> Unit) = listeners.remove(l)

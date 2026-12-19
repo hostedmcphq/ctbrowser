@@ -603,8 +603,6 @@
     <string name="source">Quelle</string>
     <string name="list_credits_note">CTBrowser lädt diese Listen von ihren Autoren herunter und prüft sie alle paar Tage auf Updates. Jede Liste behält ihre eigene Lizenz. Tippen Sie auf eine Liste, um sie anzusehen.</string>
     <string name="starter_list_credit">Bis zum ersten Download blockiert eine kurze Startliste die größten Werbenetzwerke. Jede ihrer Domains wird auch von EasyList oder EasyPrivacy blockiert, von The EasyList authors (GPLv3 oder CC BY-SA 3.0).</string>
-    <string name="rate_card_body">Bisher %1$s Werbungen und Tracker blockiert. Eine Bewertung bei Google Play hilft anderen, einen Browser ohne Werbung zu finden.</string>
-    <string name="rate_on_google_play">Bei Google Play bewerten</string>
     <string name="my_filters">Meine Filter</string>
     <string name="my_filters_about">Eigene Regeln, vor den Listen geprüft</string>
     <string name="my_filters_note">Eine Regel pro Zeile, geschrieben wie in uBlock Origin und AdGuard. Zeilen, die keine Regeln sind, bleiben hier, wirken aber nicht.</string>

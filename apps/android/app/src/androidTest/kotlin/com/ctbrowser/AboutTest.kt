@@ -95,24 +95,19 @@ class AboutTest {
     }
 
     @Test
-    fun theRatingCardClosesForGood() {
+    fun theNewTabPageAsksForARatingOnlyWhenDue() {
         ActivityScenario.launch(BrowserActivity::class.java).use { s ->
             waitFor(s, "the tab session") { it.graph.tabs.active != null }
             s.onActivity { it.graph.tabs.open() }
-            waitFor(s, "the new tab page") { a -> find(a.window.decorView) { it is NewTabView } != null }
-            var done = false
+            waitFor(s, "the new tab page") { a -> find(a.window.decorView) { it is NewTabView && it.isShown } != null }
+            var asked = 0
             s.onActivity { a ->
-                // A fresh install is not a week old: no card.
-                assertNull(shownWith(a, a.getString(R.string.rate_on_google_play)))
                 val ntp = find(a.window.decorView) { it is NewTabView } as NewTabView
-                ntp.rating = NewTabView.Rating(due = { true }, rate = {}, done = { done = true })
-                ntp.showRate(1234)
-                assertNotNull(shownWith(a, a.getString(R.string.rate_on_google_play)))
-                assertNotNull(find(a.window.decorView) { it is TextView && it.text.toString() == a.getString(R.string.rate_card_body, java.text.NumberFormat.getIntegerInstance().format(1234)) })
-                click(find(a.window.decorView) { it.contentDescription == a.getString(R.string.close) && it.parent is ViewGroup && (it.parent as View).isShown &&
-                    find(it.parent as View) { v -> v is TextView && v.text.toString() == a.getString(R.string.rate_on_google_play) } != null }!!)
-                assertTrue(done)
-                assertNull(shownWith(a, a.getString(R.string.rate_on_google_play)))
+                ntp.rating = NewTabView.Rating(due = { it >= 100 }, ask = { asked++ })
+                ntp.askForReview(99)
+                assertEquals(0, asked)
+                ntp.askForReview(1234)
+                assertEquals(1, asked)
             }
         }
     }

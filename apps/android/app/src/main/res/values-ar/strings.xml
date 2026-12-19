@@ -656,8 +656,6 @@
     <string name="source">المصدر</string>
     <string name="list_credits_note">ينزّل CTBrowser هذه القوائم من مؤلفيها ويتحقق من تحديثاتها كل بضعة أيام. لكل قائمة ترخيصها الخاص؛ انقر على قائمة لعرضه.</string>
     <string name="starter_list_credit">قبل التنزيل الأول، تحظر قائمة بداية صغيرة أكبر شبكات الإعلانات. جميع نطاقاتها محظورة أيضًا في EasyList أو EasyPrivacy من The EasyList authors ‏(GPLv3 أو CC BY-SA 3.0).</string>
-    <string name="rate_card_body">حظرت %1$s من الإعلانات وأدوات التتبُّع. يساعد تقييمك على Google Play الآخرين في العثور على متصفح بلا إعلانات.</string>
-    <string name="rate_on_google_play">التقييم على Google Play</string>
     <string name="my_filters">عوامل التصفية الخاصة بي</string>
     <string name="my_filters_about">قواعدك الخاصة، تُفحص قبل القوائم</string>
     <string name="my_filters_note">قاعدة واحدة في كل سطر، مكتوبة كما في uBlock Origin وAdGuard. تبقى الأسطر التي ليست قواعد هنا لكنها لا تفعل شيئًا.</string>

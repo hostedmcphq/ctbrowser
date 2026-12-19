@@ -1,0 +1,2 @@
+This component is provided by Google LLC under the Play Core Software Development Kit Terms of
+Service. The full terms: https://developer.android.com/guide/playcore/license

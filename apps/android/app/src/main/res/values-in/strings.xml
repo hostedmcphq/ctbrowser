@@ -587,8 +587,6 @@
     <string name="source">Sumber</string>
     <string name="list_credits_note">CTBrowser mengunduh daftar ini dari penulisnya dan memeriksa pembaruannya setiap beberapa hari. Setiap daftar punya lisensinya sendiri. Ketuk daftar untuk melihatnya.</string>
     <string name="starter_list_credit">Sebelum unduhan pertama, daftar awal yang pendek memblokir jaringan iklan terbesar. Setiap domainnya juga diblokir oleh EasyList atau EasyPrivacy, karya The EasyList authors (GPLv3 atau CC BY-SA 3.0).</string>
-    <string name="rate_card_body">%1$s iklan dan pelacak diblokir sejauh ini. Nilai di Google Play membantu orang lain menemukan browser tanpa iklan.</string>
-    <string name="rate_on_google_play">Beri nilai di Google Play</string>
     <string name="my_filters">Filter saya</string>
     <string name="my_filters_about">Aturan Anda sendiri, dicek sebelum daftar</string>
     <string name="my_filters_note">Satu aturan per baris, ditulis seperti di uBlock Origin dan AdGuard. Baris yang bukan aturan tetap di sini, tetapi tidak dipakai.</string>

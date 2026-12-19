@@ -590,8 +590,6 @@
     <string name="source">ソース</string>
     <string name="list_credits_note">CTBrowser はこれらのリストを作成者からダウンロードし、数日おきに更新を確認します。各リストにはそれぞれのライセンスがあります。リストをタップすると表示されます。</string>
     <string name="starter_list_credit">最初のダウンロードまでは、短いスターター リストが大手広告ネットワークをブロックします。そのドメインはどれも、The EasyList authors による EasyList または EasyPrivacy でもブロックされています（GPLv3 または CC BY-SA 3.0）。</string>
-    <string name="rate_card_body">これまでに %1$s 件の広告とトラッカーをブロックしました。Google Play で評価すると、広告のないブラウザを他の人が見つけやすくなります。</string>
-    <string name="rate_on_google_play">Google Play で評価</string>
     <string name="my_filters">マイフィルター</string>
     <string name="my_filters_about">自分のルール。リストより先に確認されます</string>
     <string name="my_filters_note">1行に1つのルールを、uBlock Origin や AdGuard と同じ書き方で入力します。ルールでない行は残りますが、使われません。</string>

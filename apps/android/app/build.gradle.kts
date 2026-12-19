@@ -119,6 +119,8 @@ kotlin {
 
 dependencies {
     implementation("androidx.webkit:webkit:1.18.0")
+    // Google Play's rating dialog (docs/06 §18).
+    implementation("com.google.android.play:review:2.0.2")
     implementation("androidx.recyclerview:recyclerview:1.4.0")
     implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.2.0")
 

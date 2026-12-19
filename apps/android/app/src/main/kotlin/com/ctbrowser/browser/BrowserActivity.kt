@@ -450,6 +450,7 @@ class BrowserActivity : Activity(), TabStore.Host {
     override fun onStart() {
         super.onStart()
         stopped = false
+        foregroundSince = SystemClock.elapsedRealtime()
         if (timersPaused) tabs.tabs.firstNotNullOfOrNull { it.web }?.let { it.resumeTimers(); timersPaused = false }
         tabs.active?.web?.onResume()
         if (incognitoLocked) render()
@@ -561,12 +562,12 @@ class BrowserActivity : Activity(), TabStore.Host {
             if (tabs.active?.isNewTab == true && !omnibox.isEditing) bar.showOmnibox(!visible)
         }
         ntp.rating = NewTabView.Rating(
-            due = {
+            due = { blocked ->
                 val installed = runCatching { packageManager.getPackageInfo(packageName, 0).firstInstallTime }.getOrDefault(Long.MAX_VALUE)
-                !graph.settings.rateCardDone && System.currentTimeMillis() - installed >= NewTabView.RATE_AFTER_DAYS * 86_400_000L
+                !stopped && ReviewPrompt.due(installed, System.currentTimeMillis(), ReviewPrompt.askedAt(this),
+                    SystemClock.elapsedRealtime() - foregroundSince, blocked)
             },
-            rate = { com.ctbrowser.settings.About.rate(this) },
-            done = { graph.settings.set("rate_card_done", true) },
+            ask = { ReviewPrompt.ask(this) },
         )
         content.addView(ntp, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         overlay = FrameLayout(this)
@@ -1416,6 +1417,8 @@ class BrowserActivity : Activity(), TabStore.Host {
     private var videoAspect: android.util.Rational? = null
     private var inPip = false
     private var stopped = false
+    /** When the app last came to the front: the rating dialog never asks at launch (ReviewPrompt). */
+    private var foregroundSince = 0L
 
     private fun pipSupported() = Build.VERSION.SDK_INT >= 26 &&
         packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_PICTURE_IN_PICTURE)

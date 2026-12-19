@@ -1,0 +1,2 @@
+This component is provided by Google LLC under the Android Software Development Kit License
+Agreement. The full terms: https://developer.android.com/studio/terms.html

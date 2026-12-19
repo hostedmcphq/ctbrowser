@@ -603,8 +603,6 @@
     <string name="source">सोर्स</string>
     <string name="list_credits_note">CTBrowser ये सूचियां उनके लेखकों से डाउनलोड करता है और हर कुछ दिनों में अपडेट देखता है। हर सूची का अपना लाइसेंस है; देखने के लिए सूची पर टैप करें।</string>
     <string name="starter_list_credit">पहले डाउनलोड से पहले, एक छोटी शुरुआती सूची बड़े विज्ञापन नेटवर्क ब्लॉक करती है। इसके सभी डोमेन The EasyList authors की EasyList या EasyPrivacy (GPLv3 या CC BY-SA 3.0) में भी ब्लॉक हैं।</string>
-    <string name="rate_card_body">आपने %1$s विज्ञापन और ट्रैकर ब्लॉक किए हैं। Google Play पर रेटिंग देने से दूसरे लोगों को बिना विज्ञापन वाला ब्राउज़र ढूंढने में मदद मिलती है।</string>
-    <string name="rate_on_google_play">Google Play पर रेटिंग दें</string>
     <string name="my_filters">मेरे फ़िल्टर</string>
     <string name="my_filters_about">आपके अपने नियम, सूचियों से पहले जाँचे जाते हैं</string>
     <string name="my_filters_note">हर पंक्ति में एक नियम, uBlock Origin और AdGuard की तरह लिखा हुआ। जो पंक्तियाँ नियम नहीं हैं वे यहीं रहती हैं, पर कुछ नहीं करतीं।</string>

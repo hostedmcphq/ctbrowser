@@ -629,8 +629,6 @@
     <string name="source">Источник</string>
     <string name="list_credits_note">CTBrowser скачивает эти списки у их авторов и проверяет обновления каждые несколько дней. У каждого списка своя лицензия. Нажмите на список, чтобы открыть его.</string>
     <string name="starter_list_credit">До первого скачивания короткий стартовый список блокирует крупнейшие рекламные сети. Каждый его домен также блокируется EasyList или EasyPrivacy от The EasyList authors (GPLv3 или CC BY-SA 3.0).</string>
-    <string name="rate_card_body">Заблокировано рекламы и трекеров: %1$s. Оценка в Google Play поможет другим найти браузер без рекламы.</string>
-    <string name="rate_on_google_play">Оценить в Google Play</string>
     <string name="my_filters">Мои фильтры</string>
     <string name="my_filters_about">Ваши правила, проверяются раньше списков</string>
     <string name="my_filters_note">Одно правило на строку, в формате uBlock Origin и AdGuard. Строки, которые не являются правилами, остаются здесь, но не действуют.</string>

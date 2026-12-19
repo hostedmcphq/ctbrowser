@@ -590,8 +590,6 @@
     <string name="source">Nguồn</string>
     <string name="list_credits_note">CTBrowser tải các danh sách này từ tác giả và kiểm tra bản cập nhật vài ngày một lần. Mỗi danh sách có giấy phép riêng; nhấn vào danh sách để xem.</string>
     <string name="starter_list_credit">Trước lần tải xuống đầu tiên, một danh sách khởi đầu ngắn chặn các mạng quảng cáo lớn. Mọi tên miền trong đó cũng bị chặn bởi EasyList hoặc EasyPrivacy của The EasyList authors (GPLv3 hoặc CC BY-SA 3.0).</string>
-    <string name="rate_card_body">Bạn đã chặn %1$s quảng cáo và trình theo dõi. Đánh giá trên Google Play giúp người khác tìm thấy trình duyệt không quảng cáo.</string>
-    <string name="rate_on_google_play">Đánh giá trên Google Play</string>
     <string name="my_filters">Bộ lọc của tôi</string>
     <string name="my_filters_about">Quy tắc của riêng bạn, được kiểm tra trước các danh sách</string>
     <string name="my_filters_note">Mỗi dòng một quy tắc, viết như trong uBlock Origin và AdGuard. Các dòng không phải quy tắc vẫn ở đây nhưng không có tác dụng.</string>

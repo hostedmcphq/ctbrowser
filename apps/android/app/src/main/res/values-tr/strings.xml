@@ -603,8 +603,6 @@
     <string name="source">Kaynak</string>
     <string name="list_credits_note">CTBrowser bu listeleri yazarlarından indirir ve birkaç günde bir güncellemeleri kontrol eder. Her liste kendi lisansını korur. Görmek için bir listeye dokunun.</string>
     <string name="starter_list_credit">İlk indirmeye kadar kısa bir başlangıç listesi en büyük reklam ağlarını engeller. Bu listedeki her alan adı, The EasyList authors tarafından hazırlanan EasyList veya EasyPrivacy ile de engellenir (GPLv3 veya CC BY-SA 3.0).</string>
-    <string name="rate_card_body">Şimdiye kadar %1$s reklam ve izleyici engellendi. Google Play’deki bir değerlendirme, başkalarının reklamsız bir tarayıcı bulmasına yardımcı olur.</string>
-    <string name="rate_on_google_play">Google Play’de değerlendir</string>
     <string name="my_filters">Filtrelerim</string>
     <string name="my_filters_about">Kendi kurallarınız, listelerden önce denetlenir</string>
     <string name="my_filters_note">Her satıra bir kural, uBlock Origin ve AdGuard\'daki gibi yazılır. Kural olmayan satırlar burada kalır ama bir şey yapmaz.</string>

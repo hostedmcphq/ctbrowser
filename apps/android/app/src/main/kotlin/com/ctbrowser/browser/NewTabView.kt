@@ -198,7 +198,6 @@ class NewTabView(
     private val tiles = GridLayout(context)
     private val empty = TextView(context)
     private val week = LinearLayout(context)
-    private val rateCard = LinearLayout(context)
     private var searchVisible = true
 
     /** Voice search from the field; null (no recognizer on the phone) hides the mic. */
@@ -214,11 +213,11 @@ class NewTabView(
     /** The week card opens Ad blocking; null leaves it a card to read. */
     var onProtection: (() -> Unit)? = null
 
-    /** The "Rate CTBrowser" card (docs/06 §18); null keeps it hidden. */
+    /** Google Play's rating dialog (docs/06 §18, [ReviewPrompt]); null never asks. */
     var rating: Rating? = null
 
-    /** [due]: not yet tapped or closed, and the app is a week old; [rate] opens the listing; [done] ends the card for good. */
-    class Rating(val due: () -> Boolean, val rate: () -> Unit, val done: () -> Unit)
+    /** [due] with the year's blocked requests (`Int.MAX_VALUE` checks the rest first); [ask] shows the dialog. */
+    class Rating(val due: (blocked: Int) -> Boolean, val ask: () -> Unit)
 
     init {
         setBackgroundColor(palette.paper)
@@ -257,8 +256,6 @@ class NewTabView(
         column.addView(empty, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(36) })
         week.visibility = GONE
         column.addView(week, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(32) })
-        rateCard.visibility = GONE
-        column.addView(rateCard, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(12) })
         // Room to scroll the field up to the bar even when the page is short.
         column.addView(View(context), LinearLayout.LayoutParams(MATCH_PARENT, context.resources.displayMetrics.heightPixels / 2))
 
@@ -291,7 +288,7 @@ class NewTabView(
             searchVisible = true
             onSearchVisible(true)
         }
-        val rateDue = rating?.due?.invoke() == true
+        val rateDue = rating?.due?.invoke(Int.MAX_VALUE) == true
         core.executor.run({
             val top = core.call("history.topSites", JSONObject().put("limit", 16)) as? JSONArray ?: JSONArray()
             val stats = core.call("adblock.statsSummary", JSONObject().put("days", 7)) as? JSONArray ?: JSONArray()
@@ -310,43 +307,16 @@ class NewTabView(
                 .filter { seen.add(DisplayUrl.of(it.getString("url")).domain) }.take(8)
             showTiles(sites, data.shortcuts)
             showWeek(data.stats)
-            showRate(if (rateDue && data.blocked >= RATE_AFTER_BLOCKED) data.blocked else 0)
+            if (rateDue) askForReview(data.blocked)
         }
     }
 
-    /** Once, after a week and [RATE_AFTER_BLOCKED] blocked requests; never while a page loads (it is the new tab page). */
-    internal fun showRate(blocked: Int) {
-        val rating = rating
-        rateCard.removeAllViews()
-        rateCard.visibility = if (blocked > 0 && rating != null) VISIBLE else GONE
-        if (blocked <= 0 || rating == null) return
-        rateCard.orientation = LinearLayout.HORIZONTAL
-        rateCard.background = rounded(palette.field, dpf(22f))
-        rateCard.setPadding(dp(20), dp(16), dp(4), dp(8))
-        rateCard.addView(LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            addView(TextView(context).apply { text = t(R.string.rate_ctbrowser); style(16f, palette.ink, bold = true) })
-            addView(TextView(context).apply {
-                text = t(R.string.rate_card_body, NumberFormat.getIntegerInstance().format(blocked))
-                style(14f, palette.inkMuted)
-                setLineSpacing(0f, 1.25f)
-            }, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { topMargin = dp(4) })
-            addView(textButton(context, palette, t(R.string.rate_on_google_play)) {
-                rateCard.visibility = GONE
-                rating.done()
-                rating.rate()
-            }.apply { setPadding(0, 0, dp(12), 0) }, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { topMargin = dp(4) })
-        }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
-        rateCard.addView(com.ctbrowser.ui.iconButton(context, palette, R.drawable.ic_close, t(R.string.close), color = palette.inkMuted) {
-            rateCard.visibility = GONE
-            rating.done()
-        })
+    /** On the new tab page only, never while a page loads; Play decides whether the dialog shows. */
+    internal fun askForReview(blocked: Int) {
+        val rating = rating ?: return
+        if (isShown && rating.due(blocked)) rating.ask()
     }
 
-    companion object {
-        const val RATE_AFTER_BLOCKED = 500
-        const val RATE_AFTER_DAYS = 7
-    }
 
     private fun showTiles(sites: List<JSONObject>, shortcuts: List<Shortcut>) {
         tiles.removeAllViews()
