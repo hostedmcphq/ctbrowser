@@ -101,8 +101,9 @@ final class CosmeticsTests: XCTestCase {
         var css: String?
         var proc: String?
         for _ in 0..<50 {
-            css = try await display(web, ".ct-ip-ad")
-            proc = try await display(web, ".ct-proc-ip")
+            // Asking for an element that is not there yet fails: ask again.
+            css = try? await display(web, ".ct-ip-ad")
+            proc = try? await display(web, ".ct-proc-ip")
             if css == "none", proc == "none" { break }
             try await Task.sleep(for: .milliseconds(100))
         }
