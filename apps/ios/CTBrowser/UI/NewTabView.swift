@@ -111,6 +111,8 @@ final class NewTabView: UIView {
     /// The week card opens Ad blocking.
     var onProtection: (() -> Void)?
     private(set) var tileTitles: [String] = []
+    /// The open profile at the top right, as in Chrome; incognito belongs to none.
+    let avatar = ProfileButton()
     private let scroll = UIScrollView()
     private let stack = UIStackView()
     private let brandRow = UIView()
@@ -156,6 +158,8 @@ final class NewTabView: UIView {
         stack.spacing = 28
         stack.translatesAutoresizingMaskIntoConstraints = false
         scroll.addSubview(stack)
+        avatar.translatesAutoresizingMaskIntoConstraints = false
+        scroll.addSubview(avatar)
 
         let spacer = UIView()
         // The mark and the wordmark, centred over the box (DESIGN.md §7).
@@ -244,6 +248,10 @@ final class NewTabView: UIView {
             stack.leadingAnchor.constraint(equalTo: scroll.frameLayoutGuide.leadingAnchor, constant: 24),
             stack.trailingAnchor.constraint(equalTo: scroll.frameLayoutGuide.trailingAnchor, constant: -24),
             topSpace,
+            avatar.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor, constant: 4),
+            avatar.trailingAnchor.constraint(equalTo: scroll.frameLayoutGuide.trailingAnchor, constant: -12),
+            avatar.widthAnchor.constraint(equalToConstant: 48),
+            avatar.heightAnchor.constraint(equalToConstant: 48),
             lockup.topAnchor.constraint(equalTo: brandRow.topAnchor),
             lockup.bottomAnchor.constraint(equalTo: brandRow.bottomAnchor),
             lockup.centerXAnchor.constraint(equalTo: brandRow.centerXAnchor),
@@ -285,6 +293,8 @@ final class NewTabView: UIView {
         let ink = Theme.color(.ink, incognito: incognito)
         let muted = Theme.color(.inkMuted, incognito: incognito)
         self.incognito = incognito
+        avatar.isHidden = incognito
+        avatar.show(Profiles.shared.active)
         brandRow.isHidden = incognito || (bounds.height > 0 && bounds.height < 420)
         setNeedsLayout()
         backgroundColor = Theme.color(.paper, incognito: incognito)

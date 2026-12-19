@@ -115,7 +115,7 @@ final class ToolbarButtonTests: XCTestCase {
         row.onTap?()
         try await waitUntil(5) { settings.presentedViewController is ChoiceSheet }
         let sheet = try XCTUnwrap(settings.presentedViewController as? ChoiceSheet)
-        XCTAssertEqual(sheet.optionLabels, [L("new_tab"), L("share"), L("bookmark_this_page"), L("none")], "no voice without a recognizer")
+        XCTAssertEqual(sheet.choices, [L("new_tab"), L("share"), L("bookmark_this_page"), L("none")], "no voice without a recognizer")
         sheet.pick("share")
         XCTAssertEqual(AppSettings.string("toolbar_shortcut"), "share")
         XCTAssertEqual(settings.tile(L("toolbar_button"))?.value, L("share"))
@@ -124,6 +124,6 @@ final class ToolbarButtonTests: XCTestCase {
         vc.voiceAvailable = true
         settings.reload()
         settings.tile(L("toolbar_button"))?.onTap?()
-        try await waitUntil(5) { (settings.presentedViewController as? ChoiceSheet)?.optionLabels.contains(L("search_by_voice")) == true }
+        try await waitUntil(5) { (settings.presentedViewController as? ChoiceSheet)?.choices.contains(L("search_by_voice")) == true }
     }
 }

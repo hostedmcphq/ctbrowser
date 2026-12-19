@@ -48,7 +48,24 @@ final class PageErrorTests: XCTestCase {
         return tab
     }
 
+    /// Secure DNS is on by default, but nobody looks up "localhost" or an address.
+    func testClosedPortIsNotALookupFailure() async throws {
+        dns.makeResolver = { _ in FakeResolver([:]) }
+        dns.apply(choice: "cloudflare", strict: false)
+        try await waitUntil(10) { dns.ready && dns.active }
+        let gone = try LocalServer(routes: [:])
+        gone.stop()
+        for host in ["localhost", "127.0.0.1"] {
+            let vc = screen()
+            let tab = try await failed(vc, "http://\(host):\(gone.port)/")
+            guard case .network(_, _, let lookup, _) = tab.error else { return XCTFail("\(String(describing: tab.error))") }
+            XCTAssertFalse(lookup, host)
+        }
+    }
+
     func testClosedPortOffersTryAgain() async throws {
+        AppSettings.set("secure_dns", "off")
+        dns.apply(choice: "off", strict: false)
         // A port nothing listens on any more (port 1 is one WebKit refuses to use: "did not load").
         let gone = try LocalServer(routes: [:])
         let address = "http://localhost:\(gone.port)/"

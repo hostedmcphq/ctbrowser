@@ -42,6 +42,13 @@ final class IncognitoLock {
         onChange?()
     }
 
+    /// The incognito tabs are gone, so there is nothing left to cover.
+    func clear() {
+        guard locked else { return }
+        locked = false
+        onChange?()
+    }
+
     /// The system's prompt; true once open.
     func unlock() async -> Bool {
         guard locked else { return true }

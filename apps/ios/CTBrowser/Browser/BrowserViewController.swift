@@ -234,6 +234,7 @@ final class BrowserViewController: UIViewController, ScreenHost {
         if restoreSession {
             // Settings › Reopen tabs on start; the session is still saved for when it is turned back on.
             if AppSettings.bool("restore_tabs") { browser.restoreSession() }
+            Task { await Profiles.shared.sweep() }
             // A task, not a Timer: it ends with this screen.
             sessionTask = Task { [weak self] in
                 while !Task.isCancelled {
@@ -406,6 +407,7 @@ final class BrowserViewController: UIViewController, ScreenHost {
         }
         newTabView.onSearch = { [weak self] in self?.topBar.beginEditing(text: "") }
         newTabView.onProtection = { [weak self] in self?.show(.adblock) }
+        newTabView.avatar.addAction(UIAction { [weak self] _ in self?.showProfiles() }, for: .touchUpInside)
         newTabView.onOpen = { [weak self] url in
             guard let self, let tab = self.browser.active, let target = URL(string: url) else { return }
             self.browser.load(target, in: tab)
@@ -438,34 +440,24 @@ final class BrowserViewController: UIViewController, ScreenHost {
     // MARK: Drawing
 
     private func addHomeShortcut() {
-        let alert = UIAlertController(title: L("add"), message: nil, preferredStyle: .alert)
-        alert.addTextField { field in
-            field.placeholder = L("name")
-            field.autocapitalizationType = .words
-            field.clearButtonMode = .whileEditing
-        }
-        alert.addTextField { field in
-            field.placeholder = L("address")
-            field.text = "https://"
-            field.keyboardType = .URL
-            field.autocapitalizationType = .none
-            field.autocorrectionType = .no
-            field.clearButtonMode = .whileEditing
-        }
-        alert.addAction(UIAlertAction(title: L("cancel"), style: .cancel))
-        alert.addAction(UIAlertAction(title: L("add"), style: .default) { [weak self, weak alert] _ in
+        let sheet = Sheet()
+        sheet.heading(L("add"))
+        let name = sheet.field("", placeholder: L("name"))
+        name.autocapitalizationType = .words
+        let address = sheet.field("https://", placeholder: L("address"), url: true)
+        sheet.focus = name
+        sheet.actions(L("add")) { [weak self] in
             guard let self else { return }
-            let title = alert?.textFields?.first?.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            let rawURL = alert?.textFields?.dropFirst().first?.text ?? ""
+            let title = name.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             guard !title.isEmpty, title.count <= 64 else { return self.showSnack(L("invalid_shortcut_name")) }
-            guard let url = Self.normalizedHomeShortcutURL(rawURL) else { return self.showSnack(L("invalid_website_address")) }
+            guard let url = Self.normalizedHomeShortcutURL(address.text ?? "") else { return self.showSnack(L("invalid_website_address")) }
             var shortcuts = AppSettings.all["home_shortcuts"] as? [[String: Any]] ?? []
             guard shortcuts.count < 32 else { return self.showSnack(L("too_many_shortcuts")) }
             guard !shortcuts.contains(where: { $0["url"] as? String == url }) else { return self.showSnack(L("shortcut_already_added")) }
             shortcuts.append(["title": title, "url": url])
             if !AppSettings.set("home_shortcuts", shortcuts) { self.showSnack(L("could_not_save_settings")) }
-        })
-        present(alert, animated: true)
+        }
+        present(sheet, animated: true)
     }
 
     private func confirmRemoveHomeShortcut(title: String, url: String) {
@@ -771,13 +763,10 @@ final class BrowserViewController: UIViewController, ScreenHost {
     /// 2026). Not when CTBrowser already is the default.
     private func offerDefaultBrowser() {
         guard !DefaultBrowser.isDefault, presentedViewController == nil else { return }
-        let alert = UIAlertController(title: L("make_ctbrowser_your_default"), message: L("links_from_other_apps_open_here"),
-                                      preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: L("not_now"), style: .cancel))
-        let open = UIAlertAction(title: L("open_settings"), style: .default) { [weak self] _ in self?.openDefaultBrowserSettings() }
-        alert.addAction(open)
-        alert.preferredAction = open
-        present(alert, animated: true)
+        let sheet = Sheet()
+        sheet.ask("globe", L("make_ctbrowser_your_default"), L("links_from_other_apps_open_here"))
+        sheet.actions(L("open_settings"), cancel: L("not_now"), stacked: true) { [weak self] in self?.openDefaultBrowserSettings() }
+        present(sheet, animated: true)
     }
 
     /// CTBrowser's page in iOS Settings (§3.10).
@@ -944,7 +933,7 @@ final class BrowserViewController: UIViewController, ScreenHost {
             next = sheet.presentedViewController
         }
         guard !sheets.isEmpty else { return run(link) }
-        guard !sheets.contains(where: { $0 is UIAlertController }) else {
+        guard !sheets.contains(where: \.isQuestion) else {
             return run(link == .voice || link == .qr ? .search : link)
         }
         root.dismiss(animated: false) { [weak self] in self?.run(link) }
@@ -1056,6 +1045,7 @@ final class BrowserViewController: UIViewController, ScreenHost {
         switch screen {
         case .settings: SettingsScreen(host: self)
         case .settingsGroup(let group): SettingsScreen(host: self, group: group)
+        case .profiles: ProfilesScreen(host: self)
         case .adblock: AdblockScreen(host: self)
         case .filterLists: FilterListsScreen(host: self)
         case .myFilters: MyFiltersScreen(host: self)
@@ -1274,51 +1264,45 @@ final class BrowserViewController: UIViewController, ScreenHost {
         showSnack(L("added_to_reading_list"), action: L("view")) { [weak self] in self?.show(.readingList) }
     }
 
+    /// The screen a page's question goes over, once a sheet on its way out is gone; nil when
+    /// another one stays.
+    private func freeFront() async -> UIViewController? {
+        for _ in 0..<20 {
+            let top = front
+            if DownloadManager.isFree(top) { return top }
+            guard top.isBeingDismissed || top.presentedViewController?.isBeingDismissed == true else { return nil }
+            try? await Task.sleep(for: .milliseconds(100))
+        }
+        return nil
+    }
+
     // MARK: HTTP login (§3.8)
 
     /// "Sign in": user name and password, for this session only.
     private func askLogin(host: String, insecure: Bool) async -> URLCredential? {
-        guard loginAnswer == nil, let top = DownloadManager.top(of: navigationController ?? self),
-              top.presentedViewController == nil else { return nil }
-        var message = L("x_asks_you_to_sign_in", host)
-        if insecure { message += "\n\n" + L("sign_in_not_private") }
-        let alert = UIAlertController(title: L("sign_in"), message: message, preferredStyle: .alert)
-        alert.addTextField { field in
-            field.placeholder = L("user_name")
-            field.textContentType = .username
-            field.autocapitalizationType = .none
-            field.autocorrectionType = .no
+        guard let top = await freeFront(), loginAnswer == nil else { return nil }
+        let sheet = Sheet(incognito: browser.active?.incognito ?? false)
+        sheet.heading(L("sign_in"))
+        sheet.message(L("x_asks_you_to_sign_in", host))
+        if insecure { sheet.message(L("sign_in_not_private"), .alert) }
+        let user = sheet.field("", placeholder: L("user_name")) { [weak sheet] in sheet?.fields.last?.becomeFirstResponder() }
+        user.textContentType = .username
+        user.autocapitalizationType = .none
+        user.autocorrectionType = .no
+        user.returnKeyType = .next
+        let sign = { [weak sheet, weak self] in
+            guard let sheet else { return }
+            let credential = URLCredential(user: sheet.fields.first?.text ?? "", password: sheet.fields.last?.text ?? "", persistence: .forSession)
+            sheet.close { self?.resolveLogin(credential) }
         }
-        alert.addTextField { field in
-            field.placeholder = L("password")
-            field.textContentType = .password
-            field.isSecureTextEntry = true
-        }
-        alert.addAction(UIAlertAction(title: L("cancel"), style: .cancel) { [weak self] _ in self?.resolveLogin(nil) })
-        alert.addAction(UIAlertAction(title: L("sign_in"), style: .default) { [weak self, weak alert] _ in
-            let user = alert?.textFields?.first?.text ?? "", password = alert?.textFields?.last?.text ?? ""
-            self?.resolveLogin(URLCredential(user: user, password: password, persistence: .forSession))
-        })
-        top.present(alert, animated: view.window != nil)
+        let password = sheet.field("", placeholder: L("password"), onReturn: sign)
+        password.textContentType = .password
+        password.isSecureTextEntry = true
+        sheet.focus = user
+        sheet.onClose = { [weak self] in self?.resolveLogin(nil) }
+        sheet.actions(L("sign_in"), closes: false, onCancel: { [weak self] in self?.resolveLogin(nil) }, onAction: sign)
+        top.present(sheet, animated: view.window != nil)
         return await withCheckedContinuation { loginAnswer = $0 }
-    }
-
-    /// The sign-in sheet answered from outside it (tests).
-    func answerLogin(user: String, password: String) {
-        dismissLogin()
-        resolveLogin(URLCredential(user: user, password: password, persistence: .forSession))
-    }
-
-    func cancelLogin() {
-        dismissLogin()
-        resolveLogin(nil)
-    }
-
-    private func dismissLogin() {
-        let top = DownloadManager.top(of: navigationController ?? self)
-        if let alert = top?.presentedViewController as? UIAlertController, alert.title == L("sign_in") {
-            alert.dismiss(animated: false)
-        }
     }
 
     private func resolveLogin(_ credential: URLCredential?) {
@@ -1354,24 +1338,16 @@ final class BrowserViewController: UIViewController, ScreenHost {
 
     /// "cam.test wants to use your camera": Block or Allow; nil when another sheet is up.
     func askPermission(site: String, permissions: [String], incognito: Bool) async -> Bool? {
-        guard permissionAnswer == nil, let top = DownloadManager.top(of: navigationController ?? self),
-              top.presentedViewController == nil else { return nil }
-        let alert = UIAlertController(title: L("x_wants_to_use_y", site, PermissionBroker.label(permissions)),
-                                      message: L(incognito ? "incognito_answer_not_saved" : "you_can_change_this_in_site_settings"),
-                                      preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: L("block"), style: .cancel) { [weak self] _ in self?.resolvePermission(false) })
-        alert.addAction(UIAlertAction(title: L("allow"), style: .default) { [weak self] _ in self?.resolvePermission(true) })
-        top.present(alert, animated: view.window != nil)
-        return await withCheckedContinuation { permissionAnswer = $0 }
-    }
-
-    /// The permission sheet answered from outside it (tests).
-    func answerPermission(_ allow: Bool) {
-        let top = DownloadManager.top(of: navigationController ?? self)
-        if let alert = top?.presentedViewController as? UIAlertController, permissionAnswer != nil {
-            alert.dismiss(animated: false)
+        guard let top = await freeFront(), permissionAnswer == nil else { return nil }
+        let sheet = Sheet(incognito: incognito)
+        sheet.ask(permissions.contains("Camera") ? "video.fill" : "mic.fill", L("x_wants_to_use_y", site, PermissionBroker.label(permissions)),
+                  L(incognito ? "incognito_answer_not_saved" : "you_can_change_this_in_site_settings"))
+        sheet.onClose = { [weak self] in self?.resolvePermission(nil) }
+        sheet.actions(L("allow"), cancel: L("block"), onCancel: { [weak self] in self?.resolvePermission(false) }) { [weak self] in
+            self?.resolvePermission(true)
         }
-        resolvePermission(allow)
+        top.present(sheet, animated: view.window != nil)
+        return await withCheckedContinuation { permissionAnswer = $0 }
     }
 
     private func resolvePermission(_ allow: Bool?) {
@@ -1393,6 +1369,7 @@ final class BrowserViewController: UIViewController, ScreenHost {
         let sheet = UINavigationController(rootViewController: pageInfoScreen(for: tab))
         sheet.sheetPresentationController?.detents = [.medium(), .large()]
         sheet.sheetPresentationController?.prefersGrabberVisible = true
+        sheet.sheetPresentationController?.preferredCornerRadius = 30
         (navigationController ?? self).present(sheet, animated: view.window != nil)
     }
 
@@ -1676,17 +1653,16 @@ final class BrowserViewController: UIViewController, ScreenHost {
     }
 
     private func confirmCloseAll(incognito: Bool) {
-        let alert = UIAlertController(title: incognito ? LP("close_incognito_tabs_question", browser.store.tabs(incognito: true).count) : LP("close_tabs_question", browser.store.tabs(incognito: false).count), message: nil, preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: L("cancel"), style: .cancel))
-        alert.addAction(UIAlertAction(title: L("close_all"), style: .destructive) { [weak self] _ in
+        let count = browser.store.tabs(incognito: incognito).count
+        confirmSheet(on: self, title: LP(incognito ? "close_incognito_tabs_question" : "close_tabs_question", count), message: nil,
+                     action: L("close_all"), symbol: "xmark", incognito: incognito) { [weak self] in
             guard let self else { return }
             self.undoStack = self.browser.closeAll(incognito: incognito)
             self.switcherView?.reload()
             if !incognito { self.hideSwitcher() } else {
                 self.showSnack(L("tab_closed"), action: L("undo")) { [weak self] in self?.undoClose() }
             }
-        })
-        present(alert, animated: true)
+        }
     }
 
     var undoVisible: Bool { !snack.isHidden }
@@ -1839,6 +1815,68 @@ final class BrowserViewController: UIViewController, ScreenHost {
             button.isEnabled = true
             UIView.animate(withDuration: animates ? 0.15 : 0) { button.alpha = 1 }
         }
+    }
+
+    // MARK: Profiles (docs/superpowers/specs/2026-12-19-profiles-design.md)
+
+    /// The screen a sheet goes over: this one, or what is pushed or shown on top of it.
+    var front: UIViewController { DownloadManager.top(of: navigationController ?? self) ?? self }
+
+    /// The avatar's sheet.
+    func showProfiles() {
+        topBar.endEditing()
+        front.present(ProfileSheet(host: self), animated: true)
+    }
+
+    /// Name and colour of `profile`, or of a new one (nil).
+    func edit(_ profile: Profile?, onChanged: @escaping () -> Void = {}) {
+        front.present(ProfileEditor(host: self, profile: profile, onChanged: onChanged), animated: true)
+    }
+
+    /// A message where the person is: on the data screen on top, else over the page.
+    func say(_ text: String) {
+        if let list = navigationController?.topViewController as? ListScreen { list.showSnack(text) } else { showSnack(text) }
+    }
+
+    /// Tabs with a page of the open profile; another's count is in its row.
+    var pageCount: Int { browser.store.tabs(incognito: false).filter { !$0.url.isEmpty }.count }
+
+    var hasIncognitoTabs: Bool { !browser.store.tabs(incognito: true).isEmpty }
+
+    /// The whole browser in profile `id`, its tabs as they were left; `then` runs there. Incognito
+    /// tabs belong to no profile and close, so with one open the person is asked first.
+    func switchProfile(_ id: String, then: @escaping () -> Void = {}) {
+        if id == Profiles.shared.active.id { return then() }
+        guard hasIncognitoTabs else { return enterProfile(id, then) }
+        confirmSheet(on: front, title: L("switch_profile"), message: L("switching_closes_incognito"), action: L("switch_profile"),
+                     symbol: "eye.slash", danger: false) { [weak self] in self?.enterProfile(id, then) }
+    }
+
+    private func enterProfile(_ id: String, _ then: () -> Void) {
+        topBar.endEditing()
+        picker.stop()
+        browser.active?.web?.findInteraction?.dismissFindNavigator()
+        hideSwitcher()
+        hideSnack()
+        undoStack = []
+        navigationController?.popToRootViewController(animated: false)
+        if let tab = browser.active, !tab.incognito { Thumbnails.capture(tab) }
+        let session = browser.leaveProfile()
+        incognitoLock.clear()
+        heldLinks.removeAll { $0 == .incognito }
+        do {
+            try Profiles.shared.activate(id, saving: session)
+        } catch {
+            browser.stayInProfile()
+            render()
+            return showSnack(L("could_not_change_profile"))
+        }
+        switchHost = nil
+        savedSession = ""
+        browser.enterProfile(reopen: !Profiles.shared.firstOpen(id) || AppSettings.bool("restore_tabs"))
+        render()
+        newTabView.reload(incognito: false)
+        then()
     }
 
     // MARK: Session (docs/09 §2.6)

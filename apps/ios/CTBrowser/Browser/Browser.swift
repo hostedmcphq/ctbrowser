@@ -178,6 +178,32 @@ final class Browser: TabWebViewsDelegate {
         if let active = store.active { activate(active) }
     }
 
+    // MARK: Profiles
+
+    /// The open profile's pages go, and its incognito tabs with them; the result is its session.
+    /// Its normal tabs stay in the store, frozen, in case the change of profile fails.
+    func leaveProfile() -> [String: Any] {
+        let session = store.snapshot()
+        for tab in store.tabs { webViews.release(tab, keepState: !tab.incognito) }
+        store.closeAll(incognito: true)
+        webViews.endIncognito()
+        return session
+    }
+
+    /// The profile the core has just opened: the tabs it was left with, or a new tab page.
+    func enterProfile(reopen: Bool) {
+        store.reset()
+        webViews.forgetSites()
+        downloads.profileOpened()
+        if reopen { restoreSession() }
+        if store.tabs.isEmpty { newTab(incognito: false) }
+    }
+
+    /// The change of profile failed: the tabs go on where they were.
+    func stayInProfile() {
+        if let active = store.active { activate(active) } else { newTab(incognito: false) }
+    }
+
     // MARK: Pages
 
     /// Typed text: an address or a search with the chosen engine (`omnibox.classifyInput`).

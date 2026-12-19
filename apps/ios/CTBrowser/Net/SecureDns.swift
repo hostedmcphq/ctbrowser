@@ -25,7 +25,7 @@ final class SecureDns {
     private var resolver: Resolver?
     private var port: UInt16 = 0
     private var waiting: [@MainActor () -> Void] = []
-    private var incognitoStores: [WeakStore] = []
+    private var stores: [WeakStore] = []
     private var generation = 0
 
     private init() {
@@ -73,11 +73,12 @@ final class SecureDns {
         if ready { then() } else { waiting.append(then) }
     }
 
-    /// The incognito store: configured now and on every later change.
+    /// A store besides the default one, of a profile or of the incognito tabs: configured now and
+    /// on every later change.
     func configure(_ store: WKWebsiteDataStore, incognito: Bool) {
-        if incognito, !incognitoStores.contains(where: { $0.store === store }) {
-            incognitoStores.removeAll { $0.store == nil }
-            incognitoStores.append(WeakStore(store: store))
+        if store !== WKWebsiteDataStore.default(), !stores.contains(where: { $0.store === store }) {
+            stores.removeAll { $0.store == nil }
+            stores.append(WeakStore(store: store, incognito: incognito))
         }
         store.proxyConfigurations = active ? [configuration(user: incognito ? SecureDnsProxy.userIncognito : SecureDnsProxy.userNormal)] : []
     }
@@ -123,7 +124,7 @@ final class SecureDns {
 
     private func reconfigure() {
         configure(.default(), incognito: false)
-        for store in incognitoStores.compactMap(\.store) { configure(store, incognito: true) }
+        for s in stores { if let store = s.store { configure(store, incognito: s.incognito) } }
         let config = Self.baseConfiguration()
         if active { config.proxyConfigurations = [configuration(user: SecureDnsProxy.userNormal)] }
         appSession = URLSession(configuration: config)
@@ -153,5 +154,6 @@ final class SecureDns {
 
     private struct WeakStore {
         weak var store: WKWebsiteDataStore?
+        let incognito: Bool
     }
 }

@@ -4,7 +4,7 @@ import UIKit
 enum Screen {
     /// `settingsGroup`: one group of Settings (`search`, `privacy`, `appearance`, `tabs`, `downloads`, `accessibility`).
     case settingsGroup(String)
-    case settings, adblock, filterLists, myFilters, myScripts, siteSettings, site(String), bookmarks(folder: Int64?), readingList
+    case settings, profiles, adblock, filterLists, myFilters, myScripts, siteSettings, site(String), bookmarks(folder: Int64?), readingList
     case history, recentTabs, clearData, downloads, about, licences, licence(group: Int, index: Int), listAuthors, diagnostics
     case reader(Article, url: String, incognito: Bool)
     /// The active page's privacy report; `cookies` scrolls to its cookies (from page info).

@@ -296,9 +296,11 @@ final class PrivacyReportScreen: ListScreen {
                     trailingAction: { [weak self] in Task { await self?.delete(c) } },
                     onTap: { [weak self] in
                         guard let self else { return }
-                        let alert = UIAlertController(title: c.name, message: c.value, preferredStyle: .alert)
-                        alert.addAction(UIAlertAction(title: L("close"), style: .cancel))
-                        self.present(alert, animated: true)
+                        let sheet = Sheet()
+                        sheet.heading(c.name)
+                        sheet.message(c.value)
+                        sheet.button(L("close"))
+                        self.present(sheet, animated: true)
                     })
     }
 

@@ -18,6 +18,7 @@ final class DownloadsTests: XCTestCase {
                                          headers: ["Content-Disposition": "attachment; filename=\"report.pdf\""]),
             "/archive.zip": LocalServer.Response(type: "application/zip", body: Data(repeating: 7, count: 2048)),
             "/notes.txt": .text("hello notes"),
+            "/slow.zip": LocalServer.Response(type: "application/zip", body: Data(repeating: 7, count: 4096), promised: 1_000_000),
             "/page.html": .text("<a id=l href=\"/notes.txt\" download=\"my notes.txt\">get</a>", type: "text/html"),
         ])
         base = "http://localhost:\(server.port)"
@@ -109,17 +110,62 @@ final class DownloadsTests: XCTestCase {
         let downloads = vc.browser.downloads
         vc.browser.open(base + "/get")
         try await waitUntil(15) { downloads.asking == "report.pdf" }
-        XCTAssertTrue(nav.presentedViewController is UIAlertController)
+        let sheet = try XCTUnwrap(nav.presentedViewController as? Sheet)
+        XCTAssertEqual(sheet.title, L("download_file"))
+        XCTAssertEqual(sheet.fields.first?.text, "report.pdf")
         XCTAssertTrue(records().isEmpty, "nothing saved before the answer")
-        let record = try await done { downloads.answer("Q3 report.pdf") }
+        sheet.fields.first?.text = "Q3 report.pdf"
+        let record = try await done { sheet.press(L("download")) }
         XCTAssertEqual(record["file_name"] as? String, "Q3 report.pdf")
         XCTAssertNotNil(file("Q3 report.pdf"))
 
         vc.browser.open(base + "/get")
-        try await waitUntil(15) { downloads.asking != nil }
-        downloads.answer(nil)
-        XCTAssertNil(downloads.asking)
+        try await waitUntil(15) { downloads.asking != nil && (nav.presentedViewController as? Sheet)?.isBeingPresented == false }
+        (nav.presentedViewController as? Sheet)?.press(L("cancel"))
+        try await waitUntil(5) { downloads.asking == nil }
         XCTAssertEqual(records().count, 1, "Cancel saves nothing")
+    }
+
+    /// Two downloads at once: the second question waits for the first answer.
+    func testTwoQuestionsDoNotMixUp() async throws {
+        AppSettings.set("download_ask", true)
+        let (vc, nav) = screen()
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        window.rootViewController = nav
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+        let downloads = vc.browser.downloads
+        func question() async throws -> Sheet {
+            try await waitUntil(15) { downloads.asking != nil && (nav.presentedViewController as? Sheet)?.isBeingPresented == false }
+            return try XCTUnwrap(nav.presentedViewController as? Sheet)
+        }
+        vc.browser.open(base + "/get")
+        let first = try await question()
+        XCTAssertEqual(first.fields.first?.text, "report.pdf")
+        vc.browser.newTab(url: base + "/archive.zip", incognito: false)
+        try await waitUntil(15) { self.server.requested.contains("/archive.zip") }
+        try await Task.sleep(for: .seconds(2))
+        XCTAssertTrue(nav.presentedViewController === first)
+        let saved = try await done { first.press(L("download")) }
+        XCTAssertEqual(saved["file_name"] as? String, "report.pdf")
+        let second = try await question()
+        XCTAssertEqual(second.fields.first?.text, "archive.zip")
+        let other = try await done { second.press(L("download")) }
+        XCTAssertEqual(other["file_name"] as? String, "archive.zip")
+        XCTAssertEqual(records().count, 2)
+    }
+
+    /// A cancelled download leaves "Running" at once, and the part of its file goes.
+    func testCancelEndsADownload() async throws {
+        let (vc, _) = screen()
+        let downloads = vc.browser.downloads
+        vc.browser.open(base + "/slow.zip")
+        try await waitUntil(15) { downloads.all().first?.status == "Running" }
+        let item = try XCTUnwrap(downloads.all().first), path = try XCTUnwrap(downloads.file(of: item)).path
+        try await waitUntil(5) { FileManager.default.fileExists(atPath: path) }
+        downloads.cancel(item)
+        try await waitUntil(5) { downloads.all().first?.status == "Cancelled" }
+        try await waitUntil(5) { !FileManager.default.fileExists(atPath: path) && downloads.progress(of: item.id) == nil }
     }
 
     func testScreenRenameAndDelete() async throws {

@@ -85,6 +85,9 @@ final class SettingsScreen: ListScreen {
                  subtitle: on("adblock") ? L("on_blocking_ads_and_trackers") : L("off"), accent: true) { [weak self] in
             self?.host?.show(.adblock)
         })
+        add(Tile(icon: "person.crop.circle", title: L("profiles"), subtitle: Profiles.shared.active.label) { [weak self] in
+            self?.host?.show(.profiles)
+        })
         let engine = s["search_engine"] as? String ?? "duckduckgo"
         add(Tile(icon: "magnifyingglass", title: L("search"), subtitle: searchEngines.first { $0.0 == engine }?.1 ?? "DuckDuckGo") { [weak self] in
             self?.host?.show(.settingsGroup("search"))
@@ -105,7 +108,9 @@ final class SettingsScreen: ListScreen {
         let engine = s["search_engine"] as? String ?? "duckduckgo"
         add(Tile(icon: "magnifyingglass", title: L("search_engine"),
                  value: searchEngines.first { $0.0 == engine }?.1 ?? "DuckDuckGo") { [weak self] in
-            self?.choose(L("search_engine"), searchEngines, engine) { AppSettings.set("search_engine", $0) }
+            self?.choose(L("search_engine"), searchEngines, engine, lead: { Sheet.siteIcon(WelcomeScreen.sites[$0] ?? $0, title: $0) }) {
+                AppSettings.set("search_engine", $0)
+            }
         })
         add(Tile(icon: "lightbulb", title: L("search_suggestions"), subtitle: L("sends_what_you_type_to_your"),
                  isOn: on("suggestions"), onSwitch: { AppSettings.set("suggestions", $0) }))
@@ -245,8 +250,8 @@ final class SettingsScreen: ListScreen {
     }
 
     private func choose(_ title: String, _ options: [(String, String)], _ current: String, repick: Set<String> = [],
-                        _ done: @escaping (String) -> Void) {
-        let sheet = ChoiceSheet(title: title, options: options, selected: current, repick: repick) { [weak self] id in
+                        lead: ((String) -> UIView)? = nil, _ done: @escaping (String) -> Void) {
+        let sheet = ChoiceSheet(title: title, options: options, selected: current, repick: repick, lead: lead) { [weak self] id in
             done(id)
             self?.reload()
         }
@@ -260,16 +265,13 @@ final class SettingsScreen: ListScreen {
                repick: ["custom"]) { [weak self] id in
             guard let self else { return }
             if id.isEmpty { AppSettings.set("homepage", ""); return }
-            // After the sheet has gone: one presentation at a time.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-                promptSheet(on: self, title: L("homepage"), placeholder: "https://", action: L("use_address"),
-                            initial: home.isEmpty ? "https://" : home, url: true) { [weak self] text in
-                    if let url = Self.homepageAddress(text) {
-                        AppSettings.set("homepage", url)
-                        self?.reload()
-                    } else {
-                        self?.showSnack(L("homepage_must_be_a_web_address"))
-                    }
+            promptSheet(on: self, title: L("homepage"), placeholder: "https://", action: L("use_address"),
+                        initial: home.isEmpty ? "https://" : home, url: true) { [weak self] text in
+                if let url = Self.homepageAddress(text) {
+                    AppSettings.set("homepage", url)
+                    self?.reload()
+                } else {
+                    self?.showSnack(L("homepage_must_be_a_web_address"))
                 }
             }
         }
@@ -289,12 +291,9 @@ final class SettingsScreen: ListScreen {
         choose(L("secure_dns"), options, selected, repick: ["custom"]) { [weak self] id in
             guard let self else { return }
             if id != "custom" { AppSettings.set("secure_dns", id); return }
-            // After the sheet has gone: one presentation at a time.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-                promptSheet(on: self, title: L("secure_dns"), placeholder: "https://", action: L("save"),
-                            initial: current.hasPrefix("https://") ? current : "https://", url: true) { [weak self] text in
-                    self?.setCustomDns(text)
-                }
+            promptSheet(on: self, title: L("secure_dns"), placeholder: "https://", action: L("save"),
+                        initial: current.hasPrefix("https://") ? current : "https://", url: true) { [weak self] text in
+                self?.setCustomDns(text)
             }
         }
     }

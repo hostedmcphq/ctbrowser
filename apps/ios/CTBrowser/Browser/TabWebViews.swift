@@ -97,7 +97,7 @@ final class TabWebViews: NSObject, WKNavigationDelegate, WKUIDelegate {
     func make(for tab: Tab, configuration: WKWebViewConfiguration? = nil) -> WKWebView {
         let config = configuration ?? WKWebViewConfiguration()
         if configuration == nil {
-            config.websiteDataStore = tab.incognito ? incognitoDataStore() : .default()
+            config.websiteDataStore = tab.incognito ? incognitoDataStore() : Profiles.shared.store
             config.allowsInlineMediaPlayback = true
             // Picture-in-picture (§3.14; WebKit offers it only with the audio background mode, which
             // App Review refused) and Force enable zoom (§3.13). A child window gets its
@@ -165,6 +165,14 @@ final class TabWebViews: NSObject, WKNavigationDelegate, WKUIDelegate {
     func endIncognito() {
         incognitoStore = nil
         SecureDns.shared.clearIncognito()
+    }
+
+    /// What this run learned about sites (blocked pages opened anyway, http pages and certificates
+    /// accepted) belongs to the profile that closes.
+    func forgetSites() {
+        allowedHosts = []
+        httpAllowed = []
+        certBypass = []
     }
 
     // MARK: Filter lists
@@ -530,7 +538,9 @@ final class TabWebViews: NSObject, WKNavigationDelegate, WKUIDelegate {
         guard tab.error == nil else { return }
         let url = (e.userInfo[NSURLErrorFailingURLStringErrorKey] as? String) ?? failing?.absoluteString ?? tab.url
         if tab.httpsTry != nil, Self.sameHost(tab.httpsTry, URL(string: url)) { return httpsFailed(tab, webView) }
-        let failure = PageError.network(url: url, code: e.code, lookup: SecureDns.shared.active && Self.lookupFailure(e), domain: e.domain)
+        let host = URL(string: url)?.host() ?? ""
+        let lookup = SecureDns.shared.active && host != "localhost" && !SecureDnsProxy.isIPLiteral(host) && Self.lookupFailure(e)
+        let failure = PageError.network(url: url, code: e.code, lookup: lookup, domain: e.domain)
         tab.error = failure
         tab.errorOffline = PageProblem.offline(failure, anyNetwork: NetworkPath.shared.anyNetwork)
         tab.url = url

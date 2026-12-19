@@ -68,7 +68,7 @@ final class SiteSettingsScreen: ListScreen {
         add(Tile(icon: "arrow.counterclockwise", title: L("reset_all_sites")) { [weak self] in
             guard let self else { return }
             confirmSheet(on: self, title: L("reset_all_sites_question"), message: L("reset_all_sites_explained"),
-                         action: L("reset")) { [weak self] in self?.resetAll() }
+                         action: L("reset"), symbol: "arrow.counterclockwise") { [weak self] in self?.resetAll() }
         })
     }
 
@@ -142,7 +142,7 @@ final class SiteDetailScreen: ListScreen {
         add(Tile(icon: "arrow.counterclockwise", title: L("reset_site")) { [weak self] in
             guard let self else { return }
             confirmSheet(on: self, title: L("reset_x_question", self.site), message: L("reset_site_explained"),
-                         action: L("reset")) { [weak self] in self?.reset() }
+                         action: L("reset"), symbol: "arrow.counterclockwise") { [weak self] in self?.reset() }
         })
     }
 

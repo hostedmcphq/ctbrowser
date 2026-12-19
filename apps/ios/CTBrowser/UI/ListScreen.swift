@@ -27,6 +27,8 @@ class ListScreen: UIViewController, UICollectionViewDelegate {
         /// Address for the letter-on-tint icon (the new tab page's tiles); nil with `symbol`.
         var site: String?
         var symbol: String?
+        /// A picture of its own (a profile's avatar), 40 pt.
+        var image: UIImage?
         var trailingText: String?
         var trailingSymbol: String?
         var trailingLabel: String?
@@ -291,7 +293,9 @@ class ListScreen: UIViewController, UICollectionViewDelegate {
 
     private func configureItem(_ cell: UICollectionViewListCell, _ item: Item) {
         var c = UIListContentConfiguration.subtitleCell()
-        if let site = item.site {
+        if let image = item.image {
+            c.image = image
+        } else if let site = item.site {
             c.image = Self.letter(for: site, title: item.title, dot: item.dot)
         } else if let symbol = item.symbol {
             c.image = Self.symbolTile(symbol)

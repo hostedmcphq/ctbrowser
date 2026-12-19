@@ -110,16 +110,15 @@ final class WelcomeTests: XCTestCase {
         try await waitUntil(5) { nav.presentedViewController is WelcomeScreen }
         let welcome = try XCTUnwrap(nav.presentedViewController as? WelcomeScreen)
         welcome.startButton.sendActions(for: .touchUpInside)
-        try await waitUntil(10) { nav.presentedViewController is UIAlertController }
-        let alert = try XCTUnwrap(nav.presentedViewController as? UIAlertController)
-        XCTAssertEqual(alert.title, L("make_ctbrowser_your_default"))
-        XCTAssertEqual(alert.message, L("links_from_other_apps_open_here"))
-        XCTAssertEqual(alert.actions.map(\.title), [L("not_now"), L("open_settings")])
-        XCTAssertEqual(alert.preferredAction?.title, L("open_settings"))
+        try await waitUntil(10) { (nav.presentedViewController as? Sheet)?.isBeingPresented == false }
+        let sheet = try XCTUnwrap(nav.presentedViewController as? Sheet)
+        XCTAssertEqual(sheet.title, L("make_ctbrowser_your_default"))
+        XCTAssertEqual(sheet.messages, [L("links_from_other_apps_open_here")])
+        XCTAssertEqual(sheet.choices, [L("not_now"), L("open_settings")])
 
         var opened: [URL] = []
         ExternalApps.opener = { opened.append($0); return true }
-        vc.openDefaultBrowserSettings()
+        sheet.press(L("open_settings"))
         try await waitUntil(5) { !opened.isEmpty }
         XCTAssertEqual(opened, [URL(string: UIApplication.openSettingsURLString)!])
     }

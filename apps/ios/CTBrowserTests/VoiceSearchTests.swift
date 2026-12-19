@@ -151,7 +151,7 @@ final class VoiceSearchTests: XCTestCase {
         await vc.voiceSearch()
         try await waitUntil(5) { source.started == 2 }
         let again = try XCTUnwrap(window?.rootViewController?.presentedViewController as? VoiceSheet)
-        again.cancelButton.sendActions(for: .touchUpInside)
+        again.press(L("cancel"))
         try await waitUntil(5) { self.window?.rootViewController?.presentedViewController == nil }
         XCTAssertEqual(tab.url, before)
         XCTAssertEqual(source.stopped, 2)

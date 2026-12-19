@@ -1,8 +1,8 @@
 import Foundation
 import WebKit
 
-/// WebKit's disk cache for the default data store (`Library/Caches/<bundle>/WebKit`: the HTTP cache,
-/// service worker caches). WebKit sizes it from the free space and has no setting for it, so past
+/// WebKit's disk cache of every profile (`Library/Caches/<bundle>/WebKit`: the HTTP cache, service
+/// worker caches; profiles other than Main below `WebsiteDataStore`). WebKit sizes it from the free space and has no setting for it, so past
 /// `limit` the browser clears it when the app goes away, at most every six hours (Android's
 /// `WebCache`, docs/09 §2.3 rule 6). Cookies and site data stay.
 enum WebCache {
@@ -49,8 +49,10 @@ enum WebCache {
 
     @MainActor
     private static func clear() async {
-        await WKWebsiteDataStore.default().removeData(
-            ofTypes: [WKWebsiteDataTypeDiskCache, WKWebsiteDataTypeMemoryCache, WKWebsiteDataTypeFetchCache],
-            modifiedSince: .distantPast)
+        for profile in Profiles.shared.all {
+            await Profiles.shared.store(profile.id).removeData(
+                ofTypes: [WKWebsiteDataTypeDiskCache, WKWebsiteDataTypeMemoryCache, WKWebsiteDataTypeFetchCache],
+                modifiedSince: .distantPast)
+        }
     }
 }

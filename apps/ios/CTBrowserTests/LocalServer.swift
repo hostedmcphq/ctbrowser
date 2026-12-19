@@ -14,6 +14,8 @@ final class LocalServer: @unchecked Sendable {
         var headers: [String: String] = [:]
         /// Seconds before the answer goes out: a slow page.
         var delay: Double = 0
+        /// Promises this many bytes, sends `body` and leaves the rest open: a download on its way.
+        var promised: Int?
         /// `Authorization` value this route wants; without it the answer is 401 (`basicAuth`).
         var authorization: String?
     }
@@ -117,12 +119,12 @@ final class LocalServer: @unchecked Sendable {
                 r = Response(status: 401, type: "text/html", body: Data("<title>Denied</title>denied".utf8),
                              headers: ["WWW-Authenticate": "Basic realm=\"Test\""])
             }
-            var out = "HTTP/1.1 \(r.status) X\r\nContent-Type: \(r.type)\r\nContent-Length: \(r.body.count)\r\nConnection: close\r\n"
+            var out = "HTTP/1.1 \(r.status) X\r\nContent-Type: \(r.type)\r\nContent-Length: \(r.promised ?? r.body.count)\r\nConnection: close\r\n"
             for (k, v) in r.headers { out += "\(k): \(v)\r\n" }
             var bytes = Data((out + "\r\n").utf8)
             bytes.append(r.body)
             self.queue.asyncAfter(deadline: .now() + r.delay) {
-                connection.send(content: bytes, completion: .contentProcessed { _ in connection.cancel() })
+                connection.send(content: bytes, completion: .contentProcessed { _ in if r.promised == nil { connection.cancel() } })
             }
         }
     }

@@ -58,21 +58,25 @@ final class DownloadManager: NSObject, WKDownloadDelegate {
     /// The suggested name while "Download file?" is up.
     private(set) var asking: String?
 
+    /// `profile`: where the row is. Each profile counts its own ids, and a download goes on when
+    /// the person opens another profile.
     private struct Running {
         let id: Int64
+        let profile: String
         let name: String
         let download: WKDownload
     }
 
     private struct Waiting {
         let id: Int64
+        let profile: String
         let request: URLRequest
         let store: WKWebsiteDataStore
         let incognito: Bool
     }
 
     private var running: [ObjectIdentifier: Running] = [:]
-    private var incognitoOf: [ObjectIdentifier: Bool] = [:]
+    private var sourceOf: [ObjectIdentifier: (profile: String, incognito: Bool)] = [:]
     /// A download that waited for Wi-Fi keeps its row when it starts again.
     private var resumed: [ObjectIdentifier: Int64] = [:]
     private var waiting: [Waiting] = []
@@ -92,33 +96,42 @@ final class DownloadManager: NSObject, WKDownloadDelegate {
             Task { @MainActor in self?.networkChanged(expensive: costly) }
         }
         monitor.start(queue: .main)
-        forgetStale()
+        profileOpened()
     }
 
     deinit {
         monitor.cancel()
     }
 
-    private static var staleForgotten = false
+    private static var staleForgotten: Set<String> = []
+    private var profile: String { Profiles.shared.active.id }
 
-    /// Downloads that were running or waiting for Wi-Fi when the app last ended cannot go on.
-    private func forgetStale() {
-        guard !Self.staleForgotten else { return }
-        Self.staleForgotten = true
+    /// Downloads that were running or waiting for Wi-Fi when the app last ended cannot go on:
+    /// once per profile and run, when it first opens.
+    func profileOpened() {
+        guard Self.staleForgotten.insert(profile).inserted else { return }
         for item in all() where item.active {
-            update(item.id, "Failed")
+            update(item.id, of: profile, "Failed")
         }
+    }
+
+    /// `profile` is about to be deleted: what it still downloads stops.
+    func profileGoes(_ profile: String) {
+        waiting.removeAll { $0.profile == profile }
+        for r in running.values where r.profile == profile { cancel(r) }
     }
 
     // MARK: List
 
-    func all() -> [DownloadItem] {
-        DownloadItem.list(try? CtCore.call("downloads.listDownloads"))
+    func all() -> [DownloadItem] { all(of: profile) }
+
+    func all(of profile: String) -> [DownloadItem] {
+        DownloadItem.list(try? CtCore.call("downloads.listDownloads", ["profile": profile]))
     }
 
     /// Bytes so far and the size, for a running download.
     func progress(of id: Int64) -> (received: Int64, total: Int64?)? {
-        guard let r = running.values.first(where: { $0.id == id }) else { return nil }
+        guard let r = running.values.first(where: { $0.id == id && $0.profile == profile }) else { return nil }
         let p = r.download.progress
         return (max(p.completedUnitCount, 0), p.totalUnitCount > 0 ? p.totalUnitCount : nil)
     }
@@ -131,22 +144,26 @@ final class DownloadManager: NSObject, WKDownloadDelegate {
 
     /// A page's file: WebKit hands it over after `.download`.
     func take(_ download: WKDownload, incognito: Bool) {
+        take(download, of: profile, incognito: incognito)
+    }
+
+    private func take(_ download: WKDownload, of profile: String, incognito: Bool) {
         download.delegate = self
-        incognitoOf[ObjectIdentifier(download)] = incognito
+        sourceOf[ObjectIdentifier(download)] = (profile, incognito)
     }
 
     func download(_ download: WKDownload, decideDestinationUsing response: URLResponse,
                   suggestedFilename: String) async -> URL? {
         let key = ObjectIdentifier(download)
-        let incognito = incognitoOf[key] ?? false
+        let (profile, incognito) = sourceOf[key] ?? (self.profile, false)
         let url = download.originalRequest?.url?.absoluteString ?? response.url?.absoluteString ?? ""
         let length = response.expectedContentLength
         let id: Int64
         let name: String
-        if let again = resumed.removeValue(forKey: key), let item = all().first(where: { $0.id == again }) {
+        if let again = resumed.removeValue(forKey: key), let item = all(of: profile).first(where: { $0.id == again }) {
             id = again
             name = Self.unique(item.fileName, taken: reserved)
-            if name != item.fileName { _ = try? CtCore.call("downloads.renameDownload", ["id": id, "file_name": name]) }
+            if name != item.fileName { _ = try? CtCore.call("downloads.renameDownload", ["id": id, "file_name": name, "profile": profile]) }
         } else {
             let suggested = Self.suggestName(url: url, suggested: suggestedFilename, response: response)
             let mustAsk = AppSettings.bool("download_ask") || incognito
@@ -155,7 +172,7 @@ final class DownloadManager: NSObject, WKDownloadDelegate {
             name = Self.unique(Self.clean(typed, fallback: suggested), taken: reserved)
             guard let record = try? CtCore.call("downloads.createDownload", [
                 "url": url, "file_name": name, "mime": response.mimeType.map { $0 as Any } ?? NSNull(),
-                "system_id": NSNull(), "incognito": incognito,
+                "system_id": NSNull(), "incognito": incognito, "profile": profile,
             ]) as? [String: Any], let made = (record["id"] as? NSNumber)?.int64Value else {
                 onSnack?(L("the_download_could_not_start"), nil, nil)
                 return nil
@@ -165,16 +182,16 @@ final class DownloadManager: NSObject, WKDownloadDelegate {
         if waitsForWifi(length) {
             // Started again by `networkChanged` once the network is not metered.
             if let request = download.originalRequest, let store = download.webView?.configuration.websiteDataStore {
-                waiting.append(Waiting(id: id, request: request, store: store, incognito: incognito))
+                waiting.append(Waiting(id: id, profile: profile, request: request, store: store, incognito: incognito))
             }
-            update(id, "Paused", total: length > 0 ? length : nil)
+            update(id, of: profile, "Paused", total: length > 0 ? length : nil)
             onSnack?(L("x_downloads_on_wi_fi", name), L("show"), { [weak self] in self?.onShowList?() })
             changed()
             return nil
         }
         try? FileManager.default.createDirectory(at: Self.directory, withIntermediateDirectories: true)
-        running[key] = Running(id: id, name: name, download: download)
-        update(id, "Running", total: length > 0 ? length : nil, localName: name)
+        running[key] = Running(id: id, profile: profile, name: name, download: download)
+        update(id, of: profile, "Running", total: length > 0 ? length : nil, localName: name)
         onSnack?(L("downloading_x", name), L("show"), { [weak self] in self?.onShowList?() })
         keepGoing()
         changed()
@@ -201,41 +218,30 @@ final class DownloadManager: NSObject, WKDownloadDelegate {
             web.startDownload(using: w.request) { [weak self] download in
                 guard let self else { return }
                 self.resumed[ObjectIdentifier(download)] = w.id
-                self.take(download, incognito: w.incognito)
+                self.take(download, of: w.profile, incognito: w.incognito)
             }
         }
     }
 
     // MARK: Asking
 
+    /// One question at a time: another download, a page or the app may be asking already.
     private func ask(_ suggested: String, url: String, length: Int64, incognito: Bool) async -> String? {
+        while asking != nil || presenter?().map(Self.isFree) == false { try? await Task.sleep(for: .milliseconds(100)) }
         guard let presenter = presenter?() else { return suggested }
         let host = Browser.site(of: url) ?? ""
         let detail = [length > 0 ? Self.size(length) : nil, host.isEmpty ? nil : host].compactMap { $0 }.joined(separator: ", ")
-        var message = detail.isEmpty ? L("size_unknown") : detail
-        if incognito { message += "\n\n" + L("files_downloaded_in_incognito_are_saved") }
-        let alert = UIAlertController(title: L("download_file"), message: message, preferredStyle: .alert)
-        alert.addTextField { field in
-            field.text = suggested
-            field.placeholder = L("file_name")
-            field.clearButtonMode = .whileEditing
-            field.autocorrectionType = .no
-        }
-        alert.addAction(UIAlertAction(title: L("cancel"), style: .cancel) { [weak self] _ in self?.resolve(nil) })
-        alert.addAction(UIAlertAction(title: L("download"), style: .default) { [weak self, weak alert] _ in
-            self?.resolve(alert?.textFields?.first?.text ?? suggested)
-        })
+        let sheet = Sheet(incognito: incognito)
+        sheet.heading(L("download_file"))
+        sheet.message(detail.isEmpty ? L("size_unknown") : detail)
+        if incognito { sheet.message(L("files_downloaded_in_incognito_are_saved")) }
+        let name = sheet.field(suggested, placeholder: L("file_name"))
+        name.autocorrectionType = .no
+        sheet.onClose = { [weak self] in self?.resolve(nil) }
+        sheet.actions(L("download"), onCancel: { [weak self] in self?.resolve(nil) }) { [weak self] in self?.resolve(name.text ?? suggested) }
         asking = suggested
-        presenter.present(alert, animated: true)
+        presenter.present(sheet, animated: true)
         return await withCheckedContinuation { pendingAnswer = $0 }
-    }
-
-    /// The answer to "Download file?" from outside the alert: the name to save under, or nil.
-    func answer(_ name: String?) {
-        if let alert = presenter?()?.presentedViewController as? UIAlertController, alert.title == L("download_file") {
-            alert.dismiss(animated: false)
-        }
-        resolve(name)
     }
 
     private func resolve(_ name: String?) {
@@ -245,47 +251,62 @@ final class DownloadManager: NSObject, WKDownloadDelegate {
         waiting?.resume(returning: name)
     }
 
-    /// The top screen that can show an alert or a preview.
+    /// The top screen that can show a sheet or a preview.
     static func top(of root: UIViewController?) -> UIViewController? {
         var top = root
-        while let next = top?.presentedViewController, !(next is UIAlertController) { top = next }
+        while let next = top?.presentedViewController, !next.isQuestion { top = next }
         return top
     }
+
+    /// Nothing is over `top`, and it is not on its way out: a sheet can come up over it.
+    static func isFree(_ top: UIViewController) -> Bool { top.presentedViewController == nil && !top.isBeingDismissed }
 
     // MARK: Progress
 
     func downloadDidFinish(_ download: WKDownload) {
         let key = ObjectIdentifier(download)
         guard let r = running.removeValue(forKey: key) else { return }
-        incognitoOf[key] = nil
+        sourceOf[key] = nil
         let total = download.progress.completedUnitCount
-        update(r.id, "Done", total: total > 0 ? total : nil, localName: r.name)
+        update(r.id, of: r.profile, "Done", total: total > 0 ? total : nil, localName: r.name)
         onSnack?(L("downloaded_x", r.name), L("open"), { [weak self] in
-            guard let self, let item = self.all().first(where: { $0.id == r.id }) else { return }
+            guard let self, let item = self.all(of: r.profile).first(where: { $0.id == r.id }) else { return }
             self.open(item)
         })
         finished()
     }
 
     func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
-        let key = ObjectIdentifier(download)
-        guard let r = running.removeValue(forKey: key) else { return }
-        incognitoOf[key] = nil
         let cancelled = (error as NSError).code == NSURLErrorCancelled
-        update(r.id, cancelled ? "Cancelled" : "Failed")
+        guard let r = stopped(download, cancelled ? "Cancelled" : "Failed"), !cancelled else { return }
+        // The list shows the open profile's downloads only.
+        let here = r.profile == profile
+        onSnack?(L("x_could_not_be_downloaded", r.name), here ? L("show") : nil, here ? { [weak self] in self?.onShowList?() } : nil)
+    }
+
+    /// A running download that will not finish: its row says so and the part of its file goes.
+    @discardableResult
+    private func stopped(_ download: WKDownload, _ status: String) -> Running? {
+        let key = ObjectIdentifier(download)
+        guard let r = running.removeValue(forKey: key) else { return nil }
+        sourceOf[key] = nil
+        update(r.id, of: r.profile, status)
         try? FileManager.default.removeItem(at: Self.directory.appending(path: r.name))
-        if !cancelled {
-            onSnack?(L("x_could_not_be_downloaded", r.name), L("show"), { [weak self] in self?.onShowList?() })
-        }
         finished()
+        return r
+    }
+
+    /// WebKit tells the delegate nothing about a cancel of our own.
+    private func cancel(_ r: Running) {
+        r.download.cancel { [weak self] _ in self?.stopped(r.download, "Cancelled") }
     }
 
     func cancel(_ item: DownloadItem) {
-        if let r = running.values.first(where: { $0.id == item.id }) {
-            r.download.cancel()
+        if let r = running.values.first(where: { $0.id == item.id && $0.profile == profile }) {
+            cancel(r)
         } else {
-            waiting.removeAll { $0.id == item.id }
-            update(item.id, "Cancelled")
+            waiting.removeAll { $0.id == item.id && $0.profile == profile }
+            update(item.id, of: profile, "Cancelled")
             changed()
         }
     }
@@ -327,9 +348,9 @@ final class DownloadManager: NSObject, WKDownloadDelegate {
         NotificationCenter.default.post(name: .ctDownloadsChanged, object: nil)
     }
 
-    private func update(_ id: Int64, _ status: String, total: Int64? = nil, localName: String? = nil) {
+    private func update(_ id: Int64, of profile: String, _ status: String, total: Int64? = nil, localName: String? = nil) {
         _ = try? CtCore.call("downloads.updateDownloadStatus", [
-            "id": id, "status": status, "total": total.map { $0 as Any } ?? NSNull(),
+            "id": id, "profile": profile, "status": status, "total": total.map { $0 as Any } ?? NSNull(),
             "local_uri": localName.map { $0 as Any } ?? NSNull(),
         ])
     }
@@ -341,6 +362,7 @@ final class DownloadManager: NSObject, WKDownloadDelegate {
     @discardableResult
     func savePage(_ tab: Tab) async -> DownloadItem? {
         guard let web = tab.web, let url = web.url, ["http", "https"].contains(url.scheme?.lowercased() ?? "") else { return nil }
+        let profile = profile // another one may open while WebKit writes the page
         let domain = Browser.domain(of: url.absoluteString)
         let title = String((web.title ?? "").prefix(100))
         let name = Self.unique(Self.clean(title, fallback: domain.isEmpty ? "page" : domain) + ".webarchive", taken: reserved)
@@ -350,7 +372,7 @@ final class DownloadManager: NSObject, WKDownloadDelegate {
         guard let data, !data.isEmpty, data.count <= Self.maxPageFile,
               let record = try? CtCore.call("downloads.createDownload", [
                   "url": url.absoluteString, "file_name": name, "mime": Self.webArchiveType,
-                  "system_id": NSNull(), "incognito": tab.incognito,
+                  "system_id": NSNull(), "incognito": tab.incognito, "profile": profile,
               ]) as? [String: Any], let id = (record["id"] as? NSNumber)?.int64Value
         else {
             onSnack?(L("x_could_not_be_saved", name), nil, nil)
@@ -360,14 +382,14 @@ final class DownloadManager: NSObject, WKDownloadDelegate {
             try FileManager.default.createDirectory(at: Self.directory, withIntermediateDirectories: true)
             try data.write(to: Self.directory.appending(path: name), options: .withoutOverwriting)
         } catch {
-            update(id, "Failed")
+            update(id, of: profile, "Failed")
             changed()
             onSnack?(L("x_could_not_be_saved", name), nil, nil)
             return nil
         }
-        update(id, "Done", total: Int64(data.count), localName: name)
+        update(id, of: profile, "Done", total: Int64(data.count), localName: name)
         changed()
-        let item = all().first { $0.id == id }
+        let item = all(of: profile).first { $0.id == id }
         onSnack?(L("downloaded_x", name), L("open"), { [weak self] in
             if let item { self?.open(item) }
         })
@@ -417,7 +439,7 @@ final class DownloadManager: NSObject, WKDownloadDelegate {
         } catch {
             return nil
         }
-        update(item.id, item.status, localName: name)
+        update(item.id, of: profile, item.status, localName: name)
         changed()
         return name
     }

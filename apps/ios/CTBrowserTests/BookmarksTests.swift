@@ -88,7 +88,7 @@ final class BookmarksTests: XCTestCase {
         let list = try XCTUnwrap(nav.topViewController as? BookmarksScreen)
         list.loadViewIfNeeded()
         list.delete(title: "Work")
-        XCTAssertTrue(list.presentedViewController is UIAlertController)
+        XCTAssertTrue(list.presentedViewController is Sheet)
         XCTAssertEqual(titles(in: nil), ["Work"], "nothing gone before the answer")
         window.isHidden = true
     }

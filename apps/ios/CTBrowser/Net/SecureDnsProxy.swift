@@ -188,7 +188,7 @@ final class SecureDnsProxy: @unchecked Sendable {
     nonisolated(unsafe) private static let ipLiteral = try! Regex(#"^(\d{1,3}(\.\d{1,3}){3}|\[[0-9a-fA-F:.]+\])$"#)
     nonisolated(unsafe) private static let hostName = try! Regex(#"^[A-Za-z0-9]([A-Za-z0-9-]{0,62}\.)*[A-Za-z0-9-]{1,63}\.?$"#)
 
-    private static func isIPLiteral(_ host: String) -> Bool {
+    static func isIPLiteral(_ host: String) -> Bool {
         (try? ipLiteral.wholeMatch(in: host)) != nil
     }
 

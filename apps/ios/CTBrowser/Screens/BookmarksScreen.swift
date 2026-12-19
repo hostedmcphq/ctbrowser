@@ -326,110 +326,35 @@ final class ReadingListScreen: ListScreen {
 
 /// The edit sheet (Android `editBookmark`): name, address, folder, Delete, Save.
 @MainActor
-final class BookmarkEditor: UIViewController {
+final class BookmarkEditor: Sheet {
     private let node: BookmarkNode
     private let folders: [BookmarkNode]
-    private let onDelete: () -> Void
-    private let onSave: (String, String?, Int64?) -> Void
-    private let name = UITextField()
-    private let address = UITextField()
-    private let folderButton = UIButton(type: .system)
+    private let folderLabel = UILabel()
     private var target: Int64?
 
     init(node: BookmarkNode, folders: [BookmarkNode], onDelete: @escaping () -> Void,
          onSave: @escaping (String, String?, Int64?) -> Void) {
         self.node = node
         self.folders = folders
-        self.onDelete = onDelete
-        self.onSave = onSave
         target = node.parentId ?? folders.first { $0.parentId == nil }?.id
-        super.init(nibName: nil, bundle: nil)
-        if let sheet = sheetPresentationController {
-            sheet.detents = [.medium(), .large()]
-            sheet.prefersGrabberVisible = true
-            sheet.preferredCornerRadius = 20
+        super.init()
+        heading(L(node.isFolder ? "edit_folder" : "edit_bookmark"))
+        let name = field(node.title, placeholder: L("name"))
+        let address = node.isFolder ? nil : field(node.url ?? "", placeholder: L("address"), url: true)
+        folderLabel.font = Theme.font(.body, size: 15)
+        folderLabel.textColor = color(.inkMuted)
+        folderLabel.text = folderName(target)
+        row("folder", L("folder"), end: folderLabel, closes: false) { [weak self] in self?.pickFolder() }
+        actions(L("save"), cancel: L("delete"), cancelDanger: true, closes: false, onCancel: onDelete) { [weak self] in
+            guard let self else { return }
+            let (title, url, parent) = (name.text ?? "", address?.text, self.target)
+            self.close(atOnce: true) { onSave(title, url, parent) }
         }
-    }
-
-    @available(*, unavailable)
-    required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
-
-    override func viewDidLoad() {
-        super.viewDidLoad()
-        view.backgroundColor = Theme.color(.paper)
-        let heading = UILabel()
-        heading.text = L(node.isFolder ? "edit_folder" : "edit_bookmark")
-        heading.font = Theme.font(.title, size: 20)
-        heading.textColor = Theme.color(.ink)
-        style(name, text: node.title, placeholder: L("name"))
-        style(address, text: node.url ?? "", placeholder: L("address"))
-        address.keyboardType = .URL
-        address.autocapitalizationType = .none
-        address.autocorrectionType = .no
-        address.isHidden = node.isFolder
-        var config = UIButton.Configuration.plain()
-        config.image = UIImage(systemName: "folder")
-        config.imagePadding = 16
-        config.contentInsets = NSDirectionalEdgeInsets(top: 12, leading: 0, bottom: 12, trailing: 0)
-        folderButton.configuration = config
-        folderButton.contentHorizontalAlignment = .leading
-        folderButton.tintColor = Theme.color(.inkMuted)
-        folderButton.addAction(UIAction { [weak self] _ in self?.pickFolder() }, for: .touchUpInside)
-        showFolder()
-        let delete = UIButton(type: .system)
-        delete.setTitle(L("delete"), for: .normal)
-        delete.titleLabel?.font = Theme.font(.label, size: 16)
-        delete.tintColor = Theme.color(.alert)
-        delete.addAction(UIAction { [weak self] _ in
-            self?.dismiss(animated: true)
-            self?.onDelete()
-        }, for: .touchUpInside)
-        var primary = UIButton.Configuration.filled()
-        primary.title = L("save")
-        primary.baseBackgroundColor = Theme.color(.accent)
-        primary.baseForegroundColor = Theme.color(.onAccent)
-        primary.cornerStyle = .capsule
-        primary.contentInsets = NSDirectionalEdgeInsets(top: 12, leading: 24, bottom: 12, trailing: 24)
-        let save = UIButton(configuration: primary)
-        save.addAction(UIAction { [weak self] _ in self?.save() }, for: .touchUpInside)
-        let buttons = UIStackView(arrangedSubviews: [delete, UIView(), save])
-        buttons.alignment = .center
-        let stack = UIStackView(arrangedSubviews: [heading, name, address, folderButton, buttons])
-        stack.axis = .vertical
-        stack.spacing = 12
-        stack.setCustomSpacing(20, after: heading)
-        stack.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(stack)
-        NSLayoutConstraint.activate([
-            stack.topAnchor.constraint(equalTo: view.topAnchor, constant: 28),
-            stack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
-            stack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
-        ])
-    }
-
-    private func style(_ field: UITextField, text: String, placeholder: String) {
-        field.text = text
-        field.placeholder = placeholder
-        field.accessibilityLabel = placeholder
-        field.font = Theme.font(.body)
-        field.textColor = Theme.color(.ink)
-        field.backgroundColor = Theme.color(.field)
-        field.layer.cornerRadius = 12
-        field.clearButtonMode = .whileEditing
-        field.leftView = UIView(frame: CGRect(x: 0, y: 0, width: 12, height: 1))
-        field.leftViewMode = .always
-        field.heightAnchor.constraint(equalToConstant: 48).isActive = true
     }
 
     private func folderName(_ id: Int64?) -> String {
         guard let f = folders.first(where: { $0.id == id }), f.parentId != nil else { return L("bookmarks") }
         return f.title
-    }
-
-    private func showFolder() {
-        folderButton.configuration?.attributedTitle = AttributedString("\(L("folder")): \(folderName(target))", attributes: AttributeContainer([
-            .font: Theme.font(.body), .foregroundColor: Theme.color(.ink),
-        ]))
     }
 
     /// The folder tree, indented by depth; a folder cannot move into itself.
@@ -444,14 +369,10 @@ final class BookmarkEditor: UIViewController {
         }
         walk(nil, 0)
         let sheet = ChoiceSheet(title: L("move_to"), options: options, selected: target.map { "\($0)" } ?? "") { [weak self] id in
-            self?.target = Int64(id)
-            self?.showFolder()
+            guard let self else { return }
+            self.target = Int64(id)
+            self.folderLabel.text = self.folderName(self.target)
         }
         present(sheet, animated: true)
-    }
-
-    private func save() {
-        dismiss(animated: true)
-        onSave(name.text ?? "", node.isFolder ? nil : address.text, target)
     }
 }

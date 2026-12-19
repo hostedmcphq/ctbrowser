@@ -172,10 +172,13 @@ final class TabGroupUITests: XCTestCase {
         vc.present(sheet, animated: false)
         try await waitUntil(5) { self.presented === sheet }
         sheet.closeGroup()
-        try await waitUntil(5) { (sheet.presentedViewController as? UIAlertController)?.title == LP("close_tabs_question", 3) }
+        try await waitUntil(5) {
+            let question = sheet.presentedViewController as? Sheet
+            return question?.title == LP("close_tabs_question", 3) && question?.isBeingPresented == false
+        }
         XCTAssertEqual(store.tabs(inGroup: group).count, 3, "nothing closed before the answer")
-        sheet.confirmCloseGroup()
-        XCTAssertTrue(store.tabs(inGroup: group).isEmpty)
+        (sheet.presentedViewController as? Sheet)?.press(L("close_group"))
+        try await waitUntil(5) { store.tabs(inGroup: group).isEmpty }
         XCTAssertFalse(store.groups.contains { $0 === group })
         XCTAssertEqual(Set(store.recent.prefix(2).map(\.url)), ["https://a.example/", "https://b.example/"])
         try await waitUntil(5) { self.presented == nil }
@@ -194,9 +197,9 @@ final class TabGroupUITests: XCTestCase {
         let group = try XCTUnwrap(vc.browser.store.group(id: tab.groupId))
         XCTAssertEqual(vc.browser.store.tabs(inGroup: group).map(\.id), [tab.id])
         XCTAssertTrue(switcher.isHidden)
-        try await waitUntil(5) { (self.presented as? NameGroupSheet)?.field.isFirstResponder == true }
+        try await waitUntil(5) { (self.presented as? NameGroupSheet)?.fields.first?.isFirstResponder == true }
         let sheet = try XCTUnwrap(presented as? NameGroupSheet)
-        sheet.field.text = "Work"
+        sheet.fields.first?.text = "Work"
         sheet.pickColor(3)
         sheet.save()
         XCTAssertEqual(group.title, "Work")

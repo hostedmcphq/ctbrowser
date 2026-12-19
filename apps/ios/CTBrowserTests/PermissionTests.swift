@@ -113,19 +113,53 @@ final class PermissionTests: XCTestCase {
         window.makeKeyAndVisible()
         defer { window.isHidden = true }
         let answer = Task { await vc.askPermission(site: "cam.test", permissions: ["Camera", "Microphone"], incognito: false) }
-        var sheet: UIAlertController?
+        var sheet: Sheet?
         try await waitUntil {
-            sheet = vc.navigationController?.presentedViewController as? UIAlertController
+            sheet = vc.navigationController?.presentedViewController as? Sheet
             return sheet?.isBeingPresented == false
         }
         XCTAssertEqual(sheet?.title, L("x_wants_to_use_y", "cam.test", L("your_camera_and_microphone")))
-        XCTAssertEqual(sheet?.message, L("you_can_change_this_in_site_settings"))
-        XCTAssertEqual(sheet?.actions.map(\.title), [L("block"), L("allow")])
-        vc.answerPermission(true)
+        XCTAssertEqual(sheet?.messages, [L("you_can_change_this_in_site_settings")])
+        XCTAssertEqual(sheet?.choices, [L("block"), L("allow")])
+        sheet?.press(L("allow"))
         let allowed = await answer.value
         XCTAssertEqual(allowed, true)
+
+        // Swiped away: no answer, and the next request can ask again.
+        let second = Task { await vc.askPermission(site: "cam.test", permissions: ["Camera"], incognito: false) }
+        try await waitUntil { (vc.navigationController?.presentedViewController as? Sheet)?.isBeingPresented == false }
+        vc.navigationController?.dismiss(animated: false)
+        let none = await second.value
+        XCTAssertNil(none)
         XCTAssertEqual(PermissionBroker.label(["Camera"]), L("your_camera"))
         XCTAssertEqual(PermissionBroker.label(["Microphone"]), L("your_microphone"))
+    }
+
+    /// A page asks while a sheet of the app's is on its way out: the question waits for that, it
+    /// is not refused.
+    func testAQuestionWaitsForASheetOnItsWayOut() async throws {
+        let vc = BrowserViewController(autoUpdate: false, restoreSession: false)
+        let window = UIWindow(windowScene: try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene))
+        window.rootViewController = AppNavigationController(rootViewController: vc)
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+        let nav = try XCTUnwrap(vc.navigationController)
+        for old in [Sheet(), ProfileSheet(host: vc)] {
+            if type(of: old) == Sheet.self { old.heading("Old") }
+            nav.present(old, animated: false)
+            try await waitUntil(5) { nav.presentedViewController === old && !old.isBeingPresented }
+            old.close()
+            XCTAssertTrue(old.isBeingDismissed)
+            let answer = Task { await vc.askPermission(site: "cam.test", permissions: ["Camera"], incognito: false) }
+            try await waitUntil(5) {
+                guard let new = nav.presentedViewController as? Sheet, new !== old else { return false }
+                return !new.isBeingPresented
+            }
+            (nav.presentedViewController as? Sheet)?.press(L("allow"))
+            let allowed = await answer.value
+            XCTAssertEqual(allowed, true)
+            try await waitUntil(5) { nav.presentedViewController == nil }
+        }
     }
 
     func testUsageDescriptionsPresent() throws {

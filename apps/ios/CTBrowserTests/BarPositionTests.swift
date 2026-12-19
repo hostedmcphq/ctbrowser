@@ -84,7 +84,7 @@ final class BarPositionTests: XCTestCase {
         row.onTap?()
         try await waitUntil(5) { settings.presentedViewController is ChoiceSheet }
         let sheet = try XCTUnwrap(settings.presentedViewController as? ChoiceSheet)
-        XCTAssertEqual(sheet.optionLabels, [L("top"), L("bottom_within_thumb_reach")])
+        XCTAssertEqual(sheet.choices, [L("top"), L("bottom_within_thumb_reach")])
         sheet.pick("bottom")
         XCTAssertTrue(AppSettings.bool("address_bar_bottom"))
         XCTAssertEqual(settings.tile(L("address_bar"))?.value, L("bottom"))

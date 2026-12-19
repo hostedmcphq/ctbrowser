@@ -4,8 +4,9 @@ import UIKit
 /// in memory only for incognito tabs.
 @MainActor
 enum Thumbnails {
+    /// In the open profile's folder: they go with it.
     static var dir: URL {
-        (Core.current ?? Core.dataDir).appendingPathComponent("thumbs", isDirectory: true)
+        Profiles.shared.dir(Profiles.shared.active.id).appendingPathComponent("thumbs", isDirectory: true)
     }
 
     private static func file(_ id: String) -> URL {

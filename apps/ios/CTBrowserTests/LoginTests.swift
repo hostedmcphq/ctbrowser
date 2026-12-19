@@ -42,8 +42,8 @@ final class LoginTests: XCTestCase {
         return vc
     }
 
-    private var alert: UIAlertController? {
-        window?.rootViewController?.presentedViewController as? UIAlertController
+    private var sheet: Sheet? {
+        window?.rootViewController?.presentedViewController as? Sheet
     }
 
     private func body(_ tab: Tab) async -> String? {
@@ -54,12 +54,13 @@ final class LoginTests: XCTestCase {
         let vc = try screen()
         vc.browser.open(base + "/secret")
         let tab = try XCTUnwrap(vc.browser.active)
-        try await waitUntil(15) { self.alert?.title == L("sign_in") && self.alert?.isBeingPresented == false }
-        XCTAssertTrue(alert?.message?.contains(L("x_asks_you_to_sign_in", "localhost")) == true)
-        XCTAssertTrue(alert?.message?.contains(L("sign_in_not_private")) == true)
-        XCTAssertEqual(alert?.textFields?.count, 2)
-        XCTAssertEqual(alert?.textFields?.last?.isSecureTextEntry, true)
-        vc.answerLogin(user: "u", password: "p")
+        try await waitUntil(15) { self.sheet?.title == L("sign_in") && self.sheet?.isBeingPresented == false }
+        XCTAssertEqual(sheet?.messages, [L("x_asks_you_to_sign_in", "localhost"), L("sign_in_not_private")])
+        XCTAssertEqual(sheet?.fields.count, 2)
+        XCTAssertEqual(sheet?.fields.last?.isSecureTextEntry, true)
+        sheet?.fields.first?.text = "u"
+        sheet?.fields.last?.text = "p"
+        sheet?.press(L("sign_in"))
         try await waitUntil(15) { tab.web?.title == "Secret" }
     }
 
@@ -67,12 +68,12 @@ final class LoginTests: XCTestCase {
         let vc = try screen()
         vc.browser.open(base + "/secret")
         let tab = try XCTUnwrap(vc.browser.active)
-        try await waitUntil(15) { self.alert != nil && self.alert?.isBeingPresented == false }
-        vc.cancelLogin()
+        try await waitUntil(15) { self.sheet?.isBeingPresented == false }
+        sheet?.press(L("cancel"))
         try await waitUntil(15) { tab.web?.isLoading == false && tab.web?.title == "Denied" }
         let text = await body(tab)
         XCTAssertEqual(text, "denied")
-        try await waitUntil(5) { self.alert == nil }
+        try await waitUntil(5) { self.sheet == nil }
     }
 
     /// Review focus 5: a tab behind the active one never puts up a sign-in sheet.
@@ -80,7 +81,7 @@ final class LoginTests: XCTestCase {
         let vc = try screen()
         let tab = vc.browser.newTab(url: base + "/secret", incognito: false, activate: false)
         try await waitUntil(15) { tab.web?.isLoading == false && tab.web?.title == "Denied" }
-        XCTAssertNil(alert)
+        XCTAssertNil(sheet)
         let text = await body(tab)
         XCTAssertEqual(text, "denied")
     }

@@ -20,16 +20,24 @@ enum ClearOnExit {
         return all.filter(now.contains).joined(separator: ",")
     }
 
-    /// History and the saved session ("tabs" also empties the closed list); synchronous, so the
-    /// session read after it is empty.
+    /// History and the saved session ("tabs" also empties the closed list and takes the pages'
+    /// pictures) of every profile;
+    /// synchronous, so the session read after it is empty.
     static func clearStored(_ types: Set<String>) {
         if types.contains("history") { _ = try? CtCore.call("history.clearHistory", ["range": "All"]) }
-        if types.contains("tabs") { _ = try? CtCore.call("settings.saveSession", ["session": [:] as [String: Any]]) }
+        if types.contains("tabs") {
+            _ = try? CtCore.call("settings.saveSession", ["session": [:] as [String: Any]])
+            for p in Profiles.shared.all { try? FileManager.default.removeItem(at: Profiles.shared.dir(p.id).appending(path: "thumbs")) }
+        }
+        _ = try? CtCore.call("profiles.clearOthers", ["types": all.filter(types.contains)])
     }
 
-    /// Cookies and site data, and the cache, of the normal tabs ("All time").
+    /// Cookies and site data, and the cache, of every profile ("All time").
     static func clearSiteData(_ types: Set<String>) async {
-        await ClearData.clearSiteData(since: .distantPast, cookies: types.contains("cookies"), cache: types.contains("cache"),
-                                      store: .default())
+        guard types.contains("cookies") || types.contains("cache") else { return }
+        for profile in Profiles.shared.all {
+            await ClearData.clearSiteData(since: .distantPast, cookies: types.contains("cookies"), cache: types.contains("cache"),
+                                          store: Profiles.shared.store(profile.id))
+        }
     }
 }

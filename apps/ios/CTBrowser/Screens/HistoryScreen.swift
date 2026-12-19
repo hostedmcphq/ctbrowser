@@ -288,7 +288,7 @@ final class ClearDataScreen: ListScreen {
                 failure = (error as? CtError)?.message ?? error.localizedDescription
             }
         }
-        await ClearData.clearSiteData(since: ClearData.since(range), cookies: cookies, cache: cache, store: .default())
+        await ClearData.clearSiteData(since: ClearData.since(range), cookies: cookies, cache: cache, store: Profiles.shared.store)
         button.configuration?.title = L("clear_data")
         enable()
         if let failure {

@@ -16,7 +16,7 @@ enum SourceFetch {
 
     @MainActor
     static func text(url: URL, tab: Tab, limit: Int = 2 << 20) async -> Result {
-        let store = tab.web?.configuration.websiteDataStore ?? .default()
+        let store = tab.web?.configuration.websiteDataStore ?? (tab.incognito ? .nonPersistent() : Profiles.shared.store)
         let cookies = await store.httpCookieStore.allCookies()
         var agent = tab.web?.customUserAgent ?? ""
         if agent.isEmpty, let web = tab.web {

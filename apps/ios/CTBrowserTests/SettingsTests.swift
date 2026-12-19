@@ -15,7 +15,7 @@ final class SettingsTests: XCTestCase {
 
     override func tearDown() async throws {
         DefaultBrowser.override = nil
-        for key in ["suggestions", "theme", "desktop_mode_default", "homepage", "restore_tabs", "search_engine"] {
+        for key in ["suggestions", "theme", "desktop_mode_default", "homepage", "restore_tabs", "search_engine", "secure_dns"] {
             if let value = saved[key] { AppSettings.set(key, value) }
         }
     }
@@ -41,7 +41,7 @@ final class SettingsTests: XCTestCase {
         let settings = SettingsScreen(host: vc)
         settings.loadViewIfNeeded()
         XCTAssertEqual(settings.titles, [
-            L("ad_blocking"), L("search"), L("privacy_and_security"), L("appearance"), L("tabs_and_browsing"),
+            L("ad_blocking"), L("profiles"), L("search"), L("privacy_and_security"), L("appearance"), L("tabs_and_browsing"),
             L("downloads"), L("accessibility"), L("about_ctbrowser"),
         ])
         XCTAssertEqual(settings.tile(L("privacy_and_security"))?.subtitle, L("settings_privacy_summary"))
@@ -49,6 +49,7 @@ final class SettingsTests: XCTestCase {
 
     /// Each group on its own screen, rows in Android's order.
     func testEachGroupsRows() {
+        AppSettings.set("secure_dns", "off")  // on by default, with a row more
         let (vc, _) = screen()
         func rows(_ group: String) -> [String] {
             let s = SettingsScreen(host: vc, group: group)

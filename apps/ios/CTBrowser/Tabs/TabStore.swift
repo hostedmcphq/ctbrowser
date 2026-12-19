@@ -219,9 +219,12 @@ final class TabStore {
     // MARK: Session (docs/09 §2.6)
 
     /// `TabSession` JSON: the normal tabs with their groups, then the recently closed ones (the
-    /// core keeps its newest 10); incognito is never stored.
+    /// core keeps its newest 10); incognito is never stored. The core drops a tab without a page,
+    /// so from a new tab page or an incognito tab the page used last counts as the active one.
     func snapshot() -> [String: Any] {
         let normal = tabs(incognito: false)
+        let last = normal.filter { !$0.url.isEmpty }.max { $0.lastActiveAt < $1.lastActiveAt }
+        let current = normal.first { $0 === active && !$0.url.isEmpty } ?? last
         var rows: [[String: Any]] = normal.enumerated().map { position, tab in
             [
                 "tab_id": tab.id,
@@ -229,7 +232,7 @@ final class TabStore {
                 "url": tab.url,
                 "title": tab.title,
                 "scroll_y": 0,
-                "is_active": tab === active,
+                "is_active": tab === current,
                 "group_id": tab.groupId.map { $0 as Any } ?? NSNull(),
             ]
         }
@@ -250,6 +253,11 @@ final class TabStore {
             ["group_id": $0.id, "title": $0.title, "color": $0.color, "collapsed": $0.collapsed]
         }
         return ["tabs": rows, "groups": groupRows]
+    }
+
+    /// Nothing open, nothing recently closed: another profile comes in.
+    func reset() {
+        (tabs, recent, groups, active) = ([], [], [], nil)
     }
 
     /// Adds the stored tabs, none of them live; the stored active tab becomes active.

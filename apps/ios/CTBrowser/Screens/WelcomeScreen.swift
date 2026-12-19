@@ -29,7 +29,7 @@ final class WelcomeScreen: UIViewController {
         ("maksimal", "maximum", "also_social_widgets_pop_ups_newsletter"),
     ]
     /// The site each engine's tile draws its letter and tint from (Android `ENGINE_SITES`).
-    private static let sites = [
+    static let sites = [
         "duckduckgo": "duckduckgo.com", "google": "google.com", "bing": "bing.com",
         "startpage": "startpage.com", "ecosia": "ecosia.org", "brave": "brave.com",
     ]

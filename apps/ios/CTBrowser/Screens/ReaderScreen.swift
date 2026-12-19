@@ -22,7 +22,8 @@ final class ReaderScreen: UIViewController, WKNavigationDelegate {
         self?.cycleSpeed()
     })
 
-    /// `store`: the incognito tabs' store, so an incognito page's images load with it.
+    /// `store`: the incognito tabs' store, so an incognito page's images load with it; another
+    /// page's load with the open profile's.
     init(article: Article, url: String, incognito: Bool, store: WKWebsiteDataStore? = nil, open: @escaping (URL) -> Void) {
         self.article = article
         self.url = url
@@ -34,6 +35,8 @@ final class ReaderScreen: UIViewController, WKNavigationDelegate {
             let own = store ?? .nonPersistent()
             if store == nil { SecureDns.shared.configure(own, incognito: true) }
             config.websiteDataStore = own
+        } else {
+            config.websiteDataStore = Profiles.shared.store
         }
         web = WKWebView(frame: .zero, configuration: config)
         let base = AppSettings.int("text_zoom")
