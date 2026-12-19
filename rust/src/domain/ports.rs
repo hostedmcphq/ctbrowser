@@ -2,7 +2,8 @@
 
 use super::error::Result;
 use super::model::{
-    BookmarkNode, DailyStat, DownloadRecord, DownloadStatus, HistoryEntry, SiteSettings, TabSession,
+    BookmarkNode, DailyStat, DownloadRecord, DownloadStatus, HistoryEntry, Profile, SiteSettings,
+    TabSession,
 };
 
 pub struct VisitInput {
@@ -122,6 +123,17 @@ pub trait SettingsRepo: Send + Sync {
     /// Replaces the saved session: tabs (open and closed) and groups.
     fn save_session(&self, session: &TabSession, now: i64) -> Result<()>;
     fn load_session(&self) -> Result<TabSession>;
+}
+
+/// The profile registry, in the main database only (docs/02 §2.5).
+pub trait ProfileRepo: Send + Sync {
+    /// The active profile's id ("" when no row has the mark) and every profile in order.
+    fn profiles(&self) -> Result<(String, Vec<Profile>)>;
+    fn insert_profile(&self, p: &Profile) -> Result<()>;
+    fn update_profile(&self, id: &str, name: &str, color: u8) -> Result<()>;
+    fn set_profile_tabs(&self, id: &str, tabs: u32) -> Result<()>;
+    fn activate_profile(&self, id: &str) -> Result<()>;
+    fn remove_profile(&self, id: &str) -> Result<()>;
 }
 
 /// `site_settings` rows (docs/02 §2.3); the service keeps them in memory.

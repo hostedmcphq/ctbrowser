@@ -129,7 +129,7 @@ pub fn set_site_enabled(url_or_host: String, enabled: bool) -> Result<(), CtErro
     let c = ctx()?;
     let site = registrable_domain(&url_or_host)
         .ok_or_else(|| CtError::InvalidInput(format!("no host in {url_or_host}")))?;
-    c.sites.set_adblock(&site, enabled)?;
+    c.profile().sites.set_adblock(&site, enabled)?;
     c.adblock.allow_site(&site, !enabled);
     Ok(())
 }

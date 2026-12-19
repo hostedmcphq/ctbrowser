@@ -122,17 +122,18 @@ fn tab_session_round_trip() {
         groups: vec![],
         windows: vec![],
     };
-    ctx.settings.save_session(session.clone()).unwrap();
-    assert_eq!(ctx.settings.load_session().unwrap(), session);
-    ctx.settings
-        .save_session(TabSession {
+    ctx.profile().session.save(session.clone()).unwrap();
+    assert_eq!(ctx.profile().session.load().unwrap(), session);
+    ctx.profile()
+        .session
+        .save(TabSession {
             tabs: open[..1].to_vec(),
             groups: vec![],
             windows: vec![],
         })
         .unwrap();
     assert_eq!(
-        ctx.settings.load_session().unwrap().tabs.len(),
+        ctx.profile().session.load().unwrap().tabs.len(),
         1,
         "a save replaces the session"
     );
@@ -175,13 +176,13 @@ fn tab_session_keeps_windows() {
             },
         ],
     };
-    ctx.settings.save_session(session.clone()).unwrap();
-    assert_eq!(ctx.settings.load_session().unwrap(), session);
+    ctx.profile().session.save(session.clone()).unwrap();
+    assert_eq!(ctx.profile().session.load().unwrap(), session);
     // A window without open tabs is dropped, as a group without tabs is.
     let mut lonely = session.clone();
     lonely.tabs.retain(|t| t.window == 0);
-    ctx.settings.save_session(lonely).unwrap();
-    let back = ctx.settings.load_session().unwrap();
+    ctx.profile().session.save(lonely).unwrap();
+    let back = ctx.profile().session.load().unwrap();
     assert_eq!(back.windows.len(), 1);
     assert_eq!(back.windows[0].window, 0);
 }
@@ -274,14 +275,15 @@ fn the_ten_newest_closed_tabs_and_the_groups_are_kept() {
             collapsed: false,
         },
     ];
-    ctx.settings
-        .save_session(TabSession {
+    ctx.profile()
+        .session
+        .save(TabSession {
             tabs,
             groups,
             windows: vec![],
         })
         .unwrap();
-    let back = ctx.settings.load_session().unwrap();
+    let back = ctx.profile().session.load().unwrap();
     let open: Vec<_> = back.tabs.iter().filter(|t| t.closed_at.is_none()).collect();
     let closed: Vec<_> = back.tabs.iter().filter_map(|t| t.closed_at).collect();
     assert_eq!(open.len(), 2);
@@ -303,6 +305,7 @@ fn downloads_lifecycle() {
     let dir = TempDir::new("downloads");
     let ctx = context(&dir);
     let d = ctx
+        .profile()
         .downloads
         .create(
             "https://a.example/f.pdf",
@@ -314,7 +317,8 @@ fn downloads_lifecycle() {
         .unwrap();
     assert_eq!(d.file_name, "_f.pdf");
     assert!(d.incognito && d.status == DownloadStatus::Pending);
-    ctx.downloads
+    ctx.profile()
+        .downloads
         .update_status(
             d.id,
             DownloadStatus::Done,
@@ -322,25 +326,32 @@ fn downloads_lifecycle() {
             Some("content://downloads/1"),
         )
         .unwrap();
-    let list = ctx.downloads.list().unwrap();
+    let list = ctx.profile().downloads.list().unwrap();
     assert_eq!(list[0].status, DownloadStatus::Done);
     assert_eq!(list[0].total_bytes, Some(1234));
-    ctx.downloads.rename(d.id, "f-1.pdf").unwrap();
-    assert_eq!(ctx.downloads.list().unwrap()[0].file_name, "f-1.pdf");
-    assert!(ctx.downloads.rename(d.id, "").is_err());
+    ctx.profile().downloads.rename(d.id, "f-1.pdf").unwrap();
+    assert_eq!(
+        ctx.profile().downloads.list().unwrap()[0].file_name,
+        "f-1.pdf"
+    );
+    assert!(ctx.profile().downloads.rename(d.id, "").is_err());
     assert!(ctx
+        .profile()
         .downloads
         .update_status(999, DownloadStatus::Done, None, None)
         .is_err());
-    ctx.downloads.delete(d.id).unwrap();
-    assert!(ctx.downloads.list().unwrap().is_empty());
+    ctx.profile().downloads.delete(d.id).unwrap();
+    assert!(ctx.profile().downloads.list().unwrap().is_empty());
 }
 
 #[test]
 fn site_allowlist_survives_restart() {
     let dir = TempDir::new("sites");
     let ctx = context(&dir);
-    ctx.sites.set_adblock("news.example", false).unwrap();
+    ctx.profile()
+        .sites
+        .set_adblock("news.example", false)
+        .unwrap();
     drop(ctx);
     let next = context(&dir);
     assert!(!next.adblock.site_enabled("https://www.news.example/a"));

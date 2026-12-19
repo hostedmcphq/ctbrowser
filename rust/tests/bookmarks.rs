@@ -8,7 +8,8 @@ use common::{context, TempDir};
 fn tree_operations() {
     let dir = TempDir::new("bookmarks_tree");
     let ctx = context(&dir);
-    let b = &ctx.bookmarks;
+    let p = ctx.profile();
+    let b = &p.bookmarks;
     let news = b.add_folder(None, "News").unwrap();
     let k = b
         .add_bookmark(Some(news.id), "https://kompas.com/#x", "Kompas")
@@ -76,34 +77,44 @@ fn tree_operations() {
 fn netscape_round_trip() {
     let dir = TempDir::new("bookmarks_html");
     let ctx = context(&dir);
-    let f = ctx.bookmarks.add_folder(None, "Kerja & <Riset>").unwrap();
-    ctx.bookmarks
+    let f = ctx
+        .profile()
+        .bookmarks
+        .add_folder(None, "Kerja & <Riset>")
+        .unwrap();
+    ctx.profile()
+        .bookmarks
         .add_bookmark(
             Some(f.id),
             "https://docs.rs/adblock?x=1&y=2",
             "adblock \"docs\"",
         )
         .unwrap();
-    ctx.bookmarks
+    ctx.profile()
+        .bookmarks
         .add_bookmark(None, "https://flutter.dev/", "Flutter")
         .unwrap();
-    let html = ctx.bookmarks.export_html().unwrap();
+    let html = ctx.profile().bookmarks.export_html().unwrap();
     assert!(html.contains("<DT><H3>Kerja &amp; &lt;Riset&gt;</H3>"));
     assert!(html.contains("HREF=\"https://docs.rs/adblock?x=1&amp;y=2\""));
 
     let dir2 = TempDir::new("bookmarks_html_import");
     let other = context(&dir2);
-    assert_eq!(other.bookmarks.import_html(&html).unwrap(), 2);
-    let root = other.bookmarks.children(None).unwrap();
+    assert_eq!(other.profile().bookmarks.import_html(&html).unwrap(), 2);
+    let root = other.profile().bookmarks.children(None).unwrap();
     assert_eq!(root[0].title, "Kerja & <Riset>");
-    let inner = other.bookmarks.children(Some(root[0].id)).unwrap();
+    let inner = other
+        .profile()
+        .bookmarks
+        .children(Some(root[0].id))
+        .unwrap();
     assert_eq!(
         inner[0].url.as_deref(),
         Some("https://docs.rs/adblock?x=1&y=2")
     );
     assert_eq!(inner[0].title, "adblock \"docs\"");
     assert_eq!(
-        other.bookmarks.import_html(&html).unwrap(),
+        other.profile().bookmarks.import_html(&html).unwrap(),
         0,
         "duplicates are skipped"
     );
@@ -112,7 +123,8 @@ fn netscape_round_trip() {
 #[test]
 fn reading_list_is_made_on_first_use_and_kept_out_of_the_tree() {
     let dir = TempDir::new("bookmarks_reading_list");
-    let b = &context(&dir).bookmarks;
+    let p = context(&dir).profile();
+    let b = &p.bookmarks;
     b.add_folder(None, "News").unwrap();
     assert!(
         b.reading_list().unwrap().is_empty(),
@@ -177,10 +189,12 @@ fn reading_list_is_made_on_first_use_and_kept_out_of_the_tree() {
 fn the_reading_list_folder_is_found_again_after_a_restart() {
     let dir = TempDir::new("bookmarks_reading_list_restart");
     {
-        let b = &context(&dir).bookmarks;
+        let p = context(&dir).profile();
+        let b = &p.bookmarks;
         b.add_to_reading_list("https://kompas.com/a", "A").unwrap();
     }
-    let b = &context(&dir).bookmarks;
+    let p = context(&dir).profile();
+    let b = &p.bookmarks;
     assert_eq!(b.reading_list().unwrap().len(), 1);
     assert!(b.children(None).unwrap().is_empty());
     b.add_to_reading_list("https://kompas.com/b", "B").unwrap();
@@ -192,7 +206,8 @@ fn the_reading_list_folder_is_found_again_after_a_restart() {
 #[test]
 fn a_move_at_the_top_counts_only_what_the_tree_shows() {
     let dir = TempDir::new("bookmarks_move_shown");
-    let b = &context(&dir).bookmarks;
+    let p = context(&dir).profile();
+    let b = &p.bookmarks;
     b.add_to_reading_list("https://kompas.com/r", "R").unwrap();
     let one = b.add_bookmark(None, "https://one.example/", "One").unwrap();
     let two = b.add_bookmark(None, "https://two.example/", "Two").unwrap();

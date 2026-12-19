@@ -36,7 +36,8 @@ fn a_version_1_database_gains_the_site_columns_and_keeps_its_rows() {
 fn a_subdomain_and_its_site_share_one_row() {
     let dir = TempDir::new("sites_domain");
     let ctx = context(&dir);
-    ctx.sites
+    ctx.profile()
+        .sites
         .set_permission(
             "news.example",
             SitePermission::Camera,
@@ -51,13 +52,14 @@ fn a_subdomain_and_its_site_share_one_row() {
     ] {
         let site = ct_core::domain::url::registrable_domain(url);
         assert_eq!(
-            ctx.sites
+            ctx.profile()
+                .sites
                 .effective(site.as_deref(), SitePermission::Camera, &s),
             PermissionState::Allow,
             "{url}"
         );
     }
-    assert_eq!(ctx.sites.list().len(), 1);
+    assert_eq!(ctx.profile().sites.list().len(), 1);
 }
 
 #[test]
@@ -71,7 +73,7 @@ fn defaults_are_settled_from_settings_except_the_asking_ones() {
         sound: true,
         ..ctx.settings.get()
     };
-    let e = |p| ctx.sites.effective(Some("a.example"), p, &s);
+    let e = |p| ctx.profile().sites.effective(Some("a.example"), p, &s);
     assert_eq!(e(SitePermission::Javascript), PermissionState::Allow);
     assert_eq!(e(SitePermission::Popups), PermissionState::Block);
     assert_eq!(e(SitePermission::ThirdPartyCookies), PermissionState::Block);
@@ -84,7 +86,8 @@ fn defaults_are_settled_from_settings_except_the_asking_ones() {
     ] {
         assert_eq!(e(p), PermissionState::Default, "{p:?} asks");
     }
-    ctx.sites
+    ctx.profile()
+        .sites
         .set_permission(
             "a.example",
             SitePermission::Javascript,
@@ -93,7 +96,9 @@ fn defaults_are_settled_from_settings_except_the_asking_ones() {
         .unwrap();
     assert_eq!(e(SitePermission::Javascript), PermissionState::Block);
     assert_eq!(
-        ctx.sites.effective(None, SitePermission::Javascript, &s),
+        ctx.profile()
+            .sites
+            .effective(None, SitePermission::Javascript, &s),
         PermissionState::Allow
     );
 }
@@ -102,22 +107,26 @@ fn defaults_are_settled_from_settings_except_the_asking_ones() {
 fn rows_back_at_the_defaults_disappear_and_survive_a_restart_otherwise() {
     let dir = TempDir::new("sites_rows");
     let ctx = context(&dir);
-    ctx.sites
+    ctx.profile()
+        .sites
         .set_permission("a.example", SitePermission::Sound, PermissionState::Block)
         .unwrap();
-    ctx.sites
+    ctx.profile()
+        .sites
         .set_permission(
             "b.example",
             SitePermission::Location,
             PermissionState::Allow,
         )
         .unwrap();
-    ctx.sites.set_adblock("c.example", false).unwrap();
-    ctx.sites
+    ctx.profile().sites.set_adblock("c.example", false).unwrap();
+    ctx.profile()
+        .sites
         .set_permission("a.example", SitePermission::Sound, PermissionState::Default)
         .unwrap();
     assert_eq!(
-        ctx.sites
+        ctx.profile()
+            .sites
             .list()
             .iter()
             .map(|s| s.host.as_str())
@@ -127,10 +136,16 @@ fn rows_back_at_the_defaults_disappear_and_survive_a_restart_otherwise() {
     drop(ctx);
 
     let next = context(&dir);
-    assert_eq!(next.sites.get("b.example").location, PermissionState::Allow);
+    assert_eq!(
+        next.profile().sites.get("b.example").location,
+        PermissionState::Allow
+    );
     assert!(!next.adblock.site_enabled("https://c.example/"));
-    next.sites.reset("b.example").unwrap();
-    assert_eq!(next.sites.get("b.example"), SiteSettings::new("b.example"));
-    next.sites.reset_all().unwrap();
-    assert!(next.sites.list().is_empty());
+    next.profile().sites.reset("b.example").unwrap();
+    assert_eq!(
+        next.profile().sites.get("b.example"),
+        SiteSettings::new("b.example")
+    );
+    next.profile().sites.reset_all().unwrap();
+    assert!(next.profile().sites.list().is_empty());
 }

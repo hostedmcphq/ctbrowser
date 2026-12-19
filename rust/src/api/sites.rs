@@ -12,7 +12,7 @@ fn site_of(url_or_host: &str) -> Result<String, CtError> {
 /// The defaults when the site has no row.
 pub fn get_site_settings(url_or_host: String) -> Result<SiteSettings, CtError> {
     let c = ctx()?;
-    Ok(c.sites.get(&site_of(&url_or_host)?))
+    Ok(c.profile().sites.get(&site_of(&url_or_host)?))
 }
 
 pub fn set_site_permission(
@@ -21,7 +21,8 @@ pub fn set_site_permission(
     state: PermissionState,
 ) -> Result<(), CtError> {
     let c = ctx()?;
-    Ok(c.sites
+    Ok(c.profile()
+        .sites
         .set_permission(&site_of(&url_or_host)?, permission, state)?)
 }
 
@@ -29,7 +30,9 @@ pub fn set_site_permission(
 /// desktop, iphone, android or custom:<text>. Anything else is `InvalidInput`.
 pub fn set_site_user_agent(url_or_host: String, value: String) -> Result<(), CtError> {
     let c = ctx()?;
-    Ok(c.sites.set_user_agent(&site_of(&url_or_host)?, &value)?)
+    Ok(c.profile()
+        .sites
+        .set_user_agent(&site_of(&url_or_host)?, &value)?)
 }
 
 /// The preset strings for the other platform's browser, `{iphone, android}`.
@@ -42,21 +45,21 @@ pub fn user_agent_presets() -> serde_json::Value {
 
 /// Only sites that differ from the defaults.
 pub fn list_site_settings() -> Result<Vec<SiteSettings>, CtError> {
-    Ok(ctx()?.sites.list())
+    Ok(ctx()?.profile().sites.list())
 }
 
 /// Removes the row: ads are blocked there again and every permission follows the default.
 pub fn reset_site_settings(url_or_host: String) -> Result<(), CtError> {
     let c = ctx()?;
     let site = site_of(&url_or_host)?;
-    c.sites.reset(&site)?;
+    c.profile().sites.reset(&site)?;
     c.adblock.allow_site(&site, false);
     Ok(())
 }
 
 pub fn reset_all_site_settings() -> Result<(), CtError> {
     let c = ctx()?;
-    c.sites.reset_all()?;
+    c.profile().sites.reset_all()?;
     c.adblock.set_allowlist(Default::default());
     Ok(())
 }
@@ -67,7 +70,8 @@ pub fn site_permission(url: String, permission: SitePermission) -> PermissionSta
     match ctx() {
         Ok(c) => {
             let site = registrable_domain(&url);
-            c.sites
+            c.profile()
+                .sites
                 .effective(site.as_deref(), permission, &c.settings.get())
         }
         Err(_) => PermissionState::Default,

@@ -11,8 +11,8 @@ use serde_json::{json, Value};
 
 use crate::api::dto::CtError;
 use crate::api::{
-    adblock, bookmarks, downloads, filters, history, init, omnibox, reader, scripts, settings,
-    sites,
+    adblock, bookmarks, downloads, filters, history, init, omnibox, profiles, reader, scripts,
+    settings, sites,
 };
 
 /// Runs `method` with `args` (a JSON object). Never panics: a panic inside the core comes back
@@ -144,6 +144,12 @@ pub const METHODS: &[&str] = &[
     "settings.saveSettings",
     "settings.saveSession",
     "settings.loadSession",
+    "profiles.list",
+    "profiles.create",
+    "profiles.update",
+    "profiles.switch",
+    "profiles.delete",
+    "profiles.clearOthers",
 ];
 
 fn route(method: &str, a: &Value) -> Result<Value, CtError> {
@@ -290,11 +296,13 @@ fn route(method: &str, a: &Value) -> Result<Value, CtError> {
             arg(a, "status")?,
             arg(a, "total")?,
             arg(a, "local_uri")?,
+            arg(a, "profile")?,
         )?),
         "downloads.listDownloads" => out(downloads::list_downloads()?),
         "downloads.renameDownload" => out(downloads::rename_download(
             arg(a, "id")?,
             arg(a, "file_name")?,
+            arg(a, "profile")?,
         )?),
         "downloads.deleteDownload" => out(downloads::delete_download(arg(a, "id")?)?),
 
@@ -330,8 +338,26 @@ fn route(method: &str, a: &Value) -> Result<Value, CtError> {
 
         "settings.getSettings" => out(settings::get_settings()?),
         "settings.saveSettings" => out(settings::save_settings(arg(a, "settings")?)?),
-        "settings.saveSession" => out(settings::save_session(arg(a, "session")?)?),
+        "settings.saveSession" => out(settings::save_session(
+            arg(a, "session")?,
+            arg(a, "profile")?,
+        )?),
         "settings.loadSession" => out(settings::load_session()?),
+
+        "profiles.list" => out(profiles::list()?),
+        "profiles.create" => out(profiles::create(
+            arg(a, "id")?,
+            arg(a, "name")?,
+            arg(a, "color")?,
+        )?),
+        "profiles.update" => out(profiles::update(
+            arg(a, "id")?,
+            arg(a, "name")?,
+            arg(a, "color")?,
+        )?),
+        "profiles.switch" => out(profiles::switch(arg(a, "id")?)?),
+        "profiles.delete" => out(profiles::delete(arg(a, "id")?)?),
+        "profiles.clearOthers" => out(profiles::clear_others(arg(a, "types")?)?),
 
         _ => Err(CtError::InvalidInput(format!("unknown method {method}"))),
     }

@@ -13,10 +13,11 @@ pub fn save_settings(settings: Settings) -> Result<(), CtError> {
 }
 
 /// Normal tabs only: open ones, up to 10 recently closed, and groups. Replaces the saved session.
-pub fn save_session(session: TabSession) -> Result<(), CtError> {
-    Ok(ctx()?.settings.save_session(session)?)
+/// `profile`, when given, is the one the tabs belong to; refused once another is active.
+pub fn save_session(session: TabSession, profile: Option<String>) -> Result<(), CtError> {
+    Ok(ctx()?.save_session(profile.as_deref(), session)?)
 }
 
 pub fn load_session() -> Result<TabSession, CtError> {
-    Ok(ctx()?.settings.load_session()?)
+    Ok(ctx()?.profile().session.load()?)
 }

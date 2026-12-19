@@ -9,7 +9,8 @@ use ct_core::domain::model::{SuggestionSource, Transition};
 fn ranking_and_inline_completion() {
     let dir = TempDir::new("omnibox");
     let ctx = context(&dir);
-    let h = &ctx.history;
+    let p = ctx.profile();
+    let h = &p.history;
     for _ in 0..3 {
         h.record_visit(
             "https://www.kompas.com/",
@@ -33,21 +34,23 @@ fn ranking_and_inline_completion() {
         false,
     )
     .unwrap();
-    ctx.bookmarks
+    ctx.profile()
+        .bookmarks
         .add_bookmark(None, "https://kompasiana.com/", "Kompasiana")
         .unwrap();
     h.flush().unwrap();
 
-    let s = ctx.omnibox.local("kom", 8).unwrap();
+    let s = ctx.profile().omnibox.local("kom", 8).unwrap();
     assert_eq!(s[0].url, "https://www.kompas.com/", "{s:?}");
     assert_eq!(s[0].inline_completion.as_deref(), Some("pas.com"));
     assert!(s
         .iter()
         .any(|x| x.url == "https://kompasiana.com/" && x.source == SuggestionSource::Bookmark));
     assert!(s.iter().skip(1).all(|x| x.inline_completion.is_none()));
-    assert!(ctx.omnibox.local("kom", 2).unwrap().len() <= 2);
-    assert!(ctx.omnibox.local("   ", 8).unwrap().is_empty());
+    assert!(ctx.profile().omnibox.local("kom", 2).unwrap().len() <= 2);
+    assert!(ctx.profile().omnibox.local("   ", 8).unwrap().is_empty());
     assert!(ctx
+        .profile()
         .omnibox
         .local("kompas review", 8)
         .unwrap()
@@ -59,7 +62,8 @@ fn ranking_and_inline_completion() {
 fn remote_suggestion_urls() {
     let dir = TempDir::new("omnibox_remote");
     let ctx = context(&dir);
-    let o = &ctx.omnibox;
+    let p = ctx.profile();
+    let o = &p.omnibox;
     assert_eq!(
         o.suggest_url("cuaca jak", "duckduckgo", true).as_deref(),
         Some("https://duckduckgo.com/ac/?q=cuaca+jak&type=list")

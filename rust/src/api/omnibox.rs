@@ -21,7 +21,7 @@ pub fn search_url(text: String) -> String {
 }
 
 pub fn local_suggestions(text: String, limit: u32) -> Result<Vec<Suggestion>, CtError> {
-    Ok(ctx()?.omnibox.local(&text, limit.min(20))?)
+    Ok(ctx()?.profile().omnibox.local(&text, limit.min(20))?)
 }
 
 /// Remote suggestion URL for the user's engine, or None when off or too short. Dart must not
@@ -29,7 +29,8 @@ pub fn local_suggestions(text: String, limit: u32) -> Result<Vec<Suggestion>, Ct
 pub fn suggest_request_url(text: String) -> Option<String> {
     let c = ctx().ok()?;
     let s = c.settings.get();
-    c.omnibox
+    c.profile()
+        .omnibox
         .suggest_url(&text, &s.search_engine, s.suggestions)
 }
 

@@ -9,7 +9,8 @@ use ct_core::domain::model::{ClearRange, Transition};
 fn records_dedups_and_normalizes() {
     let dir = TempDir::new("history_record");
     let ctx = context(&dir);
-    let h = &ctx.history;
+    let p = ctx.profile();
+    let h = &p.history;
     h.record_visit(
         "https://Kompas.com/berita#top",
         "Berita",
@@ -116,7 +117,8 @@ fn batches_flush_on_their_own() {
     let dir = TempDir::new("history_batch");
     let ctx = context(&dir);
     for i in 0..45 {
-        ctx.history
+        ctx.profile()
+            .history
             .record_visit(
                 &format!("https://site{i}.example/"),
                 "t",
@@ -136,7 +138,8 @@ fn batches_flush_on_their_own() {
 fn search_title_and_delete() {
     let dir = TempDir::new("history_search");
     let ctx = context(&dir);
-    let h = &ctx.history;
+    let p = ctx.profile();
+    let h = &p.history;
     h.record_visit(
         "https://www.cnnindonesia.com/ekonomi/harga-beras",
         "Harga beras naik",
@@ -179,20 +182,31 @@ fn search_title_and_delete() {
 fn clear_ranges() {
     let dir = TempDir::new("history_clear");
     let ctx = context(&dir);
-    ctx.history
+    ctx.profile()
+        .history
         .record_visit("https://a.example/", "a", Transition::Link, false)
         .unwrap();
-    ctx.history
+    ctx.profile()
+        .history
         .record_visit("https://b.example/", "b", Transition::Link, false)
         .unwrap();
-    assert_eq!(ctx.history.clear(ClearRange::LastHour).unwrap(), 2);
-    assert!(ctx.history.list(None, 10).unwrap().is_empty());
-    assert!(ctx.history.search("example", 10).unwrap().is_empty());
+    assert_eq!(
+        ctx.profile().history.clear(ClearRange::LastHour).unwrap(),
+        2
+    );
+    assert!(ctx.profile().history.list(None, 10).unwrap().is_empty());
+    assert!(ctx
+        .profile()
+        .history
+        .search("example", 10)
+        .unwrap()
+        .is_empty());
 
-    ctx.history
+    ctx.profile()
+        .history
         .record_visit("https://c.example/", "c", Transition::Link, false)
         .unwrap();
-    assert_eq!(ctx.history.clear(ClearRange::All).unwrap(), 1);
+    assert_eq!(ctx.profile().history.clear(ClearRange::All).unwrap(), 1);
 }
 
 #[test]
@@ -200,7 +214,8 @@ fn purge_keeps_bookmarked_and_caps_rows() {
     let dir = TempDir::new("history_purge");
     let ctx = context(&dir);
     for i in 0..5 {
-        ctx.history
+        ctx.profile()
+            .history
             .record_visit(
                 &format!("https://p{i}.example/"),
                 "p",
@@ -209,13 +224,14 @@ fn purge_keeps_bookmarked_and_caps_rows() {
             )
             .unwrap();
     }
-    ctx.history.flush().unwrap();
+    ctx.profile().history.flush().unwrap();
     let db = ct_core::infra::sqlite::Db::open(&dir.0.join("ct.db")).unwrap();
     use ct_core::domain::ports::HistoryRepo;
     // Cap of 3 rows drops the 2 weakest.
     assert_eq!(db.purge(ct_core::domain::time::now_ms(), 3).unwrap(), 2);
     // 100 days later everything is past retention except bookmarked URLs.
-    ctx.bookmarks
+    ctx.profile()
+        .bookmarks
         .add_bookmark(None, "https://p4.example/", "keep")
         .unwrap();
     let later = ct_core::domain::time::now_ms() + 100 * 86_400_000;
@@ -237,7 +253,8 @@ fn purge_keeps_bookmarked_and_caps_rows() {
 fn top_sites_one_per_host() {
     let dir = TempDir::new("history_top");
     let ctx = context(&dir);
-    let h = &ctx.history;
+    let p = ctx.profile();
+    let h = &p.history;
     for _ in 0..3 {
         h.record_visit("https://news.example.com/a", "A", Transition::Link, false)
             .unwrap();
@@ -266,7 +283,8 @@ fn top_sites_one_per_host() {
 fn delete_history_by_url_and_host() {
     let dir = TempDir::new("history_delete_scope");
     let ctx = context(&dir);
-    let h = &ctx.history;
+    let p = ctx.profile();
+    let h = &p.history;
     h.record_visit(
         "https://news.example.com/article",
         "Article",

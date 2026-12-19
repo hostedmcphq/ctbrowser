@@ -1,14 +1,14 @@
-//! App settings (one JSON value per field, docs/02 §2.2) and the tab session. Per-site settings,
-//! the adblock allowlist included, are `SiteService` (app/sites.rs).
+//! App settings (one JSON value per field, docs/02 §2.2), shared by every profile. Per-site
+//! settings, the adblock allowlist included, are `SiteService` (app/sites.rs); the tab session is
+//! `SessionService` (app/session.rs).
 
 use std::sync::Arc;
 
 use parking_lot::RwLock;
 
 use crate::domain::error::{DomainError, Result};
-use crate::domain::model::{Settings, TabSession, TabSnapshot, CLEAR_ON_EXIT_TYPES};
+use crate::domain::model::{Settings, CLEAR_ON_EXIT_TYPES};
 use crate::domain::ports::SettingsRepo;
-use crate::domain::time::now_ms;
 
 pub struct SettingsService {
     repo: Arc<dyn SettingsRepo>,
@@ -58,59 +58,7 @@ impl SettingsService {
         *self.current.write() = settings;
         Ok(())
     }
-
-    /// Replaces the saved session (docs/03 §6.8): open tabs as given, of the closed ones the
-    /// [`MAX_CLOSED_TABS`] newest, groups that still hold a tab. Rows without an id or address
-    /// and repeated ids are dropped.
-    pub fn save_session(&self, mut session: TabSession) -> Result<()> {
-        let mut seen = std::collections::HashSet::new();
-        session
-            .tabs
-            .retain(|t| !t.tab_id.is_empty() && !t.url.is_empty() && seen.insert(t.tab_id.clone()));
-        let mut closed: Vec<TabSnapshot> = session
-            .tabs
-            .iter()
-            .filter(|t| t.closed_at.is_some())
-            .cloned()
-            .collect();
-        closed.sort_by_key(|t| std::cmp::Reverse(t.closed_at));
-        closed.truncate(MAX_CLOSED_TABS);
-        session.tabs.retain(|t| t.closed_at.is_none());
-        session.tabs.extend(closed);
-        // A group without tabs goes too (docs/02 §2.3).
-        let used: std::collections::HashSet<&str> = session
-            .tabs
-            .iter()
-            .filter_map(|t| t.group_id.as_deref())
-            .collect();
-        session
-            .groups
-            .retain(|g| used.contains(g.group_id.as_str()));
-        for g in &mut session.groups {
-            g.color = g.color.min(5);
-        }
-        // And a desktop window without open tabs.
-        let windows: std::collections::HashSet<u32> = session
-            .tabs
-            .iter()
-            .filter(|t| t.closed_at.is_none())
-            .map(|t| t.window)
-            .collect();
-        let mut kept = std::collections::HashSet::new();
-        session
-            .windows
-            .retain(|w| windows.contains(&w.window) && kept.insert(w.window));
-        self.repo.save_session(&session, now_ms())
-    }
-
-    /// Open tabs by position, then closed tabs newest first.
-    pub fn load_session(&self) -> Result<TabSession> {
-        self.repo.load_session()
-    }
 }
-
-/// Recently closed tabs kept across restarts (docs/09 §11.1); the app keeps 25 in memory.
-pub const MAX_CLOSED_TABS: usize = 10;
 
 /// Resolvers the app knows by name (docs/09 §10.4); anything else must be an https:// address.
 pub const SECURE_DNS_RESOLVERS: [&str; 4] = ["cloudflare", "quad9", "adguard", "google"];

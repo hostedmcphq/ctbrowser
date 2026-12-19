@@ -4,6 +4,7 @@ mod bookmark_repo;
 mod download_repo;
 mod filter_repo;
 mod history_repo;
+mod profile_repo;
 mod script_repo;
 mod settings_repo;
 mod site_repo;
@@ -24,9 +25,10 @@ const MIGRATIONS: &[(u32, &str)] = &[
     (5, include_str!("migrations/0005_site_ua_images.sql")),
     (6, include_str!("migrations/0006_tab_windows.sql")),
     (7, include_str!("migrations/0007_user_scripts.sql")),
+    (8, include_str!("migrations/0008_profiles.sql")),
 ];
 
-pub const SCHEMA_VERSION: u32 = 7;
+pub const SCHEMA_VERSION: u32 = 8;
 
 impl From<rusqlite::Error> for DomainError {
     fn from(e: rusqlite::Error) -> Self {

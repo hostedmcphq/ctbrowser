@@ -109,11 +109,11 @@ fn a_site_user_agent_is_one_of_the_choices_and_survives_a_restart() {
     {
         let ctx = context(&dir);
         for v in ["desktop", "iphone", "android", "custom:Foo/1.0 (bar)", ""] {
-            ctx.sites.set_user_agent("a.example", v).unwrap();
-            assert_eq!(ctx.sites.get("a.example").user_agent, v);
+            ctx.profile().sites.set_user_agent("a.example", v).unwrap();
+            assert_eq!(ctx.profile().sites.get("a.example").user_agent, v);
         }
         // Back at "" the row is gone.
-        assert!(ctx.sites.list().is_empty());
+        assert!(ctx.profile().sites.list().is_empty());
         for bad in [
             "custom:",
             "custom:a\nb",
@@ -122,17 +122,20 @@ fn a_site_user_agent_is_one_of_the_choices_and_survives_a_restart() {
         ] {
             assert!(
                 matches!(
-                    ctx.sites.set_user_agent("a.example", bad),
+                    ctx.profile().sites.set_user_agent("a.example", bad),
                     Err(DomainError::InvalidInput(_))
                 ),
                 "{bad:?}"
             );
         }
-        ctx.sites.set_user_agent("a.example", "iphone").unwrap();
+        ctx.profile()
+            .sites
+            .set_user_agent("a.example", "iphone")
+            .unwrap();
     }
     let ctx = context(&dir);
-    assert_eq!(ctx.sites.get("a.example").user_agent, "iphone");
-    assert_eq!(ctx.sites.list().len(), 1);
+    assert_eq!(ctx.profile().sites.get("a.example").user_agent, "iphone");
+    assert_eq!(ctx.profile().sites.list().len(), 1);
 }
 
 #[test]
@@ -144,18 +147,21 @@ fn images_follow_the_site_then_the_global_choice() {
         ..ctx.settings.get()
     };
     let e = |s: &Settings| {
-        ctx.sites
+        ctx.profile()
+            .sites
             .effective(Some("a.example"), SitePermission::Images, s)
     };
     assert_eq!(e(&with("always")), PermissionState::Allow);
     assert_eq!(e(&with("never")), PermissionState::Block);
     // "Only on Wi-Fi": the platform decides from the network.
     assert_eq!(e(&with("wifi")), PermissionState::Default);
-    ctx.sites
+    ctx.profile()
+        .sites
         .set_permission("a.example", SitePermission::Images, PermissionState::Allow)
         .unwrap();
     assert_eq!(e(&with("never")), PermissionState::Allow);
-    ctx.sites
+    ctx.profile()
+        .sites
         .set_permission("a.example", SitePermission::Images, PermissionState::Block)
         .unwrap();
     assert_eq!(e(&with("always")), PermissionState::Block);

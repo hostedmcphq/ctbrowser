@@ -611,6 +611,34 @@ pub struct TabGroup {
     pub collapsed: bool,
 }
 
+// ---------- profiles ----------
+
+/// Main included (docs/superpowers/specs/2026-12-19-profiles-design.md).
+pub const MAX_PROFILES: u32 = 5;
+/// The first profile: the data every install started with.
+pub const MAIN_PROFILE: &str = "main";
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Profile {
+    /// [`MAIN_PROFILE`] or a lower-case UUID from the app.
+    pub id: String,
+    /// "" only for Main: the app shows its own translated name.
+    pub name: String,
+    /// Index into the six tab group colours.
+    pub color: u8,
+    /// Open tabs at the last saved session.
+    pub tabs: u32,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Profiles {
+    pub active: String,
+    pub max: u32,
+    pub profiles: Vec<Profile>,
+}
+
+// ---------- session ----------
+
 /// What `save_session` keeps: open normal tabs, the last closed ones, groups, and desktop windows.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TabSession {

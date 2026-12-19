@@ -16,9 +16,13 @@ pub fn create_download(
     system_id: Option<i64>,
     incognito: bool,
 ) -> Result<DownloadRecord, CtError> {
-    Ok(ctx()?
-        .downloads
-        .create(&url, &file_name, mime.as_deref(), system_id, incognito)?)
+    Ok(ctx()?.profile().downloads.create(
+        &url,
+        &file_name,
+        mime.as_deref(),
+        system_id,
+        incognito,
+    )?)
 }
 
 pub fn update_download_status(
@@ -26,20 +30,21 @@ pub fn update_download_status(
     status: DownloadStatus,
     total: Option<i64>,
     local_uri: Option<String>,
+    profile: Option<String>,
 ) -> Result<(), CtError> {
-    Ok(ctx()?
-        .downloads
-        .update_status(id, status, total, local_uri.as_deref())?)
+    Ok(ctx()?.with_downloads(profile.as_deref(), |d| {
+        d.update_status(id, status, total, local_uri.as_deref())
+    })?)
 }
 
-pub fn rename_download(id: i64, file_name: String) -> Result<(), CtError> {
-    Ok(ctx()?.downloads.rename(id, &file_name)?)
+pub fn rename_download(id: i64, file_name: String, profile: Option<String>) -> Result<(), CtError> {
+    Ok(ctx()?.with_downloads(profile.as_deref(), |d| d.rename(id, &file_name))?)
 }
 
 pub fn list_downloads() -> Result<Vec<DownloadRecord>, CtError> {
-    Ok(ctx()?.downloads.list()?)
+    Ok(ctx()?.profile().downloads.list()?)
 }
 
 pub fn delete_download(id: i64) -> Result<(), CtError> {
-    Ok(ctx()?.downloads.delete(id)?)
+    Ok(ctx()?.profile().downloads.delete(id)?)
 }

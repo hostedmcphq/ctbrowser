@@ -11,6 +11,7 @@ pub mod filters;
 pub mod history;
 pub mod init;
 pub mod omnibox;
+pub mod profiles;
 pub mod reader;
 pub mod scripts;
 pub mod settings;

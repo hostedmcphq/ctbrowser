@@ -8,6 +8,8 @@ pub mod history;
 pub mod my_filters;
 pub mod omnibox;
 pub mod procedural;
+pub mod profiles;
+pub mod session;
 pub mod settings;
 pub mod sites;
 pub mod speech;
@@ -18,6 +20,9 @@ use std::path::PathBuf;
 use std::sync::{Arc, OnceLock};
 use std::thread;
 use std::time::Duration;
+
+use arc_swap::ArcSwap;
+use parking_lot::Mutex;
 
 use crate::domain::error::{DomainError, Result};
 use crate::domain::model::{CoreConfig, FilterPreset, InitResult, Settings};
@@ -31,14 +36,14 @@ pub struct AppContext {
     pub adblock: Arc<adblock::AdblockService>,
     pub filters: filters::FilterService,
     pub my_filters: my_filters::MyFiltersService,
-    pub history: history::HistoryService,
-    pub bookmarks: bookmarks::BookmarkService,
-    pub omnibox: omnibox::OmniboxService,
-    pub downloads: downloads::DownloadService,
     pub settings: settings::SettingsService,
-    pub sites: sites::SiteService,
     pub scripts: user_scripts::UserScriptService,
     pub stats: Arc<stats::StatsService>,
+    /// The main database: shared data, the profile registry, and Main's own data.
+    db: Arc<Db>,
+    active: ArcSwap<profiles::ProfileData>,
+    /// One change of profile at a time, and no session save in the middle of one.
+    switching: Mutex<()>,
     first_run: bool,
 }
 
@@ -90,8 +95,8 @@ impl AppContext {
         let adblock = Arc::new(adblock::AdblockService::new(stats.clone()));
         let s = settings.get();
         adblock.set_enabled(s.adblock, s.cosmetic);
-        let sites = sites::SiteService::new(db.clone())?;
-        adblock.set_allowlist(sites.disabled().into_iter().collect());
+        let active = profiles::at_start(&db, &config.data_dir, config.utc_offset_minutes)?;
+        adblock.set_allowlist(active.sites.disabled().into_iter().collect());
 
         let my_filters = my_filters::MyFiltersService::new(store.clone(), adblock.clone());
         let filters = filters::FilterService::new(db.clone(), store, adblock.clone());
@@ -101,15 +106,13 @@ impl AppContext {
             adblock,
             filters,
             my_filters,
-            history: history::HistoryService::new(db.clone(), config.utc_offset_minutes),
-            bookmarks: bookmarks::BookmarkService::new(db.clone())?,
-            omnibox: omnibox::OmniboxService::new(db.clone()),
-            downloads: downloads::DownloadService::new(db.clone()),
             settings,
-            sites,
             scripts: user_scripts::UserScriptService::new(db.clone())?,
             stats,
             config,
+            db,
+            active: ArcSwap::from_pointee(active),
+            switching: Mutex::new(()),
             first_run,
         })
     }
@@ -142,7 +145,7 @@ impl AppContext {
             .name("ct-purge".into())
             .spawn(move || {
                 thread::sleep(Duration::from_secs(60));
-                if let Err(e) = self.history.purge() {
+                if let Err(e) = self.profile().history.purge() {
                     log::warn!("history purge: {e}");
                 }
             });
@@ -150,7 +153,7 @@ impl AppContext {
 
     /// Writes queued history and statistics (app going to background).
     pub fn flush(&self) -> Result<()> {
-        self.history.flush()?;
+        self.profile().history.flush()?;
         self.stats.flush()
     }
 }
