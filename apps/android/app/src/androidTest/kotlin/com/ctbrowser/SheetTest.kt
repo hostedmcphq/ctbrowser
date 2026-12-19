@@ -3,6 +3,8 @@ package com.ctbrowser
 import android.os.SystemClock
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
+import android.widget.EditText
 import android.widget.TextView
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -10,6 +12,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.ctbrowser.browser.BrowserActivity
 import com.ctbrowser.browser.confirmSheet
+import com.ctbrowser.browser.promptSheet
 import com.ctbrowser.ui.Sheet
 import com.ctbrowser.ui.choiceSheet
 import com.ctbrowser.ui.dp
@@ -81,6 +84,48 @@ class SheetTest {
             s.onActivity { a -> (text(a, "Small")!!.parent as View).performClick() }
             waitFor(s, "the sheet gone again") { panel(it) == null }
             assertNull("the current choice changes nothing", picked)
+        }
+    }
+
+    /** Quick taps while the sheet slides out: on the same button, on the other one, on the keyboard's Done. */
+    @Test
+    fun aSheetAnswersOnce() {
+        ActivityScenario.launch(BrowserActivity::class.java).use { s ->
+            waitFor(s, "the tab session") { it.graph.tabs.active != null }
+            val answers = ArrayList<String>()
+            fun rest(what: String) = waitFor(s, what) { a -> panel(a)?.let { it.height > 0 && it.translationY == 0f } == true }
+            fun gone() = waitFor(s, "the sheet gone") { panel(it) == null }
+
+            s.onActivity { a -> confirmSheet(a, a.palette, "Delete it?", null, "Delete") { answers += "delete" } }
+            rest("the question")
+            s.onActivity { a ->
+                val yes = text(a, "Delete")!!
+                repeat(2) { yes.performClick() }
+                text(a, a.getString(R.string.cancel))!!.performClick()
+            }
+            gone()
+            assertEquals("a button", listOf("delete"), answers)
+
+            answers.clear()
+            s.onActivity { a -> choiceSheet(a, a.palette, "Size", listOf("s" to "Small", "m" to "Medium", "l" to "Large"), "s") { answers += it } }
+            rest("the choices")
+            s.onActivity { a ->
+                val rows = listOf("Large", "Large", "Medium").map { text(a, it)!!.parent as View }
+                rows.forEach { it.performClick() }
+            }
+            gone()
+            assertEquals("a row", listOf("l"), answers)
+
+            answers.clear()
+            s.onActivity { a -> promptSheet(a, a.palette, "Name", "", "Save", initial = "News") { answers += it } }
+            rest("the field")
+            s.onActivity { a ->
+                val field = find(panel(a)!!) { it is EditText } as EditText
+                repeat(2) { field.onEditorAction(EditorInfo.IME_ACTION_DONE) }
+                text(a, "Save")!!.performClick()
+            }
+            gone()
+            assertEquals("Done on the keyboard", listOf("News"), answers)
         }
     }
 

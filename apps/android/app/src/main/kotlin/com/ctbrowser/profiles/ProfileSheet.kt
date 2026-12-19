@@ -165,7 +165,7 @@ fun editProfileSheet(browser: BrowserActivity, profile: Profile?, onChanged: () 
     field.filters = arrayOf(InputFilter.LengthFilter(Profiles.MAX_NAME))
     sheet.field(field)
     var color = profile?.color ?: profiles.freeColor()
-    sheet.content.addView(colorRow(browser, p, color) { color = it })
+    sheet.content.addView(colorRow(browser, p, color, avatar = true) { color = it })
 
     fun failed() = browser.snack(t(R.string.could_not_change_profile))
     fun save() {

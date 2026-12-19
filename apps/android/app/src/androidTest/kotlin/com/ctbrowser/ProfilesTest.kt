@@ -1,5 +1,7 @@
 package com.ctbrowser
 
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.os.SystemClock
 import android.view.View
 import android.view.ViewGroup
@@ -14,6 +16,10 @@ import com.ctbrowser.downloads.DownloadState
 import com.ctbrowser.profiles.Profile
 import com.ctbrowser.profiles.Profiles
 import com.ctbrowser.profiles.profileSheet
+import com.ctbrowser.tabs.colorRow
+import com.ctbrowser.tabs.groupColor
+import com.ctbrowser.tabs.groupTint
+import com.ctbrowser.ui.Palette
 import com.ctbrowser.ui.dp
 import org.json.JSONArray
 import org.json.JSONObject
@@ -249,6 +255,41 @@ class ProfilesTest {
                 assertTrue("inside the card: $rings", rings.first().first >= 0 && rings.last().second <= width)
                 for ((x, y) in rings.zipWithNext()) assertTrue("apart: $rings", y.first - x.second >= a.dp(3))
                 com.ctbrowser.ui.Sheet.dismissTop()
+            }
+        }
+    }
+
+    /** The colour a person picks is the one the avatar gets, in the dark theme too; its ring stands out there. */
+    @Test
+    fun theEditorShowsTheAvatarsColours() {
+        ActivityScenario.launch(BrowserActivity::class.java).use { s ->
+            /** The middle of dot [i] and the ring round it, as drawn. */
+            fun dot(a: BrowserActivity, row: ViewGroup, i: Int): Pair<Int, Int> {
+                val cell = row.getChildAt(i)
+                val size = View.MeasureSpec.makeMeasureSpec(a.dp(48), View.MeasureSpec.EXACTLY)
+                cell.measure(size, size)
+                cell.layout(0, 0, a.dp(48), a.dp(48))
+                val seen = Bitmap.createBitmap(a.dp(48), a.dp(48), Bitmap.Config.ARGB_8888)
+                cell.draw(Canvas(seen))
+                return seen.getPixel(a.dp(24), a.dp(24)) to seen.getPixel(a.dp(24), a.dp(7))
+            }
+            s.onActivity { a ->
+                for (p in listOf(Palette.LIGHT, Palette.DARK)) for (i in 0 until Profiles.COLORS) {
+                    val (fill, ring) = dot(a, colorRow(a, p, i, avatar = true) {}, i)
+                    assertEquals("the avatar's colour $i, dark ${p.dark}", groupTint(i), fill)
+                    assertEquals("the ring $i, dark ${p.dark}", groupColor(i, p), ring)
+                    assertEquals("a group's dot keeps its own", groupColor(i, p) to groupColor(i, p), dot(a, colorRow(a, p, i) {}, i))
+                }
+            }
+            started(s)
+            s.onActivity { com.ctbrowser.profiles.editProfileSheet(it, null) }
+            fun dots(a: BrowserActivity) = find(a) { v ->
+                v is android.widget.LinearLayout && v.isShown && v.childCount == Profiles.COLORS &&
+                    (0 until v.childCount).all { v.getChildAt(it).let { c -> c is android.widget.FrameLayout && c.contentDescription != null } }
+            } as ViewGroup?
+            waitFor(s, "the editor's colours") { dots(it) != null }
+            s.onActivity { a ->
+                for (i in 0 until Profiles.COLORS) assertEquals("the editor's colour $i", groupTint(i), dot(a, dots(a)!!, i).first)
             }
         }
     }

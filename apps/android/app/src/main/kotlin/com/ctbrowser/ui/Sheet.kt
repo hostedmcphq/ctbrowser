@@ -8,6 +8,7 @@ import android.text.TextUtils
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.Button
@@ -278,6 +279,7 @@ class Sheet(private val activity: Activity, private val palette: Palette, privat
         if (closing) return
         closing = true
         open.remove(this)
+        silence(panel)
         // Now, not after the exit: a sheet that opens meanwhile would take the page for hidden, and keep it so.
         for ((v, mode) in hidden) v.importantForAccessibility = mode
         activity.getSystemService(android.view.inputmethod.InputMethodManager::class.java)
@@ -287,6 +289,13 @@ class Sheet(private val activity: Activity, private val palette: Palette, privat
             host.removeView(scrim)
             onDismiss?.invoke()
         }.start()
+    }
+
+    /** A sheet answers once: whatever is tapped in [v] while it goes away does nothing, nor does the keyboard's Done. */
+    private fun silence(v: View) {
+        if (v.hasOnClickListeners()) v.setOnClickListener(null)
+        if (v is EditText) v.setOnEditorActionListener(null)
+        if (v is ViewGroup) for (i in 0 until v.childCount) silence(v.getChildAt(i))
     }
 
     companion object {

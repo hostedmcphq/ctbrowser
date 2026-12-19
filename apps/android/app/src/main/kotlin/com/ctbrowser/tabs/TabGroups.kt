@@ -198,8 +198,12 @@ fun groupSheet(activity: Activity, p: Palette, store: TabStore, groupId: String,
     sheet.show()
 }
 
-/** The six group colours in a row; one tap picks, the chosen one carries a ring. */
-fun colorRow(activity: Activity, p: Palette, initial: Int, onPick: (Int) -> Unit): LinearLayout {
+/**
+ * The six group colours in a row; one tap picks, the chosen one carries a ring. For an [avatar]
+ * the dots show what it will wear, the same tint in both themes; the ring stays the theme's own,
+ * which a dark sheet shows better.
+ */
+fun colorRow(activity: Activity, p: Palette, initial: Int, avatar: Boolean = false, onPick: (Int) -> Unit): LinearLayout {
     var chosen = initial
     val colors = LinearLayout(activity).apply {
         orientation = LinearLayout.HORIZONTAL
@@ -209,12 +213,13 @@ fun colorRow(activity: Activity, p: Palette, initial: Int, onPick: (Int) -> Unit
         colors.removeAllViews()
         for (i in 0 until GROUP_COLOR_COUNT) {
             val c = groupColor(i, p)
+            val fill = if (avatar) groupTint(i) else c
             colors.addView(FrameLayout(activity).apply {
                 contentDescription = t(GROUP_COLOR_NAMES[i])
                 isSelected = chosen == i
                 background = ripple(p, null, oval(Color.WHITE))
                 addView(View(activity).apply {
-                    background = if (chosen == i) oval(c).apply { setStroke(activity.dp(3), p.paper) } else oval(c)
+                    background = if (chosen == i) oval(fill).apply { setStroke(activity.dp(3), p.paper) } else oval(fill)
                 }, FrameLayout.LayoutParams(activity.dp(28), activity.dp(28), Gravity.CENTER))
                 if (chosen == i) addView(View(activity).apply {
                     background = oval(Color.TRANSPARENT).apply { setStroke(activity.dp(2), c) }
