@@ -9,9 +9,12 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.ctbrowser.browser.BrowserActivity
 import com.ctbrowser.core.DeviceInfo
+import com.ctbrowser.downloads.Download
+import com.ctbrowser.downloads.DownloadState
 import com.ctbrowser.profiles.Profile
 import com.ctbrowser.profiles.Profiles
 import com.ctbrowser.profiles.profileSheet
+import com.ctbrowser.ui.dp
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.After
@@ -140,8 +143,79 @@ class ProfilesTest {
         }
     }
 
+    /** Favicons and other slow jobs may hold the core's threads for seconds. */
+    @Test
+    fun aChangeDoesNotWaitForBusyThreads() {
+        val free = CountDownLatch(1)
+        ActivityScenario.launch(BrowserActivity::class.java).use { s ->
+            started(s)
+            val shop = make(s, "Shop", 4)
+            try {
+                repeat(4) { app.graph.executor.execute { free.await(12, TimeUnit.SECONDS) } }
+                var done = false
+                s.onActivity { a -> a.switchProfile(shop.id) { done = true } }
+                SystemClock.sleep(2_000)
+                assertTrue("the new profile's tabs are there", done)
+            } finally {
+                free.countDown()
+            }
+            waitFor(s, "the new profile") { it.graph.tabs.active != null }
+        }
+    }
+
+    @Test
+    fun choicesForASiteStayInTheirProfile() {
+        ActivityScenario.launch(BrowserActivity::class.java).use { s ->
+            started(s)
+            val shop = make(s, "Shop", 4)
+            s.onActivity { a ->
+                a.webviews.httpAllowed += "old.example"
+                a.webviews.documentAllowed += "blocked.example"
+            }
+            go(s, shop.id)
+            s.onActivity { a ->
+                assertEquals("Continue to http", emptySet<String>(), a.webviews.httpAllowed)
+                assertEquals("Open anyway", emptySet<String>(), a.webviews.documentAllowed)
+            }
+        }
+    }
+
+    /** Download ids start at 1 in every profile. */
+    @Test
+    fun aSavedPageIsItsProfilesOwn() {
+        fun saved(text: String) = java.io.File(app.cacheDir, "$text.source").apply { writeText(text) }.let { f ->
+            Download(id = 987_654, systemId = null, url = "https://a.example/", fileName = "Page.mht", mime = "multipart/related", total = null,
+                status = DownloadState.Done, localUri = android.net.Uri.fromFile(f).toString(), createdAt = 0, incognito = false)
+        }
+        fun copy(s: ActivityScenario<BrowserActivity>, text: String): java.io.File {
+            var file: java.io.File? = null
+            s.onActivity { a -> a.graph.downloads.offlineCopy(saved(text)) { file = it.getOrThrow() } }
+            waitFor(s, "the copy") { file != null }
+            return file!!
+        }
+        ActivityScenario.launch(BrowserActivity::class.java).use { s ->
+            started(s)
+            val main = copy(s, "main")
+            val shop = make(s, "Shop", 4)
+            go(s, shop.id)
+            val other = copy(s, "shop")
+            assertEquals("Main's page is still its own", "main", main.readText())
+            assertEquals("shop", other.readText())
+            assertTrue("the WebView may open it", com.ctbrowser.downloads.DownloadGateway.isOfflineCopy(app, android.net.Uri.fromFile(other).toString()))
+            go(s, Profiles.MAIN)
+            var deleted = false
+            s.onActivity { a -> a.graph.profiles.delete(a, shop.id) { deleted = it.isSuccess } }
+            waitFor(s, "the delete") { deleted }
+            made.remove(shop.id)
+            assertFalse("it goes with its profile", other.exists())
+            assertTrue(main.delete())
+            for (n in listOf("main", "shop")) java.io.File(app.cacheDir, "$n.source").delete()
+        }
+    }
+
     @Test
     fun theAvatarOpensTheSheetWithEveryProfile() {
+        assertEquals("a flag is one letter on this Android too", "\uD83C\uDDEE\uD83C\uDDE9", Profile("x", "\uD83C\uDDEE\uD83C\uDDE9 Indonesia", 0, 0).letter("Main"))
         ActivityScenario.launch(BrowserActivity::class.java).use { s ->
             started(s)
             val shop = make(s, "Shop", 4)
@@ -154,6 +228,52 @@ class ProfilesTest {
                 assertNotNull(find(a) { it.tag == "profile:" + shop.id }!!.apply { performClick() })
             }
             waitFor(s, "the switch") { it.graph.profiles.active.id == shop.id && it.graph.tabs.active != null }
+        }
+    }
+
+    /** The sheet of a window 320 dp wide: 8 dp beside the card, five profiles in it. */
+    @Test
+    fun fiveProfilesFitANarrowWindow() {
+        ActivityScenario.launch(BrowserActivity::class.java).use { s ->
+            started(s)
+            for (i in app.graph.profiles.all.size until app.graph.profiles.max) make(s, "P$i", i)
+            s.onActivity { profileSheet(it) }
+            waitFor(s, "the sheet") { a -> find(a) { it.tag == "profiles" }?.isLaidOut == true }
+            s.onActivity { a ->
+                val line = find(a) { it.tag == "profiles" } as ViewGroup
+                val width = a.dp(320 - 2 * 8)
+                line.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY), View.MeasureSpec.UNSPECIFIED)
+                line.layout(0, 0, width, line.measuredHeight)
+                val rings = (0 until line.childCount).map { i -> (line.getChildAt(i) as ViewGroup).let { cell -> cell.left + cell.getChildAt(0).left to cell.left + cell.getChildAt(0).right } }
+                assertEquals(5, rings.size)
+                assertTrue("inside the card: $rings", rings.first().first >= 0 && rings.last().second <= width)
+                for ((x, y) in rings.zipWithNext()) assertTrue("apart: $rings", y.first - x.second >= a.dp(3))
+                com.ctbrowser.ui.Sheet.dismissTop()
+            }
+        }
+    }
+
+    /** Two quick taps on Add, and Done on the keyboard, while the sheet slides out. */
+    @Test
+    fun addTappedTwiceMakesOneProfile() {
+        ActivityScenario.launch(BrowserActivity::class.java).use { s ->
+            started(s)
+            val before = app.graph.profiles.all.map { it.id }.toSet()
+            s.onActivity { com.ctbrowser.profiles.editProfileSheet(it, null) }
+            waitFor(s, "the editor") { a -> find(a) { it is android.widget.EditText && it.hint == app.getString(R.string.profile_name) } != null }
+            s.onActivity { a ->
+                val field = find(a) { it is android.widget.EditText && it.hint == app.getString(R.string.profile_name) } as android.widget.EditText
+                field.setText("Twice")
+                val add = find(a) { it is android.widget.Button && it.text.toString() == app.getString(R.string.add) }!!
+                add.performClick()
+                add.performClick()
+                field.onEditorAction(android.view.inputmethod.EditorInfo.IME_ACTION_DONE)
+            }
+            waitFor(s, "the new profile") { it.graph.profiles.active.name == "Twice" && it.graph.tabs.active != null }
+            SystemClock.sleep(700)
+            val new = app.graph.profiles.all.filter { it.id !in before }
+            made += new.map { it.id }
+            assertEquals(listOf("Twice"), new.map { it.name })
         }
     }
 

@@ -7,8 +7,14 @@ import org.json.JSONObject
 /** Runs every core job at once on the test thread; delayed jobs wait until [runDelayed]. */
 class ImmediateExecutor : CoreExecutor() {
     val delayed = LinkedHashSet<Runnable>()
+    /** A busy pool: [run] jobs wait until [runHeld]. */
+    var hold = false
+    private val held = ArrayList<() -> Unit>()
 
-    override fun <T> run(work: () -> T, done: (Result<T>) -> Unit) = done(runCatching(work))
+    override fun <T> run(work: () -> T, done: (Result<T>) -> Unit) {
+        val job = { done(runCatching(work)) }
+        if (hold) held += job else job()
+    }
     override fun execute(work: Runnable) = work.run()
     override fun serial(work: Runnable) = work.run()
     override fun post(work: Runnable) = work.run()
@@ -17,6 +23,11 @@ class ImmediateExecutor : CoreExecutor() {
     }
     override fun cancel(work: Runnable) {
         delayed -= work
+    }
+
+    fun runHeld() {
+        hold = false
+        held.toList().also { held.clear() }.forEach { it() }
     }
 
     fun runDelayed() = delayed.toList().also { delayed.clear() }.forEach { it.run() }

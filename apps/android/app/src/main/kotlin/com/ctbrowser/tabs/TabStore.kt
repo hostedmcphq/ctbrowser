@@ -146,6 +146,8 @@ class TabStore(
     private val tabListeners = mutableListOf<() -> Unit>()
     private val pageListeners = mutableListOf<(Tab) -> Unit>()
     private var dirty = false
+    /** A change of profile or the start's restore is under way: [tabs] is not the session, so it is not saved. */
+    private var changing = false
     private val saveLater = Runnable { saveSession() }
 
     val thumbsDir get() = File(home, THUMBS)
@@ -525,7 +527,8 @@ class TabStore(
     /** Writes normal tabs with a page, and the 10 newest closed ones, to tab_session (docs/09 §2.6). */
     fun saveSession() {
         core.executor.cancel(saveLater)
-        if (!dirty) return
+        // Without a tab the saved ones are not back yet: a running browser always has one.
+        if (!dirty || changing || tabs.isEmpty()) return
         dirty = false
         val of = profile
         val args = JSONObject().put("session", session()).put("profile", of)
@@ -537,11 +540,14 @@ class TabStore(
 
     private fun session(): JSONObject {
         val snaps = JSONArray()
+        // The new tab page and incognito tabs are not saved: the page used last comes to the front instead.
+        val saved = tabs.filter { !it.incognito && it.url != null }
+        val front = saved.firstOrNull { it.id == activeId } ?: saved.maxByOrNull { it.lastActiveAt }
         for (t in tabs) {
             val url = t.url ?: continue
             if (t.incognito) continue // never written (docs/02 §2.1)
             snaps.put(JSONObject().put("tab_id", t.id).put("position", snaps.length()).put("url", url)
-                .put("title", t.title).put("scroll_y", t.web?.scrollY ?: t.scrollY).put("is_active", t.id == activeId)
+                .put("title", t.title).put("scroll_y", t.web?.scrollY ?: t.scrollY).put("is_active", t === front)
                 .put("group_id", t.groupId ?: JSONObject.NULL))
         }
         val groupsJson = JSONArray()
@@ -566,6 +572,7 @@ class TabStore(
         val session = session()
         core.executor.cancel(saveLater)
         dirty = false
+        changing = true
         val incognito = tabs.filter { it.incognito }
         incognito.forEach(::forget)
         tabs.removeAll(incognito)
@@ -575,8 +582,8 @@ class TabStore(
         return session
     }
 
-    /** The tabs of profile [id], whose thumbnails and icons are in [dir]; as [restore] at start. */
-    fun enterProfile(id: String, dir: File, reopen: Boolean, done: () -> Unit) {
+    /** The tabs of profile [id] from its [saved] session; its thumbnails and icons are in [dir]. As [restore] at start. */
+    fun enterProfile(id: String, dir: File, saved: JSONObject?, reopen: Boolean, done: () -> Unit) {
         core.executor.cancel(saveLater)
         dirty = false
         // One made by an Activity that was recreated in the middle of the change.
@@ -588,11 +595,13 @@ class TabStore(
         activeId = null
         profile = id
         home = dir
-        restore(reopen, done)
+        // A task of its own: the old pages coming down and the new one starting are one long stop together.
+        core.executor.post { show(saved, reopen, done) }
     }
 
     /** The change of profile after [leaveProfile] failed: the same tabs go on. */
     fun stay() {
+        changing = false
         if (tabs.isEmpty()) open() else switchTo(activeId.takeIf { get(it ?: "") != null } ?: tabs.last().id)
     }
 
@@ -609,45 +618,50 @@ class TabStore(
             }
             return
         }
-        core.executor.run({ core.call("settings.loadSession") as? JSONObject }) { r ->
-            val rows = r.getOrNull()?.optJSONArray("tabs")
-            closed.addAll(closedFrom(rows))
-            val saved = rows?.let { a -> (0 until a.length()).map { a.getJSONObject(it) }.filter { it.isNull("closed_at") || !it.has("closed_at") } }
-            // A tab opened while the session loaded (a link the system restarted the app for)
-            // stays in front, after the saved tabs.
-            val opened = tabs.toList()
-            if (saved.isNullOrEmpty()) {
-                if (opened.isEmpty()) open()
-                done(); return@run
-            }
-            val items = saved.sortedBy { it.optInt("position") }
-            val now = System.currentTimeMillis()
-            r.getOrNull()?.optJSONArray("groups")?.let { a ->
-                for (i in 0 until a.length()) a.optJSONObject(i)?.let { g ->
-                    groups.add(TabGroup(g.getString("group_id"), g.optString("title"), g.optInt("color").coerceIn(0, GROUP_COLOR_COUNT - 1), g.optBoolean("collapsed")))
-                }
-            }
-            var activeIdSaved: String? = null
-            val restored = mutableListOf<Tab>()
-            for (s in items) {
-                val tab = Tab(s.getString("tab_id"), nextRuntimeId++, false, null)
-                tab.url = s.getString("url")
-                tab.title = s.optString("title")
-                tab.scrollY = s.optInt("scroll_y")
-                tab.pending = tab.url
-                tab.restoring = true
-                tab.liveness = Liveness.FROZEN
-                tab.desktop = desktopByDefault
-                tab.groupId = if (s.isNull("group_id")) null else s.optString("group_id").takeIf { id -> groups.any { it.id == id } }
-                tab.lastActiveAt = now - 1000L * (items.size - s.optInt("position"))
-                if (s.optBoolean("is_active")) activeIdSaved = tab.id
-                restored += tab
-            }
-            tabs.addAll(0, restored)
-            switchTo(activeId.takeIf { id -> opened.any { it.id == id } } ?: activeIdSaved ?: tabs.last().id)
-            done()
-            loadThumbnails(restored)
+        changing = true
+        core.executor.run({ core.call("settings.loadSession") as? JSONObject }) { r -> show(r.getOrNull(), reopen = true, done) }
+    }
+
+    /** The tabs, groups and recently closed tabs of [session]; one new tab when it has none, or without [reopen]. */
+    private fun show(session: JSONObject?, reopen: Boolean, done: () -> Unit) {
+        changing = false
+        val rows = session?.optJSONArray("tabs")
+        closed.addAll(closedFrom(rows))
+        val saved = rows?.takeIf { reopen }?.let { a -> (0 until a.length()).map { a.getJSONObject(it) }.filter { it.isNull("closed_at") || !it.has("closed_at") } }
+        // A tab opened while the session loaded (a link the system restarted the app for)
+        // stays in front, after the saved tabs.
+        val opened = tabs.toList()
+        if (saved.isNullOrEmpty()) {
+            if (opened.isEmpty()) open()
+            return done()
         }
+        val items = saved.sortedBy { it.optInt("position") }
+        val now = System.currentTimeMillis()
+        session.optJSONArray("groups")?.let { a ->
+            for (i in 0 until a.length()) a.optJSONObject(i)?.let { g ->
+                groups.add(TabGroup(g.getString("group_id"), g.optString("title"), g.optInt("color").coerceIn(0, GROUP_COLOR_COUNT - 1), g.optBoolean("collapsed")))
+            }
+        }
+        var activeIdSaved: String? = null
+        val restored = mutableListOf<Tab>()
+        for (s in items) {
+            val tab = Tab(s.getString("tab_id"), nextRuntimeId++, false, null)
+            tab.url = s.getString("url")
+            tab.title = s.optString("title")
+            tab.scrollY = s.optInt("scroll_y")
+            tab.pending = tab.url
+            tab.restoring = true
+            tab.liveness = Liveness.FROZEN
+            tab.desktop = desktopByDefault
+            tab.groupId = if (s.isNull("group_id")) null else s.optString("group_id").takeIf { id -> groups.any { it.id == id } }
+            tab.lastActiveAt = now - 1000L * (items.size - s.optInt("position"))
+            if (s.optBoolean("is_active")) activeIdSaved = tab.id
+            restored += tab
+        }
+        tabs.addAll(0, restored)
+        switchTo(activeId.takeIf { id -> opened.any { it.id == id } } ?: activeIdSaved ?: tabs.last().id)
+        done()
+        loadThumbnails(restored)
     }
 
     /** The stored pictures of [restored], read off the main thread: a dozen of them take 100 ms. */

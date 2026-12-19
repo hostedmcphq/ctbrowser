@@ -301,6 +301,45 @@ class TabStoreTest {
         assertEquals("only the closed tabs are read", 1, fake.called("settings.loadSession").size)
     }
 
+    /** A normal restart: the app was left on a new tab page, or on an incognito tab. */
+    @Test
+    fun withoutASavedTabInFrontTheOneUsedLastIsMarked() {
+        for (incognito in listOf(false, true)) {
+            fake.calls.clear()
+            val s = store()
+            val a = s.open("https://a.example/")
+            val b = s.open("https://b.example/")
+            val c = s.open("https://c.example/")
+            s.open("https://behind.example/", background = true)
+            a.lastActiveAt = 10; b.lastActiveAt = 30; c.lastActiveAt = 20
+            s.open(if (incognito) "https://secret.example/" else null, incognito = incognito)
+            s.saveSession()
+            val rows = fake.called("settings.saveSession").single().getJSONObject("session").getJSONArray("tabs")
+            val front = (0 until rows.length()).map { rows.getJSONObject(it) }.filter { it.getBoolean("is_active") }
+            assertEquals("incognito $incognito", listOf("https://b.example/"), front.map { it.getString("url") })
+        }
+    }
+
+    /** Home pressed while the saved tabs still load: the list is empty or holds only a link's tab. */
+    @Test
+    fun nothingIsSavedWhileTheSessionLoads() {
+        fake.on("settings.loadSession") { session("https://a.example/", "https://b.example/") }
+        for (link in listOf(null, "https://link.example/")) {
+            val s = store()
+            fake.executor.hold = true
+            s.restore(reopen = true) {}
+            link?.let { s.open(it) }
+            s.changed()
+            s.saveSession()
+            assertTrue("the saved tabs would be lost", fake.called("settings.saveSession").isEmpty())
+            fake.executor.runHeld()
+            s.changed()
+            s.saveSession()
+            assertEquals(if (link == null) 2 else 3, fake.called("settings.saveSession").single().getJSONObject("session").getJSONArray("tabs").length())
+            fake.calls.clear()
+        }
+    }
+
     // ---------- profiles (docs/superpowers/specs/2026-12-19-profiles-design.md) ----------
 
     private fun session(vararg urls: String) = JSONObject().put("groups", JSONArray()).put("tabs", JSONArray(
@@ -324,13 +363,43 @@ class TabStoreTest {
         assertEquals("incognito tabs never reach a session", 1, left.getJSONArray("tabs").length())
         assertEquals("they close with the profile", 1, incognitoEnded)
 
-        fake.on("settings.loadSession") { session("https://shop.example/") }
-        s.enterProfile("b", dir.newFolder("b"), reopen = true) {}
+        s.enterProfile("b", dir.newFolder("b"), session("https://shop.example/"), reopen = true) {}
         val before = fake.called("settings.saveSession").size
         fake.executor.runDelayed()
         assertTrue("the old tabs are not written to the new profile",
             fake.called("settings.saveSession").drop(before).all { it.getString("profile") == "b" &&
                 it.getJSONObject("session").getJSONArray("tabs").getJSONObject(0).getString("url") == "https://shop.example/" })
+    }
+
+    /** `onStop` in the middle of a change of profile, with the threads busy. */
+    @Test
+    fun aHomePressDuringAChangeWritesNoHalfSession() {
+        val s = store()
+        s.open("https://a.example/")
+        s.leaveProfile()
+        s.changed()
+        s.saveSession()
+        assertTrue("the change itself saves the tabs that are left", fake.called("settings.saveSession").isEmpty())
+
+        fake.executor.hold = true // favicons load on the same threads
+        var done = false
+        s.enterProfile("b", dir.newFolder("b"), session("https://shop.example/"), reopen = true) { done = true }
+        assertTrue("the tabs do not wait for those threads", done)
+        s.changed()
+        s.saveSession()
+        val saved = fake.called("settings.saveSession").single()
+        assertEquals("b", saved.getString("profile"))
+        assertEquals("its tabs, not an empty list", 1, saved.getJSONObject("session").getJSONArray("tabs").length())
+    }
+
+    @Test
+    fun aRefusedChangeSavesAgain() {
+        val s = store()
+        s.open("https://a.example/")
+        s.leaveProfile()
+        s.stay()
+        s.saveSession()
+        assertEquals("main", fake.called("settings.saveSession").single().getString("profile"))
     }
 
     @Test
@@ -340,10 +409,9 @@ class TabStoreTest {
         s.open("https://gone.example/").also { s.close(it.id) }
         val thumb = java.io.File(s.thumbsDir, "${a.id}.jpg").apply { parentFile!!.mkdirs(); writeText("x") }
         s.leaveProfile()
-        fake.on("settings.loadSession") { session("https://shop.example/") }
         val home = dir.newFolder("b")
         var done = false
-        s.enterProfile("b", home, reopen = true) { done = true }
+        s.enterProfile("b", home, session("https://shop.example/"), reopen = true) { done = true }
         assertTrue(done)
         assertEquals(listOf("https://shop.example/"), s.tabs.map { it.url })
         assertEquals("t0", s.activeId)
@@ -358,10 +426,12 @@ class TabStoreTest {
         val s = store()
         s.open("https://a.example/")
         s.leaveProfile()
-        fake.on("settings.loadSession") { session("https://shop.example/") }
-        s.enterProfile("b", dir.newFolder("b"), reopen = false) {}
+        val saved = session("https://shop.example/")
+        saved.getJSONArray("tabs").put(JSONObject().put("tab_id", "c1").put("position", 0).put("url", "https://old.example/").put("title", "Old").put("closed_at", 100))
+        s.enterProfile("b", dir.newFolder("b"), saved, reopen = false) {}
         assertEquals(1, s.tabs.size)
         assertTrue(s.active!!.isNewTab)
+        assertEquals("the recently closed list still comes back", listOf("c1"), s.closed.map { it.id })
     }
 
     @Test

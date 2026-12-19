@@ -84,6 +84,59 @@ class SheetTest {
         }
     }
 
+    /** Edit, Delete, confirm: the second sheet opens while the first one still slides out. */
+    @Test
+    fun theBrowserIsReadAgainAfterTwoSheetsInARow() {
+        ActivityScenario.launch(BrowserActivity::class.java).use { s ->
+            waitFor(s, "the tab session") { it.graph.tabs.active != null }
+            s.onActivity { a -> confirmSheet(a, a.palette, "First?", null, "Yes") {} }
+            waitFor(s, "the first sheet") { text(it, "First?") != null && panel(it)!!.let { p -> p.height > 0 && p.translationY == 0f } }
+            s.onActivity { a ->
+                Sheet.dismissTop()
+                confirmSheet(a, a.palette, "Second?", null, "Yes") {}
+            }
+            waitFor(s, "only the second sheet") { text(it, "First?") == null && text(it, "Second?") != null && panel(it)!!.translationY == 0f }
+            s.onActivity { a ->
+                assertTrue("TalkBack stays in the sheet", page(a).all { it.importantForAccessibility == View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS })
+                Sheet.dismissTop()
+            }
+            waitFor(s, "no sheet") { panel(it) == null }
+            s.onActivity { a -> assertTrue("TalkBack reads the browser", page(a).none { it.importantForAccessibility == View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS }) }
+        }
+    }
+
+    @Test
+    fun anOpenSheetFitsTheWindowAfterATurn() {
+        ActivityScenario.launch(BrowserActivity::class.java).use { s ->
+            waitFor(s, "the tab session") { it.graph.tabs.active != null }
+            fun turn(to: Int, wide: Boolean) {
+                s.onActivity { it.requestedOrientation = to }
+                waitFor(s, if (wide) "landscape" else "portrait") { a -> a.window.decorView.let { it.width > 0 && (it.width > it.height) == wide } }
+            }
+            try {
+                turn(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE, true)
+                s.onActivity { a -> confirmSheet(a, a.palette, "Delete it?", "It cannot come back.", "Delete") {} }
+                waitFor(s, "the sheet at rest") { a -> panel(a)?.let { it.height > 0 && it.translationY == 0f } == true }
+                s.onActivity { a -> assertEquals("a card of its own on a wide window", a.dp(560), panel(a)!!.width) }
+                turn(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT, false)
+                SystemClock.sleep(500)
+                s.onActivity { a ->
+                    val panel = panel(a)!!
+                    val frame = panel.parent as View
+                    assertTrue("inside the window: ${panel.left}..${panel.right} of ${frame.width}", panel.left >= a.dp(8) && panel.right <= frame.width - a.dp(8))
+                    Sheet.dismissTop()
+                }
+            } finally {
+                s.onActivity { it.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }
+            }
+        }
+    }
+
+    /** What lies under the sheets. */
+    private fun page(a: BrowserActivity): List<View> = a.findViewById<ViewGroup>(android.R.id.content).let { host ->
+        (0 until host.childCount).map(host::getChildAt).filter { find(it) { v -> v.tag == Sheet.TAG } == null }
+    }
+
     private fun y(v: View) = IntArray(2).also { v.getLocationInWindow(it) }[1]
     private fun panel(a: BrowserActivity): View? = a.window.decorView.findViewWithTag(Sheet.TAG)
     private fun text(a: BrowserActivity, value: String): View? = panel(a)?.let { p -> find(p) { it is TextView && it.text.toString() == value } }

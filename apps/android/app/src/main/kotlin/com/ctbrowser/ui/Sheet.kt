@@ -88,6 +88,12 @@ class Sheet(private val activity: Activity, private val palette: Palette, privat
         /** +1 when pulling down closes the sheet, -1 when pushing up does. */
         private val away get() = if (below) -1 else 1
 
+        /** The window turned or was resized: the card's width and height follow, from the insets listener. */
+        override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+            super.onSizeChanged(w, h, oldw, oldh)
+            if (oldw > 0) requestApplyInsets()
+        }
+
         override fun onInterceptTouchEvent(e: MotionEvent): Boolean {
             when (e.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
@@ -272,12 +278,13 @@ class Sheet(private val activity: Activity, private val palette: Palette, privat
         if (closing) return
         closing = true
         open.remove(this)
+        // Now, not after the exit: a sheet that opens meanwhile would take the page for hidden, and keep it so.
+        for ((v, mode) in hidden) v.importantForAccessibility = mode
         activity.getSystemService(android.view.inputmethod.InputMethodManager::class.java)
             ?.hideSoftInputFromWindow(scrim.windowToken, 0)
         android.animation.ObjectAnimator.ofInt(dim, "alpha", dim.alpha, 0).setDuration(Theme.ms(150)).start()
         panel.animate().translationY((if (below) -panel.height else frame.height - panel.top).toFloat()).setDuration(Theme.ms(150)).withEndAction {
             host.removeView(scrim)
-            for ((v, mode) in hidden) v.importantForAccessibility = mode
             onDismiss?.invoke()
         }.start()
     }

@@ -282,10 +282,12 @@ class BrowserActivity : ComponentActivity(), TabStore.Host {
             }
             // What this run learned about sites belongs to the old profile.
             certBypass.clear()
+            webviews.httpAllowed.clear()
+            webviews.documentAllowed.clear()
             scripts.reset()
             incognitoLocked = false
             val reopen = !graph.profiles.firstOpen(id) || graph.settings.restoreTabs
-            tabs.enterProfile(id, graph.profiles.dir(id), reopen) {
+            tabs.enterProfile(id, graph.profiles.dir(id), r.getOrNull(), reopen) {
                 ntpShownFor = "" // read the new tab page again, even for the same kind of page
                 showProfile()
                 render()

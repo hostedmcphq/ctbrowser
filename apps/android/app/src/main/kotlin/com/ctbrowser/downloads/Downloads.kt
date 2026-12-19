@@ -105,6 +105,14 @@ class DownloadGateway(private val app: Context, private val core: Core, private 
 
         private var offlineDir: java.io.File? = null
 
+        /** The file of download [id]'s offline copy; ids start at 1 in every [profile]. Main's has the id alone. */
+        fun offlineName(profile: String, id: Long): String = if (profile == com.ctbrowser.profiles.Profiles.MAIN) "$id.mht" else "$profile-$id.mht"
+
+        /** The offline copies of a deleted [profile] go with it. */
+        fun forgetOffline(cacheDir: java.io.File, profile: String) {
+            java.io.File(cacheDir, OFFLINE_DIR).listFiles { f -> f.name.startsWith("$profile-") }?.forEach { it.delete() }
+        }
+
         /**
          * True when [url] is one of the browser's own offline copies (`cache/offline/<file>`).
          * The path is decoded and resolved first, so `%2e%2e` or a link cannot step out.
@@ -214,13 +222,15 @@ class DownloadGateway(private val app: Context, private val core: Core, private 
 
     /**
      * A private copy of an offline page for the WebView, which reads MHTML only from a `file:`
-     * path: `cache/offline/<id>.mht`, replaced on each open.
+     * path: `cache/offline/`, under [offlineName], replaced on each open.
      */
-    fun offlineCopy(d: Download, done: (Result<java.io.File>) -> Unit) = core.executor.run({
+    fun offlineCopy(d: Download, done: (Result<java.io.File>) -> Unit) = offlineCopy(d, offlineName(profiles.active.id, d.id), done)
+
+    private fun offlineCopy(d: Download, name: String, done: (Result<java.io.File>) -> Unit) = core.executor.run({
         val uri = d.systemId?.let { runCatching { dm.getUriForDownloadedFile(it) }.getOrNull() }
             ?: d.localUri?.let(Uri::parse) ?: error("no file")
         val dir = java.io.File(app.cacheDir, OFFLINE_DIR).apply { mkdirs() }
-        val out = java.io.File(dir, "${d.id}.mht")
+        val out = java.io.File(dir, name)
         val input = if (uri.scheme == "file") java.io.FileInputStream(uri.path!!) else app.contentResolver.openInputStream(uri) ?: error("no file")
         input.use { i -> out.outputStream().use { o -> i.copyTo(o) } }
         out

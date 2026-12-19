@@ -62,13 +62,33 @@ class ProfilesTest {
         assertEquals("Utama", p.all[0].label("Utama"))
         assertEquals("Work", p.all[1].label("Utama"))
         assertEquals("U", p.all[0].letter("Utama"))
-        assertEquals("an emoji is one letter", "\uD83D\uDC69", Profile("x", "\uD83D\uDC69 home", 0, 0).letter("Utama"))
+        fun letter(name: String) = Profile("x", name, 0, 0).letter("Utama")
+        assertEquals("an emoji is one letter", "\uD83D\uDC69", letter("\uD83D\uDC69 home"))
+        assertEquals("a flag is two code points", "\uD83C\uDDEE\uD83C\uDDE9", letter("\uD83C\uDDEE\uD83C\uDDE9 Indonesia"))
+        assertEquals("a skin tone stays", "\uD83D\uDC4D\uD83C\uDFFD", letter("\uD83D\uDC4D\uD83C\uDFFD ok"))
+        assertEquals("an accent of its own stays", "E\u0301", letter("e\u0301cole"))
     }
 
     @Test
     fun onlyOurWebViewProfilesWithoutARowAreOrphans() {
         val names = listOf("Default", "ct_incognito", "ct_p_$work", "ct_p_gone")
-        assertEquals(listOf("ct_p_gone"), Profiles.orphans(names, profiles().all))
+        assertEquals(listOf("ct_p_gone"), profiles().orphans(names))
+    }
+
+    /** The core did not open at this start: its rows are unknown, not gone. */
+    @Test
+    fun withoutAListNoWebViewProfileIsAnOrphan() {
+        val p = profiles(JSONObject())
+        assertEquals("the logins of every profile would go", emptyList<String>(), p.orphans(listOf("Default", "ct_p_$work")))
+        p.refresh {}
+        assertEquals("a list that came later counts", listOf("ct_p_gone"), p.orphans(listOf("ct_p_$work", "ct_p_gone")))
+    }
+
+    /** WebView's updates were uninstalled: asking it for a profile throws. */
+    @Test
+    fun withoutWebViewProfilesOnlyMainIsCleared() {
+        assertEquals(listOf("main"), profiles(web = false).reachable(listOf("main", work)))
+        assertEquals(listOf("main", work), profiles().reachable(listOf("main", work)))
     }
 
     @Test
@@ -110,10 +130,11 @@ class ProfilesTest {
     fun aSwitchSavesTheOldSessionFirst() {
         val p = profiles()
         fake.on("profiles.switch") { a -> answer = list(a.getString("id"), row("main", "", 0, 3), row(work, "Work", 2, 1)); null }
-        var done = false
-        p.switch(work, JSONObject().put("tabs", JSONArray())) { done = it.isSuccess }
-        assertTrue(done)
-        assertEquals(listOf("settings.saveSession", "profiles.switch", "profiles.list"), fake.calls.map { it.first })
+        fake.on("settings.loadSession") { JSONObject().put("tabs", JSONArray()) }
+        var session: JSONObject? = null
+        p.switch(work, JSONObject().put("tabs", JSONArray())) { session = it.getOrThrow() }
+        assertEquals("the new profile's tabs come with the change", true, session?.has("tabs"))
+        assertEquals(listOf("settings.saveSession", "profiles.switch", "settings.loadSession", "profiles.list"), fake.calls.map { it.first })
         assertEquals("the tabs of the profile that is left", "main", fake.calls[0].second.getString("profile"))
         assertEquals(work, p.active.id)
     }
@@ -127,6 +148,25 @@ class ProfilesTest {
         assertTrue(failed)
         assertTrue("the tabs would be lost", fake.called("profiles.switch").isEmpty())
         assertEquals("main", p.active.id)
+    }
+
+    @Test
+    fun aSessionThatCannotBeReadStopsTheSwitch() {
+        val p = profiles()
+        fake.on("profiles.switch") { a -> answer = list(a.getString("id"), row("main", "", 0, 3), row(work, "Work", 2, 1)); null }
+        fake.on("settings.loadSession") { error("disk error") }
+        var failed = false
+        p.switch(work, JSONObject()) { failed = it.isFailure }
+        assertTrue("an empty list would be saved over its tabs", failed)
+        assertEquals("main", p.active.id)
+    }
+
+    /** Five profiles on a window 320 dp wide: each cell is 56 dp, narrower than a full ring. */
+    @Test
+    fun ringsStayApartInANarrowLine() {
+        assertEquals(52, ringSize(cell = 56, full = 64, gap = 4))
+        assertEquals("room enough", 64, ringSize(cell = 68, full = 64, gap = 4))
+        assertEquals(64, ringSize(cell = 80, full = 64, gap = 4))
     }
 
     @Test

@@ -75,6 +75,27 @@ private fun profileRow(browser: BrowserActivity, p: Palette, profile: Profile, o
     }
 }
 
+/** The ring around an avatar in a [cell] of the line: [full] where there is room, else [gap] less than the cell. */
+fun ringSize(cell: Int, full: Int, gap: Int): Int = minOf(full, cell - gap)
+
+/**
+ * The sheet's line of avatars: cells of 80 dp from the start, or as many narrower ones as the
+ * width gives, whose rings and avatars shrink with them.
+ */
+private class AvatarLine(context: Context) : LinearLayout(context) {
+    override fun onMeasure(widthSpec: Int, heightSpec: Int) {
+        val cell = minOf(dp(80), (MeasureSpec.getSize(widthSpec) - paddingLeft - paddingRight) / childCount.coerceAtLeast(1))
+        val ring = ringSize(cell, dp(64), dp(4))
+        for (i in 0 until childCount) {
+            val column = getChildAt(i) as LinearLayout
+            column.layoutParams.width = cell
+            val frame = column.getChildAt(0) as FrameLayout
+            for ((v, size) in listOf(frame to ring, frame.getChildAt(0) to ring - dp(12))) v.layoutParams.apply { width = size; height = size }
+        }
+        super.onMeasure(widthSpec, heightSpec)
+    }
+}
+
 /** One avatar of the sheet's line, its name under it; the active one wears the accent ring. */
 private fun avatarCell(browser: BrowserActivity, p: Palette, avatar: View, name: String, count: String?, active: Boolean, onTap: () -> Unit) = LinearLayout(browser).apply {
     orientation = LinearLayout.VERTICAL
@@ -83,8 +104,8 @@ private fun avatarCell(browser: BrowserActivity, p: Palette, avatar: View, name:
     background = ripple(p, null, rounded(Color.WHITE, dpf(18f)))
     addView(FrameLayout(context).apply {
         if (active) background = oval(Color.TRANSPARENT).apply { setStroke(dp(3), p.accent) }
-        addView(avatar, FrameLayout.LayoutParams(dp(52), dp(52), Gravity.CENTER))
-    }, LinearLayout.LayoutParams(dp(64), dp(64)))
+        addView(avatar, FrameLayout.LayoutParams(0, 0, Gravity.CENTER)) // sized by [AvatarLine]
+    }, LinearLayout.LayoutParams(0, 0))
     for ((value, size, color) in listOf(Triple(name, 14f, p.ink), Triple(count, 13f, p.inkMuted))) if (value != null) {
         addView(text(context, value, size, color, bold = value == name).apply {
             setSingleLine(); ellipsize = TextUtils.TruncateAt.END
@@ -122,12 +143,10 @@ fun profileSheet(browser: BrowserActivity) {
         sheet.dismiss()
         editProfileSheet(browser, null)
     }.apply { contentDescription = t(R.string.add_profile) })
-    sheet.content.addView(LinearLayout(browser).apply {
+    sheet.content.addView(AvatarLine(browser).apply {
+        tag = "profiles"
         setPadding(dp(12), 0, dp(12), dp(4))
-        // Few profiles stand together at the start; a full line shares the width.
-        val room = minOf(resources.displayMetrics.widthPixels, dp(560)) - dp(40)
-        val width = if (cells.size * dp(80) <= room) dp(80) else 0
-        for (c in cells) addView(c, LinearLayout.LayoutParams(width, WRAP_CONTENT, if (width == 0) 1f else 0f))
+        for (c in cells) addView(c, LinearLayout.LayoutParams(0, WRAP_CONTENT))
     }, MATCH_PARENT, WRAP_CONTENT)
     sheet.button(t(R.string.manage_profiles)) { browser.openScreen("profiles") }
     sheet.show()
