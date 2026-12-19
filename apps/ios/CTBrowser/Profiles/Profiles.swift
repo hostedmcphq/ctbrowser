@@ -134,13 +134,15 @@ final class Profiles {
     /// Before that, as at a start on a new tab page, the answer crashes the app.
     private static func startWebKit() { _ = WKWebsiteDataStore.default() }
 
-    /// WebKit lets a store go a moment after its last web view. One that stays in use is emptied
-    /// now, and `sweep` removes it at the next start.
+    /// WebKit lets a store go a moment after its last web view, and its network process can write
+    /// files of its own (tracking statistics) once more after that: a store is gone when it stays
+    /// away. One that stays in use is emptied now, and `sweep` removes it at the next start.
     private static func remove(_ id: UUID) async {
         startWebKit()
         for _ in 0..<6 {
-            if (try? await WKWebsiteDataStore.remove(forIdentifier: id)) != nil { return }
+            let removed = (try? await WKWebsiteDataStore.remove(forIdentifier: id)) != nil
             try? await Task.sleep(for: .milliseconds(500))
+            if removed, await !WKWebsiteDataStore.allDataStoreIdentifiers.contains(id) { return }
         }
         await WKWebsiteDataStore(forIdentifier: id).removeData(ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(), modifiedSince: .distantPast)
     }
