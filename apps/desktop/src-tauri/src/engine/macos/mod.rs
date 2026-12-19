@@ -7,7 +7,7 @@ mod messages;
 mod nav;
 mod ui;
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::path::Path;
 use std::rc::Rc;
@@ -62,6 +62,18 @@ const IMAGES_ID: &str = "images-v1";
 /// Every image from the network (iOS `ImageRules.source`); a `data:` image still shows.
 const IMAGES_RULES: &str = r#"[{"trigger":{"url-filter":"^https?://","resource-type":["image"]},"action":{"type":"block"}}]"#;
 
+/// The JSON of the list at `path`. The app deletes it once WebKit has the list, so when WebKit lost
+/// a list the core writes every file again (`force`), once per load (`rewritten`).
+fn read_rules(path: &Path, core_dir: &Path, rewritten: &Cell<bool>) -> Result<String, String> {
+    match std::fs::read_to_string(path) {
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound && !rewritten.replace(true) => {
+            super::content_rules(core_dir, true)?;
+            std::fs::read_to_string(path).map_err(|e| e.to_string())
+        }
+        read => read.map_err(|e| e.to_string()),
+    }
+}
+
 fn describe(error: *mut NSError) -> String {
     unsafe { error.as_ref() }
         .map(|e| e.localizedDescription().to_string())
@@ -113,7 +125,7 @@ impl MacEngine {
     /// use at once (so a refresh never leaves a tab with half of them).
     fn load(&self, core_dir: &Path) -> Result<(), String> {
         let mtm = MainThreadMarker::new().ok_or("the engine loads on the main thread")?;
-        let files = super::rule_files(core_dir)?;
+        let files = super::content_rules(core_dir, false)?;
         let store_dir = core_dir.join("wk_store");
         std::fs::create_dir_all(&store_dir).map_err(|e| e.to_string())?;
         let store = unsafe {
@@ -155,13 +167,20 @@ impl MacEngine {
                 self.generation.clone(),
                 self.pending.clone(),
             );
+            let json: Vec<_> = files.iter().map(|(_, path)| path.clone()).collect();
             Rc::new(move || {
                 let new = std::mem::take(&mut fresh.lock().unwrap().0);
                 lists.lock().unwrap().0 = new;
                 generation.fetch_add(1, Ordering::SeqCst);
                 pending.fetch_sub(1, Ordering::SeqCst);
+                // WebKit keeps the compiled lists in its store; their JSON (21 MB for Maximum)
+                // goes, as on iOS (docs/09 §3.8).
+                for path in &json {
+                    let _ = std::fs::remove_file(path);
+                }
             })
         };
+        let rewritten = Rc::new(Cell::new(false));
         if files.is_empty() {
             finish();
         }
@@ -172,6 +191,7 @@ impl MacEngine {
                 self.compiled.clone(),
                 store.clone(),
             );
+            let (core_dir, rewritten) = (core_dir.to_path_buf(), rewritten.clone());
             let name = NSString::from_str(&id);
             let found = RcBlock::new(move |list: *mut WKContentRuleList, _: *mut NSError| {
                 let one_done = |pending: &(Arc<AtomicUsize>, Rc<dyn Fn()>)| {
@@ -184,7 +204,7 @@ impl MacEngine {
                     one_done(&pending);
                     return;
                 }
-                let json = match std::fs::read_to_string(&path) {
+                let json = match read_rules(&path, &core_dir, &rewritten) {
                     Ok(j) => j,
                     Err(e) => {
                         eprintln!("{}: {e}", path.display());

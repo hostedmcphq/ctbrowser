@@ -100,12 +100,15 @@ impl Engine for NoEngine {
 
 /// The WebKit lists for the enabled filter lists and My filters: (store identifier, JSON file).
 /// Identifiers carry the core's key (`ct-<key>-<n>`, `ct-user-<key>`), so a list is compiled once per
-/// content and loaded from the store afterwards. A file the core lists but that is gone is written
-/// again (`force`).
+/// content and loaded from the store afterwards. With an unchanged key the core names the files
+/// without writing them; `force` writes them again (macOS deletes them once WebKit has the lists).
 #[cfg(any(target_os = "macos", target_os = "linux"))]
-pub(crate) fn rule_files(core_dir: &Path) -> Result<Vec<(String, std::path::PathBuf)>, String> {
+pub(crate) fn content_rules(
+    core_dir: &Path,
+    force: bool,
+) -> Result<Vec<(String, std::path::PathBuf)>, String> {
     let dir = core_dir.join("content_rules");
-    let ask = |force: bool| -> Result<Vec<(String, std::path::PathBuf)>, String> {
+    {
         let args = serde_json::json!({"dir": dir.to_string_lossy(), "force": force}).to_string();
         let answer = ct_core::platform::dispatch::call("adblock.contentRules", &args);
         let v: serde_json::Value = serde_json::from_str(&answer).map_err(|e| e.to_string())?;
@@ -139,12 +142,17 @@ pub(crate) fn rule_files(core_dir: &Path) -> Result<Vec<(String, std::path::Path
             ));
         }
         Ok(out)
-    };
-    let files = ask(false)?;
+    }
+}
+
+/// [`content_rules`], written again (`force`) when a file it names is gone: Linux keeps the JSON.
+#[cfg(target_os = "linux")]
+pub(crate) fn rule_files(core_dir: &Path) -> Result<Vec<(String, std::path::PathBuf)>, String> {
+    let files = content_rules(core_dir, false)?;
     if files.iter().all(|(_, p)| p.exists()) {
         Ok(files)
     } else {
-        ask(true)
+        content_rules(core_dir, true)
     }
 }
 

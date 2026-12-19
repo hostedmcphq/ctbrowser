@@ -55,6 +55,7 @@ mod tabs;
 mod undo;
 mod updater;
 mod voice;
+mod web_cache;
 mod wifi_wait;
 mod window;
 mod zoom;
@@ -90,6 +91,11 @@ fn boot_once(app: &AppHandle, locale: &str, utc_offset_minutes: i32) -> Result<(
         // The core first: the language comes from Settings › Appearance, else the system's.
         i18n::set_system(locale);
         let started = start(app, locale, utc_offset_minutes);
+        // WebKit's cache stays under 100 MB (web_cache.rs), checked from now on.
+        #[cfg(target_os = "macos")]
+        if started.is_ok() {
+            web_cache::start(app);
+        }
         let language = ct_core::api::settings::get_settings()
             .map(|s| s.language)
             .unwrap_or_default();

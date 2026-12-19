@@ -1076,8 +1076,19 @@ pub fn run(app: AppHandle, mode: String) {
             }
             "cache" => {
                 let compiled = on_main(&app, |a| a.state::<Shell>().engine.compiled());
-                report(json!({"check": "cache", "compiled": compiled, "pass": compiled == 0}));
-                compiled == 0
+                // WebKit holds the compiled lists; their JSON (21 MB for Maximum) is gone once they
+                // are in, as on iOS (docs/09 §3.8).
+                let dir = crate::core::dir().expect("core dir").join("content_rules");
+                let json: Vec<String> = std::fs::read_dir(&dir)
+                    .into_iter()
+                    .flatten()
+                    .flatten()
+                    .map(|e| e.file_name().to_string_lossy().into_owned())
+                    .filter(|n| n.starts_with("rules-"))
+                    .collect();
+                let pass = compiled == 0 && json.is_empty();
+                report(json!({"check": "cache", "compiled": compiled, "json": json, "pass": pass}));
+                pass
             }
             "block" => {
                 let url: tauri::Url = format!("{base}/page.html").parse().unwrap();
