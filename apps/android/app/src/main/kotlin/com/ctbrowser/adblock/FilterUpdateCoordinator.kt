@@ -50,8 +50,11 @@ class FilterUpdateCoordinator(private val core: Core, private val http: Http) {
         }
     }
 
-    /** "Update lists now" and later checks; ignored while one is running. */
-    fun update(force: Boolean) = worker.execute { run(force) }
+    /** "Update lists now" and later checks; ignored while one is running. [done] runs after, off the main thread. */
+    fun update(force: Boolean, done: (() -> Unit)? = null) = worker.execute {
+        run(force)
+        done?.invoke()
+    }
 
     private fun run(force: Boolean) {
         if (!running.compareAndSet(false, true)) return

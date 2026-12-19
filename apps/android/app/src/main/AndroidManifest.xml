@@ -107,5 +107,10 @@
                 <action android:name="android.intent.action.DOWNLOAD_COMPLETE" />
             </intent-filter>
         </receiver>
+        <!-- The daily filter list update while the app is closed (FilterUpdateJob). -->
+        <service
+            android:name=".adblock.FilterUpdateJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
     </application>
 </manifest>

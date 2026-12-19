@@ -208,6 +208,7 @@ class BrowserActivity : ComponentActivity(), TabStore.Host {
         // After the first frame: the engine, list updates, and a leftover incognito profile.
         root.post {
             graph.adblock.start(firstRun = (application as CtApp).init.optBoolean("first_run"))
+            com.ctbrowser.adblock.FilterUpdateJob.schedule(this)
             graph.executor.execute { PageActions.cleanShared(cacheDir) }
             if (tabs.incognitoLeftOver && tabs.tabs.none { it.incognito }) tabs.endIncognito()
         }
