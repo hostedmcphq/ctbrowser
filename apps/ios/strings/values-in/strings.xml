@@ -23,4 +23,6 @@
     <string name="open_location">Buka lokasi</string>
     <string name="next_tab">Tab berikutnya</string>
     <string name="previous_tab">Tab sebelumnya</string>
+    <string name="not_now">Nanti saja</string>
+    <string name="open_settings">Buka Pengaturan</string>
 </resources>

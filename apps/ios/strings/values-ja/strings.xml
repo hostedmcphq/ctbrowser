@@ -24,4 +24,6 @@
     <string name="open_location">アドレスを開く</string>
     <string name="next_tab">次のタブ</string>
     <string name="previous_tab">前のタブ</string>
+    <string name="not_now">今はしない</string>
+    <string name="open_settings">設定を開く</string>
 </resources>

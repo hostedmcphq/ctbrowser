@@ -24,4 +24,6 @@
     <string name="open_location">فتح عنوان</string>
     <string name="next_tab">علامة التبويب التالية</string>
     <string name="previous_tab">علامة التبويب السابقة</string>
+    <string name="not_now">ليس الآن</string>
+    <string name="open_settings">فتح الإعدادات</string>
 </resources>

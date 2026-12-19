@@ -7,8 +7,13 @@ final class BrandTests: XCTestCase {
     func testBundleNameAndVersion() {
         XCTAssertEqual(Bundle.main.bundleIdentifier, "com.ctbrowser.dev")
         XCTAssertEqual(Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String, "CTBrowser")
-        XCTAssertEqual(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String, "1.0.2")
-        XCTAssertEqual(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String, "110002", "Android's versionCode")
+        // The same version as Android: tool/check_ios_version.py compares it with build.gradle.kts.
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+        let parts = version.split(separator: ".").compactMap { Int($0) }
+        XCTAssertEqual(parts.count, 3, version)
+        // Android's versionCode (docs/06 §16): 100000 + major×10000 + minor×100 + patch.
+        let code = parts.count == 3 ? 100000 + parts[0] * 10000 + parts[1] * 100 + parts[2] : -1
+        XCTAssertEqual(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String, String(code), "Android's versionCode")
     }
 
     /// No background modes: App Review rejected `audio` under 2.5.4 (19 December 2026), since a

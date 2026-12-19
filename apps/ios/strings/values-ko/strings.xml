@@ -24,4 +24,6 @@
     <string name="open_location">주소 열기</string>
     <string name="next_tab">다음 탭</string>
     <string name="previous_tab">이전 탭</string>
+    <string name="not_now">나중에</string>
+    <string name="open_settings">설정 열기</string>
 </resources>

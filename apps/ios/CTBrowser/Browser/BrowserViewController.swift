@@ -752,9 +752,29 @@ final class BrowserViewController: UIViewController, ScreenHost {
         let welcome = WelcomeScreen(adblock: adblock) { [weak self] in
             guard let self else { return }
             self.holdsLinks = false
-            self.dismiss(animated: true)
+            self.dismiss(animated: true) { [weak self] in self?.offerDefaultBrowser() }
         }
         present(welcome, animated: false)
+    }
+
+    /// After the first run: iOS has no dialog for the default browser, so this one opens
+    /// CTBrowser's page in Settings, where Default Browser App is chosen (owner, 19 December
+    /// 2026). Not when CTBrowser already is the default.
+    private func offerDefaultBrowser() {
+        guard !DefaultBrowser.isDefault, presentedViewController == nil else { return }
+        let alert = UIAlertController(title: L("make_ctbrowser_your_default"), message: L("links_from_other_apps_open_here"),
+                                      preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: L("not_now"), style: .cancel))
+        let open = UIAlertAction(title: L("open_settings"), style: .default) { [weak self] _ in self?.openDefaultBrowserSettings() }
+        alert.addAction(open)
+        alert.preferredAction = open
+        present(alert, animated: true)
+    }
+
+    /// CTBrowser's page in iOS Settings (§3.10).
+    func openDefaultBrowserSettings() {
+        guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
+        Task { _ = await ExternalApps.open(url) }
     }
 
     override var keyCommands: [UIKeyCommand]? { keys }

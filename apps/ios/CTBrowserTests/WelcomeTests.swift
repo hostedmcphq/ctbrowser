@@ -14,6 +14,7 @@ final class WelcomeTests: XCTestCase {
         try Harness.useList("! nothing\n")
         saved = AppSettings.all
         AppSettings.set("search_engine", "duckduckgo")
+        DefaultBrowser.override = true  // the default browser prompt only where a test asks for it
         // Other suites may leave Maximum on: start from the default level.
         _ = try CtCore.call("filters.setPreset", ["preset": "Standar"])
     }
@@ -23,6 +24,7 @@ final class WelcomeTests: XCTestCase {
         window?.isHidden = true
         window = nil
         ExternalApps.opener = nil
+        DefaultBrowser.override = nil
         for key in ["onboarding_done", "search_engine"] {
             if let value = saved[key] { AppSettings.set(key, value) }
         }
@@ -97,6 +99,29 @@ final class WelcomeTests: XCTestCase {
         if match(view) { return view }
         for sub in view.subviews { if let hit = firstView(in: sub, where: match) { return hit } }
         return nil
+    }
+
+    /// iOS has no dialog for the default browser: after Start browsing a prompt opens CTBrowser's
+    /// page in Settings, where Default Browser App is chosen (owner, 19 December 2026).
+    func testStartBrowsingOffersDefaultBrowser() async throws {
+        DefaultBrowser.override = false
+        AppSettings.set("onboarding_done", false)
+        let (vc, nav) = try screen(welcome: true)
+        try await waitUntil(5) { nav.presentedViewController is WelcomeScreen }
+        let welcome = try XCTUnwrap(nav.presentedViewController as? WelcomeScreen)
+        welcome.startButton.sendActions(for: .touchUpInside)
+        try await waitUntil(10) { nav.presentedViewController is UIAlertController }
+        let alert = try XCTUnwrap(nav.presentedViewController as? UIAlertController)
+        XCTAssertEqual(alert.title, L("make_ctbrowser_your_default"))
+        XCTAssertEqual(alert.message, L("links_from_other_apps_open_here"))
+        XCTAssertEqual(alert.actions.map(\.title), [L("not_now"), L("open_settings")])
+        XCTAssertEqual(alert.preferredAction?.title, L("open_settings"))
+
+        var opened: [URL] = []
+        ExternalApps.opener = { opened.append($0); return true }
+        vc.openDefaultBrowserSettings()
+        try await waitUntil(5) { !opened.isEmpty }
+        XCTAssertEqual(opened, [URL(string: UIApplication.openSettingsURLString)!])
     }
 
     func testStartBrowsingSavesChoices() async throws {

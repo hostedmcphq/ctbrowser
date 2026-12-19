@@ -25,4 +25,6 @@
     <string name="open_location">Open location</string>
     <string name="next_tab">Next tab</string>
     <string name="previous_tab">Previous tab</string>
+    <string name="not_now">Not now</string>
+    <string name="open_settings">Open Settings</string>
 </resources>

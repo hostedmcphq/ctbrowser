@@ -24,4 +24,6 @@
     <string name="open_location">Mở địa chỉ</string>
     <string name="next_tab">Thẻ tiếp theo</string>
     <string name="previous_tab">Thẻ trước</string>
+    <string name="not_now">Để sau</string>
+    <string name="open_settings">Mở Cài đặt</string>
 </resources>

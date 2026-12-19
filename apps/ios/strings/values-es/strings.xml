@@ -24,4 +24,6 @@
     <string name="open_location">Abrir dirección</string>
     <string name="next_tab">Pestaña siguiente</string>
     <string name="previous_tab">Pestaña anterior</string>
+    <string name="not_now">Ahora no</string>
+    <string name="open_settings">Abrir Configuración</string>
 </resources>

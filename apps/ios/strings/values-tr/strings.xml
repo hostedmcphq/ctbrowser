@@ -24,4 +24,6 @@
     <string name="open_location">Adres aç</string>
     <string name="next_tab">Sonraki sekme</string>
     <string name="previous_tab">Önceki sekme</string>
+    <string name="not_now">Şimdi değil</string>
+    <string name="open_settings">Ayarlar\'ı aç</string>
 </resources>

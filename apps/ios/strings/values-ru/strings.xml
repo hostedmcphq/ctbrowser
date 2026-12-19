@@ -24,4 +24,6 @@
     <string name="open_location">Открыть адрес</string>
     <string name="next_tab">Следующая вкладка</string>
     <string name="previous_tab">Предыдущая вкладка</string>
+    <string name="not_now">Не сейчас</string>
+    <string name="open_settings">Открыть Настройки</string>
 </resources>

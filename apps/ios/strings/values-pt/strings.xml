@@ -24,4 +24,6 @@
     <string name="open_location">Abrir endereço</string>
     <string name="next_tab">Próxima guia</string>
     <string name="previous_tab">Guia anterior</string>
+    <string name="not_now">Agora não</string>
+    <string name="open_settings">Abrir Ajustes</string>
 </resources>

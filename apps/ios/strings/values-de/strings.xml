@@ -24,4 +24,6 @@
     <string name="open_location">Adresse öffnen</string>
     <string name="next_tab">Nächster Tab</string>
     <string name="previous_tab">Vorheriger Tab</string>
+    <string name="not_now">Nicht jetzt</string>
+    <string name="open_settings">Einstellungen öffnen</string>
 </resources>
