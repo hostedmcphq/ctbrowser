@@ -57,7 +57,7 @@ class ReadAloudTest {
     }
 
     @Test
-    fun theControlShowsOnlyWithASpeechEngine() = server().use { server ->
+    fun theControlShowsOnlyWithASpeechEngine(): Unit = server().use { server ->
         ActivityScenario.launch(BrowserActivity::class.java).use { s ->
             val screen = reader(s, server.base)
             InstrumentationRegistry.getInstrumentation().waitForIdleSync()
@@ -69,7 +69,7 @@ class ReadAloudTest {
     }
 
     @Test
-    fun speedCyclesThroughThreeSteps() = server().use { server ->
+    fun speedCyclesThroughThreeSteps(): Unit = server().use { server ->
         ActivityScenario.launch(BrowserActivity::class.java).use { s ->
             assumeTrue("this device has a speech engine", reader(s, server.base).speech.available)
             for (label in listOf("1.5×", "0.75×", "1×")) {
@@ -80,7 +80,7 @@ class ReadAloudTest {
     }
 
     @Test
-    fun closingTheReaderOrLeavingTheAppStopsTheVoice() = server().use { server ->
+    fun closingTheReaderOrLeavingTheAppStopsTheVoice(): Unit = server().use { server ->
         ActivityScenario.launch(BrowserActivity::class.java).use { s ->
             val screen = reader(s, server.base)
             assumeTrue("this device has a speech engine", screen.speech.available)

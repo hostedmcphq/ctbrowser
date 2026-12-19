@@ -66,6 +66,12 @@ fn save_without_a_site_is_refused() {
 
 #[test]
 fn match_patterns() {
+    // An address by number, with any port (UserScriptsTest on Android links to 127.0.0.1).
+    assert!(matches(
+        &["http://127.0.0.1/*"],
+        &[],
+        "http://127.0.0.1:40123/a"
+    ));
     let p = ["*://*.example.com/*"];
     for yes in [
         "https://example.com/",
@@ -204,4 +210,32 @@ fn scripts_survive_a_reopen() {
     assert_eq!(list.len(), 1);
     assert_eq!(list[0].name, "Keep");
     assert!(list[0].enabled);
+}
+
+#[test]
+fn all_enabled_gives_every_switched_on_script_once() {
+    // Android registers these for every origin of a tab's WebView: a script added during a
+    // navigation to a new origin misses that origin's first document (UserScriptsTest).
+    let dir = TempDir::new("scripts_all_enabled");
+    let c = context(&dir);
+    c.scripts
+        .save(None, &script("// @match *://a.test/*\n", "window.a=1"))
+        .unwrap();
+    let off = c
+        .scripts
+        .save(None, &script("// @match *://b.test/*\n", "window.b=1"))
+        .unwrap();
+    c.scripts.set_enabled(off.id, false).unwrap();
+    let got = c.scripts.all_enabled();
+    assert_eq!(got.len(), 1);
+    assert!(
+        got[0].contains("window.a=1") && got[0].contains("location.href"),
+        "{}",
+        got[0]
+    );
+    assert!(
+        got[0].contains("window.top!==window"),
+        "main frame only: {}",
+        got[0]
+    );
 }

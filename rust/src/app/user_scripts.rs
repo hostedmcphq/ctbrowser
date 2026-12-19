@@ -462,6 +462,16 @@ impl UserScriptService {
             .map(Compiled::wrapped)
             .collect()
     }
+
+    /// Every switched-on script, guarded, for a platform that registers them for all origins.
+    pub fn all_enabled(&self) -> Vec<String> {
+        self.scripts
+            .read()
+            .iter()
+            .filter(|c| c.script.enabled)
+            .map(Compiled::wrapped)
+            .collect()
+    }
 }
 
 #[cfg(test)]

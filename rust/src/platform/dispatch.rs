@@ -130,6 +130,7 @@ pub const METHODS: &[&str] = &[
     "scripts.setEnabled",
     "scripts.delete",
     "scripts.forUrl",
+    "scripts.allEnabled",
     "sites.getSiteSettings",
     "sites.setSitePermission",
     "sites.listSiteSettings",
@@ -301,6 +302,7 @@ fn route(method: &str, a: &Value) -> Result<Value, CtError> {
         "scripts.setEnabled" => out(scripts::set_enabled(arg(a, "id")?, arg(a, "enabled")?)?),
         "scripts.delete" => out(scripts::delete(arg(a, "id")?)?),
         "scripts.forUrl" => out(scripts::for_url(arg(a, "url")?)?),
+        "scripts.allEnabled" => out(scripts::all_enabled()?),
         "sites.getSiteSettings" => out(sites::get_site_settings(arg(a, "url_or_host")?)?),
         "sites.setSitePermission" => out(sites::set_site_permission(
             arg(a, "url_or_host")?,

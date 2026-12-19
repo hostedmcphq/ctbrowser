@@ -54,7 +54,7 @@ class UserScriptsTest {
     }
 
     @Test
-    fun aScriptRunsOnItsSiteAndNotOnOtherPaths() = server().use { server ->
+    fun aScriptRunsOnItsSiteAndNotOnOtherPaths(): Unit = server().use { server ->
         save("http://localhost/a*", "document.documentElement.dataset.us = 'a'")
         ActivityScenario.launch(BrowserActivity::class.java).use { s ->
             open(s, server.base + "a", "Page")
@@ -66,7 +66,7 @@ class UserScriptsTest {
     }
 
     @Test
-    fun aScriptRunsAfterALinkToAnotherOrigin() = FixtureServer { path ->
+    fun aScriptRunsAfterALinkToAnotherOrigin(): Unit = FixtureServer { path ->
         if (path == "/a") "text/html; charset=utf-8" to "<!doctype html><title>Page</title>".toByteArray() else null
     }.use { server ->
         val port = android.net.Uri.parse(server.base).port
@@ -83,7 +83,7 @@ class UserScriptsTest {
     }
 
     @Test
-    fun noScriptRunsInIncognitoOrWhenSwitchedOff() = server().use { server ->
+    fun noScriptRunsInIncognitoOrWhenSwitchedOff(): Unit = server().use { server ->
         save("http://localhost/*", "document.documentElement.dataset.us = 'on'")
         save("http://localhost/*", "document.documentElement.dataset.off = '1'", enabled = false)
         ActivityScenario.launch(BrowserActivity::class.java).use { s ->
@@ -97,7 +97,7 @@ class UserScriptsTest {
     }
 
     @Test
-    fun aBrokenScriptLeavesTheOthersRunning() = server().use { server ->
+    fun aBrokenScriptLeavesTheOthersRunning(): Unit = server().use { server ->
         save("http://localhost/*", "throw new Error('boom')")
         save("http://localhost/*", "this is not javascript (")
         save("http://localhost/*", "document.documentElement.dataset.us = 'after'")
@@ -108,7 +108,7 @@ class UserScriptsTest {
     }
 
     @Test
-    fun theScreenSavesAScriptThatThenRuns() = server().use { server ->
+    fun theScreenSavesAScriptThatThenRuns(): Unit = server().use { server ->
         ActivityScenario.launch(BrowserActivity::class.java).use { s ->
             s.onActivity { a -> a.openScreen("my_scripts") }
             waitFor(s, "the empty list") { a -> find(a.window.decorView) { it.tag == "no_scripts" } != null }

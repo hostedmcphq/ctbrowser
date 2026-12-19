@@ -24,8 +24,14 @@ import java.util.WeakHashMap
  * script ran.
  */
 class HostScripts(private val core: Core, private val genericSource: String) {
-    /** Origins already prepared per WebView, with the host script and user scripts added there. */
+    /** Origins already prepared per WebView, with the host script added there. */
     private val added = WeakHashMap<WebView, MutableMap<String, List<ScriptHandler>>>()
+
+    /**
+     * My scripts per normal tab's WebView, for every origin: each checks the address itself, and
+     * one added during a navigation to a new origin would miss that origin's first document.
+     */
+    private val users = WeakHashMap<WebView, List<ScriptHandler>>()
 
     /** The fallback script per WebView, re-added after each host script so it runs last. */
     private val fallbacks = WeakHashMap<WebView, ScriptHandler>()
@@ -70,6 +76,8 @@ class HostScripts(private val core: Core, private val genericSource: String) {
         added.values.forEach { origins -> origins.values.forEach { list -> list.forEach { it.remove() } } }
         added.keys.forEach { it.removeJavascriptInterface("__ctNative") }
         added.clear()
+        users.values.forEach { list -> list.forEach { it.remove() } }
+        users.clear()
         fallbacks.values.forEach { it.remove() }
         fallbacks.clear()
     }
@@ -84,23 +92,23 @@ class HostScripts(private val core: Core, private val genericSource: String) {
             view.addJavascriptInterface(NativeCosmetic, "__ctNative")
             mutableMapOf()
         }
+        // User scripts never run in incognito tabs (docs/superpowers/specs/2026-12-19-five-features-design.md §5).
+        if (!incognito && view !in users) users[view] = userScripts().map { WebViewCompat.addDocumentStartJavaScript(view, it, setOf("*")) }
         if (origin in origins) return
         val source = CtCore.hostScript(url)
         val other = (if (uri.scheme == "https") "http" else "https") + "://$host$port"
         val rules = setOf(origin, other)
-        // User scripts never run in incognito tabs (docs/superpowers/specs/2026-12-19-five-features-design.md §5).
-        val users = if (incognito) emptyList() else userScripts(url)
-        origins[origin] = listOfNotNull(source).plus(users).map { WebViewCompat.addDocumentStartJavaScript(view, it, rules) }
+        origins[origin] = listOfNotNull(source).map { WebViewCompat.addDocumentStartJavaScript(view, it, rules) }
         if (source != null || view !in fallbacks) {
             fallbacks.remove(view)?.remove()
             fallbacks[view] = WebViewCompat.addDocumentStartJavaScript(view, FALLBACK, setOf("*"))
         }
     }
 
-    /** One guarded source per user script that may run on the origin; the core keeps them in memory. */
-    private fun userScripts(url: String): List<String> {
+    /** One guarded source per switched-on user script; the core keeps them in memory. */
+    private fun userScripts(): List<String> {
         val list = runCatching {
-            Core.unwrap(CtCore.call("scripts.forUrl", JSONObject().put("url", url).toString())) as? JSONArray
+            Core.unwrap(CtCore.call("scripts.allEnabled", "{}")) as? JSONArray
         }.getOrNull() ?: return emptyList()
         return (0 until list.length()).map { list.getString(it) }
     }

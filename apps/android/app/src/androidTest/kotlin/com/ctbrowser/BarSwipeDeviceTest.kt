@@ -48,7 +48,7 @@ class BarSwipeDeviceTest {
     }
 
     @Test
-    fun aLeftSwipeAcrossTheBarGoesToTheNextTab() = server().use { server ->
+    fun aLeftSwipeAcrossTheBarGoesToTheNextTab(): Unit = server().use { server ->
         ActivityScenario.launch(BrowserActivity::class.java).use { s ->
             val (first, second) = twoTabs(s, server.base)
             s.onActivity { it.graph.tabs.activate(first) }
@@ -62,7 +62,7 @@ class BarSwipeDeviceTest {
     }
 
     @Test
-    fun aTapOnTheBarEditsTheAddressAndKeepsTheTab() = server().use { server ->
+    fun aTapOnTheBarEditsTheAddressAndKeepsTheTab(): Unit = server().use { server ->
         ActivityScenario.launch(BrowserActivity::class.java).use { s ->
             val (_, second) = twoTabs(s, server.base)
             val (x, y) = barCentre(s)
@@ -78,17 +78,24 @@ class BarSwipeDeviceTest {
     }
 
     @Test
-    fun aSwipePastTheLastTabKeepsIt() = server().use { server ->
+    fun aSwipePastTheLastTabKeepsIt(): Unit = server().use { server ->
         ActivityScenario.launch(BrowserActivity::class.java).use { s ->
             val (_, second) = twoTabs(s, server.base)
+            var before = ""
+            s.onActivity { before = order(it) }
             swipe(s, left = true)
             SystemClock.sleep(500)
-            s.onActivity { assertEquals("no tab after the last", second, it.graph.tabs.activeId) }
+            s.onActivity { assertEquals("no tab after the last: $before, then ${order(it)}", second, it.graph.tabs.activeId) }
             s.onActivity { it.graph.tabs.closeAll(incognito = false) }
         }
     }
 
     private fun bar(a: BrowserActivity) = find(a.window.decorView) { it is TopBar } as TopBar
+
+    /** The tabs in list order, the active one starred, for a failure message. */
+    private fun order(a: BrowserActivity) = a.graph.tabs.tabs.joinToString(" ") { t ->
+        (if (t.id == a.graph.tabs.activeId) "*" else "") + (t.url?.substringAfterLast('/') ?: "blank") + (if (t.incognito) "(i)" else "")
+    }
 
     private fun barCentre(s: ActivityScenario<BrowserActivity>): Pair<Float, Float> {
         val at = IntArray(2)

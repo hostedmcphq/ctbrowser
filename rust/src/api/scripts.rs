@@ -26,3 +26,8 @@ pub fn delete(id: i64) -> Result<(), CtError> {
 pub fn for_url(url: String) -> Result<Vec<String>, CtError> {
     Ok(ctx()?.scripts.for_url(&url))
 }
+
+/// Every switched-on script, each behind its own address guard (Android, all origins).
+pub fn all_enabled() -> Result<Vec<String>, CtError> {
+    Ok(ctx()?.scripts.all_enabled())
+}
