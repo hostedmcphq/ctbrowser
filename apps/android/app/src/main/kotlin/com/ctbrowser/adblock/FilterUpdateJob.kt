@@ -6,6 +6,7 @@ import android.app.job.JobScheduler
 import android.app.job.JobService
 import android.content.ComponentName
 import android.content.Context
+import android.os.Build
 import com.ctbrowser.CtApp
 
 /**
@@ -33,12 +34,13 @@ class FilterUpdateJob : JobService() {
             val jobs = context.getSystemService(JobScheduler::class.java) ?: return
             val pending = jobs.getPendingJob(JOB_ID)
             if (pending != null && pending.intervalMillis == PERIOD_MS) return
-            val job = JobInfo.Builder(JOB_ID, ComponentName(context, FilterUpdateJob::class.java))
+            val builder = JobInfo.Builder(JOB_ID, ComponentName(context, FilterUpdateJob::class.java))
                 .setPeriodic(PERIOD_MS)
                 .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
-                .setRequiresBatteryNotLow(true)
                 .setPersisted(false)
-                .build()
+            // API 26+; on Android 7 the job runs whatever the battery level.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) builder.setRequiresBatteryNotLow(true)
+            val job = builder.build()
             runCatching { jobs.schedule(job) }
         }
     }

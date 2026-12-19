@@ -24,6 +24,7 @@ import com.ctbrowser.ui.rounded
 import com.ctbrowser.ui.style
 import com.ctbrowser.ui.t
 import com.ctbrowser.ui.text
+import com.ctbrowser.ui.whenTapped
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -75,7 +76,7 @@ class MyScriptsScreen(private val browser: BrowserActivity) :
                 addView(text(activity, script.optString("name"), 16f, p.ink, bold = true))
                 addView(text(activity, sites, 13f, p.inkMuted).apply { maxLines = 2; setPadding(0, activity.dp(2), 0, 0) })
                 isClickable = true
-                setOnClickListener { browser.navigator.push(ScriptEditorScreen(browser, id, script.optString("source"))) }
+                whenTapped { browser.navigator.push(ScriptEditorScreen(browser, id, script.optString("source"))) }
                 contentDescription = "${t(R.string.edit_script)}. ${script.optString("name")}"
             }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
             addView(themedSwitch(activity, p).apply {
