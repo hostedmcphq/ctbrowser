@@ -92,6 +92,9 @@ pub struct CosmeticPayload {
     /// Scriptlets, empty until resources are loaded.
     pub script: String,
     pub generichide: bool,
+    /// Procedural rules (`:has-text` …), adblock-rust's JSON for each, sorted.
+    #[serde(default)]
+    pub procedural: Vec<String>,
 }
 
 /// The user's own rules (docs/decisions/2026-12-07-setelan-via.md §5.1): the text as typed and

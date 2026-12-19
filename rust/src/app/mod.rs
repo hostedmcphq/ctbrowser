@@ -7,6 +7,7 @@ pub mod filters;
 pub mod history;
 pub mod my_filters;
 pub mod omnibox;
+pub mod procedural;
 pub mod settings;
 pub mod sites;
 pub mod stats;

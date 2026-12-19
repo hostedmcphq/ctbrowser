@@ -504,3 +504,62 @@ fn closed_popup_is_logged_blocked() {
     let pop = r.sites.iter().find(|x| x.site == "pop.example").unwrap();
     assert_eq!((pop.blocked, pop.third_party), (1, true));
 }
+
+fn procedural(dir: &TempDir, rules: &str) -> AdblockService {
+    let db = Arc::new(Db::open(&dir.0.join("ct.db")).unwrap());
+    let s = AdblockService::new(Arc::new(StatsService::new(db, 0)));
+    let mut set = FilterSet::new(false);
+    set.add_filter_list(rules.into(), ParseOptions::default());
+    s.install(
+        Engine::new_with_filter_set(set),
+        EngineStatus::Starter { rules: 0 },
+    );
+    s
+}
+
+#[test]
+fn procedural_rules_reach_the_host_script() {
+    let dir = TempDir::new("adblock_procedural");
+    let s = procedural(
+        &dir,
+        "proc.example##div:has-text(Sponsored)\nproc.example##.card:upward(2):remove()",
+    );
+    let page = s.cosmetic("https://proc.example/");
+    assert_eq!(page.css, "", "procedural selectors stay out of the CSS");
+    assert_eq!(
+        page.procedural,
+        vec![
+            r#"{"selector":[{"type":"css-selector","arg":".card"},{"type":"upward","arg":"2"}],"action":{"type":"remove"}}"#,
+            r#"{"selector":[{"type":"css-selector","arg":"div"},{"type":"has-text","arg":"Sponsored"}],"action":null}"#,
+        ]
+    );
+    let host = s.host_script("https://proc.example/a");
+    assert!(host.contains(r#"var R=["{\"selector\""#), "{host}");
+    assert!(host.contains("MutationObserver"), "the runner is included");
+    assert_eq!(s.host_script("https://other.example/"), "");
+
+    // A user rule reaches the page too.
+    let mut mine = FilterSet::new(false);
+    mine.add_filter_list(
+        "other.example##p:has-text(/buy now/i)".into(),
+        ParseOptions::default(),
+    );
+    s.install_user(Some(Engine::new_with_filter_set(mine)));
+    assert!(s.host_script("https://other.example/").contains("buy now"));
+}
+
+#[test]
+fn procedural_rules_follow_the_cosmetic_switch() {
+    let dir = TempDir::new("adblock_procedural_switch");
+    let s = procedural(&dir, "proc.example##div:has-text(Sponsored)");
+    s.set_enabled(true, false);
+    assert_eq!(s.host_script("https://proc.example/"), "");
+}
+
+#[test]
+fn procedural_rules_skip_excepted_sites() {
+    let dir = TempDir::new("adblock_procedural_site");
+    let s = procedural(&dir, "proc.example##div:has-text(Sponsored)");
+    s.allow_site("proc.example", true);
+    assert_eq!(s.host_script("https://proc.example/"), "");
+}

@@ -11,12 +11,16 @@ use adblock::Engine;
 use arc_swap::{ArcSwap, ArcSwapOption};
 use parking_lot::{Mutex, RwLock};
 
+use super::procedural;
 use super::stats::StatsService;
 use crate::domain::model::{
     CosmeticPayload, EngineStatus, RequestInfo, SiteRequests, TabRequests, Verdict,
 };
 use crate::domain::url::registrable_domain;
 use crate::infra::adblock::cosmetic_cache::CosmeticCache;
+
+/// Runs procedural rules in the page; host_script() puts `var R=[…]` before it.
+const PROCEDURAL: &str = include_str!("procedural.js");
 use crate::infra::adblock::kind::{guess_kind, ResourceKind};
 use crate::infra::adblock::popup::host_listed;
 use crate::infra::adblock::resources::resources;
@@ -290,15 +294,21 @@ impl AdblockService {
             .map(|e| e.url_cosmetic_resources(url))
             .unwrap_or_else(UrlSpecificResources::empty);
         // A user `#@#` unhides list selectors too.
+        let mut procedural: Vec<String> = Vec::new();
         let mut selectors: Vec<&String> = res
             .hide_selectors
             .iter()
             .filter(|s| !mine.exceptions.contains(*s))
+            .filter(|s| !take_procedural(s, &mut procedural))
             .collect();
         selectors.sort(); // stable CSS for identical input
         let mut css = hide_rule(&selectors);
         // Each user selector is its own rule: one the browser cannot parse drops only itself.
-        let mut own: Vec<&String> = mine.hide_selectors.iter().collect();
+        let mut own: Vec<&String> = mine
+            .hide_selectors
+            .iter()
+            .filter(|s| !take_procedural(s, &mut procedural))
+            .collect();
         own.sort();
         for s in own {
             css.push_str(&hide_rule(&[s]));
@@ -310,6 +320,14 @@ impl AdblockService {
             }
             script.push_str(&mine.injected_script);
         }
+        procedural.extend(
+            res.procedural_actions
+                .iter()
+                .chain(&mine.procedural_actions)
+                .filter_map(|json| procedural::from_adblock(json)),
+        );
+        procedural.sort();
+        procedural.dedup();
         if let Some(host) = host_of(url) {
             let mut exceptions = res.exceptions;
             exceptions.extend(mine.exceptions);
@@ -319,6 +337,7 @@ impl AdblockService {
             css,
             script,
             generichide: res.generichide || mine.generichide,
+            procedural,
         }
     }
 
@@ -326,7 +345,7 @@ impl AdblockService {
     /// when there is nothing to inject. Every platform injects this same source (docs/09 §3.5).
     pub fn host_script(&self, url: &str) -> String {
         let p = self.cosmetic(url);
-        if p.css.is_empty() && p.script.is_empty() && !p.generichide {
+        if p.css.is_empty() && p.script.is_empty() && !p.generichide && p.procedural.is_empty() {
             return String::new();
         }
         let mut out = String::from("(function(){if(window.__ctHost)return;window.__ctHost=1;");
@@ -341,6 +360,12 @@ impl AdblockService {
             ));
         }
         out.push_str("})();\n");
+        if !p.procedural.is_empty() {
+            let rules = serde_json::to_string(&p.procedural).unwrap_or_default();
+            out.push_str(&format!(
+                "(function(){{var R={rules};\n{PROCEDURAL}\n}})();\n"
+            ));
+        }
         // Scriptlets, kept out of the page's globals. uBO's own wrapper declares
         // scriptletGlobals; its scriptlets read it (safe-self.js) and throw without it.
         if !p.script.is_empty() {
@@ -426,6 +451,15 @@ fn host_of(url: &str) -> Option<&str> {
 }
 
 /// One rule per 1,000 selectors: a single invalid selector only voids its own block.
+/// A procedural selector goes to `out` as a rule (or is dropped when it cannot run), not to CSS.
+fn take_procedural(selector: &str, out: &mut Vec<String>) -> bool {
+    if !procedural::is_procedural(selector) {
+        return false;
+    }
+    out.extend(procedural::rule(selector, None));
+    true
+}
+
 fn hide_rule(selectors: &[&String]) -> String {
     let mut out = String::new();
     for chunk in selectors.chunks(1000) {

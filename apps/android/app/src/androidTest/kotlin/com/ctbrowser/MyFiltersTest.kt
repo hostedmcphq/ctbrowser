@@ -89,11 +89,29 @@ class MyFiltersTest {
         }
     }
 
+    /** A procedural rule (`:has-text`) hides only the element whose text matches. */
+    @Test
+    fun aProceduralRuleHidesOnlyTheMatchingElement() {
+        FixtureServer { path ->
+            if (path == "/proc") "text/html; charset=utf-8" to
+                "<!doctype html><title>Proc</title><div class=sp>Sponsored</div><div class=news>News</div>".toByteArray() else null
+        }.use { server ->
+            val url = server.base + "proc"
+            mine(android.net.Uri.parse(url).host + "##div:has-text(Sponsored)")
+            ActivityScenario.launch(BrowserActivity::class.java).use { s ->
+                s.onActivity { a -> a.openInNewTab(url, incognito = false) }
+                waitFor(s, "the page") { a -> a.graph.tabs.active!!.let { it.url == url && !it.loading && it.title == "Proc" } }
+                waitFor(s, "the sponsored box hidden") { a -> display(a, ".sp") == "none" }
+                waitFor(s, "the news box shown") { a -> display(a, ".news") == "block" }
+            }
+        }
+    }
+
     @Volatile private var lastDisplay = ""
 
     /** The promo's computed display as last read; [waitFor] polls, so the answer catches up. */
-    private fun display(a: BrowserActivity): String {
-        a.graph.tabs.active!!.web!!.evaluateJavascript("getComputedStyle(document.querySelector('.promo')).display") { lastDisplay = it.trim('"') }
+    private fun display(a: BrowserActivity, selector: String = ".promo"): String {
+        a.graph.tabs.active!!.web!!.evaluateJavascript("getComputedStyle(document.querySelector('$selector')).display") { lastDisplay = it.trim('"') }
         return lastDisplay
     }
 

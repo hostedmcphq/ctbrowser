@@ -12,9 +12,10 @@ final class CosmeticsTests: XCTestCase {
         try TestCore.start()
         let page = """
             <div class="ct-host-ad">h</div><div class="ct-ip-ad">i</div><div class="ct-generic-ad">g</div>
+            <div class="ct-proc-ad">Sponsored</div><div class="ct-proc-news">News</div>
             """
         server = try LocalServer(routes: [
-            "/list.txt": .text("[Adblock Plus 2.0]\n! test\nlocalhost##.ct-host-ad\n127.0.0.1##.ct-ip-ad\n##.ct-generic-ad\n"),
+            "/list.txt": .text("[Adblock Plus 2.0]\n! test\nlocalhost##.ct-host-ad\nlocalhost##div:has-text(Sponsored)\n127.0.0.1##.ct-ip-ad\n##.ct-generic-ad\n"),
             "/page.html": .text(page, type: "text/html"),
         ])
         base = "http://localhost:\(server.port)"
@@ -49,6 +50,15 @@ final class CosmeticsTests: XCTestCase {
         XCTAssertEqual(hostAd, "none")
         XCTAssertEqual(genericAd, "none")
         XCTAssertEqual(ipAd, "block", "a rule for another host must not apply")
+    }
+
+    /// A procedural rule hides only the element whose text matches (docs/superpowers/specs/2026-12-19-five-features-design.md §3).
+    func testProceduralRuleHidesOnlyTheMatch() async throws {
+        let browser = try await browse(base + "/page.html")
+        let sponsored = try await display(browser.webView, ".ct-proc-ad")
+        let news = try await display(browser.webView, ".ct-proc-news")
+        XCTAssertEqual(sponsored, "none")
+        XCTAssertEqual(news, "block")
     }
 
     func testCosmeticAfterCrossHostRedirect() async throws {
