@@ -15,9 +15,12 @@ class FixtureServer(
     private val routes: (path: String) -> Pair<String, ByteArray>?,
 ) : AutoCloseable {
     private val socket = ServerSocket(0, 64, InetAddress.getByName("127.0.0.1"))
-    private val headers = java.util.concurrent.ConcurrentHashMap<String, Map<String, String>>()
+    private val seen = java.util.concurrent.CopyOnWriteArrayList<Pair<String, Map<String, String>>>()
 
-    fun headersOf(path: String): Map<String, String> = headers[path].orEmpty()
+    /** The headers of every request for [path] so far, the first one first. */
+    fun requestsOf(path: String): List<Map<String, String>> = seen.filter { it.first == path }.map { it.second }
+
+    fun headersOf(path: String): Map<String, String> = requestsOf(path).lastOrNull().orEmpty()
 
     /** `http://localhost:<port>/`: "localhost" so host rules (`localhost##…`) apply. */
     val base = "http://localhost:${socket.localPort}/"
@@ -31,13 +34,13 @@ class FixtureServer(
                         val reader = c.getInputStream().bufferedReader()
                         val line = reader.readLine() ?: return@use
                         val path = line.split(' ').getOrNull(1)?.substringBefore('?') ?: "/"
-                        val seen = HashMap<String, String>()
+                        val headers = HashMap<String, String>()
                         while (true) {
                             val h = reader.readLine() ?: break
                             if (h.isEmpty()) break
-                            seen[h.substringBefore(':').trim().lowercase()] = h.substringAfter(':').trim()
+                            headers[h.substringBefore(':').trim().lowercase()] = h.substringAfter(':').trim()
                         }
-                        headers[path] = seen
+                        seen += path to headers
                         val hit = routes(path)
                         val head = if (hit == null) "HTTP/1.1 404 Not Found\r\n" else "HTTP/1.1 ${statusOf(path)} Fixture\r\nContent-Type: ${hit.first}\r\n"
                         val body = hit?.second ?: ByteArray(0)

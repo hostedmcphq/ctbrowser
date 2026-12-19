@@ -7,6 +7,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import android.webkit.HttpAuthHandler
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -102,8 +103,17 @@ ${a.html}</main></body></html>"""
  * behind it, which the screen hands back to.
  */
 @SuppressLint("SetJavaScriptEnabled", "ViewConstructor")
-class ReaderScreen(private val browser: BrowserActivity, private val p: Palette, baseZoom: Int, private val url: String, article: Article) : Screen {
-    private val web = WebView(browser)
+class ReaderScreen(
+    private val browser: BrowserActivity,
+    private val p: Palette,
+    baseZoom: Int,
+    private val url: String,
+    article: Article,
+    /** The page's tab is an incognito one. */
+    private val incognito: Boolean,
+) : Screen {
+    // In the profile of the page: its images come with that profile's sign-ins and stay in its cache.
+    private val web = WebView(browser).also { browser.graph.profiles.apply(it, incognito) }
     private var zoom = (baseZoom * scale / 100).coerceIn(50, 300)
 
     /** Read aloud: hidden until the system's speech engine answers (spec §1). */
@@ -161,6 +171,12 @@ class ReaderScreen(private val browser: BrowserActivity, private val p: Palette,
                     browser.navigate(target, typed = false)
                 }
                 return true
+            }
+
+            /** Secure DNS asks again after the browsing data was cleared. */
+            override fun onReceivedHttpAuthRequest(view: WebView, handler: HttpAuthHandler, host: String?, realm: String?) {
+                val proxy = browser.webviews.proxyCredentials?.invoke(host, realm, incognito) ?: return handler.cancel()
+                handler.proceed(proxy.first, proxy.second)
             }
         }
         web.loadDataWithBaseURL(url, Reader.page(article, p, url), "text/html", "utf-8", null)

@@ -110,7 +110,6 @@ class TabStoreTest {
         val s = store()
         s.open("https://a.example/")
         val secret = s.open("https://secret.example/", incognito = true)
-        assertTrue(s.incognitoLeftOver)
         s.saveSession()
         val saved = fake.called("settings.saveSession").single().getJSONObject("session").getJSONArray("tabs")
         assertEquals(1, saved.length())
@@ -119,7 +118,6 @@ class TabStoreTest {
         s.close(secret.id)
         assertTrue(s.closed.isEmpty())
         assertEquals("the last incognito tab clears its data", 1, incognitoEnded)
-        assertFalse(s.incognitoLeftOver)
     }
 
     @Test

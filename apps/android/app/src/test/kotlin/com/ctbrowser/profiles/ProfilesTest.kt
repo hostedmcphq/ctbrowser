@@ -84,6 +84,14 @@ class ProfilesTest {
         assertEquals("a list that came later counts", listOf("ct_p_gone"), p.orphans(listOf("ct_p_$work", "ct_p_gone")))
     }
 
+    /** A run that was killed leaves the incognito profile behind. */
+    @Test
+    fun orphansAndTheIncognitoProfileAreNoLongerNeeded() {
+        val names = listOf("Default", "ct_incognito", "ct_p_$work", "ct_p_gone")
+        assertEquals(listOf("ct_p_gone", "ct_incognito"), profiles().unneeded(names))
+        assertEquals("the rows are unknown", listOf("ct_incognito"), profiles(JSONObject()).unneeded(names))
+    }
+
     /** WebView's updates were uninstalled: asking it for a profile throws. */
     @Test
     fun withoutWebViewProfilesOnlyMainIsCleared() {

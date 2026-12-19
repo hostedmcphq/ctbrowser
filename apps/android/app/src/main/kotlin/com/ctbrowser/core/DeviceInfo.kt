@@ -7,11 +7,8 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
-import android.os.Handler
-import android.os.Looper
 import android.provider.Settings
 import android.telephony.TelephonyManager
-import androidx.webkit.ProfileStore
 import androidx.webkit.WebViewFeature
 import java.util.Locale
 
@@ -59,23 +56,6 @@ object DeviceInfo {
 
     /** Incognito needs its own WebView profile; without it the option is not offered (ADR-23). */
     val multiProfile: Boolean by lazy { WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE) }
-
-    /**
-     * Empties and deletes the incognito profile. Emptying works while a destroyed WebView still
-     * holds the profile, which makes deleteProfile throw; the delete is retried a second later.
-     */
-    fun clearIncognito(done: () -> Unit = {}) {
-        if (!multiProfile) return done()
-        val profile = runCatching { ProfileStore.getInstance().getProfile(INCOGNITO_PROFILE) }.getOrNull() ?: return done()
-        profile.webStorage.deleteAllData()
-        profile.cookieManager.removeAllCookies {
-            profile.cookieManager.flush()
-            done()
-            Handler(Looper.getMainLooper()).postDelayed({
-                runCatching { ProfileStore.getInstance().deleteProfile(INCOGNITO_PROFILE) }
-            }, 1000)
-        }
-    }
 
     fun share(activity: Activity, text: String, subject: String?) {
         val send = Intent(Intent.ACTION_SEND).apply {

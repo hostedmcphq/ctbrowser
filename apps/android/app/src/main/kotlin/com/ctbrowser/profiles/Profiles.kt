@@ -5,7 +5,9 @@ import android.webkit.CookieManager
 import android.webkit.WebStorage
 import android.webkit.WebView
 import androidx.webkit.ProfileStore
+import androidx.webkit.WebStorageCompat
 import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
 import com.ctbrowser.core.Core
 import com.ctbrowser.core.DeviceInfo
 import com.ctbrowser.downloads.DownloadGateway
@@ -47,6 +49,8 @@ class Profiles(
     var max = 5
         private set
     private val opened = HashSet<String>()
+    /** The WebView profiles this run gave a WebView since it last emptied them. */
+    private val live = HashSet<String>()
     /** The core gave its list at least once; until then [all] is a stand-in. */
     private var listed = false
 
@@ -143,10 +147,16 @@ class Profiles(
 
     // ---------- WebView data ----------
 
-    /** Puts a new [web] in the active profile, before anything else is done with it. */
-    fun apply(web: WebView, id: String = active.id) {
+    /** Puts the new [web] of a tab in its profile: the active one, or the one the incognito tabs share. */
+    fun apply(web: WebView, incognito: Boolean) = apply(web, if (incognito && supported) INCOGNITO else active.id)
+
+    /** Puts a new [web] in profile [id], before anything else is done with it. */
+    fun apply(web: WebView, id: String) {
+        val name = webName(id) ?: return
+        live += name
+        emptied(name).delete()
         // Not caught: a page in the wrong profile would use the other account.
-        webName(id)?.let { WebViewCompat.setProfile(web, it) }
+        WebViewCompat.setProfile(web, name)
     }
 
     /** The cookie jar of the active profile, or of the incognito tabs. */
@@ -168,42 +178,76 @@ class Profiles(
         else webName(id)?.let { store.getOrCreateProfile(it) }
     }
 
+    /** This WebView can delete all that sites stored. An older one leaves their service workers, stored answers and sign-ins. */
+    private val fullDelete by lazy { WebViewFeature.isFeatureSupported(WebViewFeature.DELETE_BROWSING_DATA) }
+
     /**
-     * Clears [cookies] (with site storage) and [cache] of the profiles [ids]; [done] runs when
-     * all cookies are gone.
+     * Clears what sites stored ([cookies]: their storage, service workers and sign-ins go along)
+     * and the [cache] of the profiles [ids]; [done] runs when it is gone. WebView's full delete
+     * makes the cache unusable too, but may leave its files on the disk: [cache] takes those.
      */
     fun clearWeb(context: Context, ids: List<String>, cookies: Boolean, cache: Boolean, done: () -> Unit = {}) {
         val reach = reachable(ids)
+        // First, for WebView clears one thing after another: [done] then waits for the files too.
         if (cache) for (id in reach) WebView(context).apply { apply(this, id); clearCache(true); destroy() }
         if (!cookies || reach.isEmpty()) return done()
         var left = reach.size
         for (id in reach) {
-            (if (id == MAIN) WebStorage.getInstance() else web(id)?.webStorage)?.deleteAllData()
+            val storage = if (id == MAIN) WebStorage.getInstance() else web(id)?.webStorage
             val jar = jar(id)
             val one = { jar?.flush(); if (--left == 0) done() }
-            if (jar == null) one() else jar.removeAllCookies { one() }
+            if (storage != null && fullDelete) {
+                jar?.removeAllCookies(null) // at once; a large cache holds the rest up for a second
+                WebStorageCompat.deleteBrowsingData(storage) { one() }
+            } else {
+                storage?.deleteAllData()
+                if (jar == null) one() else jar.removeAllCookies { one() }
+            }
         }
     }
 
+    /** The last incognito tab is gone, and all it left goes: its disk cache too. */
+    fun endIncognito(context: Context) {
+        // In a later task: WebView ends a destroyed page in the next one, and until then it may write.
+        core.executor.post { forgetWeb(context.applicationContext, INCOGNITO) }
+    }
+
     /**
-     * The WebView profile of a deleted [id]. WebView deletes one only before its first use in a
-     * run; one that was open is emptied now and deleted by [sweep] at the next start.
+     * Empties the WebView profile of [id], a deleted one or the incognito tabs'; [sweep] deletes it
+     * at the next start. WebView refuses to delete one it has loaded, and the folder of a full one
+     * goes file by file on the main thread, which stops the app for as long as that takes.
      */
     private fun forgetWeb(context: Context, id: String) {
         val name = webName(id) ?: return
         if (!supported) return
-        runCatching { ProfileStore.getInstance().deleteProfile(name) }
-            .onFailure { clearWeb(context, listOf(id), cookies = true, cache = true) }
+        if (!fullDelete && runCatching { ProfileStore.getInstance().deleteProfile(name) }.isSuccess) return
+        clearWeb(context, listOf(id), cookies = true, cache = true) {
+            if (name !in live) runCatching { emptied(name).createNewFile() }
+        }
+        live -= name
     }
 
-    /** At start: WebView profiles that outlived their row go. */
-    fun sweep() {
+    /** There from when the WebView profile [name] was emptied until it is used again or deleted. */
+    fun emptied(name: String) = File(filesDir, "emptied.$name")
+
+    /**
+     * Soon after the start: the WebView profiles nothing needs any more. One that was not emptied
+     * (the app was killed with an incognito tab open) is emptied now and goes at the next start.
+     */
+    fun sweep(context: Context) {
         if (!supported) return
         runCatching {
             val store = ProfileStore.getInstance()
-            for (name in orphans(store.allProfileNames)) runCatching { store.deleteProfile(name) }
+            for (name in unneeded(store.allProfileNames)) runCatching {
+                if (fullDelete && !emptied(name).exists()) forgetWeb(context.applicationContext, idOf(name))
+                else if (store.deleteProfile(name)) emptied(name).delete()
+            }
         }
     }
+
+    /** Those of WebView's profiles [names] that are to go: no row owns them, or no incognito tab is open. */
+    fun unneeded(names: List<String>): List<String> =
+        (orphans(names) + names.filter { it == DeviceInfo.INCOGNITO_PROFILE }).filter { it !in live }
 
     /**
      * Our WebView profiles among [names] that no row owns. None while the core's list was never
@@ -217,11 +261,20 @@ class Profiles(
 
     companion object {
         const val MAIN = "main"
+        /** Not a row: the incognito tabs, which share one WebView profile (ADR-23). */
+        const val INCOGNITO = "incognito"
         const val COLORS = 6
         const val MAX_NAME = 30
         private const val WEB = "ct_p_"
 
         /** WebView's name for profile [id]; null is its default profile, which is Main's. */
-        fun webName(id: String): String? = if (id == MAIN) null else WEB + id
+        fun webName(id: String): String? = when (id) {
+            MAIN -> null
+            INCOGNITO -> DeviceInfo.INCOGNITO_PROFILE
+            else -> WEB + id
+        }
+
+        /** The other way round, for one of ours. */
+        private fun idOf(webName: String) = if (webName == DeviceInfo.INCOGNITO_PROFILE) INCOGNITO else webName.removePrefix(WEB)
     }
 }

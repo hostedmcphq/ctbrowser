@@ -53,6 +53,7 @@ import com.ctbrowser.ui.haptic
 import com.ctbrowser.ui.whenTapped
 import com.ctbrowser.ui.text
 import org.json.JSONObject
+import com.ctbrowser.profiles.Profiles
 import com.ctbrowser.profiles.profileSheet
 import com.ctbrowser.ui.t
 
@@ -201,12 +202,11 @@ class BrowserActivity : ComponentActivity(), TabStore.Host {
         // The screens that were open before a recreate (theme change) come back, without sliding in.
         savedInstanceState?.getStringArrayList(STATE_SCREENS)?.forEach { Screens.open(this, it, animate = false) }
         if (Bench.ON) Bench.mark("activity_created")
-        // After the first frame: the engine, list updates, and a leftover incognito profile.
+        // After the first frame: the engine and list updates.
         root.post {
             graph.adblock.start(firstRun = (application as CtApp).init.optBoolean("first_run"))
             com.ctbrowser.adblock.FilterUpdateJob.schedule(this)
             graph.executor.execute { PageActions.cleanShared(cacheDir) }
-            if (tabs.incognitoLeftOver && tabs.tabs.none { it.incognito }) tabs.endIncognito()
         }
     }
 
@@ -561,7 +561,8 @@ class BrowserActivity : ComponentActivity(), TabStore.Host {
         val dir = cacheDir
         Thread({
             if (WebCache.over(dir)) main.post {
-                if (stopped) graph.profiles.clearWeb(this, graph.profiles.all.map { it.id }, cookies = false, cache = true)
+                val incognito = if (tabs.tabs.any { it.incognito }) listOf(Profiles.INCOGNITO) else emptyList()
+                if (stopped) graph.profiles.clearWeb(this, graph.profiles.all.map { it.id } + incognito, cookies = false, cache = true)
             }
         }, "web-cache").apply { priority = Thread.MIN_PRIORITY }.start()
     }
@@ -675,7 +676,8 @@ class BrowserActivity : ComponentActivity(), TabStore.Host {
         // After the first frame: asking WebView for profiles loads it.
         afterFirstFrame += {
             showProfile()
-            graph.profiles.sweep()
+            // Once the page in front is on its way.
+            Looper.myQueue().addIdleHandler { graph.profiles.sweep(this); false }
         }
         toolbarPrefs()
         omniboxStore.onChange = { s ->
@@ -1042,7 +1044,7 @@ class BrowserActivity : ComponentActivity(), TabStore.Host {
     }
 
     override fun incognitoEnded() {
-        DeviceInfo.clearIncognito()
+        graph.profiles.endIncognito(this)
         graph.secureDns.clearIncognito()
     }
 
@@ -1135,7 +1137,7 @@ class BrowserActivity : ComponentActivity(), TabStore.Host {
             if (article == null) return@parse snack(t(R.string.this_page_can_t_be_simplified))
             if (tabs.active !== tab) return@parse
             stopEditing()
-            navigator.push(ReaderScreen(this, palette, graph.settings.textZoom, url, article), null)
+            navigator.push(ReaderScreen(this, palette, graph.settings.textZoom, url, article, tab.incognito), null)
         }
     }
 

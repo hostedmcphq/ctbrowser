@@ -113,7 +113,7 @@ class TabStore(
     private val core: Core,
     totalRamMb: Int,
     maxLiveTabs: Int,
-    /** `filesDir`: the incognito mark lives under it. */
+    /** `filesDir`. */
     private val dataDir: File,
     /** The profile the tabs belong to, and the folder of its thumbnails and site icons. */
     private var profile: String = Profiles.MAIN,
@@ -152,10 +152,6 @@ class TabStore(
 
     val thumbsDir get() = File(home, THUMBS)
     val iconDir get() = File(home, ICONS)
-    private val incognitoMark = File(dataDir, "incognito.open")
-
-    /** The last run ended with incognito tabs open (killed app): clear them at start. */
-    val incognitoLeftOver get() = incognitoMark.exists()
 
     fun addTabsListener(l: () -> Unit) = tabListeners.add(l)
     fun addPageListener(l: (Tab) -> Unit) = pageListeners.add(l)
@@ -195,7 +191,6 @@ class TabStore(
      */
     fun open(url: String? = null, parentId: String? = null, incognito: Boolean = false, background: Boolean = false,
              message: android.os.Message? = null, state: android.os.Bundle? = null, groupId: String? = null): Tab {
-        if (incognito) runCatching { incognitoMark.createNewFile() }
         val tab = Tab(UUID.randomUUID().toString(), nextRuntimeId++, incognito, parentId)
         tab.desktop = desktopByDefault
         tab.openerMessage = message
@@ -341,7 +336,7 @@ class TabStore(
         forget(closing)
         val lastOfGroup = group(closing.groupId)?.takeIf { g -> tabs.none { it.groupId == g.id } }
         dropEmptyGroups(closing.groupId)
-        if (closing.incognito && tabs.none { it.incognito }) endIncognito()
+        if (closing.incognito && tabs.none { it.incognito }) host?.incognitoEnded()
         if (tabs.isEmpty()) {
             activeId = null
             return Closed(closing, i, open().id, lastOfGroup)
@@ -368,7 +363,6 @@ class TabStore(
         for (c in batch.asReversed()) {
             val tab = c.tab
             if (!tab.incognito) closed.firstOrNull()?.takeIf { it.id == tab.id }?.let { closed.removeFirst() }
-            if (tab.incognito) runCatching { incognitoMark.createNewFile() }
             tab.web = null
             tab.loading = false
             tab.liveness = Liveness.FROZEN
@@ -396,7 +390,7 @@ class TabStore(
         tabs.filter { it.incognito == incognito }.forEach { forget(it) }
         tabs.removeAll { it.incognito == incognito }
         groups.removeAll { g -> tabs.none { it.groupId == g.id } }
-        if (incognito) endIncognito()
+        if (incognito) host?.incognitoEnded()
         if (tabs.isEmpty()) {
             activeId = null
             open()
@@ -432,12 +426,7 @@ class TabStore(
         undo = emptyList()
         activeId = null
         thumbsDir.deleteRecursively()
-        if (incognito) endIncognito()
-    }
-
-    fun endIncognito() {
-        host?.incognitoEnded()
-        incognitoMark.delete()
+        if (incognito) host?.incognitoEnded()
     }
 
     private fun forget(tab: Tab) {
@@ -577,7 +566,7 @@ class TabStore(
         incognito.forEach(::forget)
         tabs.removeAll(incognito)
         groups.removeAll { g -> tabs.none { it.groupId == g.id } }
-        if (incognito.isNotEmpty()) endIncognito()
+        if (incognito.isNotEmpty()) host?.incognitoEnded()
         tabs.forEach(::freeze)
         return session
     }
