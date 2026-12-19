@@ -269,11 +269,11 @@ Dipakai untuk Fase 8 dan platform ponsel berikutnya. Desktop (Fase 9) memakai sa
 | Butir | Isi | Alasan urutan |
 |---|---|---|
 | B1 | Selesai lebih awal (5 Desember 2026): UI dalam 13 bahasa listing (06 §11); sisa: penutur asli membaca 11 bahasa selain en dan id. List regional sudah di MVP (ADR-15) | Jangkauan global murah |
-| B2 | Mode pembaca, mode data hemat (blok gambar), filter prosedural (`:has-text`) | Fitur yang paling diminta browser ringan |
+| B2 | Selesai (19 Desember 2026): mode pembaca, mode data hemat (blok gambar), filter prosedural (`:has-text`, 09 §3.5) | Fitur yang paling diminta browser ringan |
 | B3 | Mirror filter `filters.ctbrowser.com` (Cloudflare Worker + R2) + remote config + panel admin minimal (05 §10) | Kendali ketersediaan list dan pengecualian darurat |
 | B4 | Sinkronisasi bookmark terenkripsi end-to-end | Butuh akun dan backend; dipertimbangkan setelah retensi diketahui |
 | B5 | Monetisasi: kemitraan mesin pencari atau CTBrowser Pro sekali beli (ADR-12 ditinjau ulang) | Setelah ada data retensi D30 |
-| B6 | Ekstensi sederhana (user script pengguna) | Pengguna mahir |
-| B7 | Update filter latar via `WorkManager` | Bila data menunjukkan app jarang dibuka > 4 hari |
+| B6 | Selesai (19 Desember 2026): Skrip saya, user script per situs di Android, iOS dan desktop (09 §3.7) | Pengguna mahir |
+| B7 | Selesai (19 Desember 2026): update filter latar tanpa WorkManager, lewat `JobScheduler` Android, `BGAppRefreshTask` iOS, dan putaran 6 jam di desktop (09 §7) | Bila data menunjukkan app jarang dibuka > 4 hari |
 | B8 | Layout tablet dan lipat, beberapa jendela (multi-window) | Setelah layout desktop Fase 8 ada |
 | B9 | Terjemahan halaman lewat layanan pihak ketiga yang dipilih pengguna | Butuh penyedia dan kebijakan privasinya |

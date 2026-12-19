@@ -285,6 +285,8 @@ sequenceDiagram
 
 Redirect server ke origin baru tiba tanpa script host (script yang ditambahkan saat navigasi berjalan tidak sampai ke dokumen itu). Satu script cadangan untuk semua origin, didaftarkan paling akhir, meminta payload lewat `@JavascriptInterface` `__ctNative.cosmetic(url)` (sinkron, hanya baca) bila tidak ada script host yang jalan (06 §8.3, 07 §4.1).
 
+Sumber skrip host juga membawa filter prosedural (`var R=[…]` + `procedural.js`, 09 §3.5). User script dari Skrip saya punya jalurnya sendiri: Android mendaftarkannya sekali per WebView tab biasa untuk semua origin (`scripts.allEnabled`), iOS dan desktop per navigasi (`scripts.forUrl`). Tiap skrip membawa penjaga alamat dari core, dan incognito tidak pernah mendapatkannya (09 §3.7).
+
 ### 5.5 Kunjungan halaman → history
 
 `onPageFinished` tab normal tanpa error frame utama → `HistoryStore.recordVisit(url, title, transition)` → `api::history::record_visit` (di `CoreExecutor`, batched: Rust menulis dalam satu transaksi per 1 detik). Tab incognito tidak memanggilnya; Rust juga menolak tulis bila `incognito = true` (pertahanan ganda, 07 §3).
