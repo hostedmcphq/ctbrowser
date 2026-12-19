@@ -161,7 +161,7 @@ fun groupSheet(activity: Activity, p: Palette, store: TabStore, groupId: String,
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
         setPadding(activity.dp(20), activity.dp(4), activity.dp(8), activity.dp(4))
-        addView(text(activity, groupName(g, members.size), 22f, p.ink, bold = true).apply {
+        addView(text(activity, groupName(g, members.size), 20f, p.ink, bold = true).apply {
             setSingleLine(); ellipsize = TextUtils.TruncateAt.END
         }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
         addView(iconButton(activity, p, R.drawable.ic_edit, t(R.string.name_this_group)) {
@@ -177,29 +177,19 @@ fun groupSheet(activity: Activity, p: Palette, store: TabStore, groupId: String,
     for (tab in members) {
         val domain = tab.url?.let { DisplayUrl.of(it).domain } ?: ""
         val label = tab.title.ifEmpty { domain.ifEmpty { t(R.string.new_tab) } }
-        sheet.content.addView(LinearLayout(activity).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            minimumHeight = activity.dp(52)
-            setPadding(activity.dp(20), 0, activity.dp(4), 0)
-            background = ripple(p, null, android.graphics.drawable.ColorDrawable(Color.WHITE))
-            addView(SiteIconView(activity, p, compact = true).apply { set(domain, store.faviconFile(domain)) },
-                LinearLayout.LayoutParams(activity.dp(24), activity.dp(24)).apply { marginEnd = activity.dp(20) })
-            addView(text(activity, label, 16f, p.ink).apply { setSingleLine(); ellipsize = TextUtils.TruncateAt.END },
-                LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
-            val row = this
-            addView(iconButton(activity, p, R.drawable.ic_close, t(R.string.close_x, label), iconDp = 20) {
-                store.close(tab.id)
-                row.visibility = View.GONE
-                if (store.group(g.id) == null) sheet.dismiss()
-            })
-            whenTapped { sheet.dismiss(); onOpen(tab) }
-            setOnLongClickListener {
-                sheet.dismiss()
-                store.removeFromGroup(tab)
-                true
-            }
-        }, MATCH_PARENT, WRAP_CONTENT)
+        val icon = SiteIconView(activity, p, compact = true).apply { set(domain, store.faviconFile(domain)) }
+        lateinit var row: View
+        val close = iconButton(activity, p, R.drawable.ic_close, t(R.string.close_x, label), iconDp = 20) {
+            store.close(tab.id)
+            row.visibility = View.GONE
+            if (store.group(g.id) == null) sheet.dismiss()
+        }
+        row = sheet.row(null, label, end = close, lead = icon, oneLine = true) { onOpen(tab) }
+        row.setOnLongClickListener {
+            sheet.dismiss()
+            store.removeFromGroup(tab)
+            true
+        }
     }
     sheet.divider()
     sheet.row(R.drawable.ic_add, t(R.string.new_tab_in_group)) { onNewTab(g) }
@@ -246,15 +236,13 @@ fun nameGroupSheet(activity: Activity, p: Palette, store: TabStore, groupId: Str
     val sheet = Sheet(activity, p)
     sheet.title(t(R.string.name_this_group))
     val field = com.ctbrowser.browser.inputField(activity, p, g.title, t(R.string.group_name))
-    sheet.content.addView(field, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
-        setMargins(activity.dp(20), 0, activity.dp(20), activity.dp(8))
-    })
+    sheet.field(field)
     var color = g.color
     sheet.content.addView(colorRow(activity, p, color) { color = it })
     fun save() = store.updateGroup(g.id, title = field.text.toString(), color = color)
     field.imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_DONE
     field.setOnEditorActionListener { _, _, _ -> sheet.dismiss(); save(); true }
-    sheet.content.addView(com.ctbrowser.browser.sheetActions(activity, p, sheet, t(R.string.save)) { save() })
+    sheet.actions(t(R.string.save)) { save() }
     sheet.show()
     sheet.focus(field)
 }

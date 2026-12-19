@@ -10,20 +10,17 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.os.Message
 import android.os.SystemClock
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
-import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.WindowManager
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.widget.FrameLayout
 import android.widget.LinearLayout
-import android.widget.TextView
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
@@ -37,7 +34,6 @@ import com.ctbrowser.R
 import com.ctbrowser.settings.ClearOnExit
 import com.ctbrowser.core.CtCore
 import com.ctbrowser.core.DeviceInfo
-import com.ctbrowser.core.DisplayUrl
 import com.ctbrowser.onboarding.WelcomeScreen
 import com.ctbrowser.tabs.GroupStrip
 import com.ctbrowser.tabs.Opener
@@ -54,7 +50,6 @@ import com.ctbrowser.ui.Snack
 import com.ctbrowser.ui.Theme
 import com.ctbrowser.ui.dp
 import com.ctbrowser.ui.haptic
-import com.ctbrowser.ui.iconButton
 import com.ctbrowser.ui.whenTapped
 import com.ctbrowser.ui.text
 import org.json.JSONObject
@@ -262,7 +257,7 @@ class BrowserActivity : ComponentActivity(), TabStore.Host {
     fun switchProfile(id: String, done: () -> Unit = {}) {
         if (id == graph.profiles.active.id) return done()
         if (tabs.tabs.none { it.incognito }) return enterProfile(id, done)
-        confirmSheet(this, palette, t(R.string.switch_profile), t(R.string.switching_closes_incognito), t(R.string.switch_profile), destructive = false) {
+        confirmSheet(this, palette, t(R.string.switch_profile), t(R.string.switching_closes_incognito), t(R.string.switch_profile), destructive = false, res = R.drawable.ic_visibility_off) {
             enterProfile(id, done)
         }
     }
@@ -1609,31 +1604,27 @@ class BrowserActivity : ComponentActivity(), TabStore.Host {
         sheet.title(t(R.string.add))
         val name = inputField(this, p, "", t(R.string.name))
         val address = inputField(this, p, "https://", t(R.string.address), url = true)
-        for (field in listOf(name, address)) {
-            sheet.content.addView(field, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
-                setMargins(dp(20), 0, dp(20), dp(8))
-            })
-        }
-        sheet.content.addView(sheetActions(this, p, sheet, t(R.string.add)) {
+        for (field in listOf(name, address)) sheet.field(field)
+        sheet.actions(t(R.string.add)) {
             val title = name.text.toString().trim()
             val url = normalizeShortcutUrl(address.text.toString())
             if (title.isEmpty() || title.length > 64 || url == null) {
                 snack(t(if (url == null) R.string.invalid_website_address else R.string.invalid_shortcut_name))
-                return@sheetActions
+                return@actions
             }
             val current = graph.settings.json.optJSONArray("home_shortcuts") ?: org.json.JSONArray()
             if (current.length() >= 32) {
                 snack(t(R.string.too_many_shortcuts))
-                return@sheetActions
+                return@actions
             }
             if ((0 until current.length()).any { current.optJSONObject(it)?.optString("url") == url }) {
                 snack(t(R.string.shortcut_already_added))
-                return@sheetActions
+                return@actions
             }
             val updated = org.json.JSONArray(current.toString())
                 .put(JSONObject().put("title", title).put("url", url))
             saveHomeShortcuts(updated)
-        })
+        }
         sheet.show()
     }
 

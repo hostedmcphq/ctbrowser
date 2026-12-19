@@ -42,7 +42,7 @@ val ENGINES = listOf(
 )
 
 /** The site each engine's tile draws its letter and tint from (DESIGN.md §5 `SiteIcon`). */
-private val ENGINE_SITES = mapOf(
+val ENGINE_SITES = mapOf(
     "duckduckgo" to "duckduckgo.com", "google" to "google.com", "bing" to "bing.com",
     "startpage" to "startpage.com", "ecosia" to "ecosia.org", "brave" to "brave.com",
 )

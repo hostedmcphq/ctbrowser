@@ -6,7 +6,6 @@ import android.graphics.Color
 import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
-import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -17,8 +16,6 @@ import com.ctbrowser.browser.SiteIconView
 import com.ctbrowser.browser.confirmSheet
 import com.ctbrowser.browser.inputField
 import com.ctbrowser.browser.promptSheet
-import com.ctbrowser.browser.primaryButton
-import com.ctbrowser.browser.textButton
 import com.ctbrowser.core.Core
 import com.ctbrowser.core.DisplayUrl
 import com.ctbrowser.ui.ListScreen
@@ -304,9 +301,8 @@ fun editBookmark(browser: BrowserActivity, p: Palette, core: Core, node: Node, o
         sheet.title(if (node.isFolder) t(R.string.edit_folder) else t(R.string.edit_bookmark))
         val name = inputField(browser, p, node.title, t(R.string.name))
         val address = inputField(browser, p, node.url ?: "", t(R.string.address), url = true)
-        val pad = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { setMargins(browser.dp(20), 0, browser.dp(20), browser.dp(12)) }
-        sheet.content.addView(name, pad)
-        if (!node.isFolder) sheet.content.addView(address, LinearLayout.LayoutParams(pad))
+        sheet.field(name)
+        if (!node.isFolder) sheet.field(address)
         val folderValue = text(browser, "", 15f, p.inkMuted)
         fun folderName(id: Long) = folders.firstOrNull { it.id == id }?.let { if (it.parentId == null) ROOT_NAME else it.title } ?: ROOT_NAME
         folderValue.text = folderName(parent)
@@ -316,22 +312,11 @@ fun editBookmark(browser: BrowserActivity, p: Palette, core: Core, node: Node, o
                 folderValue.text = folderName(picked)
             }
         }
-        sheet.content.addView(LinearLayout(browser).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(browser.dp(8), browser.dp(8), browser.dp(20), 0)
-            addView(textButton(browser, p, t(R.string.delete), p.alert) {
-                sheet.dismiss()
-                onDelete?.invoke() ?: core.executor.run({ core.call("bookmarks.deleteBookmark", JSONObject().put("id", node.id)) }) {
-                    browser.snack(t(R.string.bookmark_removed))
-                }
-            })
-            addView(View(browser), LinearLayout.LayoutParams(0, 1, 1f))
-            addView(primaryButton(browser, p, t(R.string.save)) {
-                sheet.dismiss()
-                onSave(name.text.toString(), if (node.isFolder) null else address.text.toString(), parent)
-            })
-        })
+        sheet.actions(t(R.string.save), cancel = t(R.string.delete), cancelDanger = true, onCancel = {
+            onDelete?.invoke() ?: core.executor.run({ core.call("bookmarks.deleteBookmark", JSONObject().put("id", node.id)) }) {
+                browser.snack(t(R.string.bookmark_removed))
+            }
+        }) { onSave(name.text.toString(), if (node.isFolder) null else address.text.toString(), parent) }
         sheet.show()
     }
 }
@@ -351,9 +336,8 @@ fun folderPicker(browser: BrowserActivity, p: Palette, folders: List<Node>, curr
     val sheet = Sheet(browser, p)
     sheet.title(t(R.string.move_to))
     for ((f, depth) in rows) {
-        val check = if (f.id == current) ImageView(browser).apply { setImageDrawable(icon(browser, R.drawable.ic_check, p.accent)) } else null
-        val row = sheet.row(R.drawable.ic_folder, if (f.parentId == null) ROOT_NAME else f.title, end = check) { onPick(f.id) }
-        row.setPadding(browser.dp(20 + 24 * depth), 0, browser.dp(16), 0)
+        val row = sheet.row(R.drawable.ic_folder, if (f.parentId == null) ROOT_NAME else f.title, selected = f.id == current) { onPick(f.id) }
+        row.setPadding(row.paddingLeft + browser.dp(24 * depth), 0, row.paddingRight, 0)
     }
     sheet.show()
 }

@@ -74,30 +74,12 @@ fun inputField(context: Context, p: Palette, value: String, hint: String, url: B
     setPadding(context.dp(14), context.dp(12), context.dp(14), context.dp(12))
 }
 
-/**
- * Cancel on the left, the action filled on the right: the end of every asking sheet. Without
- * [dismiss] the action closes the sheet itself, once its answer is complete.
- */
-fun sheetActions(context: Context, p: Palette, sheet: Sheet, action: String, fill: Int = p.accent, dismiss: Boolean = true, onAction: () -> Unit): View =
-    LinearLayout(context).apply {
-        orientation = LinearLayout.HORIZONTAL
-        gravity = Gravity.CENTER_VERTICAL or Gravity.END
-        setPadding(context.dp(8), context.dp(8), context.dp(20), 0)
-        addView(textButton(context, p, t(R.string.cancel), p.inkMuted) { sheet.dismiss() })
-        addView(primaryButton(context, p, action, fill) {
-            if (dismiss) sheet.dismiss()
-            onAction()
-        }, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = context.dp(8) })
-    }
-
-/** Asks before something that cannot be undone, in a sheet like the rest of the app. */
-fun confirmSheet(activity: Activity, p: Palette, title: String, message: String?, action: String, destructive: Boolean = true, onConfirm: () -> Unit) {
+/** Asks before something that cannot be undone, in a sheet like the rest of the app; [res] says what it is about. */
+fun confirmSheet(activity: Activity, p: Palette, title: String, message: String?, action: String, destructive: Boolean = true,
+                 res: Int = if (destructive) R.drawable.ic_delete else R.drawable.ic_info, onConfirm: () -> Unit) {
     val sheet = Sheet(activity, p)
-    sheet.title(title)
-    if (message != null) sheet.content.addView(text(activity, message, 15f, p.inkMuted).apply {
-        setPadding(activity.dp(20), 0, activity.dp(20), activity.dp(8))
-    })
-    sheet.content.addView(sheetActions(activity, p, sheet, action, if (destructive) p.alert else p.accent, onAction = onConfirm))
+    sheet.ask(res, title, message, danger = destructive)
+    sheet.actions(action, danger = destructive, stacked = true) { onConfirm() }
     sheet.show()
 }
 
@@ -106,9 +88,7 @@ fun promptSheet(activity: Activity, p: Palette, title: String, hint: String, act
     val sheet = Sheet(activity, p)
     sheet.title(title)
     val field = inputField(activity, p, initial, hint, url)
-    sheet.content.addView(field, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
-        setMargins(activity.dp(20), 0, activity.dp(20), activity.dp(4))
-    })
+    sheet.field(field)
     fun done() {
         val value = field.text.toString().trim()
         if (value.isEmpty()) return
@@ -117,14 +97,7 @@ fun promptSheet(activity: Activity, p: Palette, title: String, hint: String, act
     }
     field.imeOptions = EditorInfo.IME_ACTION_DONE
     field.setOnEditorActionListener { _, _, _ -> done(); true }
-    sheet.content.addView(LinearLayout(activity).apply {
-        orientation = LinearLayout.HORIZONTAL
-        gravity = Gravity.CENTER_VERTICAL or Gravity.END
-        setPadding(activity.dp(8), activity.dp(8), activity.dp(20), 0)
-        addView(textButton(activity, p, t(R.string.cancel), p.inkMuted) { sheet.dismiss() })
-        addView(primaryButton(activity, p, action) { done() },
-            LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = activity.dp(8) })
-    })
+    sheet.actions(action, dismiss = false) { done() }
     sheet.show()
     sheet.focus(field)
 }
@@ -143,12 +116,8 @@ fun signInSheet(activity: Activity, p: Palette, host: String, plainHttp: Boolean
     }
     sheet.onDismiss = { answer(null) }
     sheet.title(t(R.string.sign_in))
-    sheet.content.addView(text(activity, t(R.string.x_asks_you_to_sign_in, host), 15f, p.inkMuted).apply {
-        setPadding(activity.dp(20), 0, activity.dp(20), activity.dp(12))
-    })
-    if (plainHttp) sheet.content.addView(text(activity, t(R.string.sign_in_not_private), 14f, p.alert).apply {
-        setPadding(activity.dp(20), 0, activity.dp(20), activity.dp(12))
-    })
+    sheet.message(t(R.string.x_asks_you_to_sign_in, host))
+    if (plainHttp) sheet.message(t(R.string.sign_in_not_private), p.alert)
     val user = inputField(activity, p, "", t(R.string.user_name)).apply {
         inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_NORMAL
         imeOptions = EditorInfo.IME_ACTION_NEXT
@@ -162,17 +131,8 @@ fun signInSheet(activity: Activity, p: Palette, host: String, plainHttp: Boolean
         sheet.dismiss()
     }
     pass.setOnEditorActionListener { _, _, _ -> done(); true }
-    for (f in listOf(user, pass)) sheet.content.addView(f, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
-        setMargins(activity.dp(20), 0, activity.dp(20), activity.dp(8))
-    })
-    sheet.content.addView(LinearLayout(activity).apply {
-        orientation = LinearLayout.HORIZONTAL
-        gravity = Gravity.CENTER_VERTICAL or Gravity.END
-        setPadding(activity.dp(8), activity.dp(4), activity.dp(20), 0)
-        addView(textButton(activity, p, t(R.string.cancel), p.inkMuted) { sheet.dismiss() })
-        addView(primaryButton(activity, p, t(R.string.sign_in)) { done() },
-            LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = activity.dp(8) })
-    })
+    for (f in listOf(user, pass)) sheet.field(f)
+    sheet.actions(t(R.string.sign_in), dismiss = false) { done() }
     sheet.show()
     sheet.focus(user)
 }

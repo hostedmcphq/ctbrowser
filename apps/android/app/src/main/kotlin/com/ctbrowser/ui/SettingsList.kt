@@ -12,9 +12,7 @@ import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.RadioButton
 import android.widget.ScrollView
-import android.widget.TextView
 import com.ctbrowser.R
 import com.ctbrowser.browser.themedSwitch
 
@@ -139,29 +137,13 @@ class SettingsTile(
     fun setSubtitle(v: String) { sub.text = v }
 }
 
-/** A list of choices in a sheet, the current one marked (radio). */
-fun choiceSheet(activity: Activity, p: Palette, title: String, options: List<Pair<String, String>>, current: String, repick: Set<String> = emptySet(), onPick: (String) -> Unit) {
+/** A list of choices in a sheet, the current one filled and ticked; [lead] draws an option's own picture. */
+fun choiceSheet(activity: Activity, p: Palette, title: String, options: List<Pair<String, String>>, current: String, repick: Set<String> = emptySet(),
+                lead: ((String) -> View)? = null, onPick: (String) -> Unit) {
     val sheet = Sheet(activity, p)
     sheet.title(title)
-    for ((id, label) in options) {
-        val radio = RadioButton(activity).apply {
-            isChecked = id == current
-            isClickable = false
-            buttonTintList = android.content.res.ColorStateList.valueOf(p.accent)
-        }
-        sheet.content.addView(LinearLayout(activity).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            minimumHeight = activity.dp(52)
-            setPadding(activity.dp(12), 0, activity.dp(16), 0)
-            background = ripple(p, null, ColorDrawable(Color.WHITE))
-            addView(radio)
-            addView(text(activity, label, 16f, p.ink), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginStart = activity.dp(8) })
-            whenTapped(Haptic.SELECT) {
-                sheet.dismiss()
-                if (id != current || id in repick) onPick(id)
-            }
-        }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+    for ((id, label) in options) sheet.row(null, label, lead = lead?.invoke(id), leadDp = 36, selected = id == current, haptic = Haptic.SELECT) {
+        if (id != current || id in repick) onPick(id)
     }
     sheet.show()
 }

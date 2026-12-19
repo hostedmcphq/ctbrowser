@@ -275,17 +275,11 @@ class PageActions(private val activity: BrowserActivity) {
         sheet.title(t(R.string.add_to_home_screen))
         val icon = launcherIcon(domain, adaptive = false, size = activity.dp(48))
         val field = inputField(activity, p, tab.title.ifBlank { domain }, t(R.string.name))
-        sheet.content.addView(LinearLayout(activity).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(activity.dp(20), 0, activity.dp(20), activity.dp(4))
-            addView(ImageView(activity).apply { setImageBitmap(icon) }, LinearLayout.LayoutParams(activity.dp(48), activity.dp(48)))
-            addView(field, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginStart = activity.dp(16) })
-        })
-        sheet.content.addView(sheetActions(activity, p, sheet, t(R.string.add)) {
+        sheet.field(field, lead = ImageView(activity).apply { setImageBitmap(icon) })
+        sheet.actions(t(R.string.add)) {
             val name = field.text.toString().trim().ifEmpty { domain }
             pin(url, name, domain)
-        })
+        }
         sheet.show()
     }
 

@@ -8,6 +8,7 @@ import com.ctbrowser.ui.Snack
 import com.ctbrowser.browser.BrowserActivity
 import com.ctbrowser.core.DeviceInfo
 import com.ctbrowser.onboarding.ENGINES
+import com.ctbrowser.onboarding.ENGINE_SITES
 import com.ctbrowser.ui.ListScreen
 import com.ctbrowser.ui.SettingsTile
 import com.ctbrowser.ui.choiceSheet
@@ -81,7 +82,9 @@ class SettingsScreen(private val browser: BrowserActivity, private val group: St
     private fun search() {
         val engine = tile(R.drawable.ic_search, t(R.string.search_engine), value = ENGINES.firstOrNull { it.first == s.searchEngine }?.second ?: "DuckDuckGo") {}
         engine.whenTapped {
-            choiceSheet(activity, p, t(R.string.search_engine), ENGINES, s.searchEngine) { id -> s.set("search_engine", id) { build() } }
+            choiceSheet(activity, p, t(R.string.search_engine), ENGINES, s.searchEngine, lead = { id ->
+                com.ctbrowser.browser.SiteIconView(activity, p).apply { set(ENGINE_SITES.getValue(id), null) }
+            }) { id -> s.set("search_engine", id) { build() } }
         }
         divider()
         tile(R.drawable.ic_lightbulb, t(R.string.search_suggestions), t(R.string.sends_what_you_type_to_your), checked = s.suggestions,

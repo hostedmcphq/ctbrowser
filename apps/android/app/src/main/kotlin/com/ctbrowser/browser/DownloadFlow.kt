@@ -6,7 +6,6 @@ import android.os.Build
 import android.text.TextUtils
 import android.text.format.Formatter
 import android.view.Gravity
-import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -105,13 +104,9 @@ class DownloadFlow(private val activity: BrowserActivity) {
                 setSingleLine(); ellipsize = TextUtils.TruncateAt.END
             }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginStart = activity.dp(16) })
         })
-        sheet.content.addView(field, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
-            setMargins(activity.dp(20), 0, activity.dp(20), activity.dp(4))
-        })
-        if (tab.incognito) sheet.content.addView(text(activity,
-            t(R.string.files_downloaded_in_incognito_are_saved),
-            14f, p.inkMuted).apply { setPadding(activity.dp(20), activity.dp(8), activity.dp(20), 0) })
-        sheet.content.addView(sheetActions(activity, p, sheet, t(R.string.download)) { go(clean(field.text.toString(), suggested)) })
+        sheet.field(field)
+        if (tab.incognito) sheet.message(t(R.string.files_downloaded_in_incognito_are_saved))
+        sheet.actions(t(R.string.download)) { go(clean(field.text.toString(), suggested)) }
         sheet.show()
     }
 

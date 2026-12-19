@@ -51,6 +51,8 @@ class SiteSheetTest {
             ActivityScenario.launch(BrowserActivity::class.java).use { s ->
                 openSheet(s, server.base + "page")
                 s.onActivity { a ->
+                    val panel = a.window.decorView.findViewWithTag<View>(com.ctbrowser.ui.Sheet.TAG)
+                    assertEquals("on the address bar, edge to edge", (panel.parent as View).width, panel.width)
                     assertTrue("the connection is one row", shown(a, a.getString(R.string.connection_is_not_secure)))
                     assertFalse("its explanation waits on the second level", shown(a, a.getString(R.string.this_site_does_not_use_encryption)))
                     assertFalse("so does the blocked split", shown(a, a.getString(R.string.ads_and_other)))

@@ -1,11 +1,8 @@
 package com.ctbrowser.browser
 
 import android.Manifest
-import android.view.Gravity
-import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.webkit.GeolocationPermissions
 import android.webkit.PermissionRequest
-import android.widget.LinearLayout
 import com.ctbrowser.R
 import com.ctbrowser.core.DisplayUrl
 import com.ctbrowser.settings.PermissionState
@@ -13,9 +10,7 @@ import com.ctbrowser.settings.SitePermission
 import com.ctbrowser.settings.SitePolicy
 import com.ctbrowser.tabs.Tab
 import com.ctbrowser.ui.Sheet
-import com.ctbrowser.ui.dp
 import com.ctbrowser.ui.t
-import com.ctbrowser.ui.text
 import org.json.JSONObject
 
 /**
@@ -130,19 +125,12 @@ class PermissionBroker(private val activity: BrowserActivity) {
         sheet.onDismiss = { answer(null) }
         val site = DisplayUrl.of(origin).let { it.sub + it.domain }.ifEmpty { origin }
         val drm = SitePermission.ProtectedMedia in wanted
-        sheet.title(if (drm) t(R.string.x_wants_to_play_protected_content, site) else t(R.string.x_wants_to_use_y, site, what(wanted)))
         val note = t(if (tab.incognito) R.string.incognito_answer_not_saved else R.string.you_can_change_this_in_site_settings)
-        sheet.content.addView(text(activity, if (drm) t(R.string.protected_content_explained) + " " + note else note, 14f, p.inkMuted).apply {
-            setPadding(activity.dp(20), 0, activity.dp(20), activity.dp(8))
-        })
-        sheet.content.addView(LinearLayout(activity).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL or Gravity.END
-            setPadding(activity.dp(8), activity.dp(8), activity.dp(20), 0)
-            addView(textButton(activity, p, t(R.string.block), p.inkMuted) { answer(false); sheet.dismiss() })
-            addView(primaryButton(activity, p, t(R.string.allow)) { answer(true); sheet.dismiss() },
-                LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = activity.dp(8) })
-        })
+        sheet.ask(
+            wanted.first().icon, if (drm) t(R.string.x_wants_to_play_protected_content, site) else t(R.string.x_wants_to_use_y, site, what(wanted)),
+            if (drm) t(R.string.protected_content_explained) + " " + note else note, danger = false,
+        )
+        sheet.actions(t(R.string.allow), cancel = t(R.string.block), onCancel = { answer(false) }, dismiss = false) { answer(true); sheet.dismiss() }
         asking = key to sheet
         sheet.show()
     }

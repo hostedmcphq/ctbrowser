@@ -136,7 +136,7 @@ class SiteSettingsScreen(private val browser: BrowserActivity) :
                 })
             }
             list.addView(SettingsTile(activity, p, R.drawable.ic_restart_alt, t(R.string.reset_all_sites), null, null, false, null, true, null) {
-                confirmSheet(activity, p, t(R.string.reset_all_sites_question), t(R.string.reset_all_sites_explained), t(R.string.reset)) {
+                confirmSheet(activity, p, t(R.string.reset_all_sites_question), t(R.string.reset_all_sites_explained), t(R.string.reset), res = R.drawable.ic_restart_alt) {
                     g.core.executor.run({ g.core.call("sites.resetAllSiteSettings") }) {
                         browser.siteSettingsChanged(null)
                         build()
@@ -224,7 +224,7 @@ class SiteDetailScreen(private val browser: BrowserActivity, private val host: S
         }
         note(t(R.string.site_changes_apply_on_reload))
         tile(R.drawable.ic_restart_alt, t(R.string.reset_site)) {
-            confirmSheet(activity, p, t(R.string.reset_x_question, host), t(R.string.reset_site_explained), t(R.string.reset)) {
+            confirmSheet(activity, p, t(R.string.reset_x_question, host), t(R.string.reset_site_explained), t(R.string.reset), res = R.drawable.ic_restart_alt) {
                 g.core.executor.run({ g.core.call("sites.resetSiteSettings", JSONObject().put("url_or_host", host)) }) {
                     changed = true
                     browser.navigator.pop()

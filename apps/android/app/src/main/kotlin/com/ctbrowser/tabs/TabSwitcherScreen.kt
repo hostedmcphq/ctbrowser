@@ -387,7 +387,7 @@ class TabSwitcherScreen(private val activity: BrowserActivity, private val p: Pa
     private fun closeAll() {
         val n = shown().size
         val question = tp(if (incognito) R.plurals.close_incognito_tabs_question else R.plurals.close_tabs_question, n)
-        confirmSheet(activity, p, question, null, if (n == 1) t(R.string.close) else t(R.string.close_all)) {
+        confirmSheet(activity, p, question, null, if (n == 1) t(R.string.close) else t(R.string.close_all), res = R.drawable.ic_tab_close) {
             plainExit = true
             tabs.closeAll(incognito)
             activity.navigator.pop()
@@ -410,7 +410,7 @@ class TabSwitcherScreen(private val activity: BrowserActivity, private val p: Pa
 
     /** A group closes from its × with a question; a swipe would take too many tabs at once. */
     private fun closeGroup(g: TabGroup, n: Int) {
-        confirmSheet(activity, p, tp(R.plurals.close_tabs_question, n), null, if (n == 1) t(R.string.close) else t(R.string.close_all)) {
+        confirmSheet(activity, p, tp(R.plurals.close_tabs_question, n), null, if (n == 1) t(R.string.close) else t(R.string.close_all), res = R.drawable.ic_tab_close) {
             tabs.closeGroup(g.id)
             snack(t(R.string.group_closed))
         }
