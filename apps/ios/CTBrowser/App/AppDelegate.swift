@@ -10,6 +10,13 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         // A page's sound plays with the Ring/Silent switch on silent. Not in the background:
         // App Review rejected the audio background mode (2.5.4, §3.14).
         try? AVAudioSession.sharedInstance().setCategory(.playback)
+        // Fresh filter lists while the app is closed: the next run is asked for on leaving the screen.
+        if !Core.isTesting {
+            FilterRefresh.register()
+            NotificationCenter.default.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { _ in
+                FilterRefresh.schedule()
+            }
+        }
         return true
     }
 

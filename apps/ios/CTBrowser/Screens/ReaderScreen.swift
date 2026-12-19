@@ -13,6 +13,14 @@ final class ReaderScreen: UIViewController, WKNavigationDelegate {
     private let incognito: Bool
     private let open: (URL) -> Void
     private var started = false
+    /// Read aloud: the play and speed items show only when the device has a voice.
+    let speech = ReadAloud()
+    private(set) lazy var playItem = UIBarButtonItem(image: UIImage(systemName: "speaker.wave.2"), primaryAction: UIAction { [weak self] _ in
+        self?.togglePlay()
+    })
+    private(set) lazy var speedItem = UIBarButtonItem(title: ReadAloud.label(1), primaryAction: UIAction { [weak self] _ in
+        self?.cycleSpeed()
+    })
 
     /// `store`: the incognito tabs' store, so an incognito page's images load with it.
     init(article: Article, url: String, incognito: Bool, store: WKWebsiteDataStore? = nil, open: @escaping (URL) -> Void) {
@@ -64,12 +72,37 @@ final class ReaderScreen: UIViewController, WKNavigationDelegate {
         let larger = UIBarButtonItem(image: UIImage(systemName: "textformat.size.larger"), primaryAction: UIAction { [weak self] _ in self?.larger() })
         larger.accessibilityLabel = L("larger_text")
         navigationItem.rightBarButtonItems = [larger, smaller]
+        if speech.available {
+            let chunks = (try? CtCore.call("reader.speechChunks", ["html": article.html])) as? [String] ?? []
+            speech.load([article.title].filter { !$0.isEmpty } + chunks, language: article.lang)
+            speech.onChange = { [weak self] in self?.showSpeech() }
+            navigationItem.rightBarButtonItems = [larger, smaller, speedItem, playItem]
+            showSpeech()
+            NotificationCenter.default.addObserver(self, selector: #selector(leftTheScreen), name: UIApplication.didEnterBackgroundNotification, object: nil)
+        }
         let dark = incognito || traitCollection.userInterfaceStyle == .dark
         web.loadHTMLString(Reader.page(article, url: url, dark: dark), baseURL: URL(string: url))
     }
 
     func smaller() { step(-10) }
     func larger() { step(10) }
+
+    func togglePlay() { speech.toggle() }
+    func cycleSpeed() { speech.nextSpeed() }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        speech.stop()
+    }
+
+    @objc private func leftTheScreen() { speech.stop() }
+
+    private func showSpeech() {
+        playItem.image = UIImage(systemName: speech.speaking ? "pause.fill" : "speaker.wave.2")
+        playItem.accessibilityLabel = L(speech.speaking ? "pause_reading" : "read_aloud")
+        speedItem.title = ReadAloud.label(speech.speed)
+        speedItem.accessibilityLabel = L("reading_speed")
+    }
 
     /// Android's steps: 10 points, 50–300.
     private func step(_ by: Int) {

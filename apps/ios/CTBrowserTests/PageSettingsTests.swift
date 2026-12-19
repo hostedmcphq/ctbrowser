@@ -62,7 +62,7 @@ final class PageSettingsTests: XCTestCase {
     }
 
     /// Page sound plays with the Ring/Silent switch on silent. No background audio since App
-    /// Review 2.5.4 (BrandTests.testNoBackgroundModes).
+    /// Review 2.5.4 (BackgroundRefreshTests.testOnlyFetchBackgroundMode).
     func testPlaybackAudioSession() {
         XCTAssertEqual(AVAudioSession.sharedInstance().category, .playback)
     }

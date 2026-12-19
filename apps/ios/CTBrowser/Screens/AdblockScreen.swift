@@ -66,6 +66,9 @@ final class AdblockScreen: ListScreen {
         add(Tile(icon: "pencil", title: L("my_filters"), subtitle: L("my_filters_about")) { [weak self] in
             self?.host?.show(.myFilters)
         })
+        add(Tile(icon: "curlybraces", title: L("my_scripts"), subtitle: L("my_scripts_about")) { [weak self] in
+            self?.host?.show(.myScripts)
+        })
     }
 
     /// Standard or Maximum: the core switches the lists, then WebKit gets new ones.

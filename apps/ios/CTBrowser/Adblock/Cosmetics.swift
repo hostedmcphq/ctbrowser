@@ -32,21 +32,24 @@ final class Cosmetics: NSObject, WKScriptMessageHandlerWithReply {
         install(controller, hostScript: nil)
     }
 
-    /// Prepares a main-frame navigation to `url`.
-    func prepare(_ controller: WKUserContentController, for url: URL) {
+    /// Prepares a main-frame navigation to `url`. My scripts for its origin come too, each a script
+    /// of its own behind its own address guard, never in an incognito tab (docs/superpowers/specs/2026-12-19-five-features-design.md §5).
+    func prepare(_ controller: WKUserContentController, for url: URL, incognito: Bool) {
         guard let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https",
               let host = url.host() else { return }
         let source = CtCore.hostScript(url.absoluteString)
         let hostPort = url.port.map { "\(host):\($0)" } ?? host
         let guarded = source.map { "if(location.host===\(Self.jsString(hostPort))){\n\($0)\n}" }
-        install(controller, hostScript: guarded)
+        let users = incognito ? [] : (try? CtCore.call("scripts.forUrl", ["url": url.absoluteString])) as? [String] ?? []
+        install(controller, hostScript: guarded, users: users)
     }
 
-    private func install(_ controller: WKUserContentController, hostScript: String?) {
+    private func install(_ controller: WKUserContentController, hostScript: String?, users: [String] = []) {
         controller.removeAllUserScripts()
         var sources = extra + [Self.shim, genericSource]
         if let hostScript { sources.append(hostScript) }
         sources.append(Self.fallback)
+        sources += users
         // Before the page's own scripts in every frame, so none of them sees the API first.
         for source in frameScripts() {
             controller.addUserScript(WKUserScript(source: source, injectionTime: .atDocumentStart,

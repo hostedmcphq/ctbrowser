@@ -416,7 +416,7 @@ final class TabWebViews: NSObject, WKNavigationDelegate, WKUIDelegate {
             webView.load(request)
             return
         }
-        cosmetics.prepare(webView.configuration.userContentController, for: url)
+        cosmetics.prepare(webView.configuration.userContentController, for: url, incognito: tab.incognito)
         tab.blockedPage = nil
         tab.error = nil
         provisional[ObjectIdentifier(webView)] = url

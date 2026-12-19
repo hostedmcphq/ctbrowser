@@ -1050,6 +1050,7 @@ final class BrowserViewController: UIViewController, ScreenHost {
         case .adblock: AdblockScreen(host: self)
         case .filterLists: FilterListsScreen(host: self)
         case .myFilters: MyFiltersScreen(host: self)
+        case .myScripts: MyScriptsScreen(host: self)
         case .siteSettings: SiteSettingsScreen(host: self)
         case .site(let site): SiteDetailScreen(host: self, site: site)
         case .bookmarks(let folder): BookmarksScreen(host: self, folder: folder)

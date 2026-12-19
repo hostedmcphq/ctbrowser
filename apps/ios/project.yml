@@ -96,9 +96,12 @@ targets:
         # The core's database lives in Application Support, which Files does not show.
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true
-        # No UIBackgroundModes: App Review rejected `audio` under 2.5.4 (19 December 2026), so
-        # WebKit offers no picture-in-picture and a page's sound stops in the background
-        # (docs/decisions/2026-12-05-minggu25-26-ios-fitur-halaman.md §3.14).
+        # `fetch` only, for the filter lists' refresh while the app is closed (FilterRefresh,
+        # docs/superpowers/specs/2026-12-19-five-features-design.md §2). No `audio`: App Review
+        # rejected it under 2.5.4 (19 December 2026), so WebKit offers no picture-in-picture and a
+        # page's sound stops in the background (docs/decisions/2026-12-05-minggu25-26-ios-fitur-halaman.md §3.14).
+        UIBackgroundModes: [fetch]
+        BGTaskSchedulerPermittedIdentifiers: [com.ctbrowser.filters]
         # Sites ask through WebKit; iOS shows these once a site is allowed. Indonesian in
         # CTBrowser/InfoPlist.xcstrings.
         NSCameraUsageDescription: Scans QR codes, and sites you allow can use the camera, for example for video calls.
