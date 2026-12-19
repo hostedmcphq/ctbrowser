@@ -39,15 +39,20 @@ object DeviceInfo {
         return pkg == context.packageName
     }
 
+    /** The system's "default browser" dialog (Android 10+), or null: older, or already the default. */
+    fun browserRoleIntent(context: Context): Intent? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return null
+        val roles = context.getSystemService(RoleManager::class.java) ?: return null
+        if (!roles.isRoleAvailable(RoleManager.ROLE_BROWSER) || roles.isRoleHeld(RoleManager.ROLE_BROWSER)) return null
+        return roles.createRequestRoleIntent(RoleManager.ROLE_BROWSER)
+    }
+
     /** Android 10+: the system role dialog; older: the default apps screen. */
     fun requestDefaultBrowser(activity: Activity) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            val roles = activity.getSystemService(RoleManager::class.java)
-            if (roles.isRoleAvailable(RoleManager.ROLE_BROWSER) && !roles.isRoleHeld(RoleManager.ROLE_BROWSER)) {
-                @Suppress("DEPRECATION")
-                activity.startActivityForResult(roles.createRequestRoleIntent(RoleManager.ROLE_BROWSER), 0)
-                return
-            }
+        browserRoleIntent(activity)?.let {
+            @Suppress("DEPRECATION")
+            activity.startActivityForResult(it, 0)
+            return
         }
         runCatching { activity.startActivity(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)) }
     }

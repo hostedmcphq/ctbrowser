@@ -1,3 +1,3 @@
-• Agrega tus propios accesos directos a la página de pestaña nueva.
-• Quita un sitio del historial manteniendo presionado su mosaico, o desliza una sugerencia del historial.
-• Los enlaces de otras apps ahora se abren al instante, incluso después de que Android cerrara CTBrowser en segundo plano.
+• Usa menos batería: las páginas dejan de ejecutarse mientras CTBrowser está en segundo plano.
+• Ocupa menos espacio: la caché de páginas se mantiene por debajo de 100 MB.
+• Después de la configuración, haz de CTBrowser tu navegador predeterminado con un toque.

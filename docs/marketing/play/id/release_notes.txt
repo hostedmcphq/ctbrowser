@@ -1,3 +1,3 @@
-• Tambahkan pintasan Anda sendiri di halaman tab baru.
-• Hapus situs dari histori dengan menekan lama ubinnya, atau geser saran histori untuk menghapusnya.
-• Tautan dari aplikasi lain kini langsung terbuka, juga setelah Android menutup CTBrowser di latar belakang.
+• Lebih hemat baterai: halaman berhenti berjalan saat CTBrowser di latar belakang.
+• Lebih hemat ruang: cache halaman tetap di bawah 100 MB.
+• Setelah penyiapan, jadikan CTBrowser browser default dengan satu ketukan.

@@ -1,3 +1,3 @@
-• Füge der Seite „Neuer Tab“ eigene Verknüpfungen hinzu.
-• Entferne eine Website aus dem Verlauf, indem du lange auf ihre Kachel tippst, oder wische einen Verlaufsvorschlag weg.
-• Links aus anderen Apps öffnen sich jetzt sofort, auch nachdem Android CTBrowser im Hintergrund beendet hat.
+• Weniger Akkuverbrauch: Seiten laufen nicht weiter, während CTBrowser im Hintergrund ist.
+• Weniger Speicher: Der Seiten-Cache bleibt unter 100 MB.
+• Nach der Einrichtung machst du CTBrowser mit einem Tippen zum Standardbrowser.

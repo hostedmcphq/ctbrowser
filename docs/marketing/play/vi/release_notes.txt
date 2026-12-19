@@ -1,3 +1,3 @@
-• Thêm lối tắt của riêng bạn vào trang thẻ mới.
-• Xóa một trang web khỏi lịch sử bằng cách nhấn giữ ô của trang, hoặc vuốt để xóa một gợi ý lịch sử.
-• Đường liên kết từ ứng dụng khác giờ mở ngay, kể cả sau khi Android đã đóng CTBrowser ở chế độ nền.
+• Tiết kiệm pin hơn: trang dừng chạy khi CTBrowser ở chế độ nền.
+• Tốn ít dung lượng hơn: bộ nhớ đệm trang luôn dưới 100 MB.
+• Sau khi thiết lập, đặt CTBrowser làm trình duyệt mặc định chỉ với một lần chạm.

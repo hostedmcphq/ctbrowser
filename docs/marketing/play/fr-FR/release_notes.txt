@@ -1,3 +1,3 @@
-• Ajoutez vos propres raccourcis à la page Nouvel onglet.
-• Retirez un site de l’historique par un appui long sur sa vignette, ou balayez une suggestion de l’historique.
-• Les liens d’autres applis s’ouvrent désormais tout de suite, même après qu’Android a fermé CTBrowser en arrière-plan.
+• Consomme moins de batterie : les pages s’arrêtent quand CTBrowser est en arrière-plan.
+• Prend moins de place : le cache des pages reste sous 100 Mo.
+• Après la configuration, faites de CTBrowser votre navigateur par défaut en un geste.

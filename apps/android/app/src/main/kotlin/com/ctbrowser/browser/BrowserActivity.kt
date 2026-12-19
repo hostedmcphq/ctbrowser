@@ -191,7 +191,11 @@ class BrowserActivity : Activity(), TabStore.Host {
             tabsStarted()
         }
         if (!graph.settings.onboardingDone) {
-            navigator.push(WelcomeScreen(this, palette, graph.core, graph.settings, graph.adblock) { navigator.pop() })
+            navigator.push(WelcomeScreen(this, palette, graph.core, graph.settings, graph.adblock) {
+                navigator.pop()
+                // Then the system's own "default browser" dialog (owner, 19 December 2026).
+                DeviceInfo.browserRoleIntent(this)?.let(askForRole)
+            })
         }
         // The screens that were open before a recreate (theme change) come back, without sliding in.
         savedInstanceState?.getStringArrayList(STATE_SCREENS)?.forEach { Screens.open(this, it, animate = false) }
@@ -1419,6 +1423,9 @@ class BrowserActivity : Activity(), TabStore.Host {
     private var stopped = false
     /** When the app last came to the front: the rating dialog never asks at launch (ReviewPrompt). */
     private var foregroundSince = 0L
+    /** Starts the system's "default browser" dialog; tests watch it instead. */
+    @Suppress("DEPRECATION")
+    internal var askForRole: (Intent) -> Unit = { startActivityForResult(it, 0) }
 
     private fun pipSupported() = Build.VERSION.SDK_INT >= 26 &&
         packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_PICTURE_IN_PICTURE)
