@@ -801,6 +801,18 @@ pub async fn overlay_hide(app: AppHandle, webview: Webview) -> Result<(), String
     on_main(&app, move |a| crate::overlay::hide(a, w))
 }
 
+/// The overlay's sheet drawn: the webview takes its height, so a sheet is as tall as its text.
+#[tauri::command]
+pub async fn overlay_fit(
+    app: AppHandle,
+    webview: Webview,
+    kind: String,
+    height: f64,
+) -> Result<(), String> {
+    let w = window_of(&webview)?;
+    on_main(&app, move |a| crate::overlay::fit(a, w, &kind, height))?
+}
+
 /// The overlay's page tells its window's chrome something (a row picked, a switch flipped).
 #[tauri::command]
 pub async fn overlay_send(
@@ -884,7 +896,7 @@ pub async fn tab_zoom_reset(app: AppHandle, id: u32) -> Result<(), String> {
 pub async fn chrome_action(app: AppHandle, id: String) -> Result<(), String> {
     if !matches!(
         id.as_str(),
-        "downloads" | "bookmarks" | "history" | "adblock"
+        "downloads" | "bookmarks" | "history" | "adblock" | "profiles"
     ) {
         return Err(format!("{id}: not a chrome action"));
     }
@@ -1011,7 +1023,7 @@ pub async fn site_settings_open(app: AppHandle, id: u32) -> Result<(), String> {
 /// The downloads panel (P1 Task 9): the newest five, with what has come so far of running ones.
 #[tauri::command]
 pub async fn downloads_recent() -> Vec<serde_json::Value> {
-    let mut all = ct_core::api::downloads::list_downloads().unwrap_or_default();
+    let mut all = ct_core::api::downloads::list_downloads(None).unwrap_or_default();
     all.sort_by_key(|d| std::cmp::Reverse(d.created_at));
     let bytes = crate::downloads::running_bytes();
     all.into_iter()
@@ -1022,6 +1034,48 @@ pub async fn downloads_recent() -> Vec<serde_json::Value> {
             v
         })
         .collect()
+}
+
+/// The profiles (the toolbar's avatar, its panel, Settings › Profiles). `supported` is false where
+/// web data cannot be kept apart: the chrome then shows none of it.
+#[tauri::command]
+pub async fn profiles_list(app: AppHandle) -> Result<serde_json::Value, String> {
+    let mut v = serde_json::to_value(crate::profiles::list(&app)?).map_err(|e| e.to_string())?;
+    v["supported"] = serde_json::json!(crate::profiles::supported());
+    Ok(v)
+}
+
+/// A new profile, not opened yet.
+#[tauri::command]
+pub async fn profile_create(
+    app: AppHandle,
+    name: String,
+    color: u8,
+) -> Result<ct_core::domain::model::Profile, String> {
+    crate::profiles::create(&app, name, color)
+}
+
+#[tauri::command]
+pub async fn profile_update(
+    app: AppHandle,
+    id: String,
+    name: String,
+    color: u8,
+) -> Result<ct_core::domain::model::Profile, String> {
+    crate::profiles::update(&app, id, name, color)
+}
+
+/// Deletes a profile that is not active, with its logins, tabs, history and bookmarks.
+#[tauri::command]
+pub async fn profile_delete(app: AppHandle, id: String) -> Result<(), String> {
+    crate::profiles::delete(&app, &id)
+}
+
+/// Opens profile `id` in every window; false when incognito tabs would close and `force` is not
+/// set (the chrome asks, then calls again).
+#[tauri::command]
+pub async fn profile_switch(app: AppHandle, id: String, force: bool) -> Result<bool, String> {
+    crate::profiles::switch(&app, id, force)
 }
 
 /// A button of the status page (ui/src/problem.ts): retry, back, home, open_anyway,

@@ -146,6 +146,11 @@ pub fn sent_back(tab: u32, url: &str) -> Option<String> {
     Some(tries.remove(at).1)
 }
 
+/// Another profile opens: the sites the person let through were the old one's.
+pub fn forget_allowed() {
+    ALLOWED.lock().unwrap().clear();
+}
+
 /// The person continued to `url`'s site without https: http for that site until the app quits.
 pub fn allow(url: &str) {
     if let Some(site) = ct_core::domain::url::registrable_domain(url) {

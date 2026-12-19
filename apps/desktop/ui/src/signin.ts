@@ -5,6 +5,7 @@
 import { call } from "./ipc.js";
 import { h } from "./dom.js";
 import { t } from "./i18n.js";
+import { fitOverlay, sheetField, sheetForm, sheetLine } from "./sheet.js";
 
 /** src-tauri `prompts::ask` data for kind `signin`, with the request's id. */
 export interface SigninData {
@@ -44,7 +45,7 @@ export function signinSpec(d: SigninData): SigninSpec {
   };
 }
 
-/** The sheet's height in the overlay, with or without the http warning. */
+/** The sheet's height in the overlay before it is drawn, with or without the http warning. */
 export function signinHeight(d: SigninData): number {
   return d.http ? 330 : 280;
 }
@@ -56,24 +57,18 @@ export function renderSignin(data: unknown, body: HTMLElement): void {
     h("input", { class: "sheet-field", type: f.type, name: f.name, autocomplete: "off", autocapitalize: "off", spellcheck: "false", "aria-label": f.label }),
   );
   const [user, password] = inputs as [HTMLInputElement, HTMLInputElement];
-  const form = h(
-    "form",
-    { class: "sheet" },
-    h("h2", { class: "sheet-title" }, s.title),
-    h("p", { class: "sheet-line" }, s.line),
-    s.note ? h("p", { class: "sheet-line alert" }, s.note) : null,
-    ...s.fields.map((f, i) => h("label", { class: "sheet-label" }, f.label, inputs[i])),
-    h("div", { class: "sheet-actions" },
-      h("button", { class: "sheet-button", type: "button", onclick: () => void call("overlay_hide") }, s.cancel),
-      h("button", { class: "sheet-button primary", type: "submit" }, s.submit),
-    ),
-  );
-  // Enter in either field submits.
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    await call("prompt_answer", { id: d.id, value: { user: user.value, password: password.value } }).catch(() => {});
-    void call("overlay_hide");
+  const form = sheetForm({
+    title: s.title,
+    body: [sheetLine(s.line), s.note ? sheetLine(s.note, true) : null, ...s.fields.map((f, i) => sheetField(f.label, inputs[i]))],
+    cancel: { label: s.cancel, run: () => void call("overlay_hide") },
+    action: s.submit,
+    // Enter in either field submits.
+    submit: async () => {
+      await call("prompt_answer", { id: d.id, value: { user: user.value, password: password.value } }).catch(() => {});
+      void call("overlay_hide");
+    },
   });
   body.append(form);
+  fitOverlay("signin", form);
   user.focus();
 }

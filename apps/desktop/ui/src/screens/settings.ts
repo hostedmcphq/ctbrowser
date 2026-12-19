@@ -21,6 +21,8 @@ import {
 import { voiceAvailable } from "../voice.js";
 import { renderAdblockMain } from "./adblock.js";
 import { marked, matches } from "./find.js";
+import { profilesSettings } from "./profiles.js";
+import { profilesShown } from "./shell.js";
 import { card, go, headerSearch, note, notify, os, page, plainPage, redraw, row, selectRow, setSidebarCurrent } from "./kit.js";
 import { registerScreen, registerShellView, registerSidebarFoot } from "./screen.js";
 
@@ -42,10 +44,11 @@ const LANGUAGES: [string, string][] = [
   ["ar", "العربية"],
 ];
 
-export type Group = "search" | "privacy" | "appearance" | "tabs" | "downloads" | "accessibility";
+export type Group = "profiles" | "search" | "privacy" | "appearance" | "tabs" | "downloads" | "accessibility";
 
 /** The groups' titles (literal keys, so tool/make_desktop_strings.py finds them). */
 const GROUPS: Record<Group, () => string> = {
+  profiles: () => t("profiles"),
   search: () => t("search"),
   privacy: () => t("privacy_and_security"),
   appearance: () => t("appearance"),
@@ -55,7 +58,7 @@ const GROUPS: Record<Group, () => string> = {
 };
 
 function isGroup(sub: string): sub is Group {
-  return sub in GROUPS;
+  return sub in GROUPS && (sub !== "profiles" || profilesShown());
 }
 
 /** The group's title, for the search's section headings. */
@@ -205,6 +208,7 @@ function secureDns(s: Settings): HTMLElement {
 
 /** Each group's cards, in Android's order; the Settings search draws them too. */
 export const GROUP_RENDERERS: Record<Group, (s: Settings) => Promise<HTMLElement[]>> = {
+  profiles: profilesSettings,
   search: async (s) => [
     card(
       selectRow({
@@ -407,7 +411,7 @@ async function results(host: HTMLElement, q: string): Promise<void> {
   const adblock = h("div");
   await renderAdblockMain(adblock);
   const pages: [string, HTMLElement[]][] = [[t("ad_blocking"), [adblock]]];
-  for (const group of Object.keys(GROUPS) as Group[]) pages.push([GROUPS[group](), await GROUP_RENDERERS[group](s)]);
+  for (const group of Object.keys(GROUPS).filter(isGroup)) pages.push([GROUPS[group](), await GROUP_RENDERERS[group](s)]);
   const body = plainPage();
   for (const [name, nodes] of pages) {
     const hits = hitsIn(nodes, q);

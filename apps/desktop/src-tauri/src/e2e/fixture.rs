@@ -275,6 +275,8 @@ pub fn serve() -> (u16, Log) {
                     "/small.bin" => ("200 OK", "application/octet-stream", "Content-Disposition: attachment; filename=\"small-check.bin\"\r\n", FILE_BODY.to_vec()),
                     "/menu.html" => ("200 OK", "text/html", "", MENU_HTML.as_bytes().to_vec()),
                     "/find.html" => ("200 OK", "text/html", "", b"<!doctype html><title>Find</title><p>alpha beta alpha <b>al</b>pha gamma</p>".to_vec()),
+                    // Its title is its query (profiles: a strip of tabs to tell apart).
+                    "/titled.html" => ("200 OK", "text/html", "", b"<!doctype html><title></title><link rel=icon href=/ok.png><script>document.title = location.search.slice(1)</script>titled".to_vec()),
                     "/page.html" => ("200 OK", "text/html", "", br#"<!doctype html><title>Page</title><img src="/ok.png"><img src="/ads728x90.png">"#.to_vec()),
                     "/ok.png" | "/ads728x90.png" => ("200 OK", "image/png", "", PNG.to_vec()),
                     "/ipc.html" => ("200 OK", "text/html", "", IPC_HTML.as_bytes().to_vec()),

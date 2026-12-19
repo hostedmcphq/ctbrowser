@@ -31,8 +31,18 @@ pub fn kept_url(url: &str) -> bool {
         || crate::screens::parse(url).is_some_and(|(root, _)| root != "privacy")
 }
 
-fn kept(tab: &TabInfo) -> bool {
+/// A tab the session keeps: not incognito, not blank.
+pub fn kept(tab: &TabInfo) -> bool {
     !tab.incognito && kept_url(&tab.url)
+}
+
+/// The tab of `tabs` that comes back in front: the `active` one, or, when the session does not keep
+/// that (a new tab page, an incognito tab), the kept one shown last by `shown` (a time in ms).
+pub fn front(tabs: &[TabInfo], active: Option<u32>, shown: impl Fn(u32) -> i64) -> Option<u32> {
+    let kept: Vec<u32> = tabs.iter().filter(|t| kept(t)).map(|t| t.id).collect();
+    active
+        .filter(|id| kept.contains(id))
+        .or_else(|| kept.into_iter().max_by_key(|id| shown(*id)))
 }
 
 fn tabs_in(tabs: &[&TabInfo], group: u32) -> bool {
@@ -181,6 +191,29 @@ mod tests {
             height: 600,
             maximized: false,
         }
+    }
+
+    /// A new tab page or an incognito tab in front is not kept: the kept tab shown last comes back
+    /// in front, not the first of the strip.
+    #[test]
+    fn the_tab_shown_last_stands_in_for_one_that_is_not_kept() {
+        let tabs = [
+            tab(1, "https://a.example/", false),
+            tab(2, "https://b.example/", false),
+            tab(3, "https://c.example/", false),
+            tab(4, "https://d.example/", true),
+            tab(5, "about:blank", false),
+        ];
+        let shown = |id: u32| {
+            [(1, 10), (2, 30), (3, 20), (4, 40), (5, 50)]
+                .iter()
+                .find(|(i, _)| *i == id)
+                .map_or(0, |(_, at)| *at)
+        };
+        assert_eq!(front(&tabs, Some(5), shown), Some(2));
+        assert_eq!(front(&tabs, Some(4), shown), Some(2));
+        assert_eq!(front(&tabs, Some(3), shown), Some(3));
+        assert_eq!(front(&tabs[3..], Some(4), shown), None);
     }
 
     #[test]

@@ -528,7 +528,7 @@ fn page_menu_images(app: &AppHandle, base: &str, w: u32, a: u32) -> (bool, serde
     let dir = std::path::PathBuf::from(std::env::var("CT_DESKTOP_DOWNLOADS").unwrap_or_default());
     page_action(app, w, a, Action::DownloadImage);
     let downloaded = poll(|| {
-        ct_core::api::downloads::list_downloads()
+        ct_core::api::downloads::list_downloads(None)
             .unwrap_or_default()
             .iter()
             .any(|d| {
@@ -775,7 +775,7 @@ fn offline(app: &AppHandle, base: &str, log: &fixture::Log) -> bool {
         && poll(|| tab(app, a).is_some_and(|t| t.title == "Offline page"));
     menu(app, "download-page");
     let find = || {
-        ct_core::api::downloads::list_downloads()
+        ct_core::api::downloads::list_downloads(None)
             .unwrap_or_default()
             .into_iter()
             .find(|d| d.url == url && d.mime_type.as_deref() == Some(crate::offline::MIME))
@@ -1211,11 +1211,14 @@ fn permission(app: &AppHandle, base: &str) -> bool {
     let said = serde_json::from_str::<String>(&said).unwrap_or(said);
     let names = said.contains("127.0.0.1 wants to use your camera")
         && said.contains("You can change this later in Site settings.");
-    let fits = overlay_eval(
-        app,
-        w,
-        "document.querySelector('.sheet').scrollHeight <= innerHeight",
-    ) == "true";
+    // The overlay takes the sheet's height once it is drawn.
+    let fits = poll(|| {
+        overlay_eval(
+            app,
+            w,
+            "document.querySelector('.sheet')?.scrollHeight <= innerHeight",
+        ) == "true"
+    });
     click(app, false);
     let refused = poll(|| *got.lock().unwrap() == Some(false)) && poll(|| !sheet());
     let saved_block = stored(PermissionState::Block);
@@ -1917,7 +1920,7 @@ fn privacyreport(app: &AppHandle, base: &str, log: &fixture::Log) -> bool {
         && poll(|| {
             chrome_eval(
                 app,
-                "(() => { const b = document.querySelector('dialog.sheet .button.primary'); b?.click(); return !!b; })()",
+                "(() => { const b = document.querySelector('dialog.sheet .sheet-button.primary'); b?.click(); return !!b; })()",
             ) == "true"
         });
     let kept = || tab_eval(app, a, "String(localStorage.getItem('rp_gone'))");

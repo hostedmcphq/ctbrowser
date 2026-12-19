@@ -33,7 +33,17 @@ pub fn create(
     #[cfg(target_os = "macos")]
     let builder = match crate::incognito::configuration().filter(|_| incognito) {
         Some(config) => builder.with_webview_configuration(config),
-        None => builder,
+        // A profile's tabs on its own store, opened first so its first page already goes through
+        // Secure DNS. Main has no identifier: the default store.
+        None => {
+            if let Some(mtm) = objc2::MainThreadMarker::new() {
+                let _ = crate::profiles::web_store(mtm);
+            }
+            match crate::profiles::uuid_bytes(&crate::profiles::active_id()) {
+                Some(id) if !incognito => builder.profile_identifier(id),
+                _ => builder,
+            }
+        }
     };
     // Windows: every webview of the run starts with the same arguments (secure_dns/windows.rs).
     #[cfg(windows)]

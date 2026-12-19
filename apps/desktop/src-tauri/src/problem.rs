@@ -238,6 +238,11 @@ pub fn proceed(host: &str) {
     }
 }
 
+/// Another profile opens: the hosts the person let through were the old one's.
+pub fn forget_proceeded() {
+    PROCEEDED.lock().unwrap().clear();
+}
+
 /// Whether the person continued to `host` past its certificate in this run.
 pub fn proceeded(host: &str) -> bool {
     let host = host.to_ascii_lowercase();

@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 
 globalThis.HTMLElement = class {};
 globalThis.customElements = { define() {} };
-const { placeOf, sidebarItems } = await import("../dist/screens/shell.js");
+const { placeOf, setProfilesShown, sidebarItems } = await import("../dist/screens/shell.js");
 
 const cases = [
   ["settings", "", "settings", "adblock"], ["settings", "search", "settings", "search"],
@@ -43,4 +43,12 @@ test("history_sidebar", () => {
 
 test("reading_list_is_a_bookmarks_item", () => {
   assert.deepEqual(placeOf("bookmarks", "reading"), { shell: "bookmarks", item: "reading" });
+});
+
+test("profiles_follow_ad_blocking_where_they_work", () => {
+  assert.equal(placeOf("settings", "profiles").item, "adblock");
+  setProfilesShown(true);
+  assert.deepEqual(sidebarItems("settings").slice(0, 3).map((i) => i.id), ["adblock", "profiles", "search"]);
+  assert.equal(placeOf("settings", "profiles").item, "profiles");
+  setProfilesShown(false);
 });

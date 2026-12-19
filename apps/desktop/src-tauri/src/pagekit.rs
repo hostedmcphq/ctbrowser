@@ -274,6 +274,11 @@ pub fn open_anyway(url: &str) {
     }
 }
 
+/// Another profile opens: the hosts the person let through were the old one's.
+pub fn forget_opened() {
+    *OPENED.lock().unwrap() = None;
+}
+
 pub fn opened_anyway(url: &str) -> bool {
     host(url).is_some_and(|h| {
         OPENED

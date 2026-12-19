@@ -77,7 +77,7 @@ async function all(host: HTMLElement): Promise<void> {
         row({
           title: t("reset_all_sites"),
           onClick: async () => {
-            if (!(await confirm(t("reset_all_sites_question"), t("reset_all_sites_explained"), t("reset")))) return;
+            if (!(await confirm(t("reset_all_sites_question"), t("reset_all_sites_explained"), t("reset"), "restart-alt"))) return;
             await core("sites.resetAllSiteSettings");
             dirty.clear();
             await call("site_changed", { site: "" });
@@ -174,7 +174,7 @@ async function one(sub: string, host: HTMLElement): Promise<void> {
       row({
         title: t("reset_site"),
         onClick: async () => {
-          if (!(await confirm(t("reset_x_question", name), t("reset_site_explained"), t("reset")))) return;
+          if (!(await confirm(t("reset_x_question", name), t("reset_site_explained"), t("reset"), "restart-alt"))) return;
           await core("sites.resetSiteSettings", { url_or_host: name });
           dirty.add(name);
           go(HOME);

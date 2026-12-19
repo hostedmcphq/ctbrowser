@@ -186,6 +186,8 @@ pub fn apply_settings(app: &tauri::AppHandle) {
     if let Some(mtm) = objc2::MainThreadMarker::new() {
         let store = unsafe { objc2_web_kit::WKWebsiteDataStore::defaultDataStore(mtm) };
         macos::configure(&store, USER_NORMAL);
+        // The active profile's store; another profile's gets the setting when it opens.
+        macos::configure(&crate::profiles::web_store(mtm), USER_NORMAL);
         if let Some(store) = crate::incognito::store() {
             macos::configure(&store, USER_INCOGNITO);
         }

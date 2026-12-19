@@ -3,8 +3,8 @@
 // omnibox. The answer goes to the waiting request (`prompt_answer`); anything that closes the
 // overlay answers it as dismissed, which refuses this once without saving (src-tauri/src/prompts.rs).
 import { call } from "./ipc.js";
-import { h } from "./dom.js";
 import { t } from "./i18n.js";
+import { fitOverlay, question } from "./sheet.js";
 
 /** src-tauri `prompts::ask_permission` data for kind `permission`, with the request's id. */
 export interface PermissionData {
@@ -44,8 +44,16 @@ export function permissionSpec(d: PermissionData): PermissionSpec {
   };
 }
 
-/** The sheet's height in the overlay (a long site name takes the title to two lines). */
-export const PERMISSION_HEIGHT = 190;
+/** What is asked for, as the sheet's icon. */
+const ICON: Record<PermissionData["wanted"], string> = {
+  camera_and_microphone: "photo-camera",
+  camera: "photo-camera",
+  microphone: "mic",
+  location: "location-on",
+};
+
+/** The sheet's height in the overlay before it is drawn. */
+export const PERMISSION_HEIGHT = 236;
 
 export function renderPermission(data: unknown, body: HTMLElement): void {
   const d = data as PermissionData;
@@ -54,17 +62,17 @@ export function renderPermission(data: unknown, body: HTMLElement): void {
     await call("prompt_answer", { id: d.id, value: allow }).catch(() => {});
     void call("overlay_hide");
   };
+  const sheet = question({
+    icon: ICON[d.wanted] ?? "location-on",
+    title: s.title,
+    lines: [s.note],
+    buttons: [
+      { label: s.allow, primary: true, run: answer(true) },
+      { label: s.block, run: answer(false) },
+    ],
+  });
+  body.append(sheet);
+  fitOverlay("permission", sheet);
   // Block holds the focus: Enter never turns a camera on by accident.
-  const block = h("button", { class: "sheet-button", type: "button", onclick: answer(false) }, s.block);
-  body.append(
-    h("div", { class: "sheet", role: "dialog", "aria-label": s.title },
-      h("h2", { class: "sheet-title" }, s.title),
-      h("p", { class: "sheet-line" }, s.note),
-      h("div", { class: "sheet-actions" },
-        block,
-        h("button", { class: "sheet-button primary", type: "button", onclick: answer(true) }, s.allow),
-      ),
-    ),
-  );
-  block.focus();
+  (sheet.querySelector(".sheet-button:not(.primary)") as HTMLElement).focus();
 }

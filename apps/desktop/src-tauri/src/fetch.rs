@@ -322,9 +322,9 @@ mod os {
     unsafe impl Sync for Kept {}
 
     /// The session for `timeout`, through the Secure DNS proxy on `proxy` or not, following
-    /// redirects or not. Ephemeral: no cookies, cache or credentials kept on disk, nothing shared
-    /// with the pages. One that does not follow redirects (View page source) neither keeps nor
-    /// sends cookies of its own: only the Cookie header its caller gives goes out.
+    /// redirects or not. Ephemeral: no cache or credentials kept on disk, nothing shared with the
+    /// pages. It neither keeps nor sends cookies of its own (a site would know one profile again in
+    /// another): only the Cookie header its caller gives goes out (View page source).
     fn session(timeout: Duration, proxy: Option<u16>, follow: bool) -> Retained<NSURLSession> {
         /// Sessions by timeout (ms), proxy port and following.
         type Sessions = HashMap<(u128, Option<u16>, bool), Kept>;
@@ -336,9 +336,7 @@ mod os {
                 let config = NSURLSessionConfiguration::ephemeralSessionConfiguration();
                 config.setTimeoutIntervalForRequest(timeout.as_secs_f64());
                 config.setURLCache(None);
-                if !follow {
-                    config.setHTTPShouldSetCookies(false);
-                }
+                config.setHTTPShouldSetCookies(false);
                 let delegated = |auth: Retained<ProxyAuth>| {
                     let delegate = ProtocolObject::<dyn NSURLSessionDelegate>::from_ref(&*auth);
                     Kept(unsafe {
@@ -393,9 +391,7 @@ mod os {
             NSURL::URLWithString(&NSString::from_str(url)).ok_or(format!("{url}: bad address"))?;
         let request = NSMutableURLRequest::requestWithURL(&address);
         request.setHTTPMethod(&NSString::from_str(method));
-        if !follow {
-            request.setHTTPShouldHandleCookies(false);
-        }
+        request.setHTTPShouldHandleCookies(false);
         for (name, value) in headers {
             request.setValue_forHTTPHeaderField(
                 Some(&NSString::from_str(value)),

@@ -13,6 +13,8 @@ import { renderAppSheet } from "./appsheet.js";
 import { pickerEvent, renderPicker, type PickerData } from "./picker.js";
 import { renderTabSearch } from "./tabsearch.js";
 import { renderGroupPanel } from "./groupeditor.js";
+import { renderProfiles } from "./profiles.js";
+import { fitOverlay, sheetField, sheetForm } from "./sheet.js";
 import { hostOf } from "./types.js";
 
 type Render = (data: unknown, body: HTMLElement) => void;
@@ -89,31 +91,27 @@ const kinds: Record<string, Render> = {
     const name = h("input", { class: "sheet-field", type: "text", value: d.title, "aria-label": t("name") });
     const folder = h("select", { class: "sheet-field", "aria-label": t("folder") });
     for (const f of d.folders) folder.append(h("option", { value: String(f.id), selected: f.id === d.parent_id }, f.title));
-    const save = h("button", { class: "sheet-button primary", type: "submit" }, t("save"));
-    const remove = h("button", { class: "sheet-button", type: "button" }, t("delete"));
-    remove.addEventListener("click", async () => {
+    const remove = async (): Promise<void> => {
       await core("bookmarks.deleteBookmark", { id: d.id }).catch(() => {});
       send("removed");
       void call("overlay_hide");
-    });
-    const form = h(
-      "form",
-      { class: "sheet" },
-      h("h2", { class: "sheet-title" }, d.folder ? t("edit_folder") : t("edit_bookmark")),
-      h("label", { class: "sheet-label" }, t("name"), name),
-      d.folder ? null : h("label", { class: "sheet-label" }, t("folder"), folder),
-      h("div", { class: "sheet-actions" }, d.folder ? null : remove, save),
-    );
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const title = name.value.trim() || d.title;
-      await core("bookmarks.updateBookmark", { id: d.id, title, url: null }).catch(() => {});
-      const to = Number(folder.value);
-      if (d.folders.length && to !== d.parent_id) await core("bookmarks.moveBookmark", { id: d.id, new_parent: to, new_index: 0 }).catch(() => {});
-      send("saved");
-      void call("overlay_hide");
+    };
+    const form = sheetForm({
+      title: d.folder ? t("edit_folder") : t("edit_bookmark"),
+      body: [sheetField(t("name"), name), d.folder ? null : sheetField(t("folder"), folder)],
+      cancel: d.folder ? { label: t("cancel"), run: () => void call("overlay_hide") } : { label: t("delete"), alert: true, run: () => void remove() },
+      action: t("save"),
+      submit: async () => {
+        const title = name.value.trim() || d.title;
+        await core("bookmarks.updateBookmark", { id: d.id, title, url: null }).catch(() => {});
+        const to = Number(folder.value);
+        if (d.folders.length && to !== d.parent_id) await core("bookmarks.moveBookmark", { id: d.id, new_parent: to, new_index: 0 }).catch(() => {});
+        send("saved");
+        void call("overlay_hide");
+      },
     });
     body.append(form);
+    fitOverlay("bookmark", form);
     name.focus();
     name.select();
   },
@@ -133,6 +131,8 @@ const kinds: Record<string, Render> = {
   tabsearch: (_data, body) => renderTabSearch(body),
   // A tab group's panel, under its chip (P4 Task 5).
   group: (data, body) => renderGroupPanel(data, body),
+  // Every profile, under the toolbar's avatar.
+  profiles: (data, body) => renderProfiles(data, body),
   // A tab's hover card: its title and site.
   hover: (data, body) => {
     const d = data as { title: string; url: string };

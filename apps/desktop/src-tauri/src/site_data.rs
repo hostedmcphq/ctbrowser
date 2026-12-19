@@ -1,7 +1,7 @@
 //! Cookies, site storage and the cache of the normal (not incognito) tabs, cleared since a moment
 //! (docs/superpowers/plans/2026-12-09-desktop-screens.md, Task 6: Clear browsing data and Clear data
 //! on exit). Each OS keeps the time data was written, so a range clears only that range: WebKit's
-//! default data store on macOS, WebKitGTK's data manager on Linux, the WebView2 profile on Windows.
+//! data store of the active profile on macOS, WebKitGTK's data manager on Linux, the WebView2 profile on Windows.
 //! Called off the main thread; it waits for the OS to finish.
 use std::sync::mpsc;
 use std::time::Duration;
@@ -13,9 +13,24 @@ use tauri::Manager;
 #[cfg(not(target_os = "macos"))]
 use crate::window;
 
-/// Clears data written since `since_ms` (unix ms; None = all of it).
+/// Clears the active profile's data written since `since_ms` (unix ms; None = all of it).
 pub fn clear(
     app: &AppHandle,
+    since_ms: Option<i64>,
+    cookies: bool,
+    cache: bool,
+) -> Result<(), String> {
+    clear_in(app, false, since_ms, cookies, cache)
+}
+
+/// Clears every profile's data (Clear data on exit, the cache limit).
+pub fn clear_all(app: &AppHandle, cookies: bool, cache: bool) -> Result<(), String> {
+    clear_in(app, true, None, cookies, cache)
+}
+
+fn clear_in(
+    app: &AppHandle,
+    every: bool,
     since_ms: Option<i64>,
     cookies: bool,
     cache: bool,
@@ -24,7 +39,13 @@ pub fn clear(
         return Ok(());
     }
     let (tx, rx) = mpsc::channel::<Result<(), String>>();
+    // Linux and Windows have one profile, Main.
+    #[cfg(not(target_os = "macos"))]
+    let _ = every;
+    #[cfg(not(target_os = "macos"))]
     os::clear(app, since_ms, cookies, cache, tx)?;
+    #[cfg(target_os = "macos")]
+    os::clear(app, every, since_ms, cookies, cache, tx)?;
     rx.recv_timeout(Duration::from_secs(60))
         .map_err(|_| "the data was not cleared in time".to_string())?
 }
@@ -42,6 +63,8 @@ fn any_chrome(app: &AppHandle) -> Result<tauri::Webview, String> {
 
 #[cfg(target_os = "macos")]
 mod os {
+    use std::cell::Cell;
+    use std::rc::Rc;
     use std::sync::mpsc::Sender;
 
     use block2::RcBlock;
@@ -52,6 +75,7 @@ mod os {
 
     pub fn clear(
         app: &AppHandle,
+        every: bool,
         since_ms: Option<i64>,
         cookies: bool,
         cache: bool,
@@ -87,11 +111,23 @@ mod os {
                     Some(ms) => NSDate::dateWithTimeIntervalSince1970(ms as f64 / 1000.0),
                     None => NSDate::distantPast(),
                 };
+                let stores = match every {
+                    true => crate::profiles::stores(mtm),
+                    false => vec![crate::profiles::web_store(mtm)],
+                };
+                // The last store to finish answers.
+                let left = Rc::new(Cell::new(stores.len()));
                 let finished = RcBlock::new(move || {
-                    let _ = done.send(Ok(()));
+                    left.set(left.get() - 1);
+                    if left.get() == 0 {
+                        let _ = done.send(Ok(()));
+                    }
                 });
-                WKWebsiteDataStore::defaultDataStore(mtm)
-                    .removeDataOfTypes_modifiedSince_completionHandler(&types, &since, &finished);
+                for store in &stores {
+                    store.removeDataOfTypes_modifiedSince_completionHandler(
+                        &types, &since, &finished,
+                    );
+                }
             }
         })
         .map_err(|e| e.to_string())

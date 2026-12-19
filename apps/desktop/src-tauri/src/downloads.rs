@@ -132,7 +132,7 @@ pub fn open_command(path: &Path) -> (&'static str, Vec<OsString>) {
 
 /// A finished download's record and file, from the core (never a path from the chrome).
 fn finished(id: i64) -> Result<(ct_core::domain::model::DownloadRecord, PathBuf), String> {
-    let record = core::list_downloads()
+    let record = core::list_downloads(None)
         .map_err(|e| format!("{e:?}"))?
         .into_iter()
         .find(|d| d.id == id)
@@ -232,10 +232,24 @@ struct Going {
     path: PathBuf,
     name: String,
     tab: u32,
+    /// The profile it started in: its record is there, whichever profile is active when it ends.
+    profile: String,
 }
 
 /// Downloads on their way by URL, oldest first: WebKit names only the URL when one ends.
 static GOING: LazyLock<Mutex<HashMap<String, VecDeque<Going>>>> = LazyLock::new(Mutex::default);
+
+/// The download of `url` that ended, off the list: the oldest tab `tab` started, as two tabs (of two
+/// profiles, after a switch) can download one address; else the oldest of all.
+fn ended(going: &mut HashMap<String, VecDeque<Going>>, url: &str, tab: u32) -> Option<Going> {
+    let of_url = going.get_mut(url)?;
+    let at = of_url.iter().position(|g| g.tab == tab).unwrap_or(0);
+    let done = of_url.remove(at);
+    if of_url.is_empty() {
+        going.remove(url);
+    }
+    done
+}
 
 /// Whether tab `id` has a download on its way: its webview must stay until it ends (Tabs kept in
 /// memory), since the engine's download goes with the webview that started it.
@@ -248,14 +262,31 @@ pub fn running_in(id: u32) -> bool {
         .any(|g| g.tab == id)
 }
 
-/// Bytes on disk so far of each download on its way, by core id (the downloads panel's progress:
-/// WebKit tells no progress, the file grows as it comes).
+/// Tab `id` goes with its profile: what it was downloading ends, without the part that came.
+pub fn abandon(id: u32) {
+    let mut going = GOING.lock().unwrap();
+    for g in going.values_mut() {
+        g.retain(|g| {
+            if g.tab == id {
+                let _ = std::fs::remove_file(&g.path);
+            }
+            g.tab != id
+        });
+    }
+    going.retain(|_, g| !g.is_empty());
+}
+
+/// Bytes on disk so far of each download of the active profile on its way, by core id (the
+/// downloads panel's progress: WebKit tells no progress, the file grows as it comes). Ids repeat
+/// between profiles.
 pub fn running_bytes() -> HashMap<i64, u64> {
+    let active = crate::profiles::active_id();
     GOING
         .lock()
         .unwrap()
         .values()
         .flatten()
+        .filter(|g| g.profile == active)
         .map(|g| (g.id, std::fs::metadata(&g.path).map_or(0, |m| m.len())))
         .collect()
 }
@@ -306,6 +337,7 @@ pub fn save_page(app: &AppHandle, tab: u32) {
         .unwrap_or(name);
     let to = path.clone();
     let after = app.clone();
+    let profile = crate::profiles::active_id();
     let done: crate::engine::Saved = Box::new(move |result| {
         let size = std::fs::metadata(&to).map_or(0, |m| m.len());
         let recorded = result
@@ -316,24 +348,32 @@ pub fn save_page(app: &AppHandle, tab: u32) {
             .and_then(|()| {
                 let local = to.to_string_lossy().into_owned();
                 let mime = Some(crate::offline::MIME.to_string());
-                core::create_download(info.url, name.clone(), mime, None, info.incognito)
-                    .and_then(|r| {
-                        core::update_download_status(
-                            r.id,
-                            DownloadStatus::Done,
-                            Some(size as i64),
-                            Some(local),
-                        )
-                        .map(|_| r.id)
-                    })
-                    .map_err(|e| format!("{e:?}"))
+                core::create_download(
+                    info.url,
+                    name.clone(),
+                    mime,
+                    None,
+                    info.incognito,
+                    Some(profile.clone()),
+                )
+                .and_then(|r| {
+                    core::update_download_status(
+                        r.id,
+                        DownloadStatus::Done,
+                        Some(size as i64),
+                        Some(local),
+                        Some(profile.clone()),
+                    )
+                    .map(|_| r.id)
+                })
+                .map_err(|e| format!("{e:?}"))
             });
         match recorded {
-            Ok(id) => note(&after, tab, id, "saved", &name),
+            Ok(id) => note(&after, &profile, tab, id, "saved", &name),
             Err(e) => {
                 eprintln!("download page: {e}");
                 let _ = std::fs::remove_file(&to);
-                note(&after, tab, 0, "not-saved", &name);
+                note(&after, &profile, tab, 0, "not-saved", &name);
             }
         }
     });
@@ -342,8 +382,12 @@ pub fn save_page(app: &AppHandle, tab: u32) {
         .save_page(&webview, &path, done);
 }
 
-/// Tells the chrome of `tab`'s window (the focused one if the tab has closed).
-pub(crate) fn note(app: &AppHandle, tab: u32, id: i64, state: &str, name: &str) {
+/// Tells the chrome of `tab`'s window (the focused one if the tab has closed). A download of a
+/// profile that was left says nothing: its list has it, and its id means another file here.
+pub(crate) fn note(app: &AppHandle, profile: &str, tab: u32, id: i64, state: &str, name: &str) {
+    if profile != crate::profiles::active_id() {
+        return;
+    }
     let tabs = app.state::<Tabs>();
     let Some(n) = tabs.window_of(tab).or_else(|| tabs.focused()) else {
         return;
@@ -382,6 +426,8 @@ pub fn handle(app: &AppHandle, tab: u32, incognito: bool, event: DownloadEvent<'
         DownloadEvent::Requested { url, destination } => {
             // The navigation that became this download ends as a failure on Windows.
             crate::problem::download_started(tab);
+            // Read before the save panel: the profile can change while it is open.
+            let profile = crate::profiles::active_id();
             // Large files wait for Wi-Fi (P4 Task 17): held now, started again later.
             if crate::wifi_wait::holds(app, tab, incognito, url.as_str()) {
                 return false;
@@ -421,19 +467,26 @@ pub fn handle(app: &AppHandle, tab: u32, incognito: bool, event: DownloadEvent<'
                 .map(|n| n.to_string_lossy().into_owned())
                 .unwrap_or_default();
             let local = path.to_string_lossy().into_owned();
-            let started =
-                core::create_download(url.to_string(), name.clone(), None, None, incognito)
-                    .and_then(|r| {
-                        core::update_download_status(
-                            r.id,
-                            DownloadStatus::Running,
-                            None,
-                            Some(local),
-                        )
-                        .map(|_| r.id)
-                    });
+            let started = core::create_download(
+                url.to_string(),
+                name.clone(),
+                None,
+                None,
+                incognito,
+                Some(profile.clone()),
+            )
+            .and_then(|r| {
+                core::update_download_status(
+                    r.id,
+                    DownloadStatus::Running,
+                    None,
+                    Some(local),
+                    Some(profile.clone()),
+                )
+                .map(|_| r.id)
+            });
             let Ok(id) = started else {
-                note(app, tab, 0, "failed", &name);
+                note(app, &profile, tab, 0, "failed", &name);
                 return false;
             };
             let mut going = GOING.lock().unwrap();
@@ -442,22 +495,15 @@ pub fn handle(app: &AppHandle, tab: u32, incognito: bool, event: DownloadEvent<'
                 path: path.clone(),
                 name: name.clone(),
                 tab,
+                profile: profile.clone(),
             });
             drop(going);
             *destination = path;
-            note(app, tab, id, "started", &name);
+            note(app, &profile, tab, id, "started", &name);
             true
         }
         DownloadEvent::Finished { url, path, success } => {
-            let done = {
-                let mut going = GOING.lock().unwrap();
-                let key = url.to_string();
-                let first = going.get_mut(&key).and_then(VecDeque::pop_front);
-                if going.get(&key).is_some_and(VecDeque::is_empty) {
-                    going.remove(&key);
-                }
-                first
-            };
+            let done = ended(&mut GOING.lock().unwrap(), url.as_str(), tab);
             let Some(g) = done else {
                 return true;
             };
@@ -466,13 +512,26 @@ pub fn handle(app: &AppHandle, tab: u32, incognito: bool, event: DownloadEvent<'
             let local = path.to_string_lossy().into_owned();
             let size = std::fs::metadata(&path).ok().map(|m| m.len() as i64);
             if success {
-                let _ = core::update_download_status(g.id, DownloadStatus::Done, size, Some(local));
-                note(app, g.tab, g.id, "done", &g.name);
+                let _ = core::update_download_status(
+                    g.id,
+                    DownloadStatus::Done,
+                    size,
+                    Some(local),
+                    Some(g.profile.clone()),
+                );
+                note(app, &g.profile, g.tab, g.id, "done", &g.name);
             } else {
                 let _ = std::fs::remove_file(&path);
-                let _ = core::update_download_status(g.id, DownloadStatus::Failed, None, None);
-                note(app, g.tab, g.id, "failed", &g.name);
+                let _ = core::update_download_status(
+                    g.id,
+                    DownloadStatus::Failed,
+                    None,
+                    None,
+                    Some(g.profile.clone()),
+                );
+                note(app, &g.profile, g.tab, g.id, "failed", &g.name);
             }
+            crate::tabs::download_ended(g.tab);
             true
         }
         _ => true,
@@ -509,6 +568,31 @@ mod tests {
             "a file being shared is not overwritten"
         );
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Two profiles can download the same address at once: the one that ends is the one of the tab
+    /// that says so.
+    #[test]
+    fn a_download_ends_for_the_tab_that_started_it() {
+        let one = |id: i64, tab: u32, profile: &str| Going {
+            id,
+            path: format!("/d/{id}").into(),
+            name: String::new(),
+            tab,
+            profile: profile.into(),
+        };
+        let mut going = HashMap::from([(
+            "https://a.example/f".to_string(),
+            VecDeque::from([one(1, 7, "main"), one(1, 9, "work"), one(2, 9, "work")]),
+        )]);
+        let mut end =
+            |tab| ended(&mut going, "https://a.example/f", tab).map(|g| (g.profile, g.id));
+        assert_eq!(end(9), Some(("work".into(), 1)));
+        // A tab not known for it: the oldest.
+        assert_eq!(end(3), Some(("main".into(), 1)));
+        assert_eq!(end(9), Some(("work".into(), 2)));
+        assert_eq!(end(9), None);
+        assert!(going.is_empty());
     }
 
     #[test]

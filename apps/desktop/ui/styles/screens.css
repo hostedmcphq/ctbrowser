@@ -142,14 +142,14 @@ button.row:disabled:hover { background: none; }
 .select:disabled { opacity: 0.45; }
 .select-wrap .icon { position: absolute; top: 6px; inset-inline-end: 8px; pointer-events: none; color: var(--ink-muted); }
 
-/* Buttons, fields and dialogs in the screens (the chrome's pill buttons stay as they are). */
-ct-screen .button, dialog.sheet .button {
+/* Buttons and fields in the screens (the chrome's pill buttons stay as they are). */
+ct-screen .button {
   height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px;
   background: none; color: var(--ink); font-size: 13.5px; font-weight: 600;
 }
-ct-screen .button.primary, dialog.sheet .button.primary { border-color: transparent; background: var(--accent); color: var(--on-accent); }
-ct-screen .button:hover:not(:disabled), dialog.sheet .button:hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 4%, transparent); }
-ct-screen .button.primary:hover:not(:disabled), dialog.sheet .button.primary:hover:not(:disabled) { background: var(--accent); filter: brightness(0.96); }
+ct-screen .button.primary { border-color: transparent; background: var(--accent); color: var(--on-accent); }
+ct-screen .button:hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 4%, transparent); }
+ct-screen .button.primary:hover:not(:disabled) { background: var(--accent); filter: brightness(0.96); }
 .button:disabled { opacity: 0.45; }
 .button.wide { width: 100%; }
 .field {
@@ -157,23 +157,13 @@ ct-screen .button.primary:hover:not(:disabled), dialog.sheet .button.primary:hov
   border-radius: 8px; background: var(--field); color: var(--ink); font: 13.5px/1.4 var(--font);
 }
 textarea.field { height: auto; padding: 8px 12px; font: 12.5px/1.5 ui-monospace, Menlo, Consolas, monospace; resize: vertical; }
-.field-label { display: flex; flex-direction: column; gap: 4px; margin-top: 12px; color: var(--ink-muted); font-size: 12.5px; }
+/* A dialog: the sheet (styles/sheet.css) in the middle of the window. */
 dialog.sheet {
-  width: min(420px, calc(100vw - 48px)); box-sizing: border-box; padding: 24px; border: 0;
-  border-radius: 12px; background: var(--paper); color: var(--ink); font: 13.5px/1.4 var(--font);
+  width: min(360px, calc(100vw - 48px)); max-height: calc(100vh - 48px); overflow: auto; box-sizing: border-box; padding: 0; border: 0;
+  border-radius: 20px; background: var(--paper); color: var(--ink); font: 13.5px/1.4 var(--font);
   box-shadow: 0 16px 48px rgb(0 0 0 / 0.28);
 }
 dialog.sheet::backdrop { background: rgb(0 0 0 / 0.32); }
-dialog.sheet h2 { margin: 0 0 12px; font-size: 16px; line-height: 24px; font-weight: 600; }
-dialog.sheet p { margin: 0; color: var(--ink-muted); font-size: 13.5px; line-height: 20px; }
-.choices { display: flex; flex-direction: column; max-height: 50vh; overflow: auto; margin: 0 -8px; }
-.choice {
-  display: flex; align-items: center; gap: 12px; min-height: 36px; padding: 0 8px; border: 0;
-  border-radius: 8px; background: none; font-size: 13.5px; text-align: start;
-}
-.choice:hover { background: var(--field); }
-.choice-mark { flex: none; width: 20px; height: 20px; }
-.sheet-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 24px; }
 
 .screen-note { margin: 8px 0 0; color: var(--ink-muted); font-size: 12.5px; line-height: 18px; }
 .screen-empty { margin: 32px 0; text-align: center; color: var(--ink-muted); font-size: 14px; }
@@ -238,7 +228,7 @@ img.site-letter { background: none; object-fit: contain; padding: 0; box-sizing:
 /* A licence to read. */
 dialog.sheet.reading { width: min(640px, calc(100vw - 48px)); }
 .reading-text {
-  max-height: 60vh; overflow: auto; margin: 0; padding: 12px; border-radius: 8px; background: var(--field);
+  max-height: 60vh; overflow: auto; margin: 0; padding: 12px; border-radius: 12px; background: var(--field);
   font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text;
 }
 

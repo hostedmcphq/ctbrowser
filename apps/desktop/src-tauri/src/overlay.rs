@@ -24,10 +24,25 @@ pub fn label(n: u32) -> String {
     format!("overlay-w{n}")
 }
 
-/// What each window's overlay shows (kind and data), while it shows something. The overlay page
-/// asks for it when it starts, so an opening sent before it listened is not lost.
-type Shown = HashMap<u32, (String, serde_json::Value)>;
-static SHOWN: Mutex<Option<Shown>> = Mutex::new(None);
+/// What a window's overlay shows: the kind, what it draws, and where it was asked to be.
+struct Open {
+    kind: String,
+    data: serde_json::Value,
+    rect: Rect,
+}
+
+/// What each window's overlay shows, while it shows something. The overlay page asks for it when
+/// it starts, so an opening sent before it listened is not lost.
+static SHOWN: Mutex<Option<HashMap<u32, Open>>> = Mutex::new(None);
+
+/// The corners of kind `kind`, in px: a sheet's are rounder than a panel's (styles/sheet.css).
+fn radius(kind: &str) -> f64 {
+    match kind {
+        "bookmark" | "group" | "profiles" => 20.0,
+        _ if crate::prompts::is_sheet(kind) => 20.0,
+        _ => 12.0,
+    }
+}
 
 /// Window `n`'s overlay, hidden until something opens.
 pub fn create(window: &Window, n: u32) -> tauri::Result<()> {
@@ -51,12 +66,13 @@ pub fn clamp_rect(r: Rect, w: f64, h: f64) -> Rect {
     }
 }
 
-/// The overlay's view above every page of its window (pages made later would cover it).
-fn raise(window: &Window, view: &tauri::Webview) {
+/// The overlay's view above every page of its window (pages made later would cover it), its
+/// corners rounded by `corner` px.
+fn raise(window: &Window, view: &tauri::Webview, corner: f64) {
     #[cfg(target_os = "macos")]
     {
         let _ = window;
-        let _ = view.with_webview(|p| unsafe {
+        let _ = view.with_webview(move |p| unsafe {
             use objc2::msg_send;
             use objc2::runtime::AnyObject;
             let web = p.inner() as *mut AnyObject;
@@ -69,16 +85,53 @@ fn raise(window: &Window, view: &tauri::Webview) {
             let _: () = msg_send![web, setWantsLayer: true];
             let layer: *mut AnyObject = msg_send![web, layer];
             if !layer.is_null() {
-                let _: () = msg_send![layer, setCornerRadius: 12.0f64];
+                let _: () = msg_send![layer, setCornerRadius: corner];
                 let _: () = msg_send![layer, setMasksToBounds: true];
             }
         });
     }
     #[cfg(not(target_os = "macos"))]
     {
+        let _ = corner;
         // GTK and WebView2 put a re-added child on top.
         let _ = view.reparent(window);
     }
+}
+
+/// Puts `view` at `rect`, moved and cut to fit its window.
+fn place(window: &Window, view: &tauri::Webview, rect: Rect) -> Result<(), String> {
+    let scale = window.scale_factor().unwrap_or(1.0);
+    let size = window
+        .inner_size()
+        .map_err(|e| e.to_string())?
+        .to_logical::<f64>(scale);
+    let r = clamp_rect(rect, size.width, size.height);
+    view.set_position(LogicalPosition::new(r.x, r.y))
+        .map_err(|e| e.to_string())?;
+    view.set_size(LogicalSize::new(r.w, r.h))
+        .map_err(|e| e.to_string())
+}
+
+/// The sheet of kind `kind` in window `n` is drawn and is `height` px tall: its webview follows
+/// (a long name or another language takes more lines). Another kind opened since: nothing.
+pub fn fit(app: &AppHandle, n: u32, kind: &str, height: f64) -> Result<(), String> {
+    let rect = {
+        let mut shown = SHOWN.lock().unwrap();
+        let Some(open) = shown
+            .as_mut()
+            .and_then(|s| s.get_mut(&n))
+            .filter(|o| o.kind == kind)
+        else {
+            return Ok(());
+        };
+        open.rect.h = height;
+        open.rect
+    };
+    let window = app
+        .get_window(&crate::window::label(n))
+        .ok_or("no such window")?;
+    let view = app.get_webview(&label(n)).ok_or("no overlay")?;
+    place(&window, &view, rect)
 }
 
 /// Opens kind `kind` in window `n`'s overlay at `rect` with `data` for the page to draw.
@@ -105,17 +158,8 @@ pub fn show(
         .get_window(&crate::window::label(n))
         .ok_or("no such window")?;
     let view = app.get_webview(&label(n)).ok_or("no overlay")?;
-    let scale = window.scale_factor().unwrap_or(1.0);
-    let size = window
-        .inner_size()
-        .map_err(|e| e.to_string())?
-        .to_logical::<f64>(scale);
-    let r = clamp_rect(rect, size.width, size.height);
-    raise(&window, &view);
-    view.set_position(LogicalPosition::new(r.x, r.y))
-        .map_err(|e| e.to_string())?;
-    view.set_size(LogicalSize::new(r.w, r.h))
-        .map_err(|e| e.to_string())?;
+    raise(&window, &view, radius(kind));
+    place(&window, &view, rect)?;
     view.show().map_err(|e| e.to_string())?;
     if kind != "suggest" && kind != "hover" {
         let _ = view.set_focus();
@@ -124,7 +168,14 @@ pub fn show(
         .lock()
         .unwrap()
         .get_or_insert_with(HashMap::new)
-        .insert(n, (kind.to_string(), data.clone()));
+        .insert(
+            n,
+            Open {
+                kind: kind.to_string(),
+                data: data.clone(),
+                rect,
+            },
+        );
     let _ = app.emit_to(
         EventTarget::webview(label(n)),
         "overlay-open",
@@ -145,10 +196,10 @@ pub fn hide(app: &AppHandle, n: u32) {
         let _ = view.set_size(LogicalSize::new(1.0, 1.0));
     }
     crate::prompts::dismiss_window(n);
-    if was.as_ref().is_some_and(|(kind, _)| kind == "picker") {
+    if was.as_ref().is_some_and(|o| o.kind == "picker") {
         crate::picker::panel_closed(app);
     }
-    if let Some((kind, _)) = was {
+    if let Some(Open { kind, .. }) = was {
         let _ = app.emit_to(EventTarget::webview(label(n)), "overlay-close", ());
         let _ = app.emit_to(
             EventTarget::webview(crate::window::chrome(n)),
@@ -160,19 +211,43 @@ pub fn hide(app: &AppHandle, n: u32) {
 
 /// What window `n`'s overlay shows now.
 pub fn shown(n: u32) -> Option<String> {
-    Some(SHOWN.lock().unwrap().as_ref()?.get(&n)?.0.clone())
+    Some(SHOWN.lock().unwrap().as_ref()?.get(&n)?.kind.clone())
 }
 
 /// What window `n`'s overlay should draw now: kind and data, or None.
 pub fn current(n: u32) -> Option<serde_json::Value> {
     let shown = SHOWN.lock().unwrap();
-    let (kind, data) = shown.as_ref()?.get(&n)?;
-    Some(serde_json::json!({ "kind": kind, "data": data }))
+    let open = shown.as_ref()?.get(&n)?;
+    Some(serde_json::json!({ "kind": open.kind, "data": open.data }))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn sheets_are_rounder_than_panels() {
+        for kind in [
+            "bookmark",
+            "group",
+            "profiles",
+            "signin",
+            "permission",
+            "app",
+        ] {
+            assert_eq!(radius(kind), 20.0, "{kind}");
+        }
+        for kind in [
+            "site",
+            "downloads",
+            "suggest",
+            "picker",
+            "tabsearch",
+            "hover",
+        ] {
+            assert_eq!(radius(kind), 12.0, "{kind}");
+        }
+    }
 
     #[test]
     fn clamp_rect_keeps_panels_inside_the_window() {

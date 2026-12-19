@@ -24,6 +24,8 @@ struct Waiting {
     id: i64,
     url: String,
     tab: u32,
+    /// The profile it was asked for in, which keeps its row.
+    profile: String,
 }
 
 static QUEUE: Mutex<Vec<Waiting>> = Mutex::new(Vec::new());
@@ -55,35 +57,64 @@ pub fn holds(app: &AppHandle, tab: u32, incognito: bool, url: &str) -> bool {
     if mb == 0 || !web || !crate::network_cost::expensive() {
         return false;
     }
-    let (app, url) = (app.clone(), url.to_string());
+    let (app, url, profile) = (app.clone(), url.to_string(), crate::profiles::active_id());
     std::thread::spawn(move || {
         let size = crate::fetch::head(&url)
             .ok()
             .filter(|r| (200..300).contains(&r.status))
             .and_then(|r| r.content_length);
         if waits(size, mb, crate::network_cost::expensive()) {
-            hold(&app, tab, incognito, url, size);
+            hold(&app, tab, incognito, url, size, profile);
         } else {
-            start(&app, Waiting { id: 0, url, tab });
+            start(
+                &app,
+                Waiting {
+                    id: 0,
+                    url,
+                    tab,
+                    profile,
+                },
+            );
         }
     });
     true
 }
 
 /// Puts the download in Downloads as Paused, waiting for the network.
-fn hold(app: &AppHandle, tab: u32, incognito: bool, url: String, size: Option<u64>) {
+fn hold(
+    app: &AppHandle,
+    tab: u32,
+    incognito: bool,
+    url: String,
+    size: Option<u64>,
+    profile: String,
+) {
     let name = core::suggest_file_name(url.clone(), None, None);
-    let Ok(row) = core::create_download(url.clone(), name.clone(), None, None, incognito) else {
+    let Ok(row) = core::create_download(
+        url.clone(),
+        name.clone(),
+        None,
+        None,
+        incognito,
+        Some(profile.clone()),
+    ) else {
         return;
     };
     let total = size.and_then(|s| i64::try_from(s).ok());
-    let _ = core::update_download_status(row.id, DownloadStatus::Paused, total, None);
+    let _ = core::update_download_status(
+        row.id,
+        DownloadStatus::Paused,
+        total,
+        None,
+        Some(profile.clone()),
+    );
+    crate::downloads::note(app, &profile, tab, row.id, "waiting", &name);
     QUEUE.lock().unwrap().push(Waiting {
         id: row.id,
         url,
         tab,
+        profile,
     });
-    crate::downloads::note(app, tab, row.id, "waiting", &name);
     if !CHECKING.swap(true, Ordering::SeqCst) {
         let app = app.clone();
         std::thread::spawn(move || check(app));
@@ -125,7 +156,13 @@ fn start(app: &AppHandle, w: Waiting) {
         });
         let Ok(Some(Ok((webview, made)))) = page else {
             if w.id > 0 {
-                let _ = core::update_download_status(w.id, DownloadStatus::Failed, None, None);
+                let _ = core::update_download_status(
+                    w.id,
+                    DownloadStatus::Failed,
+                    None,
+                    None,
+                    Some(w.profile),
+                );
             }
             return;
         };
@@ -161,13 +198,18 @@ fn wait_loaded(app: &AppHandle, id: u32) {
 /// Downloads › Cancel on a waiting file: it never starts.
 pub fn cancel(id: i64) -> Result<(), String> {
     forget(id);
-    core::update_download_status(id, DownloadStatus::Cancelled, None, None)
+    core::update_download_status(id, DownloadStatus::Cancelled, None, None, None)
         .map_err(|e| format!("{e:?}"))
 }
 
 /// A waiting file left the list (Remove from list): it never starts.
 pub fn forget(id: i64) {
-    QUEUE.lock().unwrap().retain(|w| w.id != id);
+    // Ids repeat between profiles; the list the person sees is the active one's.
+    let active = crate::profiles::active_id();
+    QUEUE
+        .lock()
+        .unwrap()
+        .retain(|w| w.id != id || w.profile != active);
 }
 
 #[cfg(test)]

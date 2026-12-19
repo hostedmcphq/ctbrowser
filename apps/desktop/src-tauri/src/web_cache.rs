@@ -1,6 +1,6 @@
-//! The WebKit cache of the normal tabs, kept under [`LIMIT`] as on Android and iOS (docs/09 §2.3
+//! The WebKit cache of the normal tabs, in every profile together, kept under [`LIMIT`] as on Android and iOS (docs/09 §2.3
 //! rule 6): WebKit sizes it from the free disk space and has no setting for it, so the app counts it
-//! at start and every [`EVERY`], and clears it (`site_data::clear`) once it grew past the limit.
+//! at start and every [`EVERY`], and clears it (`site_data::clear_all`) once it grew past the limit.
 #![cfg_attr(not(target_os = "macos"), allow(dead_code))] // Linux and Windows: later.
 use std::path::{Path, PathBuf};
 use std::time::Duration;
@@ -23,8 +23,13 @@ pub fn size(dir: &Path) -> u64 {
         .sum()
 }
 
-pub fn over(dir: &Path, limit: u64) -> bool {
-    size(dir) > limit
+/// Main's cache in `main` and the other profiles' below `stores`, where WebKit keeps a folder per
+/// data store with its cache beside its storage.
+pub fn total(main: &Path, stores: &Path) -> u64 {
+    let others = std::fs::read_dir(stores).into_iter().flatten().flatten();
+    let caches =
+        |store: PathBuf| size(&store.join("NetworkCache")) + size(&store.join("CacheStorage"));
+    size(main) + others.map(|e| caches(e.path())).sum::<u64>()
 }
 
 /// WebKit's cache folder: `<Caches>/<bundle identifier>/WebKit`, the executable's name for a run
@@ -37,7 +42,7 @@ pub fn webkit_dir(caches: &Path, bundle: Option<&str>, exe: &str) -> PathBuf {
 #[cfg(target_os = "macos")]
 pub fn start(app: &tauri::AppHandle) {
     use tauri::Manager;
-    let Ok(caches) = app.path().cache_dir() else {
+    let (Ok(caches), Ok(home)) = (app.path().cache_dir(), app.path().home_dir()) else {
         return;
     };
     let bundle = objc2_foundation::NSBundle::mainBundle()
@@ -48,13 +53,17 @@ pub fn start(app: &tauri::AppHandle) {
         .and_then(|p| p.file_name().map(|n| n.to_string_lossy().into_owned()))
         .unwrap_or_default();
     let dir = webkit_dir(&caches, bundle.as_deref(), &exe);
+    let stores = home
+        .join("Library/WebKit")
+        .join(bundle.as_deref().unwrap_or(&exe))
+        .join("WebsiteDataStore");
     let app = app.clone();
     let _ = std::thread::Builder::new()
         .name("web-cache".into())
         .spawn(move || {
             loop {
-                if over(&dir, LIMIT)
-                    && let Err(e) = crate::site_data::clear(&app, None, false, true)
+                if total(&dir, &stores) > LIMIT
+                    && let Err(e) = crate::site_data::clear_all(&app, false, true)
                 {
                     eprintln!("web cache: {e}");
                 }
@@ -89,17 +98,29 @@ mod tests {
     }
 
     #[test]
-    fn over_only_past_the_limit() {
-        let dir = folder("over");
-        std::fs::write(dir.join("a"), [0u8; 300]).unwrap();
-        assert!(!over(&dir, 300));
-        assert!(over(&dir, 299));
-    }
-
-    #[test]
     fn the_limit_is_100_mib_checked_every_6_hours() {
         assert_eq!(LIMIT, 100 * 1024 * 1024);
         assert_eq!(EVERY, std::time::Duration::from_secs(6 * 3600));
+    }
+
+    #[test]
+    fn every_profile_counts_towards_the_limit() {
+        let dir = folder("profiles");
+        let (main, stores) = (dir.join("main"), dir.join("stores"));
+        std::fs::create_dir_all(&main).unwrap();
+        std::fs::write(main.join("a"), [0u8; 10]).unwrap();
+        for id in ["one", "two"] {
+            for part in ["NetworkCache", "CacheStorage", "LocalStorage"] {
+                std::fs::create_dir_all(stores.join(id).join(part)).unwrap();
+                std::fs::write(stores.join(id).join(part).join("b"), [0u8; 100]).unwrap();
+            }
+        }
+        assert_eq!(
+            total(&main, &stores),
+            10 + 2 * 200,
+            "caches only, no storage"
+        );
+        assert_eq!(total(&main, &dir.join("none")), 10);
     }
 
     #[test]

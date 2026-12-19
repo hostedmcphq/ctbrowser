@@ -3,8 +3,8 @@
 // the overlay under the omnibox; Open answers the waiting request (`prompt_answer`), Cancel or
 // anything that closes the overlay opens nothing (src-tauri/src/apps.rs).
 import { call } from "./ipc.js";
-import { h } from "./dom.js";
 import { t } from "./i18n.js";
+import { fitOverlay, question } from "./sheet.js";
 
 /** src-tauri `apps::open` data for kind `app`, with the request's id. */
 export interface AppData {
@@ -30,8 +30,8 @@ export function appSpec(d: AppData): AppSpec {
   };
 }
 
-/** The sheet's height in the overlay. */
-export const APP_HEIGHT = 170;
+/** The sheet's height in the overlay before it is drawn. */
+export const APP_HEIGHT = 236;
 
 export function renderAppSheet(data: unknown, body: HTMLElement): void {
   const d = data as AppData;
@@ -40,17 +40,17 @@ export function renderAppSheet(data: unknown, body: HTMLElement): void {
     await call("prompt_answer", { id: d.id, value: open }).catch(() => {});
     void call("overlay_hide");
   };
+  const sheet = question({
+    icon: "open-in-new",
+    title: s.title,
+    lines: [s.line],
+    buttons: [
+      { label: s.open, primary: true, run: answer(true) },
+      { label: s.cancel, run: answer(false) },
+    ],
+  });
+  body.append(sheet);
+  fitOverlay("app", sheet);
   // Cancel holds the focus: Enter never opens an app by accident.
-  const cancel = h("button", { class: "sheet-button", type: "button", onclick: answer(false) }, s.cancel);
-  body.append(
-    h("div", { class: "sheet", role: "dialog", "aria-label": s.title },
-      h("h2", { class: "sheet-title" }, s.title),
-      h("p", { class: "sheet-line" }, s.line),
-      h("div", { class: "sheet-actions" },
-        cancel,
-        h("button", { class: "sheet-button primary", type: "button", onclick: answer(true) }, s.open),
-      ),
-    ),
-  );
-  cancel.focus();
+  (sheet.querySelector(".sheet-button:not(.primary)") as HTMLElement).focus();
 }

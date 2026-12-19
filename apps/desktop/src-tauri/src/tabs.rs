@@ -25,6 +25,11 @@ use crate::tablist::{TabInfo, TabList};
 use crate::undo::{Closing, UndoBatch, UndoTab};
 use crate::{Shell, layout, page, window};
 
+mod profile;
+#[cfg(feature = "e2e")]
+pub use profile::SWITCH_HELD;
+pub use profile::download_ended;
+
 /// One window's tabs, as its chrome draws them.
 #[derive(Clone, Debug, Serialize)]
 pub struct Snapshot {
@@ -133,7 +138,9 @@ fn now_ms() -> i64 {
 
 /// Sessions are kept, except in e2e modes that are not about them.
 fn sessions_on() -> bool {
-    !window::checking() || std::env::var("CT_DESKTOP_CHECK").is_ok_and(|m| m.starts_with("session"))
+    !window::checking()
+        || std::env::var("CT_DESKTOP_CHECK")
+            .is_ok_and(|m| m.starts_with("session") || m == "profiles")
 }
 
 /// The monitors as (x, y, width, height) in logical px.
@@ -563,8 +570,15 @@ impl Tabs {
     /// session with a tab worth keeping replaces the saved one, and saving resumes with it: a blank
     /// window from the Dock does not wipe the closed window (Review Focus 2).
     pub fn save_now(&self, app: &AppHandle) {
-        if !sessions_on() || self.quitting.load(Ordering::Relaxed) {
-            return;
+        if let Err(e) = self.save(app) {
+            eprintln!("session: {e}");
+        }
+    }
+
+    fn save(&self, app: &AppHandle) -> Result<(), String> {
+        // While a profile's other windows still open, its stored session is the whole one.
+        if !sessions_on() || self.quitting.load(Ordering::Relaxed) || profile::windows_waiting() {
+            return Ok(());
         }
         for n in self.windows() {
             self.placed(app, n);
@@ -574,6 +588,8 @@ impl Tabs {
             let list = self.list.lock().unwrap();
             let bounds = self.bounds.lock().unwrap();
             let groups = self.groups.lock().unwrap();
+            let used = self.used.lock().unwrap();
+            let shown = |id: u32| used.get(&id).copied().unwrap_or(0);
             list.windows()
                 .into_iter()
                 .map(|n| OpenWindow {
@@ -586,7 +602,7 @@ impl Tabs {
                         maximized: false,
                     }),
                     tabs: list.list(n),
-                    active: list.active(n),
+                    active: session::front(&list.list(n), list.active(n), shown),
                     groups: groups.of_window(n),
                 })
                 .collect()
@@ -595,13 +611,13 @@ impl Tabs {
         let session = session::to_session(&open, &closed);
         if self.frozen.load(Ordering::Relaxed) {
             if !session::has_open_tabs(&session) {
-                return;
+                return Ok(());
             }
             self.frozen.store(false, Ordering::Relaxed);
         }
-        if let Err(e) = ct_core::api::settings::save_session(session) {
-            eprintln!("session: {e:?}");
-        }
+        // Named, so the core refuses a session that is not the active profile's.
+        let profile = Some(crate::profiles::active_id());
+        ct_core::api::settings::save_session(session, profile).map_err(|e| format!("{e:?}"))
     }
 
     /// No incognito tab is left in any window: its cookies and site data go (docs/09 §5).
@@ -622,68 +638,89 @@ impl Tabs {
         self.frozen.store(true, Ordering::Relaxed);
     }
 
-    /// Opens the saved session (once, at the first boot). The first window takes the first saved
-    /// window's place; only each window's active tab gets its page now, the others when picked
-    /// (docs/09 §2.6). A place off every monitor is dropped (Review Focus 3).
+    /// Opens the saved session at the first boot. The first window takes the first saved window's
+    /// place and tabs.
     pub fn restore(&self, app: &AppHandle) -> Result<(), String> {
+        for (i, plan) in self.saved_windows()?.into_iter().enumerate() {
+            self.restore_window(app, plan, i == 0, true)?;
+        }
+        Ok(())
+    }
+
+    /// The windows the active profile's session opens.
+    fn saved_windows(&self) -> Result<Vec<session::RestoreWindow>, String> {
         if !sessions_on() {
-            return Ok(());
+            return Ok(Vec::new());
         }
         let saved = ct_core::api::settings::load_session().map_err(|e| format!("{e:?}"))?;
-        let screens = monitors(app);
-        for (i, plan) in session::restore_plan(&saved).into_iter().enumerate() {
-            let bounds = plan.bounds.filter(|b| session::on_screen(b, &screens));
-            let first = self.windows().first().copied().filter(|_| i == 0);
-            let n = match first {
-                Some(n) => {
-                    if let (Some(b), Some(w)) = (&bounds, app.get_window(&window::label(n))) {
-                        let _ = w.set_size(LogicalSize::new(b.width, b.height));
-                        let _ = w.set_position(LogicalPosition::new(b.x, b.y));
-                        if b.maximized {
-                            let _ = w.maximize();
-                        }
-                        self.placed(app, n);
+        Ok(session::restore_plan(&saved))
+    }
+
+    /// One window of a session with its tabs; the `first` goes into the window already open, which
+    /// also takes its place when `place` (in a profile switch the window in use does not move).
+    /// Only its active tab gets a page now, the others when picked (docs/09 §2.6). A place off
+    /// every monitor is dropped (Review Focus 3).
+    fn restore_window(
+        &self,
+        app: &AppHandle,
+        plan: session::RestoreWindow,
+        first: bool,
+        place: bool,
+    ) -> Result<(), String> {
+        let bounds = plan
+            .bounds
+            .filter(|b| session::on_screen(b, &monitors(app)));
+        let n = match self.windows().first().copied().filter(|_| first) {
+            Some(n) => {
+                if let (Some(b), Some(w), true) =
+                    (&bounds, app.get_window(&window::label(n)), place)
+                {
+                    let _ = w.set_size(LogicalSize::new(b.width, b.height));
+                    let _ = w.set_position(LogicalPosition::new(b.x, b.y));
+                    if b.maximized {
+                        let _ = w.maximize();
                     }
-                    n
+                    self.placed(app, n);
                 }
-                None => self.new_window(app, bounds.as_ref())?,
-            };
-            let ids: Vec<u32> = {
-                let mut list = self.list.lock().unwrap();
-                let ids: Vec<u32> = plan
-                    .tabs
-                    .iter()
-                    .map(|(url, title)| {
-                        let id = list.open(n, url, false);
-                        list.update(id, |t| {
-                            t.title = title.clone();
-                            t.site_enabled = site_enabled(url);
-                        });
-                        id
-                    })
-                    .collect();
-                // The saved groups, under new ids.
-                let mut groups = self.groups.lock().unwrap();
-                for (g, members) in &plan.groups {
-                    let gid = groups.restore(Group {
-                        id: 0,
-                        window: n,
-                        title: g.title.clone(),
-                        color: g.color.min(5),
-                        collapsed: g.collapsed,
-                    });
-                    for id in members.iter().filter_map(|&i| ids.get(i)) {
-                        list.update(*id, |t| t.group = Some(gid));
-                    }
-                }
-                ids
-            };
-            if let Some(&active) = ids.get(plan.active) {
-                self.list.lock().unwrap().activate(active);
-                self.webview(app, active)?;
+                n
             }
-            self.changed(app, n);
+            None => self.new_window(app, bounds.as_ref())?,
+        };
+        let ids: Vec<u32> = {
+            let mut list = self.list.lock().unwrap();
+            let ids: Vec<u32> = plan
+                .tabs
+                .iter()
+                .map(|(url, title)| {
+                    let id = list.open(n, url, false);
+                    list.update(id, |t| {
+                        t.title = title.clone();
+                        t.site_enabled = site_enabled(url);
+                    });
+                    id
+                })
+                .collect();
+            // The saved groups, under new ids.
+            let mut groups = self.groups.lock().unwrap();
+            for (g, members) in &plan.groups {
+                let gid = groups.restore(Group {
+                    id: 0,
+                    window: n,
+                    title: g.title.clone(),
+                    color: g.color.min(5),
+                    collapsed: g.collapsed,
+                });
+                for id in members.iter().filter_map(|&i| ids.get(i)) {
+                    list.update(*id, |t| t.group = Some(gid));
+                }
+            }
+            ids
+        };
+        if let Some(&active) = ids.get(plan.active) {
+            self.list.lock().unwrap().activate(active);
+            self.webview(app, active)?;
         }
+        self.changed(app, n);
         Ok(())
     }
 

@@ -151,6 +151,7 @@ pub const IDS: &[&str] = &[
     "downloads",
     "settings",
     "adblock",
+    "profiles",
     "next-tab",
     "prev-tab",
     "move-tab-left",
@@ -218,6 +219,8 @@ pub fn action(id: &str) -> Option<Action> {
         "recent" => Screen("ctbrowser://recent"),
         "settings" => Screen("ctbrowser://settings"),
         "adblock" => Screen("ctbrowser://adblock"),
+        // The profile panel's Manage profiles.
+        "profiles" => Screen("ctbrowser://settings/profiles"),
         "history" => Screen("ctbrowser://history"),
         "bookmarks" => Screen("ctbrowser://bookmarks"),
         "downloads" => Screen("ctbrowser://downloads"),

@@ -142,6 +142,8 @@ fn menus(app: &AppHandle, base: &str) -> bool {
         // The tab menu's groups (P4 Task 4).
         "tab-group-new",
         "tab-group-remove",
+        // Manage profiles: the toolbar's profile panel.
+        "profiles",
     ];
     let missing: Vec<&str> = crate::menu::IDS
         .iter()
@@ -1592,7 +1594,7 @@ fn sitesettings(app: &AppHandle, base: &str, log: &fixture::Log) -> bool {
     let reset_site = click_row("127.0.0.1".into())
         && poll(|| screen().contains(&tr("reset_site")))
         && click_row(tr("reset_site"))
-        && poll(|| click_in_sheet(".button.primary", tr("reset")))
+        && poll(|| click_in_sheet(".sheet-button.primary", tr("reset")))
         && poll(|| sites::list_site_settings().is_ok_and(|l| l.is_empty()))
         && poll(|| screen().contains(&tr("sites_you_change_show_here")))
         && poll(|| title(a) == "js" && title(b) == "js");
@@ -2734,7 +2736,7 @@ fn wifiwait(app: &AppHandle, base: &str) -> bool {
     crate::wifi_wait::check_every(300);
     let a = reset(app);
     let row = |end: &str| {
-        list_downloads()
+        list_downloads(None)
             .unwrap_or_default()
             .into_iter()
             .find(|d| d.url.ends_with(end))

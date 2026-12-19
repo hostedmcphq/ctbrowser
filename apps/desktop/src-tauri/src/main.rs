@@ -34,6 +34,7 @@ mod pagekit;
 mod picker;
 mod privacy;
 mod problem;
+mod profiles;
 mod prompts;
 mod ram;
 mod reader;
@@ -117,6 +118,7 @@ fn boot_once(app: &AppHandle, locale: &str, utc_offset_minutes: i32) -> Result<(
             // The bookmarks bar as saved: the first window was made before the core started.
             let _ = main_thread::on_main(app, bookmarks_bar_applied);
             let cleared = clear_on_exit::at_start(app);
+            profiles::started(app);
             // Recent tabs come back whether or not the tabs do (Task 2 of the week 35 plan).
             if let Ok(saved) = ct_core::api::settings::load_session() {
                 let _ =
@@ -320,6 +322,11 @@ fn main() {
             commands::screen_menu,
             commands::bookmarks_bar_menu,
             commands::downloads_recent,
+            commands::profiles_list,
+            commands::profile_create,
+            commands::profile_update,
+            commands::profile_delete,
+            commands::profile_switch,
             commands::site_info,
             commands::site_cookies_delete,
             commands::picker_step,
@@ -338,6 +345,7 @@ fn main() {
             commands::overlay_current,
             commands::overlay_show,
             commands::overlay_hide,
+            commands::overlay_fit,
             commands::overlay_send,
             commands::default_browser,
             commands::default_browser_set,

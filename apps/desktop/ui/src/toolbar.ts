@@ -11,6 +11,7 @@ import { downloadsPanelHeight } from "./downloadspanel.js";
 import { signinHeight, type SigninData } from "./signin.js";
 import { PERMISSION_HEIGHT, type PermissionData } from "./permission.js";
 import { APP_HEIGHT, type AppData } from "./appsheet.js";
+import { PROFILES_WIDTH, avatar, profileMenu, profileName, profilesHeight, type ProfileList } from "./profiles.js";
 import { TabInfo } from "./types.js";
 import { ReadAloud, speedLabel, type Synth, type Utterance } from "./readaloud.js";
 
@@ -188,6 +189,35 @@ export class Toolbar extends HTMLElement {
       data: {},
     });
   }
+
+  /** The active profile's avatar, right before ⋮, where profiles work; not in an incognito tab. */
+  private hasProfiles = false;
+  private readonly profile = h("button", { class: "icon-button profile-button", type: "button", hidden: true, "aria-haspopup": "dialog", onclick: () => void this.openProfiles() });
+
+  /** The active profile changed: another one, or its name or colour. */
+  setProfile(list: ProfileList): void {
+    const active = list.profiles.find((p) => p.id === list.active);
+    this.hasProfiles = list.supported && !!active;
+    this.profile.hidden = !this.hasProfiles || !!this.tab?.incognito;
+    if (!active) return;
+    const label = t("profile_x", profileName(active));
+    this.profile.replaceChildren(avatar(active));
+    this.profile.setAttribute("aria-label", label);
+    this.profile.title = label;
+  }
+
+  /** The profile panel in the overlay, under the avatar, right-aligned to it. */
+  private async openProfiles(): Promise<void> {
+    const list = await call<ProfileList>("profiles_list").catch(() => null);
+    if (!list) return;
+    const r = this.profile.getBoundingClientRect();
+    void call("overlay_show", {
+      kind: "profiles",
+      rect: { x: r.right - PROFILES_WIDTH, y: this.getBoundingClientRect().bottom + 4, w: PROFILES_WIDTH, h: profilesHeight(profileMenu(list)) },
+      data: list,
+    });
+  }
+
   private readonly progress = h("span", { class: "progress", "aria-hidden": "true" });
 
   connectedCallback(): void {
@@ -241,7 +271,7 @@ export class Toolbar extends HTMLElement {
     const menu = this.button("more-vert", t("more_options"), () => void call("chrome_menu"));
     this.shield.replaceChildren(icon("shield"), this.shieldBadge);
     this.downloads.replaceChildren(icon("download"));
-    this.replaceChildren(this.back, this.forward, this.reload, this.home, form, this.message, this.noteAction, this.shield, this.downloads, this.shortcut, menu, this.progress);
+    this.replaceChildren(this.back, this.forward, this.reload, this.home, form, this.message, this.noteAction, this.shield, this.downloads, this.shortcut, this.profile, menu, this.progress);
   }
 
   private async loadSpeech(id: number): Promise<void> {
@@ -275,6 +305,7 @@ export class Toolbar extends HTMLElement {
     this.tab = tab;
     this.classList.toggle("incognito", tab?.incognito ?? false);
     this.classList.toggle("loading", tab?.loading ?? false);
+    this.profile.hidden = !this.hasProfiles || !!tab?.incognito;
     this.back.disabled = !tab?.can_back;
     this.forward.disabled = !tab?.can_forward;
     this.reload.replaceChildren(icon(tab?.loading ? "close" : "refresh"));
@@ -366,6 +397,15 @@ export class Toolbar extends HTMLElement {
     if (state !== "waiting") this.running = Math.max(0, this.running + (state === "started" ? 1 : -1));
     this.downloads.hidden = false;
     this.downloads.classList.toggle("running", this.running > 0);
+  }
+
+  /** Another profile opened: the Downloads button tells of its downloads, `running` of them on their
+   * way, and a note about the old one's goes (its button would open this one's file or tab). */
+  profileOpened(running: number): void {
+    this.clearNote();
+    this.running = running;
+    this.downloads.hidden = running === 0;
+    this.downloads.classList.toggle("running", running > 0);
   }
 
   private renderSite(tab: TabInfo | null): void {

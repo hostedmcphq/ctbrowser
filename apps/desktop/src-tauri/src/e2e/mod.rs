@@ -3,6 +3,7 @@
 mod features;
 pub mod fixture;
 mod page;
+mod profiles;
 mod shots;
 
 use std::time::Duration;
@@ -323,6 +324,7 @@ pub fn run(app: AppHandle, mode: String) {
                     &serde_json::to_string(
                         &[
                             "ad_blocking",
+                            "profiles",
                             "search",
                             "privacy_and_security",
                             "appearance",
@@ -754,7 +756,7 @@ pub fn run(app: AppHandle, mode: String) {
                     && poll(|| {
                         js(
                             &app,
-                            "(() => { const f = document.querySelector('dialog.sheet input'); if (!f) return false; f.value = 'A'; document.querySelector('dialog.sheet .button.primary').click(); return true })()",
+                            "(() => { const f = document.querySelector('dialog.sheet input'); if (!f) return false; f.value = 'A'; document.querySelector('dialog.sheet .sheet-button.primary').click(); return true })()",
                         ) == "true"
                     });
                 let folder_id = || {
@@ -811,7 +813,7 @@ pub fn run(app: AppHandle, mode: String) {
                     && poll(|| {
                         js(
                             &app,
-                            "(() => { const f = document.querySelector('dialog.sheet input'); if (!f) return false; f.value = 'Renamed'; document.querySelector('dialog.sheet .button.primary').click(); return true })()",
+                            "(() => { const f = document.querySelector('dialog.sheet input'); if (!f) return false; f.value = 'Renamed'; document.querySelector('dialog.sheet .sheet-button.primary').click(); return true })()",
                         ) == "true"
                     })
                     && poll(|| {
@@ -871,7 +873,7 @@ pub fn run(app: AppHandle, mode: String) {
                 let dir = std::path::PathBuf::from(
                     std::env::var("CT_DESKTOP_DOWNLOADS").expect("CT_DESKTOP_DOWNLOADS"),
                 );
-                let rows = || ct_core::api::downloads::list_downloads().unwrap_or_default();
+                let rows = || ct_core::api::downloads::list_downloads(None).unwrap_or_default();
                 let click = "document.getElementById('file').click(); 1";
                 let set_ask = |on: bool| {
                     if let Ok(mut s) = ct_core::api::settings::get_settings() {
@@ -925,11 +927,13 @@ pub fn run(app: AppHandle, mode: String) {
                     None,
                     None,
                     false,
+                    None,
                 )
                 .and_then(|r| {
                     ct_core::api::downloads::update_download_status(
                         r.id,
                         DownloadStatus::Failed,
+                        None,
                         None,
                         None,
                     )
@@ -1041,7 +1045,7 @@ pub fn run(app: AppHandle, mode: String) {
                 });
                 let _ = chrome_eval(
                     &app,
-                    "document.querySelector('dialog.sheet .button.primary')?.click(); 1",
+                    "document.querySelector('dialog.sheet .sheet-button.primary')?.click(); 1",
                 );
                 go(&app, "ctbrowser://about/lists");
                 let lists = poll(|| text(&app).contains("EasyList"));
@@ -1476,7 +1480,7 @@ pub fn run(app: AppHandle, mode: String) {
                 tab_eval(&app, a, click);
                 let first_saved = saved(dir.join("file.bin"));
                 let recorded = poll(|| {
-                    ct_core::api::downloads::list_downloads()
+                    ct_core::api::downloads::list_downloads(None)
                         .unwrap_or_default()
                         .iter()
                         .any(|d| {
@@ -2218,6 +2222,7 @@ pub fn run(app: AppHandle, mode: String) {
                 );
                 pass
             }
+            "profiles" => profiles::run(&app, &base, &log),
             "shots" => shots::run(&app),
             other => features::run(&app, other, &base, &log)
                 .or_else(|| page::run(&app, other, &base, &log))

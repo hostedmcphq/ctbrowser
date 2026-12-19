@@ -34,7 +34,9 @@ import type { BookmarksBar } from "./bookmarksbar.js";
 import type { FindBar } from "./findbar.js";
 import type { Incognito } from "./incognito.js";
 import type { Screen } from "./screens/screen.js";
-import { setNotifier, setOmnibox } from "./screens/kit.js";
+import { closeDialogs, setNotifier, setOmnibox } from "./screens/kit.js";
+import { setProfilesShown } from "./screens/shell.js";
+import type { ProfileList } from "./profiles.js";
 import { getSettings } from "./settings.js";
 import type { TabStrip } from "./tabstrip.js";
 import type { Toolbar } from "./toolbar.js";
@@ -117,6 +119,23 @@ function render(snapshot: Snapshot): void {
   if (covering) (lockCover.querySelector("button") as HTMLButtonElement).focus();
 }
 
+/** The profile on show, by id. */
+let profile = "";
+
+/** The avatar and Settings › Profiles as the profiles are now; another active one (`running` of its
+ * downloads on their way) also ends what was asked about the old one's lists. */
+async function profilesChanged(running: number): Promise<void> {
+  const list = await call<ProfileList>("profiles_list");
+  if (profile !== "" && profile !== list.active) {
+    closeDialogs();
+    bar.profileOpened(running);
+  }
+  profile = list.active;
+  setProfilesShown(list.supported);
+  bar.setProfile(list);
+  if (screen.shows("settings")) screen.refresh();
+}
+
 async function start(): Promise<void> {
   // macOS: the window buttons sit at the left of the tab strip (src-tauri/src/window.rs).
   if (/Mac/.test(navigator.userAgent)) document.documentElement.classList.add("mac");
@@ -127,6 +146,8 @@ async function start(): Promise<void> {
   document.documentElement.dir = text.rtl ? "rtl" : "ltr";
   build();
   await listen<Snapshot>("tabs-changed", render);
+  await listen<{ running: number }>("profiles-changed", (e) => void profilesChanged(e.running).catch(() => {}));
+  await profilesChanged(0).catch(() => {});
   // View › Show bookmarks bar, and the bookmarks themselves (P1 Task 10).
   await listen<{ on: boolean }>("bookmarks-bar", (e) => bookmarksBar.setOn(e.on));
   await listen<null>("bookmarks-changed", () => void bookmarksBar.reload());
@@ -170,6 +191,7 @@ async function start(): Promise<void> {
   await listen<{ kind: string; action: string; index?: number }>("overlay-event", (e) => {
     if (e.kind === "suggest") bar.suggestEvent(e);
     else if (e.kind === "bookmark") bar.bookmarkChanged(e.action);
+    else if (e.kind === "profiles") bar.note(t("could_not_change_profile"));
   });
   await listen<{ kind: string }>("overlay-closed", (e) => {
     if (e.kind === "suggest") bar.suggestClosed();

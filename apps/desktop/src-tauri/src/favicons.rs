@@ -1,7 +1,7 @@
 //! Site icons (docs/superpowers/plans/2026-12-09-desktop-p1-ui.md, Task 2): the page fetches its own
 //! icon in its own connection (pagekit/favicon.js, so Secure DNS and its cookie rules hold) and
 //! posts it as a data URL. Only real images of at most 64 KB are kept: in memory for 500 hosts, and
-//! on disk under `<data>/favicons` for normal tabs. Incognito icons stay with their tab.
+//! on disk for normal tabs, in the active profile's folder (`<data>/favicons` for Main). Incognito icons stay with their tab.
 use std::collections::VecDeque;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
@@ -118,7 +118,19 @@ fn get_in(memory: &VecDeque<(String, String)>, disk: Option<&Path>, host: &str) 
 }
 
 fn dir() -> Option<PathBuf> {
-    crate::core::dir().map(|d| d.join("favicons"))
+    crate::core::dir().map(|d| crate::profiles::icons_in(&d, &crate::profiles::active_id()))
+}
+
+/// Another profile opens: the icons in memory are the old one's.
+pub fn profile_left() {
+    MEMORY.lock().unwrap().clear();
+}
+
+/// Clear data on exit: the icons of every profile.
+pub fn forget_all() {
+    for dir in crate::profiles::icon_dirs() {
+        forget_in(&mut MEMORY.lock().unwrap(), Some(&dir), 0);
+    }
 }
 
 fn forget_in(memory: &mut VecDeque<(String, String)>, disk: Option<&Path>, since_ms: i64) {

@@ -3,7 +3,7 @@
 //! Recent tabs screen. Incognito and blank tabs are never kept; screens are, like in the session.
 use std::collections::VecDeque;
 
-use ct_core::app::settings::MAX_CLOSED_TABS;
+use ct_core::app::session::MAX_CLOSED_TABS;
 use ct_core::domain::model::{TabSession, TabSnapshot};
 
 /// Closed tabs kept while the app runs (Android keeps 25).

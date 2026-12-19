@@ -5,6 +5,7 @@
 import { call, listen } from "../ipc.js";
 import { h, icon } from "../dom.js";
 import { t } from "../i18n.js";
+import { optionList, question, sheetActions, sheetButton, sheetField, sheetForm, sheetTitle } from "../sheet.js";
 import { fillSidebar, type Place, type ShellParts, type SidebarItem } from "./shell.js";
 
 let activeTab = 0;
@@ -201,6 +202,8 @@ export function note(text: string): HTMLElement {
 
 export interface RowOptions {
   icon?: string;
+  /** In the icon's place: a profile's avatar. */
+  lead?: Node;
   title: string;
   subtitle?: string;
   /** Shown at the end, muted: the current choice. */
@@ -220,7 +223,7 @@ export interface RowOptions {
 /** One line of a card: icon, title and subtitle, then a value, a switch or a chevron. */
 export function row(o: RowOptions): HTMLElement {
   const text = h("span", { class: "row-text" }, h("span", { class: "row-title" }, o.title), o.subtitle ? h("span", { class: "row-sub" }, o.subtitle) : null);
-  const lead = o.icon ? h("span", { class: "row-icon" }, icon(o.icon)) : null;
+  const lead = o.lead ?? (o.icon ? h("span", { class: "row-icon" }, icon(o.icon)) : null);
   if (o.onSwitch) {
     let on = !!o.checked;
     const knob = h("span", { class: "switch", "aria-hidden": "true" });
@@ -288,7 +291,7 @@ export function action(name: string, label: string, run: () => void): HTMLButton
 }
 
 /** A modal dialog; `build` fills it and gets `done` to close it with an answer. Escape gives null. */
-function dialog<T>(build: (box: HTMLDialogElement, done: (answer: T | null) => void) => void): Promise<T | null> {
+export function dialog<T>(build: (box: HTMLDialogElement, done: (answer: T | null) => void) => void): Promise<T | null> {
   return new Promise((resolve) => {
     const box = h("dialog", { class: "sheet" });
     let answered = false;
@@ -309,22 +312,16 @@ function dialog<T>(build: (box: HTMLDialogElement, done: (answer: T | null) => v
   });
 }
 
+/** Closes the open dialogs unanswered: another profile opened, so what they ask about is gone. */
+export function closeDialogs(): void {
+  for (const box of document.querySelectorAll("dialog.sheet")) box.dispatchEvent(new Event("cancel", { cancelable: true }));
+}
+
 /** One of `options` ([id, label]); the current one is marked. Null when cancelled. */
 export function choose(title: string, options: [string, string][], current: string): Promise<string | null> {
   return dialog<string>((box, done) => {
-    const list = h("div", { class: "choices", role: "radiogroup", "aria-label": title });
-    for (const [id, label] of options) {
-      const picked = id === current;
-      list.append(
-        h(
-          "button",
-          { class: "choice", type: "button", role: "radio", "aria-checked": String(picked), onclick: () => done(id) },
-          h("span", { class: "choice-mark" }, picked ? icon("check") : null),
-          label,
-        ),
-      );
-    }
-    box.append(h("h2", {}, title), list, h("div", { class: "sheet-actions" }, h("button", { class: "button", type: "button", onclick: () => done(null) }, t("cancel"))));
+    const list = optionList(title, options, current, done);
+    box.append(h("div", { class: "sheet" }, sheetTitle(title), list, sheetActions([sheetButton({ label: t("cancel"), run: () => done(null) })])));
     queueMicrotask(() => (list.querySelector('[aria-checked="true"]') as HTMLElement | null ?? list.querySelector("button"))?.focus());
   });
 }
@@ -333,22 +330,10 @@ export function choose(title: string, options: [string, string][], current: stri
 export function prompt(title: string, o: { initial?: string; placeholder?: string; action: string; multiline?: boolean; label?: string }): Promise<string | null> {
   return dialog<string>((box, done) => {
     const field = o.multiline
-      ? h("textarea", { class: "field", rows: "8", spellcheck: "false", "aria-label": o.label ?? title, placeholder: o.placeholder ?? "" })
-      : h("input", { class: "field", type: "text", spellcheck: "false", autocomplete: "off", "aria-label": o.label ?? title, placeholder: o.placeholder ?? "" });
+      ? h("textarea", { class: "sheet-field", rows: "8", spellcheck: "false", "aria-label": o.label ?? title, placeholder: o.placeholder ?? "" })
+      : h("input", { class: "sheet-field", type: "text", spellcheck: "false", autocomplete: "off", "aria-label": o.label ?? title, placeholder: o.placeholder ?? "" });
     field.value = o.initial ?? "";
-    const form = h(
-      "form",
-      { method: "dialog", onsubmit: (e: Event) => (e.preventDefault(), done(field.value)) },
-      h("h2", {}, title),
-      field,
-      h(
-        "div",
-        { class: "sheet-actions" },
-        h("button", { class: "button", type: "button", onclick: () => done(null) }, t("cancel")),
-        h("button", { class: "button primary", type: "submit" }, o.action),
-      ),
-    );
-    box.append(form);
+    box.append(sheetForm({ title, body: [field], cancel: { label: t("cancel"), run: () => done(null) }, action: o.action, submit: () => done(field.value) }));
     queueMicrotask(() => {
       field.focus();
       if (field instanceof HTMLInputElement) field.select();
@@ -360,23 +345,19 @@ export function prompt(title: string, o: { initial?: string; placeholder?: strin
 export function fields(title: string, list: { label: string; value: string }[], actionLabel: string): Promise<string[] | null> {
   return dialog<string[]>((box, done) => {
     const inputs = list.map((f) => {
-      const input = h("input", { class: "field", type: "text", spellcheck: "false", autocomplete: "off", "aria-label": f.label, placeholder: f.label });
+      const input = h("input", { class: "sheet-field", type: "text", spellcheck: "false", autocomplete: "off", "aria-label": f.label, placeholder: f.label });
       input.value = f.value;
       return input;
     });
-    const form = h(
-      "form",
-      { method: "dialog", onsubmit: (e: Event) => (e.preventDefault(), done(inputs.map((i) => i.value))) },
-      h("h2", {}, title),
-      ...list.map((f, i) => h("label", { class: "field-label" }, h("span", {}, f.label), inputs[i])),
-      h(
-        "div",
-        { class: "sheet-actions" },
-        h("button", { class: "button", type: "button", onclick: () => done(null) }, t("cancel")),
-        h("button", { class: "button primary", type: "submit" }, actionLabel),
-      ),
+    box.append(
+      sheetForm({
+        title,
+        body: list.map((f, i) => sheetField(f.label, inputs[i])),
+        cancel: { label: t("cancel"), run: () => done(null) },
+        action: actionLabel,
+        submit: () => done(inputs.map((i) => i.value)),
+      }),
     );
-    box.append(form);
     queueMicrotask(() => inputs[0]?.focus());
   });
 }
@@ -384,23 +365,29 @@ export function fields(title: string, list: { label: string; value: string }[], 
 /** A long text to read (a licence), with Close. */
 export async function show(title: string, text: string): Promise<void> {
   await dialog<null>((box, done) => {
-    const close = h("button", { class: "button primary", type: "button", onclick: () => done(null) }, t("close"));
+    const close = sheetButton({ label: t("close"), primary: true, run: () => done(null) });
     box.classList.add("reading");
-    box.append(h("h2", {}, title), h("pre", { class: "reading-text" }, text), h("div", { class: "sheet-actions" }, close));
+    box.append(h("div", { class: "sheet" }, sheetTitle(title), h("pre", { class: "reading-text" }, text), sheetActions([close])));
     queueMicrotask(() => close.focus());
   });
 }
 
-/** Asks before something that cannot be undone. */
-export async function confirm(title: string, body: string, actionLabel: string): Promise<boolean> {
+/** Asks before something that cannot be undone; `name` is its icon, the bin unless it resets. */
+export async function confirm(title: string, body: string, actionLabel: string, name = "delete"): Promise<boolean> {
   const answer = await dialog<boolean>((box, done) => {
-    const yes = h("button", { class: "button primary", type: "button", onclick: () => done(true) }, actionLabel);
     box.append(
-      h("h2", {}, title),
-      ...(body ? [h("p", {}, body)] : []),
-      h("div", { class: "sheet-actions" }, h("button", { class: "button", type: "button", onclick: () => done(false) }, t("cancel")), yes),
+      question({
+        icon: name,
+        alert: true,
+        title,
+        lines: body ? [body] : [],
+        buttons: [
+          { label: actionLabel, primary: true, run: () => done(true) },
+          { label: t("cancel"), run: () => done(false) },
+        ],
+      }),
     );
-    queueMicrotask(() => yes.focus());
+    queueMicrotask(() => (box.querySelector(".sheet-button.primary") as HTMLElement).focus());
   });
   return answer === true;
 }
