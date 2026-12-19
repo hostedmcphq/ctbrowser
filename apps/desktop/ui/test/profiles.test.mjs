@@ -87,8 +87,27 @@ test("return_pressed_twice_makes_one_profile", async () => {
   field.value = "  ";
   enter();
   assert.deepEqual(saved, []);
+  assert.equal(field.attrs["aria-invalid"], "true");
+  field.value = "W";
+  field.on.input({});
+  assert.equal(field.attrs["aria-invalid"], undefined);
   field.value = " Work ";
   enter();
   enter();
   assert.deepEqual(saved, [["Work", 2]]);
+});
+
+test("the_dots_in_the_dark_have_the_avatars_colours", async () => {
+  const { El } = await import("./dom.mjs");
+  globalThis.document = { createElement: (t) => new El(t), createElementNS: (_, t) => new El(t) };
+  globalThis.matchMedia = () => ({ matches: true });
+  const { avatar, profileForm } = await import("../dist/profiles.js");
+  const { colorRow } = await import("../dist/colors.js");
+  const { groupColor } = await import("../dist/groups.js");
+  const form = profileForm({ profile: null, color: 2, cancel() {}, save() {} });
+  const dots = form.all("ge-color");
+  assert.deepEqual(dots.map((d) => d.attrs["--swatch"]), dots.map((_, color) => avatar({ name: "W", color }).attrs["--avatar"]));
+  assert.deepEqual(dots.map((d) => d.attrs["--ring"]), dots.map((_, color) => groupColor(color, true)));
+  // A tab group's chip is in the theme's colours, so its dots are too.
+  assert.deepEqual(colorRow(0, () => {}).all("ge-color").map((d) => d.attrs["--swatch"]), dots.map((_, color) => groupColor(color, true)));
 });

@@ -239,11 +239,18 @@ struct Going {
 /// Downloads on their way by URL, oldest first: WebKit names only the URL when one ends.
 static GOING: LazyLock<Mutex<HashMap<String, VecDeque<Going>>>> = LazyLock::new(Mutex::default);
 
-/// The download of `url` that ended, off the list: the oldest tab `tab` started, as two tabs (of two
-/// profiles, after a switch) can download one address; else the oldest of all.
-fn ended(going: &mut HashMap<String, VecDeque<Going>>, url: &str, tab: u32) -> Option<Going> {
+/// The download of `url` that ended, off the list: the oldest tab `tab` started, as two tabs can
+/// download one address; else the oldest of that tab's `profile` (WebKitGTK tells every tab of a
+/// profile), never another profile's.
+fn ended(
+    going: &mut HashMap<String, VecDeque<Going>>,
+    url: &str,
+    tab: u32,
+    profile: &str,
+) -> Option<Going> {
     let of_url = going.get_mut(url)?;
-    let at = of_url.iter().position(|g| g.tab == tab).unwrap_or(0);
+    let own = of_url.iter().position(|g| g.tab == tab);
+    let at = own.or_else(|| of_url.iter().position(|g| g.profile == profile))?;
     let done = of_url.remove(at);
     if of_url.is_empty() {
         going.remove(url);
@@ -262,18 +269,43 @@ pub fn running_in(id: u32) -> bool {
         .any(|g| g.tab == id)
 }
 
-/// Tab `id` goes with its profile: what it was downloading ends, without the part that came.
-pub fn abandon(id: u32) {
+/// What tab `id` was downloading ends here, without the part that came: its profile is deleted. The
+/// rows go with the profile.
+pub fn abandon(id: u32) -> Vec<(i64, String)> {
+    let mut gone = Vec::new();
     let mut going = GOING.lock().unwrap();
     for g in going.values_mut() {
         g.retain(|g| {
             if g.tab == id {
                 let _ = std::fs::remove_file(&g.path);
+                gone.push((g.id, g.profile.clone()));
             }
             g.tab != id
         });
     }
     going.retain(|_, g| !g.is_empty());
+    gone
+}
+
+/// Nobody will hear how tab `id`'s downloads end (its webview went with the last window): their rows
+/// say they failed.
+pub fn lost(id: u32) {
+    for (row, profile) in abandon(id) {
+        let _ =
+            core::update_download_status(row, DownloadStatus::Failed, None, None, Some(profile));
+    }
+}
+
+/// Profile `id` opens for the first time in this run: what an earlier run left on its way, or
+/// waiting for Wi-Fi, cannot go on.
+pub fn forget_stale(id: &str) {
+    use DownloadStatus::{Paused, Pending, Running};
+    for d in core::list_downloads(Some(id.into())).unwrap_or_default() {
+        if matches!(d.status, Pending | Running | Paused) {
+            let of = Some(id.into());
+            let _ = core::update_download_status(d.id, DownloadStatus::Failed, None, None, of);
+        }
+    }
 }
 
 /// Bytes on disk so far of each download of the active profile on its way, by core id (the
@@ -337,7 +369,7 @@ pub fn save_page(app: &AppHandle, tab: u32) {
         .unwrap_or(name);
     let to = path.clone();
     let after = app.clone();
-    let profile = crate::profiles::active_id();
+    let profile = crate::tabs::profile_of(tab);
     let done: crate::engine::Saved = Box::new(move |result| {
         let size = std::fs::metadata(&to).map_or(0, |m| m.len());
         let recorded = result
@@ -427,13 +459,22 @@ pub fn handle(app: &AppHandle, tab: u32, incognito: bool, event: DownloadEvent<'
             // The navigation that became this download ends as a failure on Windows.
             crate::problem::download_started(tab);
             // Read before the save panel: the profile can change while it is open.
-            let profile = crate::profiles::active_id();
-            // Large files wait for Wi-Fi (P4 Task 17): held now, started again later.
-            if crate::wifi_wait::holds(app, tab, incognito, url.as_str()) {
-                return false;
-            }
+            let profile = crate::tabs::profile_of(tab);
+            // Large files wait for Wi-Fi (P4 Task 17): held now, started again later, in the row
+            // that waited.
+            let waited = match crate::wifi_wait::gate(app, tab, incognito, url.as_str()) {
+                crate::wifi_wait::Gate::Held => return false,
+                crate::wifi_wait::Gate::Go(row) => row,
+            };
+            let stopped = |how: DownloadStatus| {
+                if let Some(id) = waited {
+                    let _ =
+                        core::update_download_status(id, how, None, None, Some(profile.clone()));
+                }
+                false
+            };
             let Some(dir) = folder(app) else {
-                return false;
+                return stopped(DownloadStatus::Failed);
             };
             // The engine's name honours Content-Disposition; the URL's is the fallback.
             let suggested = engine_name(destination)
@@ -457,7 +498,7 @@ pub fn handle(app: &AppHandle, tab: u32, incognito: bool, event: DownloadEvent<'
                     .unwrap_or_default();
                 match crate::save_panel::ask(&dir, &name) {
                     Some(chosen) => chosen,
-                    None => return false,
+                    None => return stopped(DownloadStatus::Cancelled),
                 }
             } else {
                 path
@@ -467,23 +508,29 @@ pub fn handle(app: &AppHandle, tab: u32, incognito: bool, event: DownloadEvent<'
                 .map(|n| n.to_string_lossy().into_owned())
                 .unwrap_or_default();
             let local = path.to_string_lossy().into_owned();
-            let started = core::create_download(
-                url.to_string(),
-                name.clone(),
-                None,
-                None,
-                incognito,
-                Some(profile.clone()),
-            )
-            .and_then(|r| {
+            let row = match waited {
+                Some(id) => {
+                    core::rename_download(id, name.clone(), Some(profile.clone())).map(|()| id)
+                }
+                None => core::create_download(
+                    url.to_string(),
+                    name.clone(),
+                    None,
+                    None,
+                    incognito,
+                    Some(profile.clone()),
+                )
+                .map(|r| r.id),
+            };
+            let started = row.and_then(|id| {
                 core::update_download_status(
-                    r.id,
+                    id,
                     DownloadStatus::Running,
                     None,
                     Some(local),
                     Some(profile.clone()),
                 )
-                .map(|_| r.id)
+                .map(|()| id)
             });
             let Ok(id) = started else {
                 note(app, &profile, tab, 0, "failed", &name);
@@ -503,7 +550,8 @@ pub fn handle(app: &AppHandle, tab: u32, incognito: bool, event: DownloadEvent<'
             true
         }
         DownloadEvent::Finished { url, path, success } => {
-            let done = ended(&mut GOING.lock().unwrap(), url.as_str(), tab);
+            let profile = crate::tabs::profile_of(tab);
+            let done = ended(&mut GOING.lock().unwrap(), url.as_str(), tab, &profile);
             let Some(g) = done else {
                 return true;
             };
@@ -585,13 +633,16 @@ mod tests {
             "https://a.example/f".to_string(),
             VecDeque::from([one(1, 7, "main"), one(1, 9, "work"), one(2, 9, "work")]),
         )]);
-        let mut end =
-            |tab| ended(&mut going, "https://a.example/f", tab).map(|g| (g.profile, g.id));
-        assert_eq!(end(9), Some(("work".into(), 1)));
-        // A tab not known for it: the oldest.
-        assert_eq!(end(3), Some(("main".into(), 1)));
-        assert_eq!(end(9), Some(("work".into(), 2)));
-        assert_eq!(end(9), None);
+        let mut end = |tab, profile: &str| {
+            ended(&mut going, "https://a.example/f", tab, profile).map(|g| (g.profile, g.id))
+        };
+        assert_eq!(end(9, "work"), Some(("work".into(), 1)));
+        // A late word from a deleted profile's tab ends nobody else's download.
+        assert_eq!(end(3, "gone"), None);
+        // A tab not known for it: the oldest of its profile.
+        assert_eq!(end(3, "work"), Some(("work".into(), 2)));
+        assert_eq!(end(9, "work"), None);
+        assert_eq!(end(7, "main"), Some(("main".into(), 1)));
         assert!(going.is_empty());
     }
 

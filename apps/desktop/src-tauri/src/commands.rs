@@ -402,15 +402,46 @@ pub fn filters_updating() -> bool {
     crate::updater::running()
 }
 
-/// Clear browsing data: cookies and site storage and/or the cache written since `since_ms`.
+/// Clear browsing data of `profile`, the one on show when the person pressed the button: another one
+/// that opened meanwhile keeps its own. History takes Recent tabs and the kept site icons along
+/// (pages viewed too).
 #[tauri::command]
-pub async fn site_data_clear(
+pub async fn browsing_data_clear(
     app: AppHandle,
-    since_ms: Option<i64>,
+    profile: String,
+    range: ct_core::domain::model::ClearRange,
+    history: bool,
     cookies: bool,
     cache: bool,
 ) -> Result<(), String> {
-    crate::site_data::clear(&app, since_ms, cookies, cache)
+    const LEFT: &str = "another profile is open";
+    let all = range == ct_core::domain::model::ClearRange::All;
+    let since = range.since(crate::tabs::now_ms()).max(0);
+    if history {
+        crate::profiles::while_active(&profile, || {
+            crate::favicons::forget_since(since);
+            ct_core::api::history::clear_history(range).map_err(|e| format!("{e:?}"))
+        })
+        .ok_or(LEFT)??;
+        let of = profile.clone();
+        let forgot = on_main(&app, move |a| {
+            let same = crate::profiles::active_id() == of;
+            if same {
+                a.state::<Tabs>().forget_closed(a, since);
+            }
+            same
+        })?;
+        if !forgot {
+            return Err(LEFT.into());
+        }
+    }
+    if !cookies && !cache {
+        return Ok(());
+    }
+    if crate::profiles::active_id() != profile {
+        return Err(LEFT.into());
+    }
+    crate::site_data::clear(&app, &profile, (!all).then_some(since), cookies, cache)
 }
 
 /// The last bookmarks file written by Export, for the note's Show.
@@ -699,14 +730,6 @@ pub async fn closed_open(app: AppHandle, id: u32, seq: u32) -> Result<(), String
     on_main(&app, move |a| a.state::<Tabs>().open_closed(a, id, seq))?
 }
 
-/// Clear browsing data cleared History: tabs closed since then leave Recent tabs.
-#[tauri::command]
-pub async fn closed_forget(app: AppHandle, since_ms: i64) -> Result<(), String> {
-    // The site icons kept since then name the sites visited too.
-    crate::favicons::forget_since(since_ms);
-    on_main(&app, move |a| a.state::<Tabs>().forget_closed(a, since_ms))
-}
-
 /// Find in page: `action` is search, next, previous or clear; the answer is the page's matches.
 #[tauri::command]
 pub async fn tab_find(
@@ -795,10 +818,18 @@ pub async fn overlay_current(webview: Webview) -> Result<Option<serde_json::Valu
     Ok(crate::overlay::current(window_of(&webview)?))
 }
 
+/// The overlay closes. `back`: the person closed it from inside (Escape, Cancel), so the keyboard
+/// goes back to the chrome, which focuses what opened it.
 #[tauri::command]
-pub async fn overlay_hide(app: AppHandle, webview: Webview) -> Result<(), String> {
+pub async fn overlay_hide(
+    app: AppHandle,
+    webview: Webview,
+    back: Option<bool>,
+) -> Result<(), String> {
     let w = window_of(&webview)?;
-    on_main(&app, move |a| crate::overlay::hide(a, w))
+    on_main(&app, move |a| {
+        crate::overlay::close(a, w, back == Some(true))
+    })
 }
 
 /// The overlay's sheet drawn: the webview takes its height, so a sheet is as tall as its text.
@@ -1207,6 +1238,42 @@ mod bar_tests {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A command the UI calls needs all three: the handler (main.rs), a permission of its own
+    /// (build.rs) and the chrome's leave to use it (capabilities/chrome.json). One that misses the
+    /// last is refused at run time only.
+    #[test]
+    fn every_command_is_allowed_to_the_chrome() {
+        use std::collections::BTreeSet;
+        let between = |text: &str, from: &str, to: &str| {
+            let start = text.find(from).expect("start") + from.len();
+            let len = text[start..].find(to).expect("end");
+            text[start..start + len].to_string()
+        };
+        let handled: BTreeSet<String> =
+            between(include_str!("main.rs"), "generate_handler![", "])")
+                .split(',')
+                .filter_map(|c| c.trim().rsplit("::").next())
+                .filter(|c| !c.is_empty())
+                .map(str::to_string)
+                .collect();
+        let declared: BTreeSet<String> = between(include_str!("../build.rs"), "commands(&[", "])")
+            .split(',')
+            .map(|c| c.trim().trim_matches('"').to_string())
+            .filter(|c| !c.is_empty())
+            .collect();
+        let capability: serde_json::Value =
+            serde_json::from_str(include_str!("../capabilities/chrome.json")).expect("json");
+        let allowed: BTreeSet<String> = capability["permissions"]
+            .as_array()
+            .expect("permissions")
+            .iter()
+            .filter_map(|p| p.as_str()?.strip_prefix("allow-"))
+            .map(|p| p.replace('-', "_"))
+            .collect();
+        assert_eq!(handled, declared, "main.rs and build.rs");
+        assert_eq!(declared, allowed, "build.rs and capabilities/chrome.json");
+    }
 
     #[test]
     fn homepage_must_be_http() {

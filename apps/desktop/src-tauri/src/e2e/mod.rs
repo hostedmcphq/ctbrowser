@@ -1105,6 +1105,7 @@ pub fn run(app: AppHandle, mode: String) {
                         "e2e-page",
                         0,
                         &url,
+                        ct_core::domain::model::MAIN_PROFILE,
                         false,
                         shell.engine.as_ref(),
                         |b| b,
@@ -2223,6 +2224,7 @@ pub fn run(app: AppHandle, mode: String) {
                 pass
             }
             "profiles" => profiles::run(&app, &base, &log),
+            "profiles-left" => profiles::left(&app, &base),
             "shots" => shots::run(&app),
             other => features::run(&app, other, &base, &log)
                 .or_else(|| page::run(&app, other, &base, &log))

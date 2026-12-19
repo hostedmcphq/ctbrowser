@@ -62,7 +62,7 @@
     "allow-adblock-refresh",
     "allow-filters-update",
     "allow-filters-updating",
-    "allow-site-data-clear",
+    "allow-browsing-data-clear",
     "allow-bookmarks-export",
     "allow-bookmarks-export-show",
     "allow-download-open",
@@ -102,7 +102,6 @@
     "allow-chrome-menu",
     "allow-site-menu",
     "allow-closed-tabs",
-    "allow-closed-open",
-    "allow-closed-forget"
+    "allow-closed-open"
   ]
 }

@@ -50,8 +50,10 @@ browser foot, settings search; settings it flips are put back), the P4 tabs and 
 through a switch in the e2e build), `diagnostics`, `wifiwait` (the network is forced expensive and
 the fixture serves a 21 MB file), and in `src/e2e/page.rs` `shortcut`, `reading` and `voice` (only
 this mode has voice search; it hears "hello world" and opens no microphone), `profiles` (macOS; it also
-times a switch with 12 open pages on each side), and the session pairs, each in order on one
-`CT_DESKTOP_DATA` (sessions are saved only in `session*` and `profiles`):
+times a switch with 12 open pages on each side) and `profiles-left` (what a switch, a closed tab or
+a closed window leaves behind: downloads, files waiting for Wi-Fi, searches, Clear browsing data),
+and the session pairs, each in order on one
+`CT_DESKTOP_DATA` (sessions are saved only in `session*` and `profiles*`):
 `session-save` then `session-restore` then `session-last`, `session-clear` then `session-cleared`,
 `session-off` then `session-norestore`. Each prints `CT_DESKTOP {json}` with `"pass"`. With `CT_DESKTOP_CHECK` set
 the windows stay hidden and the app has no Dock icon; downloads go to `CT_DESKTOP_DOWNLOADS`.

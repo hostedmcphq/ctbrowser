@@ -224,6 +224,7 @@ pub fn bookmarks_bar_applied(app: &AppHandle) {
 
 fn start(app: &AppHandle, locale: &str, utc_offset_minutes: i32) -> Result<(), String> {
     let dir = core::start(&core::folder(app)?, locale, utc_offset_minutes)?;
+    profiles::core_started()?;
     // The e2e fixture's ads, cosmetics and blocked page (also the pop-up ad) match these; a fresh
     // core has only the starter list.
     #[cfg(feature = "e2e")]
@@ -267,7 +268,7 @@ fn main() {
             commands::adblock_refresh,
             commands::filters_update,
             commands::filters_updating,
-            commands::site_data_clear,
+            commands::browsing_data_clear,
             commands::bookmarks_export,
             commands::bookmarks_export_show,
             commands::download_open,
@@ -353,7 +354,6 @@ fn main() {
             commands::tab_find,
             commands::closed_tabs,
             commands::closed_open,
-            commands::closed_forget,
         ])
         .menu(menu::app_menu)
         .on_menu_event(menu::handle)

@@ -186,6 +186,11 @@ pub fn show(
 
 /// Closes window `n`'s overlay; its chrome hears `overlay-closed`.
 pub fn hide(app: &AppHandle, n: u32) {
+    close(app, n, false);
+}
+
+/// `hide`; with `back` the chrome takes the keyboard again.
+pub fn close(app: &AppHandle, n: u32, back: bool) {
     let was = SHOWN
         .lock()
         .unwrap()
@@ -201,10 +206,14 @@ pub fn hide(app: &AppHandle, n: u32) {
     }
     if let Some(Open { kind, .. }) = was {
         let _ = app.emit_to(EventTarget::webview(label(n)), "overlay-close", ());
+        let chrome = crate::window::chrome(n);
+        if back && let Some(view) = app.get_webview(&chrome) {
+            let _ = view.set_focus();
+        }
         let _ = app.emit_to(
-            EventTarget::webview(crate::window::chrome(n)),
+            EventTarget::webview(chrome),
             "overlay-closed",
-            serde_json::json!({ "kind": kind }),
+            serde_json::json!({ "kind": kind, "back": back }),
         );
     }
 }

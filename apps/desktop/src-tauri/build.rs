@@ -9,7 +9,7 @@ fn main() {
             "adblock_refresh",
             "filters_update",
             "filters_updating",
-            "site_data_clear",
+            "browsing_data_clear",
             "bookmarks_export",
             "bookmarks_export_show",
             "download_open",
@@ -95,7 +95,6 @@ fn main() {
             "tab_find",
             "closed_tabs",
             "closed_open",
-            "closed_forget",
         ]),
     ))
     .expect("tauri build");

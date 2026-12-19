@@ -267,6 +267,8 @@ struct Waiting {
     prompt: u64,
     tab: u32,
     origin: String,
+    /// The profile that was asked: the answer is a site setting of it, never of one opened since.
+    profile: String,
     incognito: bool,
     wanted: Vec<SitePermission>,
     states: Vec<PermissionState>,
@@ -347,6 +349,7 @@ pub fn ask_permission(
                 prompt: 0,
                 tab,
                 origin: origin.to_string(),
+                profile: crate::tabs::profile_of(tab),
                 incognito,
                 wanted,
                 states,
@@ -391,9 +394,11 @@ fn finish(key: u64, answer: Answer) {
     if !saves.is_empty() {
         // SQLite off the main thread.
         std::thread::spawn(move || {
-            for (o, p, s) in saves {
-                let _ = ct_core::api::sites::set_site_permission(o, p, s);
-            }
+            crate::profiles::while_active(&w.profile, || {
+                for (o, p, s) in saves {
+                    let _ = ct_core::api::sites::set_site_permission(o, p, s);
+                }
+            })
         });
     }
     for done in w.done {

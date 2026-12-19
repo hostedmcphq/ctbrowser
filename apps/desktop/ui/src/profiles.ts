@@ -7,7 +7,7 @@ import { h, icon } from "./dom.js";
 import { plural, t } from "./i18n.js";
 import { colorRow } from "./colors.js";
 import { groupColor } from "./groups.js";
-import { fitOverlay, question, sheetButton, sheetField, sheetForm, sheetRow, sheetTitle, tick } from "./sheet.js";
+import { fitOverlay, pickList, question, sheetButton, sheetField, sheetForm, sheetRow, sheetTitle, tick } from "./sheet.js";
 
 /** The first profile: it can be renamed and recoloured, never deleted. */
 export const MAIN = "main";
@@ -114,6 +114,7 @@ export function profileForm(o: {
   });
   field.addEventListener("input", (e) => {
     field.classList.remove("wrong");
+    field.removeAttribute("aria-invalid");
     // `maxlength` counts an emoji as two or more; the core counts characters.
     const typed = Array.from(field.value);
     if (typed.length > MAX_NAME && !(e as InputEvent).isComposing) field.value = typed.slice(0, MAX_NAME).join("");
@@ -124,7 +125,7 @@ export function profileForm(o: {
     title: o.profile ? profileName(o.profile) : t("add_profile"),
     body: [
       sheetField(t("profile_name"), field),
-      colorRow(color, (picked) => (color = picked)),
+      colorRow(color, (picked) => (color = picked), true),
       o.remove ? h("div", { class: "sheet-list" }, sheetRow("delete", t("delete_profile"), o.remove, true)) : null,
     ],
     cancel: { label: t("cancel"), run: o.cancel },
@@ -137,6 +138,7 @@ export function profileForm(o: {
         return o.save(name, color);
       }
       field.classList.add("wrong");
+      field.setAttribute("aria-invalid", "true");
       field.focus();
     },
   });
@@ -159,11 +161,12 @@ export function incognitoQuestion(go: () => void, cancel: () => void): HTMLEleme
 export function renderProfiles(data: unknown, body: HTMLElement): void {
   const list = data as ProfileList;
   const menu = profileMenu(list);
-  const hide = (): void => void call("overlay_hide");
+  // Closed from inside: the keyboard goes back to the avatar (toolbar.ts `focusProfile`).
+  const hide = (): void => void call("overlay_hide", { back: true });
   const show = (sheet: HTMLElement): void => {
     body.replaceChildren(sheet);
     fitOverlay("profiles", sheet);
-    (sheet.querySelector(".sheet-field, .sheet-button.primary, .sheet-row") as HTMLElement | null)?.focus();
+    (sheet.querySelector<HTMLElement>(".sheet-field, .sheet-button.primary") ?? sheet.querySelector<HTMLElement>('[aria-checked="true"]'))?.focus();
   };
   // The chrome says it: this page goes with the panel.
   const failed = (): void => void call("overlay_send", { event: { kind: "profiles", action: "failed" } }).then(hide);
@@ -199,10 +202,10 @@ export function renderProfiles(data: unknown, body: HTMLElement): void {
       h(
         "div",
         { class: "sheet-list" },
-        h(
-          "div",
-          { class: "sheet-list-group", role: "radiogroup", "aria-label": t("profiles") },
-          ...menu.rows.map((p) =>
+        pickList(
+          "sheet-list-group",
+          t("profiles"),
+          menu.rows.map((p) =>
             h(
               "button",
               { class: "sheet-row", type: "button", role: "radio", "data-profile": p.id, "aria-checked": String(p.active), onclick: () => (p.active ? hide() : void open(p.id, false)) },

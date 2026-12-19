@@ -62,7 +62,7 @@ dialog.sheet .sheet-list { max-height: 50vh; overflow: auto; }
 /* The six colours (colors.ts): a tab group's and a profile's. */
 .ge-colors { display: flex; gap: 10px; padding: 4px; }
 .ge-color { width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: var(--swatch); }
-.ge-color[aria-checked="true"] { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--swatch); }
+.ge-color[aria-checked="true"] { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--ring); }
 
 /* A profile: the first letter of its name on its colour (profiles.ts). */
 .avatar {

@@ -34,7 +34,7 @@ import type { BookmarksBar } from "./bookmarksbar.js";
 import type { FindBar } from "./findbar.js";
 import type { Incognito } from "./incognito.js";
 import type { Screen } from "./screens/screen.js";
-import { closeDialogs, setNotifier, setOmnibox } from "./screens/kit.js";
+import { closeDialogs, setNotifier, setOmnibox, showProfile } from "./screens/kit.js";
 import { setProfilesShown } from "./screens/shell.js";
 import type { ProfileList } from "./profiles.js";
 import { getSettings } from "./settings.js";
@@ -119,21 +119,19 @@ function render(snapshot: Snapshot): void {
   if (covering) (lockCover.querySelector("button") as HTMLButtonElement).focus();
 }
 
-/** The profile on show, by id. */
-let profile = "";
-
 /** The avatar and Settings › Profiles as the profiles are now; another active one (`running` of its
  * downloads on their way) also ends what was asked about the old one's lists. */
 async function profilesChanged(running: number): Promise<void> {
   const list = await call<ProfileList>("profiles_list");
-  if (profile !== "" && profile !== list.active) {
+  const other = showProfile(list.active);
+  if (other) {
     closeDialogs();
     bar.profileOpened(running);
   }
-  profile = list.active;
   setProfilesShown(list.supported);
   bar.setProfile(list);
-  if (screen.shows("settings")) screen.refresh();
+  // A list drawn before this was known was searched for the other profile.
+  if (screen.shows("settings") || (other && (screen.shows("history") || screen.shows("downloads")))) screen.refresh();
 }
 
 async function start(): Promise<void> {
@@ -193,8 +191,9 @@ async function start(): Promise<void> {
     else if (e.kind === "bookmark") bar.bookmarkChanged(e.action);
     else if (e.kind === "profiles") bar.note(t("could_not_change_profile"));
   });
-  await listen<{ kind: string }>("overlay-closed", (e) => {
+  await listen<{ kind: string; back: boolean }>("overlay-closed", (e) => {
     if (e.kind === "suggest") bar.suggestClosed();
+    if (e.kind === "profiles" && e.back) bar.focusProfile();
   });
   // A page asks for a sheet (Task 6 of the P2 plan): the app sends it for the active tab only.
   await listen<{ id: number; kind: string; data: Record<string, unknown> }>("prompt", (e) => {

@@ -20,6 +20,7 @@ pub fn waits(size: Option<u64>, threshold_mb: u32, expensive: bool) -> bool {
 }
 
 /// A download waiting for the network: its row in Downloads (`id`, Paused) and where it came from.
+#[derive(Clone)]
 struct Waiting {
     id: i64,
     url: String,
@@ -29,8 +30,9 @@ struct Waiting {
 }
 
 static QUEUE: Mutex<Vec<Waiting>> = Mutex::new(Vec::new());
-/// Addresses the gate started again itself: let through once.
-static PASSED: Mutex<Vec<String>> = Mutex::new(Vec::new());
+/// Downloads the gate started again itself, let through once: address, profile and the row that
+/// waited (0 without one).
+static PASSED: Mutex<Vec<(String, String, i64)>> = Mutex::new(Vec::new());
 /// A thread is looking at the network for the queue.
 static CHECKING: AtomicBool = AtomicBool::new(false);
 /// How often the queue looks, in ms.
@@ -42,22 +44,27 @@ pub fn check_every(ms: u64) {
     EVERY_MS.store(ms, Ordering::SeqCst);
 }
 
-/// The `Requested` handler asks first. True: the gate holds this download (refuse it now): it
-/// starts again by itself once its size shows it may, or once the network is not expensive.
-pub fn holds(app: &AppHandle, tab: u32, incognito: bool, url: &str) -> bool {
-    {
-        let mut passed = PASSED.lock().unwrap();
-        if let Some(i) = passed.iter().position(|u| u == url) {
-            passed.remove(i);
-            return false;
-        }
+/// What the gate says of a download.
+pub enum Gate {
+    /// Refuse it now: it starts again by itself once its size shows it may, or once the network is
+    /// not expensive.
+    Held,
+    /// Let it run, in the row that waited for it if there is one.
+    Go(Option<i64>),
+}
+
+/// The `Requested` handler asks first.
+pub fn gate(app: &AppHandle, tab: u32, incognito: bool, url: &str) -> Gate {
+    let profile = crate::tabs::profile_of(tab);
+    if let Some(row) = passed(url, &profile) {
+        return Gate::Go((row > 0).then_some(row));
     }
     let mb = ct_core::api::settings::get_settings().map_or(0, |s| s.download_wifi_only_mb);
     let web = url.starts_with("https://") || url.starts_with("http://");
     if mb == 0 || !web || !crate::network_cost::expensive() {
-        return false;
+        return Gate::Go(None);
     }
-    let (app, url, profile) = (app.clone(), url.to_string(), crate::profiles::active_id());
+    let (app, url) = (app.clone(), url.to_string());
     std::thread::spawn(move || {
         let size = crate::fetch::head(&url)
             .ok()
@@ -77,7 +84,16 @@ pub fn holds(app: &AppHandle, tab: u32, incognito: bool, url: &str) -> bool {
             );
         }
     });
-    true
+    Gate::Held
+}
+
+/// Takes the pass of `url` in `profile`, with the row that waited.
+fn passed(url: &str, profile: &str) -> Option<i64> {
+    let mut passed = PASSED.lock().unwrap();
+    let i = passed
+        .iter()
+        .position(|(u, p, _)| u == url && p == profile)?;
+    Some(passed.remove(i).2)
 }
 
 /// Puts the download in Downloads as Paused, waiting for the network.
@@ -121,7 +137,8 @@ fn hold(
     }
 }
 
-/// Every `EVERY_MS` while something waits: once the network is not expensive, all of it starts.
+/// Every `EVERY_MS` while something waits: once the network is not expensive and a window is open,
+/// all of it starts.
 fn check(app: AppHandle) {
     loop {
         std::thread::sleep(Duration::from_millis(EVERY_MS.load(Ordering::SeqCst)));
@@ -132,7 +149,7 @@ fn check(app: AppHandle) {
                 return;
             }
         }
-        if crate::network_cost::expensive() {
+        if crate::network_cost::expensive() || app.state::<Tabs>().windows().is_empty() {
             continue;
         }
         let ready = std::mem::take(&mut *QUEUE.lock().unwrap());
@@ -142,42 +159,106 @@ fn check(app: AppHandle) {
     }
 }
 
+/// Where a waiting download starts again.
+enum Place {
+    /// Its tab, whose page was made again (and still loads) when true.
+    Tab(bool),
+    /// Its profile was left: started in a hidden page on that profile's data.
+    Left,
+    Gone,
+}
+
 /// Starts the download again in the tab it came from, as the person's click did: the page clicks a
 /// link to it, so the page's address and cookies go with it and an `<a download>` saves rather than
-/// shows. A tab the tab limit dropped gets its page back first. Never another tab: when the tab is
-/// gone the file fails. A waiting row (`id` > 0) gives way to the row the download makes.
+/// shows. A tab the tab limit dropped gets its page back first. Never another tab: when the tab was
+/// closed the file fails. A tab that went with its profile, though, left the file waiting there: it
+/// is fetched with that profile's cookies, whichever profile is open now.
 fn start(app: &AppHandle, w: Waiting) {
     let app = app.clone();
     std::thread::spawn(move || {
-        let tab = w.tab;
-        let page = crate::main_thread::on_main(&app, move |a| {
-            let tabs = a.state::<Tabs>();
-            tabs.tab(tab).map(|_| tabs.page(a, tab))
-        });
-        let Ok(Some(Ok((webview, made)))) = page else {
-            if w.id > 0 {
-                let _ = core::update_download_status(
-                    w.id,
-                    DownloadStatus::Failed,
-                    None,
-                    None,
-                    Some(w.profile),
-                );
+        loop {
+            let again = w.clone();
+            match crate::main_thread::on_main(&app, move |a| place(a, &again)) {
+                Ok(Place::Tab(made)) => {
+                    if made {
+                        wait_loaded(&app, w.tab);
+                    }
+                    // The tab can close, or go with its profile, while its page loads.
+                    if press(&app, &w) {
+                        break;
+                    }
+                }
+                Ok(Place::Left) => break,
+                _ => return failed(&w),
             }
-            return;
-        };
-        if made {
-            wait_loaded(&app, tab);
         }
-        if w.id > 0 {
-            let _ = core::delete_download(w.id);
+        // The engine asks `gate` when the site answers. It may never.
+        for _ in 0..60 {
+            std::thread::sleep(Duration::from_secs(1));
+            let here = |(u, p, _): &(String, String, i64)| *u == w.url && *p == w.profile;
+            if !PASSED.lock().unwrap().iter().any(here) {
+                return;
+            }
         }
-        PASSED.lock().unwrap().push(w.url.clone());
-        let link = serde_json::to_string(&w.url).unwrap_or_default();
-        let _ = webview.eval(format!(
-            "(() => {{ const l = document.createElement('a'); l.href = {link}; l.download = ''; l.rel = 'noopener'; (document.body || document.documentElement).append(l); l.click(); l.remove(); }})()"
-        ));
+        if passed(&w.url, &w.profile).is_some() {
+            failed(&w);
+            crate::tabs::download_ended(w.tab);
+        }
     });
+}
+
+/// Finds the page to start `w` in; one that was left starts it here.
+fn place(app: &AppHandle, w: &Waiting) -> Place {
+    let tabs = app.state::<Tabs>();
+    if tabs.tab(w.tab).is_some() {
+        let page = tabs.page(app, w.tab);
+        return page.map_or(Place::Gone, |(_, made)| Place::Tab(made));
+    }
+    let Some(webview) = tabs.left_page(app, w.tab) else {
+        return Place::Gone;
+    };
+    pass(w);
+    if let Err(e) = app
+        .state::<crate::Shell>()
+        .engine
+        .download(&webview, &w.url)
+    {
+        eprintln!("{}: {e}", w.url);
+    }
+    Place::Left
+}
+
+/// `w` may start: the engine's next question about it is answered with yes.
+fn pass(w: &Waiting) {
+    let pass = (w.url.clone(), w.profile.clone(), w.id);
+    PASSED.lock().unwrap().push(pass);
+}
+
+/// The page of `w`'s tab clicks a link to the file; false when the tab is not there any more.
+fn press(app: &AppHandle, w: &Waiting) -> bool {
+    let link = serde_json::to_string(&w.url).unwrap_or_default();
+    let js = format!(
+        "(() => {{ const l = document.createElement('a'); l.href = {link}; l.download = ''; l.rel = 'noopener'; (document.body || document.documentElement).append(l); l.click(); l.remove(); }})()"
+    );
+    let w = w.clone();
+    crate::main_thread::on_main(app, move |a| {
+        let tabs = a.state::<Tabs>();
+        let Some(Ok((webview, _))) = tabs.tab(w.tab).map(|_| tabs.page(a, w.tab)) else {
+            return false;
+        };
+        pass(&w);
+        let _ = webview.eval(js);
+        true
+    })
+    .unwrap_or(false)
+}
+
+/// The row of `w` says it failed.
+fn failed(w: &Waiting) {
+    if w.id > 0 {
+        let of = Some(w.profile.clone());
+        let _ = core::update_download_status(w.id, DownloadStatus::Failed, None, None, of);
+    }
 }
 
 /// Waits, up to 30 s, for tab `id`'s page made again to finish loading.
@@ -200,6 +281,11 @@ pub fn cancel(id: i64) -> Result<(), String> {
     forget(id);
     core::update_download_status(id, DownloadStatus::Cancelled, None, None, None)
         .map_err(|e| format!("{e:?}"))
+}
+
+/// Profile `id` is being deleted: nothing of it waits any more.
+pub fn profile_gone(id: &str) {
+    QUEUE.lock().unwrap().retain(|w| w.profile != id);
 }
 
 /// A waiting file left the list (Remove from list): it never starts.

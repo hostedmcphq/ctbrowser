@@ -168,7 +168,7 @@ async function start(): Promise<void> {
   const now = await call<{ kind: string; data: unknown } | null>("overlay_current");
   if (now) open(now);
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && kind) void call("overlay_hide");
+    if (e.key === "Escape" && kind) void call("overlay_hide", { back: kind === "profiles" });
   });
   // A click elsewhere: the overlay loses focus and closes (suggestions never take focus). A sheet
   // a page waits on stays until it is answered or dismissed; Block element's panel stays while the

@@ -206,6 +206,11 @@ export class Toolbar extends HTMLElement {
     this.profile.title = label;
   }
 
+  /** The panel closed from inside: the keyboard is back on what opened it. */
+  focusProfile(): void {
+    this.profile.focus();
+  }
+
   /** The profile panel in the overlay, under the avatar, right-aligned to it. */
   private async openProfiles(): Promise<void> {
     const list = await call<ProfileList>("profiles_list").catch(() => null);

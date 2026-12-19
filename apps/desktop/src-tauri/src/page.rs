@@ -9,12 +9,15 @@ use tauri::Manager;
 use crate::engine::Engine;
 use crate::layout;
 
-/// Creates `label` (tab `tab`) in `window` showing `url`; `customize` adds the caller's handlers.
+/// Creates `label` (tab `tab`) in `window` showing `url`, on the web data of `profile` (an incognito
+/// tab's is its own); `customize` adds the caller's handlers.
+#[allow(clippy::too_many_arguments)]
 pub fn create(
     window: &Window,
     label: &str,
     tab: u32,
     url: &Url,
+    profile: &str,
     incognito: bool,
     engine: &dyn Engine,
     customize: impl FnOnce(WebviewBuilder<tauri::Wry>) -> WebviewBuilder<tauri::Wry>,
@@ -31,19 +34,18 @@ pub fn create(
     );
     // macOS: every incognito tab on one shared jar (crate::incognito).
     #[cfg(target_os = "macos")]
+    let _store = objc2::MainThreadMarker::new()
+        .filter(|_| !incognito)
+        .map(|mtm| crate::profiles::page_store(profile, mtm));
+    #[cfg(target_os = "macos")]
     let builder = match crate::incognito::configuration().filter(|_| incognito) {
         Some(config) => builder.with_webview_configuration(config),
-        // A profile's tabs on its own store, opened first so its first page already goes through
+        // A profile's tabs on its own store, opened above so its first page already goes through
         // Secure DNS. Main has no identifier: the default store.
-        None => {
-            if let Some(mtm) = objc2::MainThreadMarker::new() {
-                let _ = crate::profiles::web_store(mtm);
-            }
-            match crate::profiles::uuid_bytes(&crate::profiles::active_id()) {
-                Some(id) if !incognito => builder.profile_identifier(id),
-                _ => builder,
-            }
-        }
+        None => match crate::profiles::uuid_bytes(profile) {
+            Some(id) if !incognito => builder.profile_identifier(id),
+            _ => builder,
+        },
     };
     // Windows: every webview of the run starts with the same arguments (secure_dns/windows.rs).
     #[cfg(windows)]

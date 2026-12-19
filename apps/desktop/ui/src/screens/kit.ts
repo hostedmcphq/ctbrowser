@@ -5,7 +5,7 @@
 import { call, listen } from "../ipc.js";
 import { h, icon } from "../dom.js";
 import { t } from "../i18n.js";
-import { optionList, question, sheetActions, sheetButton, sheetField, sheetForm, sheetTitle } from "../sheet.js";
+import { adopt, optionList, question, sheetActions, sheetButton, sheetField, sheetForm, sheetTitle } from "../sheet.js";
 import { fillSidebar, type Place, type ShellParts, type SidebarItem } from "./shell.js";
 
 let activeTab = 0;
@@ -38,6 +38,28 @@ export function left(): void {
   const hooks = leaving;
   leaving = [];
   for (const fn of hooks) fn();
+}
+
+/** The profile on show, by id; what a screen kept of it goes when another one opens. */
+let profile = "";
+const kept: (() => void)[] = [];
+
+export function shownProfile(): string {
+  return profile;
+}
+
+/** `forget` runs when another profile opens: a search or a filter kept while the app runs is of the
+ * profile it was typed in. */
+export function onOtherProfile(forget: () => void): void {
+  kept.push(forget);
+}
+
+/** Profile `id` is on show; true when that is another one than before. */
+export function showProfile(id: string): boolean {
+  const other = profile !== "" && profile !== id;
+  profile = id;
+  if (other) for (const forget of kept) forget();
+  return other;
 }
 
 let redrawer: () => void = () => {};
@@ -307,6 +329,7 @@ export function dialog<T>(build: (box: HTMLDialogElement, done: (answer: T | nul
       done(null);
     });
     build(box, done);
+    adopt(box, box.firstElementChild as HTMLElement);
     document.body.append(box);
     box.showModal();
   });
@@ -321,7 +344,7 @@ export function closeDialogs(): void {
 export function choose(title: string, options: [string, string][], current: string): Promise<string | null> {
   return dialog<string>((box, done) => {
     const list = optionList(title, options, current, done);
-    box.append(h("div", { class: "sheet" }, sheetTitle(title), list, sheetActions([sheetButton({ label: t("cancel"), run: () => done(null) })])));
+    box.append(h("div", { class: "sheet", "aria-label": title }, sheetTitle(title), list, sheetActions([sheetButton({ label: t("cancel"), run: () => done(null) })])));
     queueMicrotask(() => (list.querySelector('[aria-checked="true"]') as HTMLElement | null ?? list.querySelector("button"))?.focus());
   });
 }
@@ -367,7 +390,7 @@ export async function show(title: string, text: string): Promise<void> {
   await dialog<null>((box, done) => {
     const close = sheetButton({ label: t("close"), primary: true, run: () => done(null) });
     box.classList.add("reading");
-    box.append(h("div", { class: "sheet" }, sheetTitle(title), h("pre", { class: "reading-text" }, text), sheetActions([close])));
+    box.append(h("div", { class: "sheet", "aria-label": title }, sheetTitle(title), h("pre", { class: "reading-text" }, text), sheetActions([close])));
     queueMicrotask(() => close.focus());
   });
 }

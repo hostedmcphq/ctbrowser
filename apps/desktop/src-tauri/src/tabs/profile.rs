@@ -4,13 +4,18 @@
 //! piece on the main thread, so nothing of the old profile is left to write into the new one; the
 //! new profile's other windows follow one by one, so the one in use answers at once.
 use std::collections::{HashMap, VecDeque};
+use std::sync::LazyLock;
 
 use super::*;
 
-/// Tabs of a profile that was left whose downloads are still on their way, with that profile: the
-/// engine's download goes with the webview that started it, so the webview stays, hidden, until the
-/// download ends. Main thread.
-static LEFT: Mutex<Option<HashMap<u32, String>>> = Mutex::new(None);
+/// Tabs that are gone while their downloads are still on their way (closed, or of a profile that
+/// was left), with their profile. WebKit goes on without the webview that started a download, but
+/// nobody hears how it ends, so the webview stays, hidden, until then. Main thread.
+static RESTING: LazyLock<Mutex<HashMap<u32, String>>> = LazyLock::new(Mutex::default);
+
+/// Every normal tab that went with its profile in this run, with that profile: what comes from one
+/// later (a file that waited for Wi-Fi, an engine's late word) is never the active profile's.
+static WENT: LazyLock<Mutex<HashMap<u32, String>>> = LazyLock::new(Mutex::default);
 
 /// The new profile's windows still to open (`open_next_window`).
 static WAITING: Mutex<VecDeque<session::RestoreWindow>> = Mutex::new(VecDeque::new());
@@ -49,7 +54,7 @@ impl Tabs {
         #[cfg(feature = "e2e")]
         let start = std::time::Instant::now();
         self.save(app)?;
-        ct_core::api::profiles::switch(id.into()).map_err(|e| format!("{e:?}"))?;
+        crate::profiles::activate(id)?;
 
         let keep = self.focused();
         self.take_down(app, &old, keep);
@@ -145,14 +150,18 @@ impl Tabs {
             }
         }
         for t in strips.iter().flat_map(|(_, tabs)| tabs) {
-            if crate::downloads::running_in(t.id) {
-                let mut left = LEFT.lock().unwrap();
-                left.get_or_insert_default().insert(t.id, old.into());
-                continue;
+            if !t.incognito {
+                WENT.lock().unwrap().insert(t.id, old.into());
             }
-            self.drop_page(app, t.id);
+            if crate::downloads::running_in(t.id) {
+                RESTING.lock().unwrap().insert(t.id, old.into());
+            } else {
+                self.drop_page(app, t.id);
+            }
         }
-        self.rehome(app, keep);
+        if let Some(home) = keep {
+            self.rest(app, |_| true, home);
+        }
 
         self.used.lock().unwrap().clear();
         self.guarded.lock().unwrap().clear();
@@ -190,42 +199,82 @@ impl Tabs {
         app.state::<Shell>().engine.forget(id);
     }
 
-    /// The webviews that still download rest, hidden and blank, in the window that stays.
-    fn rehome(&self, app: &AppHandle, keep: Option<u32>) {
-        let Some(home) = keep.and_then(|n| app.get_window(&window::label(n))) else {
+    /// The resting webviews `which` (by window) keeps, hidden and blank in window `home`.
+    fn rest(&self, app: &AppHandle, which: impl Fn(&str) -> bool, home: u32) {
+        let Some(home) = app.get_window(&window::label(home)) else {
             return;
         };
-        let ids: Vec<u32> = LEFT
-            .lock()
-            .unwrap()
-            .iter()
-            .flat_map(|l| l.keys().copied())
-            .collect();
-        for id in ids {
-            let Some(webview) = app.get_webview(&label(id)) else {
+        let ids: Vec<u32> = RESTING.lock().unwrap().keys().copied().collect();
+        for webview in ids.iter().filter_map(|id| app.get_webview(&label(*id))) {
+            let in_window = webview.window().label().to_string();
+            if !which(&in_window) {
                 continue;
-            };
+            }
             let _ = webview.hide();
             if let Ok(blank) = web_address("") {
                 let _ = webview.navigate(blank);
             }
-            if webview.window().label() != home.label() {
+            if in_window != home.label() {
                 let _ = webview.reparent(&home);
                 let _ = webview.hide();
             }
         }
     }
 
+    /// Tab `id` closed: its webview goes, or rests in its window while it still downloads.
+    pub(super) fn close_page(&self, app: &AppHandle, id: u32) {
+        let window = app.get_webview(&label(id)).map(|w| w.window());
+        match window.and_then(|w| window::number(w.label())) {
+            Some(home) if crate::downloads::running_in(id) => {
+                let profile = profile_of(id);
+                RESTING.lock().unwrap().insert(id, profile);
+                let own = window::label(home);
+                self.rest(app, |w| w == own, home);
+                app.state::<Shell>().engine.forget(id);
+            }
+            _ => self.drop_page(app, id),
+        }
+    }
+
+    /// Window `n` is about to close: what still downloads in it goes on in another window.
+    /// Without one it is lost (`lost_with_window`).
+    pub fn window_closing(&self, app: &AppHandle, n: u32) {
+        let tabs = self.list.lock().unwrap().list(n);
+        for t in tabs {
+            if crate::downloads::running_in(t.id) {
+                let profile = profile_of(t.id);
+                RESTING.lock().unwrap().insert(t.id, profile);
+            }
+        }
+        let own = window::label(n);
+        if let Some(home) = self.windows().into_iter().find(|w| *w != n) {
+            self.rest(app, |w| w == own, home);
+        }
+    }
+
+    /// A window is gone: the downloads whose webview went with it say they failed.
+    pub(super) fn lost_with_window(&self, app: &AppHandle) {
+        let gone: Vec<u32> = {
+            let mut resting = RESTING.lock().unwrap();
+            let ids = resting.keys().copied();
+            let gone: Vec<u32> = ids
+                .filter(|id| app.get_webview(&label(*id)).is_none())
+                .collect();
+            resting.retain(|id, _| !gone.contains(id));
+            gone
+        };
+        for id in gone {
+            crate::downloads::lost(id);
+        }
+    }
+
     /// Profile `id` is being deleted: its downloads still on their way end here.
     pub fn drop_left(&self, app: &AppHandle, id: &str) {
         let ids: Vec<u32> = {
-            let mut left = LEFT.lock().unwrap();
-            let Some(left) = left.as_mut() else {
-                return;
-            };
-            let ids = left.iter().filter(|(_, p)| *p == id).map(|(t, _)| *t);
+            let mut resting = RESTING.lock().unwrap();
+            let ids = resting.iter().filter(|(_, p)| *p == id).map(|(t, _)| *t);
             let ids: Vec<u32> = ids.collect();
-            left.retain(|_, p| p != id);
+            resting.retain(|_, p| p != id);
             ids
         };
         for id in ids {
@@ -233,23 +282,52 @@ impl Tabs {
             self.drop_page(app, id);
         }
     }
+
+    /// The webview to download with for tab `id`, which went with its profile: the one that still
+    /// rests, or a blank hidden one on that profile's data, gone when the download ends. None for
+    /// any other tab, and without a window.
+    pub fn left_page(&self, app: &AppHandle, id: u32) -> Option<Webview> {
+        let profile = WENT.lock().unwrap().get(&id).cloned()?;
+        if let Some(webview) = app.get_webview(&label(id)) {
+            return Some(webview);
+        }
+        // Deleted since: nothing of it opens again.
+        let all = ct_core::api::profiles::list().ok()?.profiles;
+        if !all.iter().any(|p| p.id == profile) {
+            return None;
+        }
+        let home = self.focused()?;
+        let blank = web_address("").ok()?;
+        RESTING.lock().unwrap().insert(id, profile);
+        if let Err(e) = self.create_webview(app, home, id, &blank, false) {
+            eprintln!("a left tab's download: {e}");
+            RESTING.lock().unwrap().remove(&id);
+            return None;
+        }
+        self.rest(app, |_| true, home);
+        app.get_webview(&label(id))
+    }
 }
 
-/// A download of tab `id` ended: the webview of a tab its profile left goes with the last one. Not
-/// inside the engine's call: the webview is the one calling.
+/// The profile of tab `id`: the one it went with, or the active one.
+pub fn profile_of(id: u32) -> String {
+    let resting = RESTING.lock().unwrap().get(&id).cloned();
+    resting
+        .or_else(|| WENT.lock().unwrap().get(&id).cloned())
+        .unwrap_or_else(crate::profiles::active_id)
+}
+
+/// A download of tab `id` ended, or never came: the webview of a tab that is gone goes with the last
+/// one. Not inside the engine's call: the webview is the one calling.
 pub fn download_ended(id: u32) {
-    let left = LEFT.lock().unwrap();
-    if !left.as_ref().is_some_and(|l| l.contains_key(&id)) {
+    if !RESTING.lock().unwrap().contains_key(&id) {
         return;
     }
-    drop(left);
     on_app(move |a| {
         if crate::downloads::running_in(id) {
             return;
         }
-        if let Some(left) = LEFT.lock().unwrap().as_mut() {
-            left.remove(&id);
-        }
+        RESTING.lock().unwrap().remove(&id);
         tabs(a).drop_page(a, id);
     });
 }

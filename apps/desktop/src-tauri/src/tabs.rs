@@ -28,7 +28,7 @@ use crate::{Shell, layout, page, window};
 mod profile;
 #[cfg(feature = "e2e")]
 pub use profile::SWITCH_HELD;
-pub use profile::download_ended;
+pub use profile::{download_ended, profile_of};
 
 /// One window's tabs, as its chrome draws them.
 #[derive(Clone, Debug, Serialize)]
@@ -130,7 +130,7 @@ fn device_ram_mb() -> u32 {
     *RAM.get_or_init(crate::ram::total_ram_mb)
 }
 
-fn now_ms() -> i64 {
+pub fn now_ms() -> i64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| d.as_millis() as i64)
@@ -140,7 +140,7 @@ fn now_ms() -> i64 {
 fn sessions_on() -> bool {
     !window::checking()
         || std::env::var("CT_DESKTOP_CHECK")
-            .is_ok_and(|m| m.starts_with("session") || m == "profiles")
+            .is_ok_and(|m| m.starts_with("session") || m.starts_with("profiles"))
 }
 
 /// The monitors as (x, y, width, height) in logical px.
@@ -559,6 +559,7 @@ impl Tabs {
         for id in gone {
             shell.engine.forget(id);
         }
+        self.lost_with_window(app);
         self.view.lock().unwrap().remove(&n);
         self.locked.lock().unwrap().remove(&n);
         self.bounds.lock().unwrap().remove(&n);
@@ -1438,6 +1439,7 @@ impl Tabs {
             &label(id),
             id,
             target,
+            &profile_of(id),
             incognito,
             shell.engine.as_ref(),
             move |b| {
@@ -1931,10 +1933,7 @@ impl Tabs {
                 });
             }
         }
-        if let Some(webview) = app.get_webview(&label(id)) {
-            let _ = webview.close();
-        }
-        app.state::<Shell>().engine.forget(id);
+        self.close_page(app, id);
         self.zoom.lock().unwrap().remove(&id);
         let closed = self.list.lock().unwrap().close(id);
         self.release_incognito();

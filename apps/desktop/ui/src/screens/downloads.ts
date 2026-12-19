@@ -6,7 +6,7 @@ import { call, core } from "../ipc.js";
 import { h, icon } from "../dom.js";
 import { lang, t } from "../i18n.js";
 import { hostOf } from "../types.js";
-import { action, card, headerSearch, notify, onLeave, plainPage, redraw, row, rowMenu, typedSearch } from "./kit.js";
+import { action, card, headerSearch, notify, onLeave, onOtherProfile, plainPage, redraw, row, rowMenu, typedSearch } from "./kit.js";
 import { registerScreen } from "./screen.js";
 
 type Kind = "images" | "videos" | "audio" | "documents" | "apk" | "archives" | "pages" | "other";
@@ -104,6 +104,10 @@ export function kindIcon(name: string, mime: string | null): string {
 /** The chosen chip and the search, kept while the app runs. */
 let chosen: Kind | null = null;
 let query = "";
+onOtherProfile(() => {
+  chosen = null;
+  query = "";
+});
 /** The next redraw while a file runs, and whether leaving the page stops it. */
 let tick = 0;
 let ticking = false;

@@ -1,7 +1,7 @@
 //! Cookies, site storage and the cache of the normal (not incognito) tabs, cleared since a moment
 //! (docs/superpowers/plans/2026-12-09-desktop-screens.md, Task 6: Clear browsing data and Clear data
 //! on exit). Each OS keeps the time data was written, so a range clears only that range: WebKit's
-//! data store of the active profile on macOS, WebKitGTK's data manager on Linux, the WebView2 profile on Windows.
+//! data store of the profile on macOS, WebKitGTK's data manager on Linux, the WebView2 profile on Windows.
 //! Called off the main thread; it waits for the OS to finish.
 use std::sync::mpsc;
 use std::time::Duration;
@@ -13,24 +13,26 @@ use tauri::Manager;
 #[cfg(not(target_os = "macos"))]
 use crate::window;
 
-/// Clears the active profile's data written since `since_ms` (unix ms; None = all of it).
+/// Clears the data `profile` wrote since `since_ms` (unix ms; None = all of it).
 pub fn clear(
     app: &AppHandle,
+    profile: &str,
     since_ms: Option<i64>,
     cookies: bool,
     cache: bool,
 ) -> Result<(), String> {
-    clear_in(app, false, since_ms, cookies, cache)
+    clear_in(app, Some(profile.into()), since_ms, cookies, cache)
 }
 
 /// Clears every profile's data (Clear data on exit, the cache limit).
 pub fn clear_all(app: &AppHandle, cookies: bool, cache: bool) -> Result<(), String> {
-    clear_in(app, true, None, cookies, cache)
+    clear_in(app, None, None, cookies, cache)
 }
 
+/// `of`: one profile, or every one.
 fn clear_in(
     app: &AppHandle,
-    every: bool,
+    of: Option<String>,
     since_ms: Option<i64>,
     cookies: bool,
     cache: bool,
@@ -41,11 +43,11 @@ fn clear_in(
     let (tx, rx) = mpsc::channel::<Result<(), String>>();
     // Linux and Windows have one profile, Main.
     #[cfg(not(target_os = "macos"))]
-    let _ = every;
+    let _ = of;
     #[cfg(not(target_os = "macos"))]
     os::clear(app, since_ms, cookies, cache, tx)?;
     #[cfg(target_os = "macos")]
-    os::clear(app, every, since_ms, cookies, cache, tx)?;
+    os::clear(app, of, since_ms, cookies, cache, tx)?;
     rx.recv_timeout(Duration::from_secs(60))
         .map_err(|_| "the data was not cleared in time".to_string())?
 }
@@ -75,7 +77,7 @@ mod os {
 
     pub fn clear(
         app: &AppHandle,
-        every: bool,
+        of: Option<String>,
         since_ms: Option<i64>,
         cookies: bool,
         cache: bool,
@@ -111,9 +113,9 @@ mod os {
                     Some(ms) => NSDate::dateWithTimeIntervalSince1970(ms as f64 / 1000.0),
                     None => NSDate::distantPast(),
                 };
-                let stores = match every {
-                    true => crate::profiles::stores(mtm),
-                    false => vec![crate::profiles::web_store(mtm)],
+                let stores = match &of {
+                    None => crate::profiles::stores(mtm),
+                    Some(id) => vec![crate::profiles::page_store(id, mtm)],
                 };
                 // The last store to finish answers.
                 let left = Rc::new(Cell::new(stores.len()));

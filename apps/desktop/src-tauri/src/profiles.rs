@@ -4,7 +4,7 @@
 //! default store, where today's data is. Linux and Windows do not show the feature yet (`supported`),
 //! so their only profile is Main.
 use std::path::{Path, PathBuf};
-use std::sync::Mutex;
+use std::sync::{Mutex, RwLock};
 
 use ct_core::api::profiles as core;
 use ct_core::domain::model::{MAIN_PROFILE, Profile, Profiles};
@@ -18,9 +18,41 @@ pub const fn supported() -> bool {
     cfg!(target_os = "macos")
 }
 
-/// The active profile's id; Main's when the core cannot say.
+/// The active profile's id, read when the core starts and set by a switch. Kept here: it is asked
+/// for on the main thread, and a core that cannot answer must never make it Main.
+static ACTIVE: Mutex<Option<String>> = Mutex::new(None);
+
+/// Held while something acts for the active profile (`while_active`); a switch waits for it.
+static SWITCHING: RwLock<()> = RwLock::new(());
+
+/// The active profile's id. Before the core runs there is only Main.
 pub fn active_id() -> String {
-    core::list().map_or_else(|_| MAIN_PROFILE.into(), |p| p.active)
+    let active = ACTIVE.lock().unwrap().clone();
+    active.unwrap_or_else(|| MAIN_PROFILE.into())
+}
+
+/// The core runs: the profile it opened in. Without it the app does not start, as without the core:
+/// a guess could open one profile's tabs on another's logins.
+pub fn core_started() -> Result<(), String> {
+    let active = core::list().map_err(said)?.active;
+    *ACTIVE.lock().unwrap() = Some(active);
+    Ok(())
+}
+
+/// Makes `id` the active profile, once nothing acts for the one before any more.
+pub fn activate(id: &str) -> Result<(), String> {
+    let _none = SWITCHING.write().unwrap();
+    core::switch(id.into()).map_err(said)?;
+    *ACTIVE.lock().unwrap() = Some(id.into());
+    Ok(())
+}
+
+/// Runs `act` if profile `id` is active, and no switch happens until it ends; None when another one
+/// is. The core's history, bookmarks and site settings are always the active profile's. `act` must
+/// not wait for the main thread: a switch runs there.
+pub fn while_active<T>(id: &str, act: impl FnOnce() -> T) -> Option<T> {
+    let _stays = SWITCHING.read().unwrap();
+    (active_id() == id).then(act)
 }
 
 /// The bytes of a profile's id; None for Main, whose store has no identifier.
@@ -92,6 +124,11 @@ pub fn icon_dirs() -> Vec<PathBuf> {
 /// the first time follows Reopen tabs on start.
 static OPENED: Mutex<Vec<String>> = Mutex::new(Vec::new());
 
+/// Whether profile `id` was open in this run.
+fn opened(id: &str) -> bool {
+    OPENED.lock().unwrap().iter().any(|o| o == id)
+}
+
 fn first_open(opened: &mut Vec<String>, id: &str) -> bool {
     let first = !opened.iter().any(|o| o == id);
     if first {
@@ -119,7 +156,9 @@ pub fn opening(id: &str) -> bool {
 /// The app starts in its last profile: opened, and data stores no profile owns (a deletion cut
 /// short) go. Never in an e2e run, whose data folder does not know the other runs' profiles.
 pub fn started(app: &AppHandle) {
-    opening(&active_id());
+    let id = active_id();
+    crate::downloads::forget_stale(&id);
+    opening(&id);
     #[cfg(target_os = "macos")]
     if !crate::window::checking() {
         let _ = on_main(app, mac::sweep);
@@ -173,7 +212,8 @@ pub fn delete(app: &AppHandle, id: &str) -> Result<(), String> {
     if id == MAIN_PROFILE || id == active_id() {
         return Err("the main and the active profile stay".into());
     }
-    // Its downloads still on their way hold its data store.
+    // Its downloads, waiting or on their way: these hold its data store.
+    crate::wifi_wait::profile_gone(id);
     let gone = id.to_string();
     on_main(app, move |a| a.state::<Tabs>().drop_left(a, &gone))?;
     core::delete(id.into()).map_err(said)?;
@@ -191,7 +231,10 @@ pub fn delete(app: &AppHandle, id: &str) -> Result<(), String> {
 /// they close on a switch, so the chrome asks first.
 pub fn switch(app: &AppHandle, id: String, force: bool) -> Result<bool, String> {
     here()?;
-    let opened = on_main(app, move |a| {
+    if !opened(&id) {
+        crate::downloads::forget_stale(&id);
+    }
+    let switched = on_main(app, move |a| {
         let tabs = a.state::<Tabs>();
         if !force && id != active_id() && tabs.incognito_open() {
             return Ok(false);
@@ -200,7 +243,7 @@ pub fn switch(app: &AppHandle, id: String, force: bool) -> Result<bool, String> 
     })?;
     // Its other windows, the main thread free between them.
     while on_main(app, |a| a.state::<Tabs>().open_next_window(a))? {}
-    opened
+    switched
 }
 
 /// Every chrome: the avatar, the panel and Settings › Profiles follow. `running`: the active
@@ -217,7 +260,7 @@ pub fn changed(app: &AppHandle) {
 }
 
 #[cfg(target_os = "macos")]
-pub use mac::{stores, web_store};
+pub use mac::{page_store, stores, web_store};
 
 /// WebKit's side: one data store per profile. Main thread only, as WebKit.
 #[cfg(target_os = "macos")]
@@ -266,6 +309,17 @@ mod mac {
                 }
             }
         })
+    }
+
+    /// Profile `id`'s store for a new page, with Secure DNS as it is now: the active one's, or that
+    /// of one that was left and still has a file to fetch. Hold it until the page is made.
+    pub fn page_store(id: &str, mtm: MainThreadMarker) -> Retained<WKWebsiteDataStore> {
+        if id == active_id() {
+            return web_store(mtm);
+        }
+        let store = open(id, mtm);
+        crate::secure_dns::macos::configure(&store, crate::secure_dns::USER_NORMAL);
+        store
     }
 
     /// Every profile's store (Clear data on exit, the cache limit).
@@ -366,6 +420,14 @@ pub fn store_kept(app: &AppHandle, id: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn what_acts_for_a_profile_that_was_left_does_not_run() {
+        let mut ran = 0;
+        assert_eq!(while_active(MAIN_PROFILE, || 7), Some(7));
+        assert_eq!(while_active("another", || ran += 1), None);
+        assert_eq!(ran, 0);
+    }
 
     #[test]
     fn the_sweep_takes_only_what_no_profile_owns() {

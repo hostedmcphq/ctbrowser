@@ -176,6 +176,7 @@ pub fn create(app: &AppHandle, n: u32, bounds: Option<&WindowState>) -> tauri::R
             }
             WindowEvent::Moved(_) => tabs.placed(&handle, n),
             WindowEvent::Focused(true) => tabs.set_focused(n),
+            WindowEvent::CloseRequested { .. } => tabs.window_closing(&handle, n),
             WindowEvent::Destroyed => tabs.window_closed(&handle, n),
             _ => {}
         }

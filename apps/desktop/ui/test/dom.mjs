@@ -6,8 +6,10 @@ export class El {
     this.style = { setProperty: (k, v) => (this.attrs[k] = v) };
   }
   setAttribute(k, v) { this.attrs[k] = v; }
+  getAttribute(k) { return this.attrs[k] ?? null; }
+  removeAttribute(k) { delete this.attrs[k]; }
   addEventListener(k, f) { this.on[k] = f; }
-  focus() {}
+  focus() { El.focused = this; }
   append(...c) { this.children.push(...c); }
   get text() { return this.children.map((c) => (typeof c === "string" ? c : c.text)).join(""); }
   all(cls) { return this.children.flatMap((c) => (typeof c === "string" ? [] : [...(c.className.split(" ").includes(cls) ? [c] : []), ...c.all(cls)])); }

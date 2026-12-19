@@ -193,6 +193,249 @@ pub fn run(app: &AppHandle, base: &str, log: &fixture::Log) -> bool {
     pass
 }
 
+/// What goes on, or must not, for a profile that was left (review of 19 December 2026): its
+/// downloads live through windows closing, files waiting for Wi-Fi start in its store and keep their
+/// row, a list's search is not carried over, and a run that ended left nothing "downloading".
+pub fn left(app: &AppHandle, base: &str) -> bool {
+    use ct_core::api::downloads as dl;
+    use ct_core::domain::model::DownloadStatus;
+    reset(app);
+    let main = profiles::active_id();
+    let settings = ct_core::api::settings::get_settings().expect("settings");
+    let mut quiet = settings.clone();
+    quiet.download_ask = false;
+    quiet.download_wifi_only_mb = 20;
+    let _ = ct_core::api::settings::save_settings(quiet);
+    crate::network_cost::set(Some(false));
+    crate::wifi_wait::check_every(300);
+    let dir = std::path::PathBuf::from(
+        std::env::var("CT_DESKTOP_DOWNLOADS").expect("CT_DESKTOP_DOWNLOADS"),
+    );
+    let status = |end: &str, profile: &str| {
+        dl::list_downloads(Some(profile.into()))
+            .unwrap_or_default()
+            .into_iter()
+            .filter(|d| d.url.ends_with(end))
+            .map(|d| format!("{:?}", d.status))
+            .collect::<Vec<_>>()
+    };
+    // A page of its own per file: a link to `url`, pressed.
+    let fetch = |url: &str| {
+        let page = load(app, format!("{base}/page.html?from{}", url.len()));
+        tab_eval(
+            app,
+            page,
+            format!(
+                "(() => {{ const l = document.createElement('a'); l.href = {url:?}; document.body.append(l); l.click(); return 1 }})()"
+            ),
+        );
+        page
+    };
+    let second_window = || {
+        let n = on_main(app, |a| a.state::<Tabs>().new_window(a, None)).expect("window");
+        poll(|| on_main(app, move |a| !a.state::<Tabs>().snapshot(n).tabs.is_empty()));
+        n
+    };
+    let close_window = |n: u32| {
+        on_main(app, move |a| {
+            a.get_window(&crate::window::label(n)).map(|w| w.close())
+        });
+        poll(|| app.get_window(&crate::window::label(n)).is_none())
+    };
+    let wait = Duration::from_secs(12);
+
+    // A closed tab's download goes on (WebKit's does, unheard, when its webview just goes).
+    let closing = fetch("/slow.bin?tab");
+    let ran = poll(|| status("/slow.bin?tab", &main) == ["Running"]);
+    let _ = load(app, format!("{base}/page.html?stay"));
+    let _ = on_main(app, move |a| a.state::<Tabs>().close(a, closing));
+    let tab_closed = ran && poll_for(wait, || status("/slow.bin?tab", &main) == ["Done"]);
+
+    // A row an earlier run left "downloading" fails when its profile first opens.
+    let work = profiles::create(app, "Work".into(), 3).expect("create");
+    let stale = dl::create_download(
+        format!("{base}/stale.bin"),
+        "stale.bin".into(),
+        None,
+        None,
+        false,
+        Some(work.id.clone()),
+    )
+    .and_then(|r| {
+        dl::update_download_status(
+            r.id,
+            DownloadStatus::Running,
+            None,
+            None,
+            Some(work.id.clone()),
+        )
+    })
+    .is_ok();
+
+    // Left while it downloads, then the window its webview rests in closes: it goes on in another.
+    let home = here(app);
+    fetch("/slow.bin?window");
+    let mut windows_ok = poll(|| status("/slow.bin?window", &main) == ["Running"]);
+    windows_ok &= profiles::switch(app, work.id.clone(), true) == Ok(true);
+    let other = second_window();
+    let on_its_way = status("/slow.bin?window", &main) == ["Running"];
+    let moved = windows_ok
+        && close_window(home)
+        && on_its_way
+        && windows(app) == vec![other]
+        && poll_for(wait, || status("/slow.bin?window", &main) == ["Done"]);
+    let stale = stale && poll(|| status("/stale.bin", &work.id) == ["Failed"]);
+
+    // The same address in both profiles, the left one deleted: only its own download ends.
+    let same = profiles::switch(app, main.clone(), true) == Ok(true) && {
+        let _ = profiles::switch(app, work.id.clone(), true);
+        let temp = profiles::create(app, "Temp".into(), 1).expect("create");
+        let _ = profiles::switch(app, temp.id.clone(), true);
+        fetch("/slow.bin?same");
+        let first = poll(|| status("/slow.bin?same", &temp.id) == ["Running"]);
+        let _ = profiles::switch(app, work.id.clone(), true);
+        fetch("/slow.bin?same");
+        let both = poll(|| status("/slow.bin?same", &work.id) == ["Running"]);
+        let deleted = profiles::delete(app, &temp.id).is_ok();
+        first
+            && both
+            && deleted
+            && poll_for(wait, || status("/slow.bin?same", &work.id) == ["Done"])
+    };
+
+    // Waiting for Wi-Fi when its profile is left: it starts there, in that profile's list and row.
+    crate::network_cost::set(Some(true));
+    fetch("/big.bin?left");
+    let held = poll(|| status("/big.bin?left", &work.id) == ["Paused"]);
+    let row = dl::list_downloads(Some(work.id.clone()))
+        .unwrap_or_default()
+        .iter()
+        .find(|d| d.url.ends_with("/big.bin?left"))
+        .map(|d| d.id);
+    let _ = profiles::switch(app, main.clone(), true);
+    let before = dl::list_downloads(None).unwrap_or_default().len();
+    crate::network_cost::set(Some(false));
+    let waited =
+        held && poll_for(Duration::from_secs(30), || {
+            status("/big.bin?left", &work.id) == ["Done"]
+        }) && dl::list_downloads(Some(work.id.clone()))
+            .unwrap_or_default()
+            .iter()
+            .any(|d| Some(d.id) == row && d.url.ends_with("/big.bin?left"))
+            && dl::list_downloads(None).unwrap_or_default().len() == before;
+
+    // Clear browsing data of a profile that is not on show any more clears nothing.
+    let shown = profiles::active_id();
+    let hidden = if shown == main { &work.id } else { &main };
+    let clear = |of: &str| {
+        tauri::async_runtime::block_on(crate::commands::browsing_data_clear(
+            app.clone(),
+            of.into(),
+            ct_core::domain::model::ClearRange::All,
+            true,
+            true,
+            true,
+        ))
+    };
+    let had = !ct_core::api::history::list_history(None, 5)
+        .unwrap_or_default()
+        .is_empty();
+    let refused = had
+        && clear(hidden).is_err()
+        && !ct_core::api::history::list_history(None, 5)
+            .unwrap_or_default()
+            .is_empty();
+    let cleared = clear(&shown).is_ok()
+        && ct_core::api::history::list_history(None, 5)
+            .unwrap_or_default()
+            .is_empty();
+
+    // What one profile searched for is not on the other's screens.
+    let mut searches = serde_json::Map::new();
+    for (address, label) in [
+        ("ctbrowser://history", "search_history"),
+        ("ctbrowser://downloads", "search_downloads"),
+    ] {
+        let field = format!(
+            "document.querySelector('.search-input[aria-label=\"{}\"]')",
+            crate::i18n::tr(label)
+        );
+        let show = || {
+            on_main(app, move |a| {
+                let tabs = a.state::<Tabs>();
+                let w = tabs.focused().expect("a window");
+                tabs.open_screen(a, w, address)
+            })
+            .is_ok()
+                && chrome_says(app, &format!("!!{field}"), "true")
+        };
+        let typed = show()
+            && chrome_says(
+                app,
+                &format!(
+                    "(() => {{ const i = {field}; i.value = 'secret'; i.dispatchEvent(new Event('input')); return i.value; }})()"
+                ),
+                "\"secret\"",
+            );
+        std::thread::sleep(Duration::from_millis(400));
+        let to = match profiles::active_id() == main {
+            true => work.id.clone(),
+            false => main.clone(),
+        };
+        let _ = profiles::switch(app, to, true);
+        let shown = show();
+        std::thread::sleep(Duration::from_millis(1500));
+        let clean = typed && shown && chrome_says(app, &format!("{field}.value"), "\"\"");
+        searches.insert(address.into(), clean.into());
+    }
+
+    // The last window closes while a left profile's download rests in it: the row fails.
+    let _ = profiles::switch(app, work.id.clone(), true);
+    fetch("/slow.bin?last");
+    let last = poll(|| status("/slow.bin?last", &work.id) == ["Running"]) && {
+        let _ = profiles::switch(app, main.clone(), true);
+        for n in windows(app) {
+            close_window(n);
+        }
+        poll_for(wait, || status("/slow.bin?last", &work.id) == ["Failed"])
+    };
+    let files: Vec<(String, u64)> = std::fs::read_dir(&dir).map_or(Vec::new(), |d| {
+        d.flatten()
+            .map(|f| {
+                let name = f.file_name().to_string_lossy().into_owned();
+                (name, f.metadata().map_or(0, |m| m.len()))
+            })
+            .filter(|(name, _)| name.starts_with("slow"))
+            .collect()
+    });
+    let parts = files.iter().filter(|(_, size)| *size < 1_048_576).count();
+
+    let rows = |id: &str| {
+        dl::list_downloads(Some(id.into()))
+            .unwrap_or_default()
+            .into_iter()
+            .map(|d| format!("{} {:?}", d.url.rsplit('/').next().unwrap_or(""), d.status))
+            .collect::<Vec<_>>()
+    };
+    let (in_main, in_work) = (rows(&main), rows(&work.id));
+    // As the next mode wants it: Main alone, nothing downloaded.
+    let _ = profiles::delete(app, &work.id);
+    for d in dl::list_downloads(None).unwrap_or_default() {
+        let _ = crate::downloads::remove(d.id, true);
+    }
+    let _ = ct_core::api::settings::save_settings(settings);
+    let checks = json!({"tab_closed": tab_closed, "stale": stale, "moved": moved, "same": same, "waited": waited, "clear_refused": refused, "cleared": cleared,
+        "search_history": searches["ctbrowser://history"], "search_downloads": searches["ctbrowser://downloads"],
+        "last_window": last, "no_parts": parts == 0});
+    let pass = checks
+        .as_object()
+        .is_some_and(|o| o.values().all(|v| v == true));
+    report(
+        json!({"check": "profiles-left", "pass": pass, "checks": checks, "main": in_main, "work": in_work, "files": files}),
+    );
+    pass
+}
+
 fn profiles_running() -> usize {
     crate::downloads::running_bytes().len()
 }
@@ -277,7 +520,28 @@ fn ui(app: &AppHandle, main: &str, work: &str) -> serde_json::Value {
         "true",
     );
     let row = |id: &str| format!(".sheet-row[data-profile=\"{id}\"]");
-    let picked = press(app, &row(main)) && active(main) && panel_gone(app);
+    // The keyboard: on the active row, arrows walk, Escape goes back to the avatar.
+    let on_row = "document.activeElement?.dataset.profile ?? ''";
+    let key = |name: &str| {
+        overlay_eval(
+            app,
+            here(app),
+            format!(
+                "document.activeElement.dispatchEvent(new KeyboardEvent('keydown', {{ key: {name:?}, bubbles: true, cancelable: true }}))"
+            ),
+        )
+    };
+    let mut keys = overlay_says(app, on_row, &format!("{work:?}"));
+    key("ArrowDown");
+    keys &= overlay_says(app, on_row, &format!("{main:?}"));
+    key("Escape");
+    keys &= panel_gone(app)
+        && chrome_says(
+            app,
+            "document.activeElement?.className ?? ''",
+            "\"icon-button profile-button\"",
+        );
+    let picked = open_panel(app) && press(app, &row(main)) && active(main) && panel_gone(app);
     // The tab in front when an incognito one covered it.
     let front = strips(app)
         .iter()
@@ -379,7 +643,7 @@ fn ui(app: &AppHandle, main: &str, work: &str) -> serde_json::Value {
         let _ = profiles::delete(app, id);
     }
     let _ = profiles::switch(app, work.into(), true);
-    json!({"avatar": avatar, "panel": panel, "fits": fits, "picked": picked, "front": front, "follows": follows,
+    json!({"avatar": avatar, "panel": panel, "fits": fits, "keys": keys, "picked": picked, "front": front, "follows": follows,
         "covered": covered, "asks": asks, "cancelled": cancelled, "agreed": agreed, "added": added,
         "settings": settings, "renamed": renamed, "removed": removed, "full": full && more.len() == 3})
 }

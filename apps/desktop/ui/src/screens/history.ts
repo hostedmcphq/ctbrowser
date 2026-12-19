@@ -5,7 +5,7 @@ import { call, core } from "../ipc.js";
 import { fillIcons, h, siteLetter } from "../dom.js";
 import { lang, t } from "../i18n.js";
 import { hostOf } from "../types.js";
-import { action, card, go, headerSearch, note, notify, page, row, selectRow, typedSearch } from "./kit.js";
+import { action, card, go, headerSearch, note, notify, onOtherProfile, page, row, selectRow, shownProfile, typedSearch } from "./kit.js";
 import { registerScreen } from "./screen.js";
 
 interface Visit {
@@ -34,20 +34,6 @@ export function dayLabel(ms: number, now: number = Date.now()): string {
   return new Date(ms).toLocaleDateString(lang(), { weekday: "long", year: "numeric", month: "long", day: "numeric" });
 }
 
-/** The first moment a range clears (unix ms), null for all time (core ClearRange::since). */
-export function rangeSince(range: Range, now: number = Date.now()): number | null {
-  switch (range) {
-    case "LastHour":
-      return now - 3_600_000;
-    case "LastDay":
-      return now - 86_400_000;
-    case "LastWeek":
-      return now - 7 * 86_400_000;
-    default:
-      return null;
-  }
-}
-
 /** The site's name for a row: its host without www. */
 function domain(url: string): string {
   return hostOf(url).replace(/^www\./, "") || url;
@@ -55,6 +41,9 @@ function domain(url: string): string {
 
 /** What the search field holds, kept while the app runs. */
 let query = "";
+onOtherProfile(() => {
+  query = "";
+});
 
 registerScreen("history", async (sub, host) => {
   if (sub === "clear") return clearPage(host);
@@ -204,14 +193,7 @@ async function clearPage(host: HTMLElement): Promise<void> {
     button.disabled = true;
     button.textContent = t("clearing");
     try {
-      if (clear.history) {
-        await core("history.clearHistory", { range: clear.range });
-        // Recent tabs are pages you viewed too.
-        await call("closed_forget", { sinceMs: rangeSince(clear.range) ?? 0 });
-      }
-      if (clear.cookies || clear.cache) {
-        await call("site_data_clear", { sinceMs: rangeSince(clear.range), cookies: clear.cookies, cache: clear.cache });
-      }
+      await call("browsing_data_clear", { profile: shownProfile(), ...clear });
       notify(t("browsing_data_cleared"));
       go(HOME);
     } catch (error) {
