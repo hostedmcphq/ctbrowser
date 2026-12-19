@@ -31,6 +31,9 @@ pub struct Operator {
     pub kind: String,
     #[serde(default)]
     pub arg: String,
+    /// `has` and `not`: the operators run from each element.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sub: Option<Vec<Operator>>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -43,6 +46,8 @@ pub struct Rule {
 enum Part {
     Css(String),
     Op(&'static str, String),
+    /// `:has(…)` or `:not(…)` holding procedural operators.
+    Nested(&'static str, Vec<Operator>),
 }
 
 /// True when the selector holds a procedural operator anywhere (it is not plain CSS).
@@ -89,10 +94,17 @@ fn operators(selector: &str) -> Option<Vec<Operator>> {
             Part::Css(css) => out.push(Operator {
                 kind: "css-selector".into(),
                 arg: css,
+                sub: None,
             }),
             Part::Op(kind, arg) => out.push(Operator {
                 kind: kind.into(),
                 arg,
+                sub: None,
+            }),
+            Part::Nested(kind, sub) => out.push(Operator {
+                kind: kind.into(),
+                arg: String::new(),
+                sub: Some(sub),
             }),
         }
     }
@@ -100,7 +112,8 @@ fn operators(selector: &str) -> Option<Vec<Operator>> {
 }
 
 /// The selector cut at its top-level procedural operators. None when one sits inside another
-/// pseudo-class (`:not(:has-text(x))`), is unknown to the runner, or a bracket is left open.
+/// pseudo-class than `:has`/`:not` (`:is(:has-text(x))`), is unknown to the runner, or a bracket
+/// is left open.
 fn split(selector: &str) -> Option<Vec<Part>> {
     let chars: Vec<char> = selector.chars().collect();
     let mut parts = Vec::new();
@@ -133,6 +146,15 @@ fn split(selector: &str) -> Option<Vec<Part>> {
                     .collect();
                 let open = i + 1 + name.chars().count();
                 if chars.get(open) == Some(&'(') {
+                    if let Some(nested) = nested(&chars, &name, open, depth) {
+                        let (kind, sub, close) = nested?;
+                        if !css.is_empty() {
+                            parts.push(Part::Css(std::mem::take(&mut css)));
+                        }
+                        parts.push(Part::Nested(kind, sub));
+                        i = close + 1;
+                        continue;
+                    }
                     let known = OPERATORS.iter().find(|(n, _)| *n == name).map(|(_, k)| *k);
                     if known.is_some() || UNSUPPORTED.contains(&name.as_str()) {
                         let kind = known.filter(|_| depth == 0)?;
@@ -163,6 +185,55 @@ fn split(selector: &str) -> Option<Vec<Part>> {
         parts.push(Part::Css(css));
     }
     Some(parts)
+}
+
+/// `:has(…)`, `:-abp-has(…)` or `:not(…)` at the top level whose argument holds procedural
+/// operators: Some(None) when that argument cannot run, None when it is plain CSS (left to CSS).
+#[allow(clippy::type_complexity)]
+fn nested(
+    chars: &[char],
+    name: &str,
+    open: usize,
+    depth: usize,
+) -> Option<Option<(&'static str, Vec<Operator>, usize)>> {
+    let kind = match name {
+        "has" | "-abp-has" => "has",
+        "not" => "not",
+        _ => return None,
+    };
+    if depth != 0 {
+        return None;
+    }
+    let Some(close) = closing_paren(chars, open) else {
+        return Some(None);
+    };
+    let inner: String = chars[open + 1..close].iter().collect();
+    if !is_procedural(&inner) {
+        return None;
+    }
+    let Some(mut sub) = operators(&inner) else {
+        return Some(None);
+    };
+    if kind == "has" {
+        // Without a combinator, :has looks at descendants.
+        match sub.first_mut() {
+            Some(op) if op.kind == "css-selector" => {
+                let arg = op.arg.trim_start();
+                if !arg.starts_with(['>', '+', '~']) {
+                    op.arg = format!(" {arg}");
+                }
+            }
+            _ => sub.insert(
+                0,
+                Operator {
+                    kind: "css-selector".into(),
+                    arg: " *".into(),
+                    sub: None,
+                },
+            ),
+        }
+    }
+    Some(Some((kind, sub, close)))
 }
 
 fn closing_quote(chars: &[char], open: usize) -> Option<usize> {
@@ -251,9 +322,51 @@ mod tests {
         );
     }
 
+    fn sub(s: &str, at: usize) -> Vec<(String, String)> {
+        operators(s).unwrap()[at]
+            .sub
+            .clone()
+            .unwrap()
+            .into_iter()
+            .map(|o| (o.kind, o.arg))
+            .collect()
+    }
+
+    #[test]
+    fn has_and_not_hold_procedural_operators() {
+        let s = "div:has(> span:has-text(Sponsored))";
+        assert_eq!(ops(s), vec![pair("css-selector", "div"), pair("has", "")]);
+        assert_eq!(
+            sub(s, 1),
+            vec![
+                pair("css-selector", "> span"),
+                pair("has-text", "Sponsored")
+            ]
+        );
+        // Without a combinator :has looks at descendants.
+        assert_eq!(
+            sub("div:-abp-has(span:-abp-contains(Ad))", 1),
+            vec![pair("css-selector", " span"), pair("has-text", "Ad")]
+        );
+        assert_eq!(
+            sub(":has(:has-text(x))", 0),
+            vec![pair("css-selector", " *"), pair("has-text", "x")]
+        );
+        // :not tests the element itself.
+        assert_eq!(ops("div:not(:has-text(x))")[1], pair("not", ""));
+        assert_eq!(sub("div:not(:has-text(x))", 1), vec![pair("has-text", "x")]);
+        // Plain CSS inside stays CSS.
+        assert!(!is_procedural("div:has(> .ad):not(.keep)"));
+        let json = rule("div:has(> span:has-text(Ad))", None).unwrap();
+        assert!(
+            json.contains(r#""type":"has","arg":"","sub":[{"type":"css-selector","arg":"> span"}"#),
+            "{json}"
+        );
+    }
+
     #[test]
     fn nested_unknown_and_broken_rules_are_dropped() {
-        assert!(rule("div:not(:has-text(x))", None).is_none());
+        assert!(rule("div:is(:has-text(x))", None).is_none());
         assert!(rule("div:watch-attr(class):has-text(x)", None).is_none());
         assert!(rule("div:has-text(x", None).is_none());
     }

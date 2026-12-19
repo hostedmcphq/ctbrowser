@@ -534,7 +534,7 @@ fn procedural_rules_reach_the_host_script() {
         ]
     );
     let host = s.host_script("https://proc.example/a");
-    assert!(host.contains(r#"var R=["{\"selector\""#), "{host}");
+    assert!(host.contains(r#"})(["{\"selector\""#), "{host}");
     assert!(host.contains("MutationObserver"), "the runner is included");
     assert_eq!(s.host_script("https://other.example/"), "");
 
@@ -546,6 +546,33 @@ fn procedural_rules_reach_the_host_script() {
     );
     s.install_user(Some(Engine::new_with_filter_set(mine)));
     assert!(s.host_script("https://other.example/").contains("buy now"));
+}
+
+#[test]
+fn a_page_with_only_procedural_rules_is_not_empty() {
+    // The fallback scripts (a redirect to another origin) ask for this payload and need the rules.
+    let dir = TempDir::new("adblock_procedural_payload");
+    let s = procedural(&dir, "proc.example##div:has-text(Sponsored)");
+    let page = s.cosmetic("https://proc.example/");
+    assert!(page.css.is_empty() && page.script.is_empty() && !page.generichide);
+    assert!(
+        !page.is_empty(),
+        "procedural rules alone are something to inject"
+    );
+    assert!(s.cosmetic("https://other.example/").is_empty());
+}
+
+#[test]
+fn the_runner_is_one_function_of_the_rules() {
+    let runner = ct_core::app::adblock::procedural_runner();
+    assert!(runner.starts_with("function(R){"), "{runner}");
+    assert!(runner.trim_end().ends_with('}'));
+    assert!(runner.contains("MutationObserver"));
+    let dir = TempDir::new("adblock_procedural_runner");
+    let s = procedural(&dir, "proc.example##div:has-text(Sponsored)");
+    assert!(s
+        .host_script("https://proc.example/")
+        .contains(&format!("({runner})(")));
 }
 
 #[test]

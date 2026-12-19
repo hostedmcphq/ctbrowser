@@ -233,6 +233,8 @@ fn start(app: &AppHandle, locale: &str, utc_offset_minutes: i32) -> Result<(), S
             "127.0.0.1##+js(set-constant, ctE2E, 7)",
             "/e2e-blocked.html$document",
             "127.0.0.1##.ct-e2e-proc:has-text(hide me)",
+            "localhost##.ct-e2e-proc:has-text(hide me)",
+            "127.0.0.1##.ct-e2e-has:has(> span:has-text(Sponsored))",
         ];
         let args = serde_json::json!({"text": rules.join("\n")}).to_string();
         ct_core::platform::dispatch::call("adblock.setMyFilters", &args);

@@ -14,8 +14,16 @@ use tauri::Url;
 const GENERIC_HIDE: &str = include_str!("../../../android/app/src/main/assets/js/generic_hide.js");
 /// iOS Shield.script, posting through `__ctPost` (docs/09 §3.8).
 const SHIELD: &str = include_str!("pagekit/shield.js");
-/// Asks for the host's CSS and scriptlets when no host script ran (a redirect to another host).
+/// Asks for the host's CSS, scriptlets and procedural rules when no host script ran (a redirect
+/// to another host); `__CT_RUNNER__` becomes the core's procedural runner (fallback()).
 const FALLBACK: &str = include_str!("pagekit/fallback.js");
+
+fn fallback() -> &'static str {
+    static SOURCE: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {
+        FALLBACK.replace("__CT_RUNNER__", &ct_core::app::adblock::procedural_runner())
+    });
+    &SOURCE
+}
 /// The page's icon, fetched in the page (P1 Task 2).
 const FAVICON: &str = include_str!("pagekit/favicon.js");
 /// Sound playing in the page, for the tab strip (P1 Task 3).
@@ -129,7 +137,7 @@ pub fn page_scripts(url: &str, post: Post, incognito: bool) -> Vec<String> {
             out.push(guard(&host_port, &script));
         }
     }
-    out.push(FALLBACK.into());
+    out.push(fallback().into());
     out.push(FAVICON.into());
     out.push(MEDIA.into());
     out.push(GUARD.into());
@@ -457,7 +465,7 @@ pub fn on_message(tab_id: u32, body: &str) -> Option<Reply> {
         "cosmetic" => {
             let href = msg.h.filter(|h| h.len() <= MAX_HREF)?;
             let payload = adblock::cosmetic_for_url(href);
-            if payload.css.is_empty() && payload.script.is_empty() {
+            if payload.is_empty() {
                 return None;
             }
             let json = serde_json::to_string(&payload).ok()?;
@@ -765,6 +773,15 @@ mod tests {
         assert!(!incognito.iter().any(|s| s.contains("window.__mine=1")));
         assert!(!other.iter().any(|s| s.contains("window.__mine=1")));
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn the_fallback_runs_procedural_rules() {
+        let scripts = page_scripts(U, Post::WebKit, false);
+        let fallback = scripts.iter().find(|s| s.contains("__ctApply")).unwrap();
+        assert!(fallback.contains(&ct_core::app::adblock::procedural_runner()));
+        assert!(fallback.contains("p.procedural"));
+        assert!(!fallback.contains("__CT_RUNNER__"));
     }
 
     #[test]

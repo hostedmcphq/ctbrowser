@@ -70,6 +70,11 @@ pub fn cosmetic_for_url(url: String) -> CosmeticPayload {
 }
 
 /// Document-start script for `url`'s host, "" when there is nothing to inject.
+/// `function(R){…}` that runs procedural rules, for the fallback scripts (docs/09 §3.5).
+pub fn procedural_runner() -> String {
+    crate::app::adblock::procedural_runner()
+}
+
 pub fn host_script(url: String) -> String {
     ctx()
         .map(|c| c.adblock.host_script(&url))

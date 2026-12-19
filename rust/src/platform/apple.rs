@@ -140,9 +140,7 @@ pub unsafe extern "C" fn ct_cosmetic_json(url: *const c_char) -> *mut c_char {
         return null_mut();
     };
     match catch_unwind(|| adblock::cosmetic_for_url(url)) {
-        Ok(p) if !(p.css.is_empty() && p.script.is_empty() && !p.generichide) => {
-            give(serde_json::to_string(&p).unwrap_or_default())
-        }
+        Ok(p) if !p.is_empty() => give(serde_json::to_string(&p).unwrap_or_default()),
         _ => null_mut(),
     }
 }

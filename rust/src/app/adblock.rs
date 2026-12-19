@@ -19,8 +19,15 @@ use crate::domain::model::{
 use crate::domain::url::registrable_domain;
 use crate::infra::adblock::cosmetic_cache::CosmeticCache;
 
-/// Runs procedural rules in the page; host_script() puts `var R=[…]` before it.
+/// Runs procedural rules in the page, as the body of `function(R){…}` (procedural_runner).
 const PROCEDURAL: &str = include_str!("procedural.js");
+
+/// `function(R){…}`: runs the procedural rules `R` in the page. The host script calls it; the
+/// fallback scripts (a redirect to another origin) define it once and call it with the payload's
+/// `procedural`, without eval.
+pub fn procedural_runner() -> String {
+    format!("function(R){{\n{PROCEDURAL}\n}}")
+}
 use crate::infra::adblock::kind::{guess_kind, ResourceKind};
 use crate::infra::adblock::popup::host_listed;
 use crate::infra::adblock::resources::resources;
@@ -345,7 +352,7 @@ impl AdblockService {
     /// when there is nothing to inject. Every platform injects this same source (docs/09 §3.5).
     pub fn host_script(&self, url: &str) -> String {
         let p = self.cosmetic(url);
-        if p.css.is_empty() && p.script.is_empty() && !p.generichide && p.procedural.is_empty() {
+        if p.is_empty() {
             return String::new();
         }
         let mut out = String::from("(function(){if(window.__ctHost)return;window.__ctHost=1;");
@@ -362,9 +369,7 @@ impl AdblockService {
         out.push_str("})();\n");
         if !p.procedural.is_empty() {
             let rules = serde_json::to_string(&p.procedural).unwrap_or_default();
-            out.push_str(&format!(
-                "(function(){{var R={rules};\n{PROCEDURAL}\n}})();\n"
-            ));
+            out.push_str(&format!("({})({rules});\n", procedural_runner()));
         }
         // Scriptlets, kept out of the page's globals. uBO's own wrapper declares
         // scriptletGlobals; its scriptlets read it (safe-self.js) and throw without it.

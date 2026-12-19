@@ -127,6 +127,15 @@ function step(nodes, op) {
       if (p && up.indexOf(p) < 0) up.push(p);
     });
     return up;
+  } else if (t === "has" || t === "not") {
+    // From each element, the nested operators must find something (has) or nothing (not).
+    var sub = op.sub || [];
+    var found = function (el) {
+      var n = [el];
+      for (var i = 0; i < sub.length && n.length; i++) n = step(n, sub[i]);
+      return n.length > 0;
+    };
+    test = t === "has" ? found : function (el) { return !found(el); };
   } else {
     return [];
   }

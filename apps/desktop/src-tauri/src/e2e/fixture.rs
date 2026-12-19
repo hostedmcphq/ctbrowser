@@ -33,7 +33,8 @@ const COSMETIC_HTML: &str = r#"<!doctype html><title>Cosmetic</title><script>fet
 
 /// A user script and a procedural rule (`:has-text(hide me)`) meet this page (five features, Task 9).
 const SCRIPTS_HTML: &str = r#"<!doctype html><title>Scripts</title>
-<div class="ct-e2e-proc" id="hide">hide me</div><div class="ct-e2e-proc" id="keep">keep</div>"#;
+<div class="ct-e2e-proc" id="hide">hide me</div><div class="ct-e2e-proc" id="keep">keep</div>
+<div class="ct-e2e-has" id="has-hide"><span>Sponsored</span></div><div class="ct-e2e-has" id="has-keep"><span>news</span></div>"#;
 
 const FRAMES_HTML: &str = r#"<!doctype html><title>Frames</title><body><script>
 const s = document.createElement('iframe'); s.srcdoc = '<script>fetch("/frame?srcdoc=1")<\/script>'; document.body.appendChild(s);
@@ -242,6 +243,7 @@ pub fn serve() -> (u16, Log) {
                 if path.starts_with("/slow.html") {
                     std::thread::sleep(std::time::Duration::from_secs(3));
                 }
+                let to_local = format!("Location: http://localhost:{port}/scripts.html\r\n");
                 let (status, kind, extra, body): (&str, &str, &str, Vec<u8>) = match path.split('?').next().unwrap_or("") {
                     "/dns-query" => ("200 OK", "application/dns-message", "", dns_answer(&path)),
                     "/dns-fail" => ("500 Internal Server Error", "text/plain", "", Vec::new()),
@@ -303,6 +305,8 @@ pub fn serve() -> (u16, Log) {
                     "/ipc" => ("204 No Content", "text/plain", "", Vec::new()),
                     "/cosmetic.html" => ("200 OK", "text/html", "", COSMETIC_HTML.as_bytes().to_vec()),
                     "/scripts.html" => ("200 OK", "text/html", "", SCRIPTS_HTML.as_bytes().to_vec()),
+                    // A redirect to another origin: the page's fallback script asks for its rules.
+                    "/to-local" => ("302 Found", "text/html", &to_local, Vec::new()),
                     // A filter list of two rules (Task 5 of the week 34 plan).
                     "/list.txt" => (
                         "200 OK",

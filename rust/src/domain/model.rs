@@ -97,6 +97,16 @@ pub struct CosmeticPayload {
     pub procedural: Vec<String>,
 }
 
+impl CosmeticPayload {
+    /// Nothing to inject: no CSS, scriptlets, generic-hide switch or procedural rules.
+    pub fn is_empty(&self) -> bool {
+        self.css.is_empty()
+            && self.script.is_empty()
+            && !self.generichide
+            && self.procedural.is_empty()
+    }
+}
+
 /// When a user script runs: at document start, or once the DOM is parsed (the default).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]

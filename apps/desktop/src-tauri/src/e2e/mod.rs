@@ -1874,6 +1874,18 @@ pub fn run(app: AppHandle, mode: String) {
                 };
                 let hidden = poll(|| display(&app, "hide") == "\"none\"");
                 let kept = display(&app, "keep") != "\"none\"";
+                // :has holding a procedural operator (review finding 3).
+                let has = poll(|| display(&app, "has-hide") == "\"none\"")
+                    && display(&app, "has-keep") != "\"none\"";
+                // A redirect to another origin: the fallback runs the procedural rules (finding 2).
+                let moved = open(&app, format!("{base}/to-local"));
+                let redirected = poll(|| {
+                    tab_eval(
+                        &app,
+                        moved,
+                        "location.host.startsWith('localhost') && getComputedStyle(document.getElementById('hide')).display",
+                    ) == "\"none\""
+                });
                 let w = first(&app);
                 let secret = on_main(&app, move |a| a.state::<Tabs>().open(a, w, &url, true))
                     .unwrap_or_default();
@@ -1914,12 +1926,15 @@ pub fn run(app: AppHandle, mode: String) {
                     && ran
                     && hidden
                     && kept
+                    && has
+                    && redirected
                     && private
                     && listed
                     && voiced
                     && spoke == "\"end\"";
                 report(json!({
                     "check": "myscripts", "pass": pass, "ran": ran, "hidden": hidden, "kept": kept,
+                    "has": has, "redirected": redirected,
                     "private": private, "listed": listed, "speech": speech, "voiced": voiced,
                     "voices": voices, "spoke": spoke,
                 }));

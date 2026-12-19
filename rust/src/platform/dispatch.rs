@@ -69,6 +69,7 @@ pub const METHODS: &[&str] = &[
     "adblock.checkPopup",
     "adblock.cosmeticForUrl",
     "adblock.hostScript",
+    "adblock.proceduralRunner",
     "adblock.hiddenSelectors",
     "adblock.tabStats",
     "adblock.tabRequests",
@@ -160,6 +161,7 @@ fn route(method: &str, a: &Value) -> Result<Value, CtError> {
         )),
         "adblock.cosmeticForUrl" => out(adblock::cosmetic_for_url(arg(a, "url")?)),
         "adblock.hostScript" => out(adblock::host_script(arg(a, "url")?)),
+        "adblock.proceduralRunner" => out(adblock::procedural_runner()),
         "adblock.contentRules" => out(adblock::content_rules(arg(a, "dir")?, arg(a, "force")?)?),
         "adblock.hiddenSelectors" => out(adblock::hidden_selectors(
             arg(a, "url")?,

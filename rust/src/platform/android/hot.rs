@@ -192,7 +192,7 @@ pub extern "system" fn Java_com_ctbrowser_core_CtCore_cosmeticJson<'caller>(
                 return Ok(JString::default());
             };
             let p = ctx.adblock.cosmetic(&url);
-            if p.css.is_empty() && p.script.is_empty() && !p.generichide {
+            if p.is_empty() {
                 return Ok(JString::default());
             }
             env.new_string(serde_json::to_string(&p).unwrap_or_default())
