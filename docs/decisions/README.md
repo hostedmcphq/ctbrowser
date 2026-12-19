@@ -8,4 +8,5 @@ Catatan keputusan dan pengukuran yang terlalu panjang untuk 01 §11: baseline Fa
 | Engine halaman | Engine sistem: Android WebView, WKWebView, WebView2, WebKitGTK (ADR-32) | [2026-12-12-engine-halaman](2026-12-12-engine-halaman.md) | 2026-12-12 |
 | Ukuran desktop | `opt-level` `"z"` untuk app dan Tauri, `"s"` untuk jalur cek (ADR-33) | [2026-12-12-ukuran-desktop](2026-12-12-ukuran-desktop.md) | 2026-12-12 |
 | Mac App Store | App universal (arm64 dan x86_64) di App Sandbox; rilis lewat tag `desktop-v*` di CI | [2026-12-14-mac-app-store](2026-12-14-mac-app-store.md) | 2026-12-14 |
+| DMG macOS | Kompresi lzma (ULMO) lewat `tool/build_dmg.sh`; anggaran 4 MB pada DMG ULMO (ADR-34) | [2026-12-19-dmg-lzma](2026-12-19-dmg-lzma.md) | 2026-12-19 |
 | Situs ctbrowser.com | Next.js 16.5 static export di Worker `ctbrowser-site`; three.js 0.187.0 dan Lenis 1.3.30 sejak versi 2.0 | [2026-12-07-situs-ctbrowser](2026-12-07-situs-ctbrowser.md) | 2026-12-07, 2.0 pada 2026-12-14 |

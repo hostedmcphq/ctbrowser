@@ -1,6 +1,6 @@
 # 00 · Index — CTBrowser
 
-Versi 1.11 · 7 Desember 2026 · berjalan (desktop macOS, Windows dan Linux dengan Tauri 2, ADR-31, docs/decisions/2026-12-07-desktop-tauri.md; versi 1.10 — rebrand CTBrowser, docs/decisions/2026-12-07-rebrand-ctbrowser.md: nama, id `com.ctbrowser`, crate `ct_core`, domain `ctbrowser.com` dan landing Next.js; versi 1.9 — § domain: kebijakan privasi di `ctbrowser.com`; versi 1.8 — §3.3: `adblock` tanpa `embedded-domain-resolver`, Public Suffix List sebagai data, `addr` hanya untuk tes; versi 1.7 — status iOS di §3.4 dan struktur repo §6: browser iOS minggu 23–24 di simulator; versi 1.6 — ADR-30, toolchain iOS di §3.1, platform iOS 17+/macOS 14+ di §3.4; versi 1.5 — minggu 16: Mozilla Readability 0.6.0 di §3.2; versi 1.4 — minggu 13 selesai: G-PARITY, kode Flutter dihapus; versi 1.3 — UI native di atas Rust core, ADR-24 sampai ADR-27; versi 1.2 — Fase 1 selesai; versi 1.1 — Fase 0; versi 1.0 — draf)
+Versi 1.12 · 19 Desember 2026 · berjalan (ADR-34: DMG macOS lzma; versi 1.11 — desktop macOS, Windows dan Linux dengan Tauri 2, ADR-31, docs/decisions/2026-12-07-desktop-tauri.md; versi 1.10 — rebrand CTBrowser, docs/decisions/2026-12-07-rebrand-ctbrowser.md: nama, id `com.ctbrowser`, crate `ct_core`, domain `ctbrowser.com` dan landing Next.js; versi 1.9 — § domain: kebijakan privasi di `ctbrowser.com`; versi 1.8 — §3.3: `adblock` tanpa `embedded-domain-resolver`, Public Suffix List sebagai data, `addr` hanya untuk tes; versi 1.7 — status iOS di §3.4 dan struktur repo §6: browser iOS minggu 23–24 di simulator; versi 1.6 — ADR-30, toolchain iOS di §3.1, platform iOS 17+/macOS 14+ di §3.4; versi 1.5 — minggu 16: Mozilla Readability 0.6.0 di §3.2; versi 1.4 — minggu 13 selesai: G-PARITY, kode Flutter dihapus; versi 1.3 — UI native di atas Rust core, ADR-24 sampai ADR-27; versi 1.2 — Fase 1 selesai; versi 1.1 — Fase 0; versi 1.0 — draf)
 
 Pemilik: Billion Group (support@billiongroup.net)
 
@@ -270,6 +270,7 @@ Pohon lengkap: dokumen 01 §4.
 | ADR-31 | Desktop (macOS, Windows, Linux) dengan Tauri 2: satu UI desktop, Rust core langsung, adapter mesin per OS; gate G-DESKTOP. Menggantikan bagian macOS/Windows ADR-24 dan ADR-29 |
 | ADR-32 | Engine halaman tetap engine sistem di semua platform; runner-up Servo bila mencapai 1.0 dan batas ukuran dilonggarkan |
 | ADR-33 | `opt-level` campuran untuk desktop: `"z"` untuk crate app, `"s"` untuk jalur cek; DMG kembali di bawah 4 MB |
+| ADR-34 | DMG macOS dengan kompresi lzma (ULMO) lewat `tool/build_dmg.sh`; anggaran 4 MB diukur pada DMG ULMO |
 
 Detail: dokumen 01 §11.
 
