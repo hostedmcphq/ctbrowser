@@ -469,6 +469,8 @@ class BrowserActivity : ComponentActivity(), TabStore.Host {
     override fun onStop() {
         super.onStop()
         stopped = true
+        // Read aloud never goes on in the background (docs/superpowers/specs/2026-12-19-five-features-design.md §1).
+        readAloud?.stop()
         // Away, pages run no timers or animations (docs/09 §2.3 rule 4); pauseTimers holds for every WebView.
         tabs.active?.web?.onPause()
         tabs.tabs.firstNotNullOfOrNull { it.web }?.let { it.pauseTimers(); timersPaused = true }
@@ -1649,6 +1651,9 @@ class BrowserActivity : ComponentActivity(), TabStore.Host {
 
     /** My filters changed: host scripts carry the user's element rules from the next navigation. */
     fun myFiltersChanged() = scripts.reset()
+
+    /** The open reader's voice, stopped when the app leaves the screen. */
+    var readAloud: ReadAloud? = null
 
     /** My scripts changed: open tabs get them from their next navigation. */
     fun userScriptsChanged() = scripts.reset()

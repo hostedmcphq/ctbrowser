@@ -6,6 +6,7 @@ import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -18,9 +19,11 @@ import com.ctbrowser.core.DisplayUrl
 import com.ctbrowser.ui.Palette
 import com.ctbrowser.ui.Screen
 import com.ctbrowser.ui.dp
+import com.ctbrowser.ui.icon
 import com.ctbrowser.ui.iconButton
 import com.ctbrowser.ui.t
 import com.ctbrowser.ui.text
+import com.ctbrowser.ui.whenTapped
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -103,6 +106,21 @@ class ReaderScreen(private val browser: BrowserActivity, private val p: Palette,
     private val web = WebView(browser)
     private var zoom = (baseZoom * scale / 100).coerceIn(50, 300)
 
+    /** Read aloud: hidden until the system's speech engine answers (spec §1). */
+    val speech = ReadAloud(browser) { showSpeech() }
+    private val speedButton = text(browser, ReadAloud.label(1f), 15f, p.ink, bold = true).apply {
+        gravity = Gravity.CENTER
+        minWidth = browser.dp(48)
+        visibility = View.GONE
+        contentDescription = t(R.string.reading_speed)
+        tag = "reader_speed"
+        whenTapped { speech.nextSpeed() }
+    }
+    private val playButton = iconButton(browser, p, R.drawable.ic_volume_up, t(R.string.read_aloud)) { speech.toggle() }.apply {
+        visibility = View.GONE
+        tag = "reader_read_aloud"
+    }
+
     override val view: View = LinearLayout(browser).apply {
         orientation = LinearLayout.VERTICAL
         setBackgroundColor(p.paper)
@@ -113,6 +131,8 @@ class ReaderScreen(private val browser: BrowserActivity, private val p: Palette,
             addView(text(browser, article.site.ifBlank { DisplayUrl.of(url).domain }, 16f, p.inkMuted).apply {
                 setSingleLine(); ellipsize = TextUtils.TruncateAt.END; gravity = Gravity.CENTER_VERTICAL
             }, LinearLayout.LayoutParams(0, MATCH_PARENT, 1f).apply { marginStart = browser.dp(4) })
+            addView(speedButton, LinearLayout.LayoutParams(WRAP_CONTENT, browser.dp(48)))
+            addView(playButton)
             addView(iconButton(browser, p, R.drawable.ic_text_decrease, t(R.string.smaller_text)) { step(-10) })
             addView(iconButton(browser, p, R.drawable.ic_text_increase, t(R.string.larger_text)) { step(10) })
         }
@@ -144,6 +164,21 @@ class ReaderScreen(private val browser: BrowserActivity, private val p: Palette,
             }
         }
         web.loadDataWithBaseURL(url, Reader.page(article, p, url), "text/html", "utf-8", null)
+        browser.readAloud = speech
+        val core = browser.graph.core
+        core.executor.run({ core.call("reader.speechChunks", JSONObject().put("html", article.html)) as JSONArray }) { r ->
+            val parts = r.getOrNull() ?: return@run
+            speech.load(listOf(article.title) + (0 until parts.length()).map { parts.getString(it) }, article.lang)
+        }
+    }
+
+    private fun showSpeech() {
+        val shown = if (speech.available) View.VISIBLE else View.GONE
+        playButton.visibility = shown
+        speedButton.visibility = shown
+        playButton.setImageDrawable(icon(browser, if (speech.speaking) R.drawable.ic_pause else R.drawable.ic_volume_up, p.ink))
+        playButton.contentDescription = t(if (speech.speaking) R.string.pause_reading else R.string.read_aloud)
+        speedButton.text = ReadAloud.label(speech.speed)
     }
 
     private fun step(by: Int) {
@@ -153,6 +188,8 @@ class ReaderScreen(private val browser: BrowserActivity, private val p: Palette,
     }
 
     override fun onClosed() {
+        if (browser.readAloud === speech) browser.readAloud = null
+        speech.shutdown()
         web.stopLoading()
         web.destroy()
     }
