@@ -123,6 +123,26 @@ fn every_method_routes_and_answers_json() {
         "adblock.removeMyFilter",
         json!({ "rule": "||mine.example^" }),
     );
+    // User scripts: the shapes the platforms read.
+    let src = "// ==UserScript==\n// @name T\n// @match *://a.test/*\n// ==/UserScript==\n1";
+    let saved = ok("scripts.save", json!({ "source": src }));
+    assert_eq!(saved["name"], "T");
+    assert_eq!(saved["run_at"], "end");
+    assert_eq!(saved["enabled"], true);
+    let id = saved["id"].as_i64().unwrap();
+    assert_eq!(
+        ok("scripts.forUrl", json!({ "url": "https://a.test/" }))
+            .as_array()
+            .unwrap()
+            .len(),
+        1
+    );
+    ok("scripts.setEnabled", json!({ "id": id, "enabled": false }));
+    assert_eq!(ok("scripts.list", json!({}))[0]["enabled"], false);
+    ok("scripts.delete", json!({ "id": id }));
+    let v = parse(&call("scripts.save", &json!({ "source": "1" }).to_string()));
+    assert_eq!(v["err"]["kind"], "InvalidInput");
+
     let mine = ok("adblock.myFilters", json!({}));
     assert_eq!(
         mine["text"],

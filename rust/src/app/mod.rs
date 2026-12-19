@@ -11,6 +11,7 @@ pub mod procedural;
 pub mod settings;
 pub mod sites;
 pub mod stats;
+pub mod user_scripts;
 
 use std::path::PathBuf;
 use std::sync::{Arc, OnceLock};
@@ -35,6 +36,7 @@ pub struct AppContext {
     pub downloads: downloads::DownloadService,
     pub settings: settings::SettingsService,
     pub sites: sites::SiteService,
+    pub scripts: user_scripts::UserScriptService,
     pub stats: Arc<stats::StatsService>,
     first_run: bool,
 }
@@ -104,6 +106,7 @@ impl AppContext {
             downloads: downloads::DownloadService::new(db.clone()),
             settings,
             sites,
+            scripts: user_scripts::UserScriptService::new(db.clone())?,
             stats,
             config,
             first_run,

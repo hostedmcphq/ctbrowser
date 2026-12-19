@@ -10,7 +10,9 @@ use serde::Serialize;
 use serde_json::{json, Value};
 
 use crate::api::dto::CtError;
-use crate::api::{adblock, bookmarks, downloads, filters, history, init, omnibox, settings, sites};
+use crate::api::{
+    adblock, bookmarks, downloads, filters, history, init, omnibox, scripts, settings, sites,
+};
 
 /// Runs `method` with `args` (a JSON object). Never panics: a panic inside the core comes back
 /// as `{"err": {"kind": "Panic"}}`.
@@ -121,6 +123,11 @@ pub const METHODS: &[&str] = &[
     "downloads.listDownloads",
     "downloads.renameDownload",
     "downloads.deleteDownload",
+    "scripts.list",
+    "scripts.save",
+    "scripts.setEnabled",
+    "scripts.delete",
+    "scripts.forUrl",
     "sites.getSiteSettings",
     "sites.setSitePermission",
     "sites.listSiteSettings",
@@ -286,6 +293,11 @@ fn route(method: &str, a: &Value) -> Result<Value, CtError> {
         )?),
         "downloads.deleteDownload" => out(downloads::delete_download(arg(a, "id")?)?),
 
+        "scripts.list" => out(scripts::list()?),
+        "scripts.save" => out(scripts::save(arg(a, "id")?, arg(a, "source")?)?),
+        "scripts.setEnabled" => out(scripts::set_enabled(arg(a, "id")?, arg(a, "enabled")?)?),
+        "scripts.delete" => out(scripts::delete(arg(a, "id")?)?),
+        "scripts.forUrl" => out(scripts::for_url(arg(a, "url")?)?),
         "sites.getSiteSettings" => out(sites::get_site_settings(arg(a, "url_or_host")?)?),
         "sites.setSitePermission" => out(sites::set_site_permission(
             arg(a, "url_or_host")?,

@@ -97,6 +97,27 @@ pub struct CosmeticPayload {
     pub procedural: Vec<String>,
 }
 
+/// When a user script runs: at document start, or once the DOM is parsed (the default).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum RunAt {
+    Start,
+    End,
+}
+
+/// A user script (docs/superpowers/specs/2026-12-19-five-features-design.md §5); the fields
+/// besides `id`, `enabled` and `source` are read from its `==UserScript==` header.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct UserScript {
+    pub id: i64,
+    pub name: String,
+    pub matches: Vec<String>,
+    pub excludes: Vec<String>,
+    pub run_at: RunAt,
+    pub enabled: bool,
+    pub source: String,
+}
+
 /// The user's own rules (docs/decisions/2026-12-07-setelan-via.md §5.1): the text as typed and
 /// how many of its lines are rules the engine took.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

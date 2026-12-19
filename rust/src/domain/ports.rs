@@ -133,6 +133,16 @@ pub trait SiteRepo: Send + Sync {
     fn delete_all_sites(&self) -> Result<()>;
 }
 
+pub trait ScriptRepo: Send + Sync {
+    /// `(id, source, enabled)`, oldest first.
+    fn scripts(&self) -> Result<Vec<(i64, String, bool)>>;
+    fn insert_script(&self, source: &str, now_ms: i64) -> Result<i64>;
+    /// False when no row has the id.
+    fn update_script(&self, id: i64, source: &str) -> Result<bool>;
+    fn set_script_enabled(&self, id: i64, enabled: bool) -> Result<bool>;
+    fn delete_script(&self, id: i64) -> Result<()>;
+}
+
 pub trait StatsRepo: Send + Sync {
     fn add(&self, day: u32, blocked: u32, trackers: u32, bytes: u64) -> Result<()>;
     fn since(&self, day: u32) -> Result<Vec<DailyStat>>;
