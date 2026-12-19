@@ -107,6 +107,31 @@ class MyFiltersTest {
         }
     }
 
+    /** Review findings 2 and 3: a link to another origin (the fallback script) and :has around :has-text. */
+    @Test
+    fun aProceduralRuleHidesOnAPageReachedByALink() {
+        FixtureServer { path ->
+            if (path == "/proc") "text/html; charset=utf-8" to
+                "<!doctype html><title>Proc</title><div class=sp>Sponsored</div><div class=news>News</div><div class=has><span>Sponsored</span></div>".toByteArray() else null
+        }.use { server ->
+            val port = android.net.Uri.parse(server.base).port
+            val linked = "http://127.0.0.1:$port/proc"
+            mine("127.0.0.1##div.sp:has-text(Sponsored)\n127.0.0.1##div.has:has(> span:has-text(Sponsored))")
+            ActivityScenario.launch(BrowserActivity::class.java).use { s ->
+                s.onActivity { a -> a.openInNewTab(server.base + "proc", incognito = false) }
+                waitFor(s, "the first page") { a -> a.graph.tabs.active!!.let { it.url == server.base + "proc" && !it.loading } }
+                s.onActivity { a ->
+                    a.graph.tabs.active!!.web!!.evaluateJavascript(
+                        "var l=document.createElement('a');l.href='$linked';document.body.appendChild(l);l.click()", null)
+                }
+                waitFor(s, "the linked page") { a -> a.graph.tabs.active!!.let { it.url == linked && !it.loading } }
+                waitFor(s, "the sponsored box hidden") { a -> display(a, ".sp") == "none" }
+                waitFor(s, "the :has box hidden") { a -> display(a, ".has") == "none" }
+                waitFor(s, "the news box shown") { a -> display(a, ".news") == "block" }
+            }
+        }
+    }
+
     @Volatile private var lastDisplay = ""
 
     /** The promo's computed display as last read; [waitFor] polls, so the answer catches up. */

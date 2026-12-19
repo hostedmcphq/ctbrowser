@@ -380,8 +380,7 @@ class SecureDns(private val main: Executor) {
         if (key == applied) return
         val first = applied == null
         applied = key
-        val urls = DOH_RESOLVERS.firstOrNull { it.id == choice }?.urls
-            ?: choice.takeIf { it.startsWith("https://") }?.let { listOf(it) }
+        val urls = resolverUrls(choice)
         if (urls == null) {
             proxy?.doh = null
             // Nothing was overridden yet at start: WebView need not even load for "off".
@@ -403,6 +402,23 @@ class SecureDns(private val main: Executor) {
         change { ProxyController.getInstance().setProxyOverride(config, main, it) }
         if (first) Log.i("CT", "Secure DNS on at start")
     }
+
+    /**
+     * The app's own requests before any page, as in the background filter job: the proxy and its
+     * resolver, without WebView's proxy (that waits for [apply] when the browser starts). Main thread.
+     */
+    fun prepareForApp(choice: String, strict: Boolean) {
+        if (applied != null || !supported) return
+        val urls = resolverUrls(choice) ?: return
+        val p = proxy ?: runCatching { SecureDnsProxy(token) }
+            .onFailure { Log.w("CT", "Secure DNS proxy did not start", it) }.getOrNull()?.also { proxy = it } ?: return
+        p.doh = DohClient(urls)
+        p.strict = strict
+    }
+
+    private fun resolverUrls(choice: String): List<String>? =
+        DOH_RESOLVERS.firstOrNull { it.id == choice }?.urls
+            ?: choice.takeIf { it.startsWith("https://") }?.let { listOf(it) }
 
     /** Runs [then] once WebView uses the current proxy setting (pages wait for it at start). */
     fun whenReady(then: () -> Unit) {
@@ -431,8 +447,7 @@ class SecureDns(private val main: Executor) {
      * 407, through `java.net.Authenticator`; a header on the request would travel to the site.
      */
     fun proxyForApp(): java.net.Proxy? {
-        if (!active) return null
-        val p = proxy ?: return null
+        val p = proxy?.takeIf { it.doh != null } ?: return null
         synchronized(this) {
             if (!authenticator) {
                 authenticator = true

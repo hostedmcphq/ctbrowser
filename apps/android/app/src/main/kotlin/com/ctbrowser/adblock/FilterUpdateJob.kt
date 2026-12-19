@@ -18,6 +18,8 @@ import com.ctbrowser.CtApp
 class FilterUpdateJob : JobService() {
     override fun onStartJob(params: JobParameters): Boolean {
         val graph = (application as CtApp).graph
+        // No page has started in this process: the lists still come through Secure DNS (docs/09 §10.4).
+        graph.secureDns.prepareForApp(graph.settings.secureDns, graph.settings.secureDnsStrict)
         graph.filters.update(force = false) { jobFinished(params, false) }
         return true
     }

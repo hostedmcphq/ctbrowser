@@ -1656,8 +1656,8 @@ class BrowserActivity : ComponentActivity(), TabStore.Host {
     /** The open reader's voice, stopped when the app leaves the screen. */
     var readAloud: ReadAloud? = null
 
-    /** My scripts changed: open tabs get them from their next navigation. */
-    fun userScriptsChanged() = scripts.reset()
+    /** My scripts changed: open normal tabs get the new set at once. */
+    fun userScriptsChanged() = scripts.userScriptsChanged()
 
     private fun adblockChanged() {
         if (graph.adblock.generation != engineGeneration) {

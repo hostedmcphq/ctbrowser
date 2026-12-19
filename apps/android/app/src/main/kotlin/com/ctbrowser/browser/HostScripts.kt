@@ -71,15 +71,30 @@ class HostScripts(private val core: Core, private val genericSource: String) {
         return false
     }
 
-    /** A new engine, a changed switch or My scripts: scripts are rebuilt on the next navigation. */
+    /**
+     * A new engine, a changed switch or My filters: host scripts are rebuilt on the next
+     * navigation. My scripts stay; they change only through [userScriptsChanged].
+     */
     fun reset() {
         added.values.forEach { origins -> origins.values.forEach { list -> list.forEach { it.remove() } } }
         added.keys.forEach { it.removeJavascriptInterface("__ctNative") }
         added.clear()
-        users.values.forEach { list -> list.forEach { it.remove() } }
-        users.clear()
         fallbacks.values.forEach { it.remove() }
         fallbacks.clear()
+    }
+
+    /**
+     * My scripts changed: every normal tab gets the new set now, not during its next navigation,
+     * whose document a script added then would miss.
+     */
+    @SuppressLint("RequiresFeature")
+    fun userScriptsChanged() {
+        if (!supported) return
+        val sources = userScripts()
+        for (view in users.keys.toList()) {
+            users[view]?.forEach { it.remove() }
+            users[view] = sources.map { WebViewCompat.addDocumentStartJavaScript(view, it, setOf("*")) }
+        }
     }
 
     @SuppressLint("RequiresFeature", "JavascriptInterface")
@@ -101,8 +116,14 @@ class HostScripts(private val core: Core, private val genericSource: String) {
         origins[origin] = listOfNotNull(source).map { WebViewCompat.addDocumentStartJavaScript(view, it, rules) }
         if (source != null || view !in fallbacks) {
             fallbacks.remove(view)?.remove()
-            fallbacks[view] = WebViewCompat.addDocumentStartJavaScript(view, FALLBACK, setOf("*"))
+            fallbacks[view] = WebViewCompat.addDocumentStartJavaScript(view, fallback, setOf("*"))
         }
+    }
+
+    /** [FALLBACK] with the core's procedural runner, built once after the core started. */
+    private val fallback by lazy {
+        val runner = runCatching { Core.unwrap(CtCore.call("adblock.proceduralRunner", "{}")) as? String }.getOrNull()
+        FALLBACK.replace("__CT_RUNNER__", runner ?: "function(){}")
     }
 
     /** One guarded source per switched-on user script; the core keeps them in memory. */
@@ -139,6 +160,7 @@ class HostScripts(private val core: Core, private val genericSource: String) {
             "if(!p)return;if(p.generichide)window.__ctGenericHide=true;" +
             "if(p.css){var s=document.createElement('style');s.textContent=p.css;" +
             "(document.head||document.documentElement).appendChild(s)}" +
+            "if(p.procedural&&p.procedural.length)(__CT_RUNNER__)(p.procedural);" +
             // Scriptlets need eval here; a page whose CSP forbids it keeps the CSS only.
             "if(p.script){try{(0,eval)('(function(){\\nconst scriptletGlobals = {};\\n'+p.script+'\\n})();')}catch(e){}}" +
             "})();"

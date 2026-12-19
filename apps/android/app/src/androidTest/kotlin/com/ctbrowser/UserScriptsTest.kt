@@ -82,6 +82,44 @@ class UserScriptsTest {
         }
     }
 
+    /** Review finding 1: a new engine or a switch (HostScripts.reset) keeps the scripts for the next link. */
+    @Test
+    fun aScriptStillRunsOnALinkAfterTheFiltersChange(): Unit = FixtureServer { path ->
+        if (path == "/a") "text/html; charset=utf-8" to "<!doctype html><title>Page</title>".toByteArray() else null
+    }.use { server ->
+        val port = android.net.Uri.parse(server.base).port
+        save("http://127.0.0.1/*", "document.documentElement.dataset.us = 'kept'")
+        ActivityScenario.launch(BrowserActivity::class.java).use { s ->
+            open(s, server.base + "a", "Page")
+            s.onActivity { a -> a.myFiltersChanged() }
+            link(s, "http://127.0.0.1:$port/a")
+            waitFor(s, "the script after the reset") { a -> mark(a) == "kept" }
+        }
+    }
+
+    /** A script saved while a page is open runs on the next link, before any reload. */
+    @Test
+    fun aNewScriptRunsOnTheNextLink(): Unit = FixtureServer { path ->
+        if (path == "/a") "text/html; charset=utf-8" to "<!doctype html><title>Page</title>".toByteArray() else null
+    }.use { server ->
+        val port = android.net.Uri.parse(server.base).port
+        ActivityScenario.launch(BrowserActivity::class.java).use { s ->
+            open(s, server.base + "a", "Page")
+            save("http://127.0.0.1/*", "document.documentElement.dataset.us = 'new'")
+            s.onActivity { a -> a.userScriptsChanged() }
+            link(s, "http://127.0.0.1:$port/a")
+            waitFor(s, "the new script") { a -> mark(a) == "new" }
+        }
+    }
+
+    private fun link(s: ActivityScenario<BrowserActivity>, url: String) {
+        s.onActivity { a ->
+            a.graph.tabs.active!!.web!!.evaluateJavascript(
+                "var l=document.createElement('a');l.href='$url';l.textContent='go';document.body.appendChild(l);l.click()", null)
+        }
+        waitFor(s, "the linked page") { a -> a.graph.tabs.active!!.url == url && !a.graph.tabs.active!!.loading }
+    }
+
     @Test
     fun noScriptRunsInIncognitoOrWhenSwitchedOff(): Unit = server().use { server ->
         save("http://localhost/*", "document.documentElement.dataset.us = 'on'")
