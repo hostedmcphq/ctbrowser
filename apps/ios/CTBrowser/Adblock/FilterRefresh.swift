@@ -4,9 +4,9 @@ import os
 
 /// The filter lists while the app is closed (docs/superpowers/specs/2026-12-19-five-features-design.md §2):
 /// a `BGAppRefreshTask` at most twice a day, when iOS picks the moment. It turns Secure DNS on as
-/// stored, downloads what is due and rebuilds the engine; WebKit's rules follow when the app comes
-/// back to the screen (`AdblockService.returnedToForeground`) or at the next start, whose
-/// `ContentRules.prepare` sees a new key and compiles again.
+/// stored, downloads what is due and rebuilds the engine; WebKit's rules follow at once when the
+/// app is on the screen, else when it comes back (`AdblockService.returnedToForeground`) or at the
+/// next start, whose `ContentRules.prepare` sees a new key and compiles again.
 enum FilterRefresh {
     static let identifier = "com.ctbrowser.filters"
     /// Lists are due after a day; half that keeps them within one day of fresh.
@@ -36,16 +36,13 @@ enum FilterRefresh {
         }
     }
 
-    /// New lists since WebKit's rules were last compiled; read once by `takeUpdated`.
-    @MainActor private static var updatedInBackground = false
+    /// Refreshes that brought new lists; each `AdblockService` compiles once per new count, so every
+    /// window gets the lists.
+    @MainActor private(set) static var updates = 0
 
     @MainActor static func markUpdated() {
-        updatedInBackground = true
-    }
-
-    @MainActor static func takeUpdated() -> Bool {
-        defer { updatedInBackground = false }
-        return updatedInBackground
+        updates += 1
+        NotificationCenter.default.post(name: .ctFiltersRefreshed, object: nil)
     }
 
     /// Secure DNS as stored before the first download: a launch in the background shows no page,
@@ -61,17 +58,29 @@ enum FilterRefresh {
     private static func run(_ task: BGAppRefreshTask) {
         schedule()
         nonisolated(unsafe) let task = task
+        // Completed once: by the work, or at once when iOS says the time is up.
+        let completed = OSAllocatedUnfairLock(initialState: false)
+        let complete: @Sendable (Bool) -> Void = { success in
+            let first = completed.withLock { done in
+                defer { done = true }
+                return !done
+            }
+            if first { task.setTaskCompleted(success: success) }
+        }
         let work = Task.detached(priority: .utility) {
             do {
                 try Core.start(dataDir: Core.dataDir)
             } catch {
-                return task.setTaskCompleted(success: false)
+                return complete(false)
             }
             await networkReady()
             let outcome = await FilterUpdater().run(force: false)
             if outcome.updated > 0 { await markUpdated() }
-            task.setTaskCompleted(success: outcome.planned == 0 || outcome.failed < outcome.planned)
+            complete(outcome.planned == 0 || outcome.failed < outcome.planned)
         }
-        task.expirationHandler = { work.cancel() }
+        task.expirationHandler = {
+            work.cancel()
+            complete(false)
+        }
     }
 }

@@ -38432,6 +38432,89 @@
         }
       }
     },
+    "script_bad_match": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سطر @match هذا ليس نمطًا صالحًا. استخدم صيغة مثل https://example.com/*."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese @match-Zeile ist kein gültiges Muster. Verwenden Sie eine Form wie https://example.com/*."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This @match is not a valid pattern. Use a form like https://example.com/*."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta línea @match no es un patrón válido. Usa una forma como https://example.com/*."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette ligne @match n’est pas un motif valide. Utilisez une forme comme https://example.com/*."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह @match मान्य पैटर्न नहीं है। https://example.com/* जैसा रूप इस्तेमाल करें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baris @match ini bukan pola yang valid. Gunakan bentuk seperti https://example.com/*."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この @match は有効なパターンではありません。https://example.com/* のような形にしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 @match는 올바른 패턴이 아닙니다. https://example.com/* 같은 형식을 사용하세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta linha @match não é um padrão válido. Use uma forma como https://example.com/*."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Эта строка @match не является допустимым шаблоном. Используйте вид https://example.com/*."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu @match geçerli bir kalıp değil. https://example.com/* gibi bir biçim kullanın."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dòng @match này không phải mẫu hợp lệ. Hãy dùng dạng như https://example.com/*."
+          }
+        }
+      }
+    },
     "script_deleted": {
       "extractionState": "manual",
       "localizations": {

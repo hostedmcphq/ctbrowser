@@ -148,4 +148,42 @@ final class UserScriptsTests: XCTestCase {
         XCTAssertTrue(nav.topViewController === editor, "stays open")
         XCTAssertEqual(editor.lastError, L("script_needs_match"))
     }
+
+    func testAnInvalidMatchGetsItsOwnMessage() throws {
+        let vc = BrowserViewController(autoUpdate: false, restoreSession: false)
+        let nav = AppNavigationController(rootViewController: vc)
+        nav.loadViewIfNeeded()
+        vc.show(.myScripts)
+        let list = try XCTUnwrap(nav.topViewController as? MyScriptsScreen)
+        list.loadViewIfNeeded()
+        list.add()
+        let editor = try XCTUnwrap(nav.topViewController as? ScriptEditorScreen)
+        editor.loadViewIfNeeded()
+        editor.text.text = "// ==UserScript==\n// @match example.com\n// ==/UserScript==\nwindow.x = 1"
+        editor.save()
+        XCTAssertTrue(nav.topViewController === editor, "stays open")
+        XCTAssertEqual(editor.lastError, L("script_bad_match"))
+    }
+
+    func testUndoPutsBackTheStoredScriptWithItsSwitch() async throws {
+        try save("http://localhost/*", "document.documentElement.dataset.us = 'kept'", enabled: false)
+        let vc = BrowserViewController(autoUpdate: false, restoreSession: false)
+        let nav = AppNavigationController(rootViewController: vc)
+        nav.loadViewIfNeeded()
+        vc.show(.myScripts)
+        let list = try XCTUnwrap(nav.topViewController as? MyScriptsScreen)
+        list.loadViewIfNeeded()
+        let tile = try XCTUnwrap(list.tile("http://localhost/*"))
+        tile.onTap?()
+        let editor = try XCTUnwrap(nav.topViewController as? ScriptEditorScreen)
+        editor.loadViewIfNeeded()
+        editor.text.text = "// ==UserScript==\n// @match http://localhost/*\n// ==/UserScript==\nwindow.unsaved = 1"
+        editor.delete()
+        try await waitUntil(5) { nav.topViewController === list }
+        XCTAssertTrue(UserScriptRow.list().isEmpty)
+        list.undoSnack()
+        let back = try XCTUnwrap(UserScriptRow.list().first)
+        XCTAssertFalse(back.enabled, "the switch stays off")
+        XCTAssertTrue(back.source.contains("'kept'"), "the stored text, not the unsaved edit: \(back.source)")
+    }
 }

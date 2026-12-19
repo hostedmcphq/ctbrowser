@@ -3,6 +3,8 @@ import Foundation
 extension Notification.Name {
     /// The engine, an update's progress or its error changed (`AdblockService`).
     static let ctAdblockChanged = Notification.Name("ct.adblockChanged")
+    /// A background refresh brought new lists (`FilterRefresh.markUpdated`).
+    static let ctFiltersRefreshed = Notification.Name("ct.filtersRefreshed")
 }
 
 /// The ad blocker's life in the app (Android `AdblockStatusStore` and `FilterUpdateCoordinator`):
@@ -16,6 +18,8 @@ final class AdblockService {
     private(set) var engine: FilterUpdater.Engine?
     private(set) var updating = false
     private(set) var lastError: String?
+    /// `FilterRefresh.updates` this service's WebKit lists already hold.
+    private var seenRefreshes = FilterRefresh.updates
 
     init(browser: Browser, rules: ContentRules, updater: FilterUpdater = FilterUpdater(), autoUpdate: Bool) {
         self.browser = browser
@@ -85,9 +89,14 @@ final class AdblockService {
         await recompile()
     }
 
-    /// Back on the screen: lists a background refresh brought (`FilterRefresh`) reach WebKit, once.
+    /// Back on the screen, or a refresh ended while on it: the engine a background refresh rebuilt
+    /// (`FilterRefresh`) shows on Ad blocking and its lists reach WebKit, once per refresh.
     func returnedToForeground() async {
-        guard FilterRefresh.takeUpdated() else { return }
+        guard FilterRefresh.updates != seenRefreshes else { return }
+        seenRefreshes = FilterRefresh.updates
+        let status = FilterUpdater.rebuildPending ? await updater.loadEngine() : FilterUpdater.engine(try? CtCore.call("adblock.engineStatus"))
+        if let status { engine = status }
+        changed()
         await recompile()
     }
 

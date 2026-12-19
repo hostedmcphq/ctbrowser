@@ -2,8 +2,8 @@ import AVFoundation
 
 /// Read aloud in the simplified view (Android `ReadAloud`, docs/superpowers/specs/2026-12-19-five-features-design.md §1):
 /// the system voice for the article's language reads the core's chunks (`reader.speechChunks`).
-/// Spoken audio holds the audio session only while it speaks; it stops when the reader closes or
-/// the app leaves the screen, since the app has no background audio (App Review 2.5.4).
+/// Spoken audio holds the audio session only while it speaks; it stops when the reader closes and
+/// pauses when the app leaves the screen, since the app has no background audio (App Review 2.5.4).
 @MainActor
 final class ReadAloud: NSObject {
     /// 1×, then 1.5×, then 0.75× (Android's order).
@@ -18,6 +18,8 @@ final class ReadAloud: NSObject {
     private var language: String?
     /// The chunk being spoken, and where the next play starts after a pause.
     private var index = 0
+    /// `index`, for tests.
+    var position: Int { index }
     /// Each queued utterance's chunk, so the next play resumes there.
     private var queued: [ObjectIdentifier: Int] = [:]
     private(set) var speaking = false

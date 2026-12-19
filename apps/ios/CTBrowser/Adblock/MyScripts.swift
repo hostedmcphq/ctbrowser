@@ -55,7 +55,7 @@ final class MyScriptsScreen: ListScreen, UIDocumentPickerDelegate {
         for script in scripts {
             let id = script.id
             add(Tile(icon: "curlybraces", title: script.name, subtitle: script.matches.joined(separator: ", "), isOn: script.enabled,
-                     onTap: { [weak self] in self?.open(ScriptEditorScreen(id: id, source: script.source)) },
+                     onTap: { [weak self] in self?.open(ScriptEditorScreen(id: id, source: script.source, enabled: script.enabled)) },
                      onSwitch: { on in _ = try? CtCore.call("scripts.setEnabled", ["id": id, "enabled": on]) }))
         }
     }
@@ -95,12 +95,15 @@ final class ScriptEditorScreen: ListScreen {
     let text = UITextView()
     private let id: Int?
     private let source: String
+    /// The stored switch, so Undo after Delete puts it back as it was.
+    private let enabled: Bool
     /// The last refusal shown, for tests; nil after a save went through.
     private(set) var lastError: String?
 
-    init(id: Int?, source: String) {
+    init(id: Int?, source: String, enabled: Bool = true) {
         self.id = id
         self.source = source
+        self.enabled = enabled
         super.init(title: L(id == nil ? "add_script" : "edit_script"))
         text.text = source
         let save = UIBarButtonItem(title: L("save"), primaryAction: UIAction { [weak self] _ in self?.save() })
@@ -125,7 +128,8 @@ final class ScriptEditorScreen: ListScreen {
             _ = try CtCore.call("scripts.save", args)
         } catch {
             let message = (error as? CtError)?.message ?? ""
-            let shown = message.contains("1 MB") ? L("script_too_large") : L("script_needs_match")
+            let shown = message.contains("1 MB") ? L("script_too_large")
+                : message.contains("not a valid pattern") ? L("script_bad_match") : L("script_needs_match")
             lastError = shown
             return showSnack(shown)
         }
@@ -136,15 +140,15 @@ final class ScriptEditorScreen: ListScreen {
         list?.showSnack(L("saved"))
     }
 
-    private func delete() {
+    func delete() {
         guard let id else { return }
         _ = try? CtCore.call("scripts.delete", ["id": id])
-        let source = source
+        let restore: [String: Any] = ["source": source, "enabled": enabled]
         let list = navigationController?.viewControllers.dropLast().last as? ListScreen
         navigationController?.popViewController(animated: view.window != nil)
         list?.reload()
         list?.showSnack(L("script_deleted")) { [weak list] in
-            _ = try? CtCore.call("scripts.save", ["source": source])
+            _ = try? CtCore.call("scripts.save", restore)
             list?.reload()
         }
     }

@@ -95,7 +95,8 @@ final class ReaderScreen: UIViewController, WKNavigationDelegate {
         speech.stop()
     }
 
-    @objc private func leftTheScreen() { speech.stop() }
+    /// Paused, so Play after the return goes on from the paragraph that was speaking.
+    @objc private func leftTheScreen() { speech.pause() }
 
     private func showSpeech() {
         playItem.image = UIImage(systemName: speech.speaking ? "pause.fill" : "speaker.wave.2")

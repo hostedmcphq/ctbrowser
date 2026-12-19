@@ -110,6 +110,31 @@ final class AdblockScreenTests: XCTestCase {
         XCTAssertEqual(vc.browser.webViews.rulesVersion, before + 1, "once per refresh")
     }
 
+    /// The count of rules on Ad blocking follows an engine a background refresh rebuilt.
+    func testTheEngineShownFollowsABackgroundRebuild() async throws {
+        let (vc, _) = screen()
+        try await waitUntil(15) { vc.adblock.engine?.kind == "Ready" }
+        try await Task.sleep(for: .milliseconds(5))
+        _ = try CtCore.call("filters.rebuildEngine")
+        let rebuilt = FilterUpdater.engine(try CtCore.call("adblock.engineStatus"))
+        XCTAssertNotEqual(vc.adblock.engine, rebuilt)
+        FilterRefresh.markUpdated()
+        await vc.adblock.returnedToForeground()
+        XCTAssertEqual(vc.adblock.engine, rebuilt)
+    }
+
+    /// A refresh that ends while the app is on the screen compiles at once, not at the next return.
+    func testARefreshEndingWhileOnScreenCompilesAtOnce() async throws {
+        let (vc, _) = screen()
+        try await waitUntil(15) { vc.browser.webViews.rulesVersion >= 1 }
+        await vc.browser.webViews.imageListReady?.value
+        try await waitUntil(15) { vc.browser.webViews.rulesVersion >= 2 }
+        let before = vc.browser.webViews.rulesVersion
+        XCTAssertEqual(UIApplication.shared.applicationState, .active)
+        FilterRefresh.markUpdated()
+        try await waitUntil(15) { vc.browser.webViews.rulesVersion > before }
+    }
+
     func testListSwitchAppliesWhenLeaving() async throws {
         let (vc, _) = screen()
         try await waitUntil(15) { vc.browser.webViews.rulesVersion >= 1 }

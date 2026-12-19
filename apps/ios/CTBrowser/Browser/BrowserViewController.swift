@@ -322,6 +322,13 @@ final class BrowserViewController: UIViewController, ScreenHost {
                 if let adblock = self?.adblock { Task { await adblock.returnedToForeground() } }
             }
         }
+        // A background refresh that ends while the app is on the screen: its lists compile now.
+        NotificationCenter.default.addObserver(forName: .ctFiltersRefreshed, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard UIApplication.shared.applicationState == .active, let adblock = self?.adblock else { return }
+                Task { await adblock.returnedToForeground() }
+            }
+        }
         // Ad blocking on or off for the whole app: the counter reads the switch again.
         NotificationCenter.default.addObserver(forName: .ctSettingsChanged, object: nil, queue: .main) { [weak self] note in
             let key = note.userInfo?["key"] as? String
@@ -1467,14 +1474,15 @@ final class BrowserViewController: UIViewController, ScreenHost {
     // MARK: Tab switcher
 
     /// A swipe on the bar (§3.4): the next or previous tab of the same kind, in list order, or
-    /// the switcher. The page slides in from the side it came from (200 ms).
+    /// the switcher. The page slides in from the side it came from (200 ms); past the first or
+    /// last tab only the bar gives a small bounce.
     func barSwiped(_ action: BarSwipe.Action) {
         guard let tab = browser.active else { return }
         if action == .switcher { return showSwitcher() }
         let list = browser.store.tabs(incognito: tab.incognito)
         guard let at = list.firstIndex(where: { $0 === tab }) else { return }
         let to = at + (action == .next ? 1 : -1)
-        guard list.indices.contains(to) else { return }
+        guard list.indices.contains(to) else { return bounceBar(action) }
         Thumbnails.capture(tab)
         browser.activate(list[to])
         render()
@@ -1490,6 +1498,15 @@ final class BrowserViewController: UIViewController, ScreenHost {
                 page.transform = .identity
                 page.alpha = 1
             }
+        }
+    }
+
+    /// No tab that way: the bar nudges toward the swipe and settles back (250 ms).
+    private func bounceBar(_ action: BarSwipe.Action) {
+        guard animates else { return }
+        topBar.transform = CGAffineTransform(translationX: action == .next ? -16 : 16, y: 0)
+        UIView.animate(withDuration: 0.25, delay: 0, options: .curveEaseOut) {
+            self.topBar.transform = .identity
         }
     }
 

@@ -58,6 +58,19 @@ final class ReadAloudTests: XCTestCase {
         XCTAssertFalse(screen.speech.speaking)
     }
 
+    /// Back from the Home Screen, Play goes on from the paragraph that was speaking, not the title.
+    func testLeavingTheScreenKeepsThePlace() async throws {
+        let screen = reader()
+        try XCTSkipUnless(screen.speech.available, "no speech voice on this simulator")
+        screen.togglePlay()
+        try await waitUntil(30) { screen.speech.position >= 1 }
+        let place = screen.speech.position
+        NotificationCenter.default.post(name: UIApplication.didEnterBackgroundNotification, object: nil)
+        XCTAssertFalse(screen.speech.speaking)
+        XCTAssertEqual(screen.speech.position, place)
+        screen.speech.stop()
+    }
+
     /// Spoken audio only while speaking; the page's `.playback` category comes back after.
     func testTheAudioSessionReturnsAfterSpeech() throws {
         let screen = reader()

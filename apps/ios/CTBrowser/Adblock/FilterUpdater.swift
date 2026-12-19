@@ -32,6 +32,14 @@ final class FilterUpdater: Sendable {
     /// Nil: the app's session, through Secure DNS while it is on (docs/09 §10.4).
     private let session: URLSession?
     private static let log = Logger(subsystem: "com.ctbrowser", category: "filters")
+    /// One run at a time across the app: a background refresh and "Update lists now" never overlap.
+    private static let busy = OSAllocatedUnfairLock(initialState: false)
+
+    /// Lists changed but the engine was not rebuilt yet (a background refresh ran out of time).
+    static var rebuildPending: Bool {
+        get { UserDefaults.standard.bool(forKey: "filters_rebuild_pending") }
+        set { UserDefaults.standard.set(newValue, forKey: "filters_rebuild_pending") }
+    }
 
     init(session: URLSession? = nil) {
         self.session = session
@@ -42,13 +50,25 @@ final class FilterUpdater: Sendable {
         return await MainActor.run { SecureDns.shared.appSession }
     }
 
-    /// engine.dat, else a rebuild from stored lists, else the starter list.
+    /// engine.dat, else a rebuild from stored lists, else the starter list. A rebuild a refresh left
+    /// pending comes first: engine.dat is older than the stored lists then.
     func loadEngine() async -> Engine? {
-        Self.engine(try? CtCore.call("adblock.loadEngine"))
+        if Self.rebuildPending {
+            Self.rebuildPending = false
+            if let engine = Self.engine(try? CtCore.call("filters.rebuildEngine")), engine.kind == "Ready" { return engine }
+        }
+        return Self.engine(try? CtCore.call("adblock.loadEngine"))
     }
 
     /// Downloads the lists that are due, at most 3 at a time, and rebuilds the engine when one changed.
+    /// Does nothing while another run is going. Cancelled (out of time), it leaves the rebuild to the
+    /// next start.
     func run(force: Bool) async -> Outcome {
+        guard Self.busy.withLock({ busy in
+            defer { busy = true }
+            return !busy
+        }) else { return Outcome() }
+        defer { Self.busy.withLock { $0 = false } }
         let raw = (try? CtCore.call("filters.planUpdate", ["force": force])) as? [[String: Any]] ?? []
         let plans = raw.compactMap { p -> Plan? in
             guard let id = p["id"] as? String, let url = (p["url"] as? String).flatMap(URL.init(string:)) else { return nil }
@@ -68,7 +88,12 @@ final class FilterUpdater: Sendable {
                 if let plan = next.next() { group.addTask { await self.fetchQuietly(plan) } }
             }
         }
-        if outcome.updated > 0 { outcome.engine = Self.engine(try? CtCore.call("filters.rebuildEngine")) }
+        if outcome.updated > 0 {
+            Self.rebuildPending = true
+            guard !Task.isCancelled else { return outcome }
+            outcome.engine = Self.engine(try? CtCore.call("filters.rebuildEngine"))
+            Self.rebuildPending = false
+        }
         Self.log.notice("lists=\(plans.count, privacy: .public) updated=\(outcome.updated, privacy: .public)")
         return outcome
     }

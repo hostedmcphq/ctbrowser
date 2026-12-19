@@ -49,6 +49,26 @@ final class BarSwipeTests: XCTestCase {
         XCTAssertEqual(vc.switcherView?.showIncognito, true)
     }
 
+    /// Past the last tab nothing moves; the bar gives a small bounce instead (spec §4).
+    func testASwipePastTheLastTabBounces() throws {
+        try XCTSkipIf(UIAccessibility.isReduceMotionEnabled, "no motion asked for")
+        let vc = BrowserViewController(autoUpdate: false, restoreSession: false)
+        let nav = AppNavigationController(rootViewController: vc)
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        window.rootViewController = nav
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+        window.layoutIfNeeded()
+        XCTAssertNotNil(vc.view.window, "on the screen")
+        XCTAssertNotNil(vc.topBar.window, "the bar on the screen")
+        let last = vc.browser.newTab(url: "", incognito: false)
+        vc.browser.activate(last)
+        vc.topBar.layer.removeAllAnimations()
+        vc.barSwiped(.next)
+        XCTAssertTrue(vc.browser.active === last)
+        XCTAssertFalse(vc.topBar.layer.animationKeys()?.isEmpty ?? true, "a bounce")
+    }
+
     func testBarPanOnlyWhileNotEditing() {
         let bar = TopBar()
         XCTAssertTrue(bar.gestureRecognizers?.contains { $0 === bar.swipe } == true)
