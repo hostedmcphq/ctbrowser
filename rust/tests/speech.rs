@@ -54,3 +54,30 @@ fn empty_html_gives_nothing() {
     assert!(chunks("").is_empty());
     assert!(chunks("<p> \n </p><div></div>").is_empty());
 }
+
+#[test]
+fn nested_silent_elements_stay_silent() {
+    let html =
+        "<p>Before</p><svg><svg><text>inner</text></svg><text>outer</text></svg><p>After</p>";
+    assert_eq!(chunks(html), ["Before", "After"]);
+    let mixed = "<p>A</p><SVG><Svg></SVG>leak</svg><p>B</p>";
+    assert_eq!(chunks(mixed), ["A", "B"], "case does not matter");
+    let script = "<p>A</p><script>document.write('<script>x')</script><p>B</p>";
+    assert_eq!(chunks(script), ["A", "B"], "script text does not nest");
+}
+
+#[test]
+fn many_silent_elements_take_linear_time() {
+    let mut html = String::new();
+    for i in 0..20_000 {
+        html.push_str(&format!("<script>var a{i}=1</script><p>w{i}</p>"));
+    }
+    let start = std::time::Instant::now();
+    let got = chunks(&html);
+    assert_eq!(got.len(), 20_000);
+    assert!(
+        start.elapsed() < std::time::Duration::from_secs(2),
+        "{:?}",
+        start.elapsed()
+    );
+}

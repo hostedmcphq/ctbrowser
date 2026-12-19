@@ -24,6 +24,8 @@ pub struct Header {
     pub matches: Vec<String>,
     /// `@exclude-match` and `@exclude`.
     pub excludes: Vec<String>,
+    /// `@match` values that are not valid patterns, for the refusal.
+    pub rejected: Vec<String>,
     pub run_at: RunAt,
 }
 
@@ -34,6 +36,7 @@ pub fn parse(source: &str) -> Header {
     let mut name: Option<String> = None;
     let mut matches = Vec::new();
     let mut excludes = Vec::new();
+    let mut rejected = Vec::new();
     let mut run_at = RunAt::End;
     for line in source.lines() {
         let t = line.trim();
@@ -63,6 +66,7 @@ pub fn parse(source: &str) -> Header {
         match key {
             "name" if name.is_none() => name = Some(value.to_string()),
             "match" if Pattern::parse(value).is_some() => matches.push(value.to_string()),
+            "match" => rejected.push(value.to_string()),
             "include" => matches.push(value.to_string()),
             "exclude-match" | "exclude" => excludes.push(value.to_string()),
             "run-at" => {
@@ -81,6 +85,7 @@ pub fn parse(source: &str) -> Header {
             .unwrap_or_default(),
         matches,
         excludes,
+        rejected,
         run_at,
     }
 }
@@ -179,22 +184,36 @@ impl Pattern {
 
     /// A JavaScript RegExp source for `location.href` without its fragment.
     fn regex(&self) -> String {
-        let scheme = self
-            .scheme
-            .as_deref()
-            .map(escape)
-            .unwrap_or("https?".into());
         let host = match &self.host {
             Host::Any => "[^/:]+".to_string(),
             Host::Domain(d) => format!("(?:[^/:]+\\.)?{}", escape(d)),
             Host::Exact(h) => escape(h),
         };
-        let port = match self.port {
-            None => "(?::\\d+)?".to_string(),
-            Some(p @ (80 | 443)) => format!("(?::{p})?"),
-            Some(p) => format!(":{p}"),
+        let path = glob_regex(&self.path);
+        let Some(port) = self.port else {
+            let scheme = self
+                .scheme
+                .as_deref()
+                .map(escape)
+                .unwrap_or("https?".into());
+            return format!("^{scheme}://{host}(?::\\d+)?{path}$");
         };
-        format!("^{scheme}://{host}{port}{}$", glob_regex(&self.path))
+        // `location.href` leaves out the scheme's own port, so it is optional only there:
+        // `https://a.test:80/*` matches `https://a.test:80/` and not `https://a.test/`.
+        let origins: Vec<String> = ["http", "https"]
+            .into_iter()
+            .filter(|s| self.scheme.as_deref().is_none_or(|own| own == *s))
+            .map(|s| {
+                let default = if s == "http" { 80 } else { 443 };
+                let port = if port == default {
+                    format!("(?::{port})?")
+                } else {
+                    format!(":{port}")
+                };
+                format!("{s}://{host}{port}")
+            })
+            .collect();
+        format!("^(?:{}){path}$", origins.join("|"))
     }
 }
 
@@ -403,28 +422,46 @@ impl UserScriptService {
     /// Stores a new script (no `id`) or replaces one's source. Refused when the header names
     /// no site or the source is over 1 MB.
     pub fn save(&self, id: Option<i64>, source: &str) -> Result<UserScript> {
+        self.save_as(id, source, None)
+    }
+
+    /// [save](Self::save) with the switch set when `enabled` is given: Undo after a delete puts
+    /// back a script that was off as off. Without it a new script starts on and an edit keeps
+    /// the switch.
+    pub fn save_as(
+        &self,
+        id: Option<i64>,
+        source: &str,
+        enabled: Option<bool>,
+    ) -> Result<UserScript> {
         if source.len() > MAX_SOURCE {
             return Err(DomainError::InvalidInput("script over 1 MB".into()));
         }
-        if parse(source).matches.is_empty() {
-            return Err(DomainError::InvalidInput(
-                "no @match or @include in the ==UserScript== header".into(),
-            ));
+        let header = parse(source);
+        if header.matches.is_empty() {
+            return Err(DomainError::InvalidInput(match header.rejected.first() {
+                Some(bad) => format!("@match is not a valid pattern: {bad}"),
+                None => "no @match or @include in the ==UserScript== header".into(),
+            }));
         }
         let mut scripts = self.scripts.write();
-        let (id, enabled) = match id {
+        let (id, was) = match id {
             None => (self.repo.insert_script(source, now_ms())?, true),
             Some(id) => {
                 if !self.repo.update_script(id, source)? {
                     return Err(DomainError::InvalidInput(format!("no script {id}")));
                 }
-                let enabled = scripts
+                let was = scripts
                     .iter()
                     .find(|c| c.script.id == id)
                     .is_none_or(|c| c.script.enabled);
-                (id, enabled)
+                (id, was)
             }
         };
+        let enabled = enabled.unwrap_or(was);
+        if enabled != was {
+            self.repo.set_script_enabled(id, enabled)?;
+        }
         let compiled = Compiled::new(id, source.to_string(), enabled);
         let script = compiled.script.clone();
         match scripts.iter_mut().find(|c| c.script.id == id) {
@@ -487,6 +524,77 @@ mod tests {
         assert!(glob_prefix("https://*.test/*", "https://a.test/"));
         assert!(glob_prefix("https://a.test/x*", "https://a.test/"));
         assert!(!glob_prefix("https://b.test/*", "https://a.test/"));
+    }
+
+    /// The page-side guard (a JavaScript RegExp per site) says yes exactly where `matches` does.
+    /// Needs `node`; without it the check is skipped.
+    #[test]
+    fn the_page_guard_agrees_with_the_matcher() {
+        let patterns = [
+            "*://*.example.com/*",
+            "https://example.com/a*",
+            "http://127.0.0.1/*",
+            "https://example.com:8443/*",
+            "https://example.com:80/*",
+            "*://example.com:443/*",
+            "http://example.com:80/x",
+            "https://*/*",
+            "https://bücher.example/*",
+            "*example.com/search?q=*",
+            "https://example.com/a+b(c)?d*",
+        ];
+        let urls = [
+            "https://example.com/",
+            "http://www.example.com/a?b#frag",
+            "https://badexample.com/",
+            "https://EXAMPLE.com/a",
+            "http://127.0.0.1:8080/x",
+            "http://127.0.0.1/x",
+            "https://example.com:8443/z",
+            "https://example.com/z",
+            "https://example.com:80/z",
+            "http://example.com:443/",
+            "http://example.com/x",
+            "https://xn--bcher-kva.example/k",
+            "https://example.com/search?q=rust",
+            "https://example.com/a+b(c)?d=1",
+        ];
+        let mut cases = Vec::new();
+        for p in patterns {
+            for u in urls {
+                let href = Url::parse(u).unwrap();
+                let href = href.as_str().split('#').next().unwrap().to_string();
+                cases.push((Matcher::new(p).regex(), href, matches(&[p], &[], u), p, u));
+            }
+        }
+        let input: Vec<_> = cases.iter().map(|(r, h, ..)| (r, h)).collect();
+        let script = "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{\
+            console.log(JSON.stringify(JSON.parse(s).map(([r,u])=>new RegExp(r).test(u))))})";
+        let child = std::process::Command::new("node")
+            .args(["-e", script])
+            .stdin(std::process::Stdio::piped())
+            .stdout(std::process::Stdio::piped())
+            .spawn();
+        let Ok(mut child) = child else {
+            eprintln!("node not found: page guard check skipped");
+            return;
+        };
+        use std::io::Write;
+        child
+            .stdin
+            .take()
+            .unwrap()
+            .write_all(serde_json::to_string(&input).unwrap().as_bytes())
+            .unwrap();
+        let out = child.wait_with_output().unwrap();
+        let js: Vec<bool> = serde_json::from_slice(&out.stdout).unwrap();
+        let wrong: Vec<_> = cases
+            .iter()
+            .zip(js)
+            .filter(|((_, _, rust, ..), js)| rust != js)
+            .map(|((_, _, rust, p, u), _)| format!("{p} on {u}: core {rust}"))
+            .collect();
+        assert!(wrong.is_empty(), "the page guard disagrees: {wrong:#?}");
     }
 
     #[test]

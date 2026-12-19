@@ -395,6 +395,7 @@
 "save": "حفظ",
 "saved": "تم الحفظ",
 "saving": "جارٍ الحفظ…",
+"script_bad_match": "سطر @match هذا ليس نمطًا صالحًا. استخدم صيغة مثل https://example.com/*.",
 "script_deleted": "تم حذف النص البرمجي",
 "script_needs_match": "أضف سطر @match أو @include ليعرف النص البرمجي مواقعه.",
 "script_too_large": "هذا النص البرمجي أكبر من 1 ميغابايت.",

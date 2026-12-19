@@ -380,6 +380,7 @@
 "save": "Lưu",
 "saved": "Đã lưu",
 "saving": "Đang lưu…",
+"script_bad_match": "Dòng @match này không phải mẫu hợp lệ. Hãy dùng dạng như https://example.com/*.",
 "script_deleted": "Đã xóa tập lệnh",
 "script_needs_match": "Hãy thêm dòng @match hoặc @include để tập lệnh biết trang của nó.",
 "script_too_large": "Tập lệnh này lớn hơn 1 MB.",

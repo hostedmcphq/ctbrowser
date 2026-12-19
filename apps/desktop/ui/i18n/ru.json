@@ -389,6 +389,7 @@
 "save": "Сохранить",
 "saved": "Сохранено",
 "saving": "Сохранение…",
+"script_bad_match": "Эта строка @match не является допустимым шаблоном. Используйте вид https://example.com/*.",
 "script_deleted": "Скрипт удалён",
 "script_needs_match": "Добавьте строку @match или @include, чтобы скрипт знал свои сайты.",
 "script_too_large": "Этот скрипт больше 1 МБ.",

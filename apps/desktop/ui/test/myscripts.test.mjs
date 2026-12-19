@@ -12,7 +12,7 @@ globalThis.window = {
     invoke: async () => '{"ok":null}',
   },
 };
-const { refusal, fits, sites, SCRIPT_MAX, TEMPLATE } = await import("../dist/screens/myscripts.js");
+const { refusal, fits, sites, undoArgs, SCRIPT_MAX, TEMPLATE } = await import("../dist/screens/myscripts.js");
 
 test("a_refused_save_names_the_reason", () => {
   assert.equal(refusal("script over 1 MB"), "script_too_large");
@@ -32,4 +32,14 @@ test("a_row_lists_the_sites_of_its_header", () => {
 test("the_template_names_a_site", () => {
   assert.match(TEMPLATE, /\/\/ @match +https:\/\/example\.com\/\*/);
   assert.match(TEMPLATE, /==\/UserScript==/);
+});
+
+test("an_invalid_match_gets_its_own_message", () => {
+  assert.equal(refusal("@match is not a valid pattern: example.com"), "script_bad_match");
+});
+
+test("undo_puts_back_the_stored_script_with_its_switch", () => {
+  const off = { id: 3, name: "x", matches: ["https://a.test/*"], enabled: false, source: "// stored" };
+  assert.deepEqual(undoArgs(off), { source: "// stored", enabled: false });
+  assert.deepEqual(undoArgs({ ...off, enabled: true }), { source: "// stored", enabled: true });
 });

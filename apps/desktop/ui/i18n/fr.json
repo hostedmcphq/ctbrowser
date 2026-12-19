@@ -386,6 +386,7 @@
 "save": "Enregistrer",
 "saved": "Enregistré",
 "saving": "Enregistrement…",
+"script_bad_match": "Cette ligne @match n’est pas un motif valide. Utilisez une forme comme https://example.com/*.",
 "script_deleted": "Script supprimé",
 "script_needs_match": "Ajoutez une ligne @match ou @include pour indiquer au script ses sites.",
 "script_too_large": "Ce script dépasse 1 Mo.",

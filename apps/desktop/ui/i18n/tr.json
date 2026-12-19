@@ -383,6 +383,7 @@
 "save": "Kaydet",
 "saved": "Kaydedildi",
 "saving": "Kaydediliyor…",
+"script_bad_match": "Bu @match geçerli bir kalıp değil. https://example.com/* gibi bir biçim kullanın.",
 "script_deleted": "Betik silindi",
 "script_needs_match": "Betiğin sitelerini bilmesi için bir @match veya @include satırı ekleyin.",
 "script_too_large": "Bu betik 1 MB'tan büyük.",

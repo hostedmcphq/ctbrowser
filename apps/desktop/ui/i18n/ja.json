@@ -380,6 +380,7 @@
 "save": "保存",
 "saved": "保存しました",
 "saving": "保存しています…",
+"script_bad_match": "この @match は有効なパターンではありません。https://example.com/* のような形にしてください。",
 "script_deleted": "スクリプトを削除しました",
 "script_needs_match": "@match または @include の行を追加して、スクリプトを動かすサイトを指定してください。",
 "script_too_large": "このスクリプトは 1 MB を超えています。",

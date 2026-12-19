@@ -386,6 +386,7 @@
 "save": "Salvar",
 "saved": "Salvo",
 "saving": "Salvando…",
+"script_bad_match": "Esta linha @match não é um padrão válido. Use uma forma como https://example.com/*.",
 "script_deleted": "Script excluído",
 "script_needs_match": "Adicione uma linha @match ou @include para o script saber em quais sites rodar.",
 "script_too_large": "Este script tem mais de 1 MB.",

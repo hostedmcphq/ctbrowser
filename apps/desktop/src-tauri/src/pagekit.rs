@@ -764,7 +764,7 @@ mod tests {
         crate::core::start(&dir, "en", 0).unwrap();
         let source =
             "// ==UserScript==\n// @match https://a.example/*\n// ==/UserScript==\nwindow.__mine=1";
-        let saved = ct_core::api::scripts::save(None, source.into()).unwrap();
+        let saved = ct_core::api::scripts::save(None, source.into(), None).unwrap();
         let normal = page_scripts(U, Post::WebKit, false);
         let incognito = page_scripts(U, Post::WebKit, true);
         let other = page_scripts("https://b.example/", Post::WebKit, false);

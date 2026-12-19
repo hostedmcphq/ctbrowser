@@ -183,13 +183,29 @@ function run() {
   });
 }
 
-// Pages that add content later: once per 300 ms at most.
+// Pages that add content later: one pass per 300 ms at most, ten times the last pass's cost
+// when that is more (2 s at most), and none while the tab is hidden: it runs once shown.
 var queued = false;
+var pending = false;
+var delay = 300;
+function pass() {
+  var start = Date.now();
+  run();
+  delay = Math.min(2000, Math.max(300, (Date.now() - start) * 10));
+}
 function later() {
+  if (document.hidden) { pending = true; return; }
   if (queued) return;
   queued = true;
-  setTimeout(function () { queued = false; run(); }, 300);
+  setTimeout(function () {
+    queued = false;
+    if (document.hidden) { pending = true; return; }
+    pass();
+  }, delay);
 }
+document.addEventListener("visibilitychange", function () {
+  if (!document.hidden && pending) { pending = false; later(); }
+});
 new MutationObserver(later).observe(document.documentElement, { childList: true, subtree: true });
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", run);

@@ -386,6 +386,7 @@
 "save": "Guardar",
 "saved": "Guardado",
 "saving": "Guardando…",
+"script_bad_match": "Esta línea @match no es un patrón válido. Usa una forma como https://example.com/*.",
 "script_deleted": "Script eliminado",
 "script_needs_match": "Añade una línea @match o @include para que el script sepa en qué sitios funciona.",
 "script_too_large": "Este script ocupa más de 1 MB.",

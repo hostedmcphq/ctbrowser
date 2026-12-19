@@ -20,8 +20,14 @@ export const TEMPLATE =
   "// ==UserScript==\n// @name        New script\n// @match       https://example.com/*\n// @run-at      document-end\n// ==/UserScript==\n\n";
 
 /** The string a refused save shows, from the core's InvalidInput message. */
-export function refusal(message: string): "script_too_large" | "script_needs_match" {
-  return message.includes("1 MB") ? "script_too_large" : "script_needs_match";
+export function refusal(message: string): "script_too_large" | "script_bad_match" | "script_needs_match" {
+  if (message.includes("1 MB")) return "script_too_large";
+  return message.includes("not a valid pattern") ? "script_bad_match" : "script_needs_match";
+}
+
+/** Undo after a delete: the stored text (not unsaved edits) with its switch as it was. */
+export function undoArgs(script: UserScript): { source: string; enabled: boolean } {
+  return { source: script.source, enabled: script.enabled };
 }
 
 /** A file small enough for the core. */
@@ -55,16 +61,19 @@ export async function myScripts(host: HTMLElement, back: string): Promise<void> 
       notify(t("saved"));
       redraw();
     } catch (error) {
-      if (error instanceof CoreError && error.kind === "InvalidInput") notify(refusal(error.message) === "script_too_large" ? t("script_too_large") : t("script_needs_match"));
+      if (error instanceof CoreError && error.kind === "InvalidInput") {
+        const why = refusal(error.message);
+        notify(why === "script_too_large" ? t("script_too_large") : why === "script_bad_match" ? t("script_bad_match") : t("script_needs_match"));
+      }
       else notify(String(error));
     }
   };
   const drop = async (): Promise<void> => {
     if (!editing) return;
-    const source = editing.source;
+    const restore = undoArgs(editing);
     await core("scripts.delete", { id: editing.id });
     redraw();
-    notify(t("script_deleted"), { label: t("undo"), run: () => void core("scripts.save", { source }).then(redraw) });
+    notify(t("script_deleted"), { label: t("undo"), run: () => void core("scripts.save", restore).then(redraw) });
   };
   // A .user.js file opens in the editor; nothing is stored until Save.
   const file = h("input", { type: "file", accept: ".js,text/javascript", hidden: true });

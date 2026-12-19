@@ -1858,7 +1858,7 @@ pub fn run(app: AppHandle, mode: String) {
                 // whose text matches; the chrome reports whether it can speak.
                 let blank = reset(&app);
                 let source = "// ==UserScript==\n// @name e2e mine\n// @match http://127.0.0.1/*\n// ==/UserScript==\ndocument.documentElement.dataset.mine = '1';";
-                let saved = ct_core::api::scripts::save(None, source.into()).map(|s| s.id);
+                let saved = ct_core::api::scripts::save(None, source.into(), None).map(|s| s.id);
                 let url = format!("{base}/scripts.html");
                 let id = open(&app, url.clone());
                 let mine = |app: &AppHandle, id: u32| {

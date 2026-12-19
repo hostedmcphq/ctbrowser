@@ -383,6 +383,7 @@
 "save": "Save",
 "saved": "Saved",
 "saving": "Saving…",
+"script_bad_match": "This @match is not a valid pattern. Use a form like https://example.com/*.",
 "script_deleted": "Script deleted",
 "script_needs_match": "Add a @match or @include line so the script knows its sites.",
 "script_too_large": "This script is over 1 MB.",

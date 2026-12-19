@@ -239,3 +239,65 @@ fn all_enabled_gives_every_switched_on_script_once() {
         got[0]
     );
 }
+
+#[test]
+fn an_invalid_match_is_named_in_the_refusal() {
+    let dir = TempDir::new("scripts_bad_match");
+    let c = context(&dir);
+    let Err(DomainError::InvalidInput(message)) = c
+        .scripts
+        .save(None, &script("// @match example.com\n", "1;"))
+    else {
+        panic!("refused");
+    };
+    assert!(
+        message.contains("not a valid pattern: example.com"),
+        "{message}"
+    );
+    let Err(DomainError::InvalidInput(none)) = c.scripts.save(None, &script("// @name x\n", "1;"))
+    else {
+        panic!("refused");
+    };
+    assert!(!none.contains("not a valid pattern"), "{none}");
+}
+
+#[test]
+fn a_restored_script_keeps_its_switch() {
+    // Undo after a delete puts the script back as it was, off included.
+    let dir = TempDir::new("scripts_restore");
+    let c = context(&dir);
+    let source = script("// @match *://a.test/*\n", "window.a=1");
+    let off = c.scripts.save_as(None, &source, Some(false)).unwrap();
+    assert!(!off.enabled);
+    assert!(!c.scripts.list().unwrap()[0].enabled);
+    assert!(c.scripts.for_url("https://a.test/").is_empty());
+    let on = c.scripts.save_as(None, &source, None).unwrap();
+    assert!(on.enabled, "a new script starts on");
+    c.scripts
+        .save_as(Some(on.id), &source, Some(false))
+        .unwrap();
+    assert!(!c.scripts.list().unwrap()[1].enabled);
+}
+
+#[test]
+fn idn_hosts_match_in_either_form() {
+    for pattern in ["*://*.bücher.de/*", "*://*.xn--bcher-kva.de/*"] {
+        assert!(
+            matches(&[pattern], &[], "https://xn--bcher-kva.de/a"),
+            "{pattern}"
+        );
+        assert!(
+            matches(&[pattern], &[], "https://www.bücher.de/a"),
+            "{pattern}"
+        );
+        assert!(
+            !matches(&[pattern], &[], "https://buecher.de/"),
+            "{pattern}"
+        );
+    }
+    assert!(matches(
+        &["https://ДОМ.рф/*"],
+        &[],
+        "https://xn--d1aqf.xn--p1ai/x"
+    ));
+}

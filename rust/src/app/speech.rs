@@ -76,17 +76,43 @@ pub fn chunks(html: &str) -> Vec<String> {
     out
 }
 
-/// What follows `</name>`, matched without regard to case.
+/// What follows the `</name>` that closes the element just opened, matched without regard to
+/// case and without copying the page. svg, math and template count nested ones of their name;
+/// the text of script, style and noscript does not nest.
 fn skip_past_close<'a>(html: &'a str, name: &str) -> &'a str {
-    let lower = html.to_ascii_lowercase();
-    let close = format!("</{name}");
-    match lower.find(&close) {
-        Some(i) => html[i..]
-            .find('>')
-            .map(|g| &html[i + g + 1..])
-            .unwrap_or(""),
-        None => "",
+    let nests = matches!(name, "svg" | "math" | "template");
+    let bytes = html.as_bytes();
+    let mut depth = 1usize;
+    let mut i = 0;
+    while let Some(off) = html[i..].find('<') {
+        let at = i + off;
+        i = at + 1;
+        let closing = bytes.get(at + 1) == Some(&b'/');
+        if !closing && !nests {
+            continue;
+        }
+        let start = at + 1 + usize::from(closing);
+        let end = start + name.len();
+        let named = bytes
+            .get(start..end)
+            .is_some_and(|s| s.eq_ignore_ascii_case(name.as_bytes()))
+            && !bytes.get(end).is_some_and(|b| b.is_ascii_alphanumeric());
+        if !named {
+            continue;
+        }
+        let Some(gt) = html[at..].find('>').map(|g| at + g) else {
+            return "";
+        };
+        if closing {
+            depth -= 1;
+            if depth == 0 {
+                return &html[gt + 1..];
+            }
+        } else if !html[at..gt].ends_with('/') {
+            depth += 1;
+        }
     }
+    ""
 }
 
 fn paragraph(raw: &str, out: &mut Vec<String>) {

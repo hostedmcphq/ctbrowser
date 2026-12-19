@@ -2239,8 +2239,6 @@ impl Tabs {
         self.page_eval(app, id, "history.back()")
     }
 
-    /// Show simplified view (P2 Task 10): Readability runs in tab `id`'s page; its article shows
-    /// in the page webview as a document of its own, or a note says the page has none.
     /// The article tab `id` shows in simplified view, for read aloud.
     pub fn reading_article(&self, id: u32) -> Option<crate::reader::Article> {
         self.reading
@@ -2250,6 +2248,8 @@ impl Tabs {
             .map(|r| r.article.clone())
     }
 
+    /// Show simplified view (P2 Task 10): Readability runs in tab `id`'s page; its article shows
+    /// in the page webview as a document of its own, or a note says the page has none.
     pub fn show_reader(&self, app: &AppHandle, id: u32) -> Result<(), String> {
         let page = self
             .tab(id)

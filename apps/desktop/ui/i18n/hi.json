@@ -383,6 +383,7 @@
 "save": "सेव करें",
 "saved": "सहेजा गया",
 "saving": "सेव हो रहा है…",
+"script_bad_match": "यह @match मान्य पैटर्न नहीं है। https://example.com/* जैसा रूप इस्तेमाल करें।",
 "script_deleted": "स्क्रिप्ट मिटा दी गई",
 "script_needs_match": "@match या @include पंक्ति जोड़ें, ताकि स्क्रिप्ट को उसकी साइटें पता हों।",
 "script_too_large": "यह स्क्रिप्ट 1 MB से बड़ी है।",

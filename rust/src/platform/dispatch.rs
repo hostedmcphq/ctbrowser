@@ -300,7 +300,11 @@ fn route(method: &str, a: &Value) -> Result<Value, CtError> {
 
         "reader.speechChunks" => out(reader::speech_chunks(arg(a, "html")?)?),
         "scripts.list" => out(scripts::list()?),
-        "scripts.save" => out(scripts::save(arg(a, "id")?, arg(a, "source")?)?),
+        "scripts.save" => out(scripts::save(
+            arg(a, "id")?,
+            arg(a, "source")?,
+            arg(a, "enabled")?,
+        )?),
         "scripts.setEnabled" => out(scripts::set_enabled(arg(a, "id")?, arg(a, "enabled")?)?),
         "scripts.delete" => out(scripts::delete(arg(a, "id")?)?),
         "scripts.forUrl" => out(scripts::for_url(arg(a, "url")?)?),

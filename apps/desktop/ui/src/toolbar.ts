@@ -228,9 +228,10 @@ export class Toolbar extends HTMLElement {
       }
     });
     this.shown.addEventListener("click", () => this.focusOmnibox());
-    // The voice stops when the window is hidden (a click into the page only blurs the chrome).
+    // The voice pauses when the window is hidden (a click into the page only blurs the chrome);
+    // play goes on from the chunk that was speaking.
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden) this.speech.stop();
+      if (document.hidden) this.speech.pause();
     });
     window.speechSynthesis?.addEventListener?.("voiceschanged", () => this.renderSpeech());
     this.shortcut.addEventListener("click", () => {

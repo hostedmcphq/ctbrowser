@@ -380,6 +380,7 @@
 "save": "Simpan",
 "saved": "Disimpan",
 "saving": "Menyimpan…",
+"script_bad_match": "Baris @match ini bukan pola yang valid. Gunakan bentuk seperti https://example.com/*.",
 "script_deleted": "Skrip dihapus",
 "script_needs_match": "Tambahkan baris @match atau @include agar skrip tahu situsnya.",
 "script_too_large": "Skrip ini lebih dari 1 MB.",

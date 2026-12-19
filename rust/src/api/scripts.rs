@@ -8,9 +8,10 @@ pub fn list() -> Result<Vec<UserScript>, CtError> {
     Ok(ctx()?.scripts.list()?)
 }
 
-/// A new script without `id`; InvalidInput when its header names no site.
-pub fn save(id: Option<i64>, source: String) -> Result<UserScript, CtError> {
-    Ok(ctx()?.scripts.save(id, &source)?)
+/// A new script without `id`; InvalidInput when its header names no site. `enabled` sets the
+/// switch (Undo after a delete); without it a new script starts on and an edit keeps it.
+pub fn save(id: Option<i64>, source: String, enabled: Option<bool>) -> Result<UserScript, CtError> {
+    Ok(ctx()?.scripts.save_as(id, &source, enabled)?)
 }
 
 pub fn set_enabled(id: i64, enabled: bool) -> Result<(), CtError> {

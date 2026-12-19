@@ -26,6 +26,7 @@ export interface Utterance {
   rate: number;
   onstart: (() => void) | null;
   onend: (() => void) | null;
+  onerror: ((event: { error?: string }) => void) | null;
 }
 
 export class ReadAloud {
@@ -68,8 +69,9 @@ export class ReadAloud {
   play(): void {
     if (!this.synth || this.chunks.length === 0) return;
     if (this.index >= this.chunks.length) this.index = 0;
-    this.synth.cancel();
+    // The new number first: an engine may end the cancelled utterances before cancel returns.
     const run = ++this.run;
+    this.synth.cancel();
     for (let i = this.index; i < this.chunks.length; i++) {
       const u = this.make(this.chunks[i]);
       u.lang = this.lang;
@@ -81,6 +83,11 @@ export class ReadAloud {
         if (run !== this.run) return;
         this.index = i + 1;
         if (this.index >= this.chunks.length) this.stop();
+      };
+      // A voice that fails stops the reading; the next play starts at the chunk that failed.
+      u.onerror = () => {
+        if (run !== this.run) return;
+        this.pause();
       };
       this.synth.speak(u);
     }
