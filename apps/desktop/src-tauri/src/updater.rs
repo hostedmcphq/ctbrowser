@@ -85,6 +85,9 @@ fn one(plan: &FetchPlan, get: Get) -> Result<bool, String> {
     }
 }
 
+/// How often the open app looks for due lists (docs/superpowers/specs/2026-12-19-five-features-design.md §2).
+pub const PERIOD: std::time::Duration = std::time::Duration::from_secs(6 * 60 * 60);
+
 /// Whether an update runs, and the last one's result.
 static STATE: Mutex<(bool, Option<Result<Report, String>>)> = Mutex::new((false, None));
 static DONE: Condvar = Condvar::new();

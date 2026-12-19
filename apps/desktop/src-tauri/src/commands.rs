@@ -62,6 +62,27 @@ pub async fn tab_reader(app: AppHandle, id: u32) -> Result<(), String> {
     on_main(&app, move |a| a.state::<Tabs>().toggle_reader(a, id))?
 }
 
+/// What read aloud speaks: tab `id`'s article in simplified view as the core's chunks, title first.
+#[derive(serde::Serialize)]
+pub struct Speech {
+    pub chunks: Vec<String>,
+    pub lang: String,
+}
+
+/// Read aloud in simplified view (docs/superpowers/specs/2026-12-19-five-features-design.md §1).
+#[tauri::command]
+pub async fn reader_speech(app: AppHandle, id: u32) -> Result<Speech, String> {
+    let article = on_main(&app, move |a| a.state::<Tabs>().reading_article(id))?
+        .ok_or("not in simplified view")?;
+    let title = article.title.trim().to_string();
+    let mut chunks: Vec<String> = Some(title).filter(|t| !t.is_empty()).into_iter().collect();
+    chunks.extend(ct_core::api::reader::speech_chunks(article.html).map_err(|e| format!("{e:?}"))?);
+    Ok(Speech {
+        chunks,
+        lang: article.lang,
+    })
+}
+
 /// What the View page source screen in tab `id` shows: its page fetched again (source.rs), off the
 /// main thread, with the cookies of the tab it came from.
 #[tauri::command]

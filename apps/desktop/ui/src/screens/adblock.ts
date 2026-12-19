@@ -7,6 +7,7 @@ import { ago, digits } from "../format.js";
 import { getSettings, setSetting } from "../settings.js";
 import { card, go, note, notify, page, redraw, row } from "./kit.js";
 import { registerScreen } from "./screen.js";
+import { myScripts } from "./myscripts.js";
 
 const HOME = "ctbrowser://adblock";
 
@@ -65,6 +66,7 @@ export function setListsPage(render: (host: HTMLElement) => Promise<void>): void
 
 registerScreen("adblock", async (sub, host) => {
   if (sub === "my-filters") return myFilters(host);
+  if (sub === "my-scripts") return myScripts(host, HOME);
   if (sub === "lists" && lists.render) return lists.render(host);
   return renderAdblockMain(host);
 });
@@ -157,6 +159,7 @@ export async function renderAdblockMain(host: HTMLElement): Promise<void> {
         onClick: () => go(`${HOME}/lists`),
       }),
       row({ title: t("my_filters"), subtitle: t("my_filters_about"), onClick: () => go(`${HOME}/my-filters`) }),
+      row({ title: t("my_scripts"), subtitle: t("my_scripts_about"), onClick: () => go(`${HOME}/my-scripts`) }),
     ),
   );
 }

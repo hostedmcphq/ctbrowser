@@ -106,8 +106,10 @@ fn guard(host_port: &str, script: &str) -> String {
     )
 }
 
-/// The main frame's document-start scripts for a navigation to `url`, in order.
-pub fn page_scripts(url: &str, post: Post) -> Vec<String> {
+/// The main frame's document-start scripts for a navigation to `url`, in order. My scripts for
+/// its origin come last, each behind its own address guard, never in an incognito tab
+/// (docs/superpowers/specs/2026-12-19-five-features-design.md §5).
+pub fn page_scripts(url: &str, post: Post, incognito: bool) -> Vec<String> {
     let mut out = vec![prelude(post)];
     if post == Post::WebKit {
         out.push(SHIELD.into());
@@ -132,6 +134,9 @@ pub fn page_scripts(url: &str, post: Post) -> Vec<String> {
     out.push(MEDIA.into());
     out.push(GUARD.into());
     out.push(MENU.into());
+    if !incognito {
+        out.extend(ct_core::api::scripts::for_url(url.into()).unwrap_or_default());
+    }
     out
 }
 
@@ -165,7 +170,7 @@ pub fn frame_scripts(policy: &crate::site_policy::Policy) -> Vec<String> {
 /// `page_scripts` without the host script, for engines that set their scripts once per tab.
 #[cfg_attr(target_os = "macos", allow(dead_code))] // Linux and Windows.
 pub fn static_scripts(post: Post) -> Vec<String> {
-    page_scripts("about:blank", post)
+    page_scripts("about:blank", post, true)
 }
 
 /// Pages may go to the web, to about:blank and to the offline copies Open showed (offline.rs);
@@ -743,12 +748,31 @@ mod tests {
         assert_eq!(found("not json"), Found { total: 0, index: 0 });
     }
 
+    /// My scripts come for a normal tab's page and never for an incognito one
+    /// (docs/superpowers/specs/2026-12-19-five-features-design.md §5).
+    #[test]
+    fn user_scripts_join_normal_tabs_only() {
+        let dir = std::env::temp_dir().join(format!("ct-pagekit-scripts-{}", std::process::id()));
+        crate::core::start(&dir, "en", 0).unwrap();
+        let source =
+            "// ==UserScript==\n// @match https://a.example/*\n// ==/UserScript==\nwindow.__mine=1";
+        let saved = ct_core::api::scripts::save(None, source.into()).unwrap();
+        let normal = page_scripts(U, Post::WebKit, false);
+        let incognito = page_scripts(U, Post::WebKit, true);
+        let other = page_scripts("https://b.example/", Post::WebKit, false);
+        ct_core::api::scripts::delete(saved.id).unwrap();
+        assert!(normal.iter().any(|s| s.contains("window.__mine=1")));
+        assert!(!incognito.iter().any(|s| s.contains("window.__mine=1")));
+        assert!(!other.iter().any(|s| s.contains("window.__mine=1")));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
     #[test]
     fn scripts_post_through_the_os() {
-        let webkit = page_scripts(U, Post::WebKit);
+        let webkit = page_scripts(U, Post::WebKit, false);
         assert!(webkit[0].contains("webkit.messageHandlers.ct.postMessage"));
         assert!(webkit.iter().any(|s| s.contains("__ctRes")));
-        let webview2 = page_scripts(U, Post::WebView2);
+        let webview2 = page_scripts(U, Post::WebView2, false);
         assert!(webview2[0].contains("chrome.webview.postMessage"));
         assert!(!webview2.iter().any(|s| s.contains("__ctRes")));
     }
@@ -756,7 +780,11 @@ mod tests {
     #[test]
     fn scripts_carry_generic_hide() {
         let generic = include_str!("../../../android/app/src/main/assets/js/generic_hide.js");
-        assert!(page_scripts(U, Post::WebKit).iter().any(|s| s == generic));
+        assert!(
+            page_scripts(U, Post::WebKit, false)
+                .iter()
+                .any(|s| s == generic)
+        );
         assert!(static_scripts(Post::WebView2).iter().any(|s| s == generic));
     }
 

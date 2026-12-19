@@ -221,6 +221,13 @@ fn on_app(f: impl FnOnce(&AppHandle) + Send + 'static) {
     }
 }
 
+/// Whether tab `id` is incognito (main thread); an unknown tab counts as one, so no user script
+/// reaches it.
+pub fn incognito(id: u32) -> bool {
+    APP.get()
+        .is_none_or(|a| tabs(a).tab(id).is_none_or(|t| t.incognito))
+}
+
 /// Tab `id` finished `url` with error `status` (Windows, any thread): the empty page check.
 #[cfg(windows)]
 pub fn http_error(id: u32, url: String, status: u16) {
@@ -2234,6 +2241,15 @@ impl Tabs {
 
     /// Show simplified view (P2 Task 10): Readability runs in tab `id`'s page; its article shows
     /// in the page webview as a document of its own, or a note says the page has none.
+    /// The article tab `id` shows in simplified view, for read aloud.
+    pub fn reading_article(&self, id: u32) -> Option<crate::reader::Article> {
+        self.reading
+            .lock()
+            .unwrap()
+            .get(&id)
+            .map(|r| r.article.clone())
+    }
+
     pub fn show_reader(&self, app: &AppHandle, id: u32) -> Result<(), String> {
         let page = self
             .tab(id)

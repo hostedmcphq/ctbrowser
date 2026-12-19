@@ -146,8 +146,12 @@ fn boot_once(app: &AppHandle, locale: &str, utc_offset_minutes: i32) -> Result<(
                 let app = app.clone();
                 std::thread::spawn(move || {
                     std::thread::sleep(std::time::Duration::from_secs(10));
-                    if let Err(e) = updater::run(&app, false) {
-                        eprintln!("filters: {e}");
+                    loop {
+                        if let Err(e) = updater::run(&app, false) {
+                            eprintln!("filters: {e}");
+                        }
+                        // Lists that fell due while the app stays open (five-features §2).
+                        std::thread::sleep(updater::PERIOD);
                     }
                 });
             }
@@ -228,6 +232,7 @@ fn start(app: &AppHandle, locale: &str, utc_offset_minutes: i32) -> Result<(), S
             "127.0.0.1##.ct-e2e-host",
             "127.0.0.1##+js(set-constant, ctE2E, 7)",
             "/e2e-blocked.html$document",
+            "127.0.0.1##.ct-e2e-proc:has-text(hide me)",
         ];
         let args = serde_json::json!({"text": rules.join("\n")}).to_string();
         ct_core::platform::dispatch::call("adblock.setMyFilters", &args);
@@ -300,6 +305,7 @@ fn main() {
             commands::prompt_answer,
             commands::page_share,
             commands::tab_reader,
+            commands::reader_speech,
             commands::page_source,
             commands::privacy_open,
             commands::privacy_report,

@@ -51,6 +51,7 @@ fn main() {
             "prompt_answer",
             "page_share",
             "tab_reader",
+            "reader_speech",
             "page_source",
             "privacy_open",
             "privacy_report",

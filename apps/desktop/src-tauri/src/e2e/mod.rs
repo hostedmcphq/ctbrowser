@@ -1852,6 +1852,116 @@ pub fn run(app: AppHandle, mode: String) {
                 );
                 pass
             }
+            "myscripts" => {
+                // Five features (Task 9): a user script runs in a normal tab and not in incognito,
+                // and shows on the My scripts screen; a procedural rule hides only the element
+                // whose text matches; the chrome reports whether it can speak.
+                let blank = reset(&app);
+                let source = "// ==UserScript==\n// @name e2e mine\n// @match http://127.0.0.1/*\n// ==/UserScript==\ndocument.documentElement.dataset.mine = '1';";
+                let saved = ct_core::api::scripts::save(None, source.into()).map(|s| s.id);
+                let url = format!("{base}/scripts.html");
+                let id = open(&app, url.clone());
+                let mine = |app: &AppHandle, id: u32| {
+                    tab_eval(app, id, "document.documentElement.dataset.mine ?? ''")
+                };
+                let ran = poll(|| mine(&app, id) == "\"1\"");
+                let display = |app: &AppHandle, el: &str| {
+                    tab_eval(
+                        app,
+                        id,
+                        format!("getComputedStyle(document.getElementById('{el}')).display"),
+                    )
+                };
+                let hidden = poll(|| display(&app, "hide") == "\"none\"");
+                let kept = display(&app, "keep") != "\"none\"";
+                let w = first(&app);
+                let secret = on_main(&app, move |a| a.state::<Tabs>().open(a, w, &url, true))
+                    .unwrap_or_default();
+                std::thread::sleep(Duration::from_secs(3));
+                let private = secret != 0 && mine(&app, secret) == "\"\"";
+                let _ = on_main(&app, move |a| {
+                    a.state::<Tabs>().activate(a, blank);
+                    a.state::<Tabs>()
+                        .navigate(a, blank, "ctbrowser://adblock/my-scripts")
+                });
+                let listed = poll(|| {
+                    chrome_eval(
+                        &app,
+                        "[...document.querySelectorAll('ct-screen:not([hidden]) .row-title')].some(r => r.textContent === 'e2e mine')",
+                    ) == "true"
+                });
+                let speech = chrome_eval(&app, "'speechSynthesis' in window");
+                let voiced = poll(|| {
+                    chrome_eval(
+                        &app,
+                        "'speechSynthesis' in window && speechSynthesis.getVoices().length > 0",
+                    ) == "true"
+                });
+                let voices = chrome_eval(
+                    &app,
+                    "'speechSynthesis' in window ? speechSynthesis.getVoices().length : -1",
+                );
+                chrome_eval(
+                    &app,
+                    "(() => { if (!('speechSynthesis' in window)) return 0; const u = new SpeechSynthesisUtterance('a'); u.volume = 0; u.onend = () => window.__ctSpoke = 'end'; u.onerror = e => window.__ctSpoke = 'error ' + e.error; speechSynthesis.speak(u); return 1 })()",
+                );
+                poll(|| chrome_eval(&app, "window.__ctSpoke ?? ''") != "\"\"");
+                let spoke = chrome_eval(&app, "window.__ctSpoke ?? ''");
+                if let Ok(id) = saved {
+                    let _ = ct_core::api::scripts::delete(id);
+                }
+                let pass = saved.is_ok()
+                    && ran
+                    && hidden
+                    && kept
+                    && private
+                    && listed
+                    && voiced
+                    && spoke == "\"end\"";
+                report(json!({
+                    "check": "myscripts", "pass": pass, "ran": ran, "hidden": hidden, "kept": kept,
+                    "private": private, "listed": listed, "speech": speech, "voiced": voiced,
+                    "voices": voices, "spoke": spoke,
+                }));
+                pass
+            }
+            "readaloud" => {
+                // Five features (Task 9): the reader shows read aloud and its speed; the button
+                // speaks; leaving the reader hides both and stops the speech.
+                reset(&app);
+                let id = open(&app, format!("{base}/article.html"));
+                let tab = |app: &AppHandle| snapshot(app).tabs.into_iter().find(|t| t.id == id);
+                let readable = poll(|| tab(&app).is_some_and(|t| t.readerable));
+                let _ = on_main(&app, move |a| a.state::<Tabs>().toggle_reader(a, id));
+                let reading = poll(|| tab(&app).is_some_and(|t| t.reader));
+                let speed = "document.querySelector('ct-toolbar .omni-icon.speed')";
+                let shown =
+                    poll(|| chrome_eval(&app, format!("{speed}?.hidden === false")) == "true");
+                let label = chrome_eval(&app, format!("{speed}?.textContent ?? ''"));
+                // Silent: the e2e runs hidden, so its speech must not be heard.
+                chrome_eval(
+                    &app,
+                    "window.SpeechSynthesisUtterance = class extends SpeechSynthesisUtterance { constructor(t) { super(t); this.volume = 0 } }; 1",
+                );
+                chrome_eval(
+                    &app,
+                    format!("{speed}.click(); {speed}.previousElementSibling.click(); 1"),
+                );
+                let speaking = poll(|| chrome_eval(&app, "speechSynthesis.speaking") == "true");
+                let faster = chrome_eval(&app, format!("{speed}?.textContent ?? ''"));
+                let _ = on_main(&app, move |a| a.state::<Tabs>().toggle_reader(a, id));
+                let left = poll(|| tab(&app).is_some_and(|t| !t.reader));
+                let hidden =
+                    poll(|| chrome_eval(&app, format!("{speed}?.hidden === true")) == "true");
+                let stopped = poll(|| chrome_eval(&app, "speechSynthesis.speaking") == "false");
+                let pass = readable && reading && shown && speaking && left && hidden && stopped;
+                report(json!({
+                    "check": "readaloud", "pass": pass, "readable": readable, "reading": reading,
+                    "shown": shown, "label": label, "faster": faster, "speaking": speaking,
+                    "left": left, "hidden": hidden, "stopped": stopped,
+                }));
+                pass
+            }
             "frames" => {
                 // Review Focus: frames from srcdoc and blob: load (only the main frame is held to the web).
                 reset(&app);

@@ -473,7 +473,11 @@ impl CtNavigation {
                     controller.removeAllUserScripts();
                     let mtm = MainThreadMarker::from(self);
                     let world = WKContentWorld::pageWorld(mtm);
-                    for source in pagekit::page_scripts(&url, Post::WebKit) {
+                    for source in pagekit::page_scripts(
+                        &url,
+                        Post::WebKit,
+                        crate::tabs::incognito(self.ivars().tab),
+                    ) {
                         let script =
                             WKUserScript::initWithSource_injectionTime_forMainFrameOnly_inContentWorld(
                                 WKUserScript::alloc(mtm),

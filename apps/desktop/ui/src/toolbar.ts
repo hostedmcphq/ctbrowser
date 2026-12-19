@@ -12,6 +12,7 @@ import { signinHeight, type SigninData } from "./signin.js";
 import { PERMISSION_HEIGHT, type PermissionData } from "./permission.js";
 import { APP_HEIGHT, type AppData } from "./appsheet.js";
 import { TabInfo } from "./types.js";
+import { ReadAloud, speedLabel, type Synth, type Utterance } from "./readaloud.js";
 
 interface DisplayUrl {
   sub: string;
@@ -97,6 +98,17 @@ export class Toolbar extends HTMLElement {
       if (this.tab) void call("tab_reader", { id: this.tab.id });
     },
   });
+  /** Read aloud in simplified view (five-features §1): the system voices, where the chrome has one. */
+  private readonly speech = new ReadAloud(
+    // The DOM type takes only its own utterances; this one makes nothing else.
+    "speechSynthesis" in window ? (window.speechSynthesis as unknown as Synth) : null,
+    (text) => new SpeechSynthesisUtterance(text) as unknown as Utterance,
+    () => this.renderSpeech(),
+  );
+  /** The tab whose article `speech` holds; null when no tab is in simplified view. */
+  private speechTab: number | null = null;
+  private readonly speakButton = h("button", { class: "omni-icon", type: "button", hidden: true, onclick: () => this.speech.toggle() });
+  private readonly speedButton = h("button", { class: "omni-icon speed", type: "button", hidden: true, onclick: () => this.speech.cycleSpeed() });
   /** Voice search's mic (P4 Task 16), where voice search works. */
   private readonly mic = h("button", {
     class: "omni-icon",
@@ -187,6 +199,8 @@ export class Toolbar extends HTMLElement {
       this.shown,
       this.zoomButton,
       this.readerButton,
+      this.speakButton,
+      this.speedButton,
       this.star,
       this.mic,
     );
@@ -214,6 +228,11 @@ export class Toolbar extends HTMLElement {
       }
     });
     this.shown.addEventListener("click", () => this.focusOmnibox());
+    // The voice stops when the window is hidden (a click into the page only blurs the chrome).
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) this.speech.stop();
+    });
+    window.speechSynthesis?.addEventListener?.("voiceschanged", () => this.renderSpeech());
     this.shortcut.addEventListener("click", () => {
       if (this.shortcutKind === "share") this.run("page_share");
       else if (this.shortcutKind === "voice") toggleVoice();
@@ -222,6 +241,31 @@ export class Toolbar extends HTMLElement {
     this.shield.replaceChildren(icon("shield"), this.shieldBadge);
     this.downloads.replaceChildren(icon("download"));
     this.replaceChildren(this.back, this.forward, this.reload, this.home, form, this.message, this.noteAction, this.shield, this.downloads, this.shortcut, menu, this.progress);
+  }
+
+  private async loadSpeech(id: number): Promise<void> {
+    try {
+      const s = await call<{ chunks: string[]; lang: string }>("reader_speech", { id });
+      if (this.speechTab === id) this.speech.load(s.chunks, s.lang);
+    } catch {
+      // Not in simplified view any more: the control stays hidden.
+    }
+    this.renderSpeech();
+  }
+
+  private renderSpeech(): void {
+    const shown = this.speechTab !== null && this.speech.count > 0 && this.speech.available;
+    this.speakButton.hidden = !shown;
+    this.speedButton.hidden = !shown;
+    if (!shown) return;
+    const label = this.speech.speaking ? t("pause_reading") : t("read_aloud");
+    this.speakButton.replaceChildren(icon(this.speech.speaking ? "pause" : "volume-up"));
+    this.speakButton.setAttribute("aria-label", label);
+    this.speakButton.setAttribute("aria-pressed", String(this.speech.speaking));
+    this.speakButton.title = label;
+    this.speedButton.textContent = speedLabel(this.speech.speed);
+    this.speedButton.setAttribute("aria-label", t("reading_speed"));
+    this.speedButton.title = t("reading_speed");
   }
 
   render(tab: TabInfo | null): void {
@@ -249,6 +293,14 @@ export class Toolbar extends HTMLElement {
       this.readerButton.setAttribute("aria-pressed", String(reader.on));
       this.readerButton.title = label;
     }
+    // Reader exit and tab switch stop the voice; a new article is asked for.
+    const reading = reader.on && tab ? tab.id : null;
+    if (reading !== this.speechTab) {
+      this.speechTab = reading;
+      this.speech.load([], "");
+      if (reading !== null) void this.loadSpeech(reading);
+    }
+    this.renderSpeech();
     const zoom = tab?.zoom ?? 0;
     this.zoomButton.hidden = !zoomShown(zoom);
     if (zoomShown(zoom)) {

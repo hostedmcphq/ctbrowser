@@ -31,6 +31,10 @@ fetch('/fp?frame=' + (typeof window.__TAURI_INTERNALS__ === 'undefined' ? 0 : 1)
 const COSMETIC_HTML: &str = r#"<!doctype html><title>Cosmetic</title><script>fetch('/cos?const=' + (window.ctE2E === 7 ? 1 : 0));</script>
 <div class="ct-e2e-generic">generic</div><div class="ct-e2e-host">host</div><div class="ct-e2e-myfilter">mine</div>"#;
 
+/// A user script and a procedural rule (`:has-text(hide me)`) meet this page (five features, Task 9).
+const SCRIPTS_HTML: &str = r#"<!doctype html><title>Scripts</title>
+<div class="ct-e2e-proc" id="hide">hide me</div><div class="ct-e2e-proc" id="keep">keep</div>"#;
+
 const FRAMES_HTML: &str = r#"<!doctype html><title>Frames</title><body><script>
 const s = document.createElement('iframe'); s.srcdoc = '<script>fetch("/frame?srcdoc=1")<\/script>'; document.body.appendChild(s);
 const b = document.createElement('iframe');
@@ -298,6 +302,7 @@ pub fn serve() -> (u16, Log) {
                     "/policy-popup.html" => ("200 OK", "text/html", "", b"<!doctype html><title>Popup</title>popup".to_vec()),
                     "/ipc" => ("204 No Content", "text/plain", "", Vec::new()),
                     "/cosmetic.html" => ("200 OK", "text/html", "", COSMETIC_HTML.as_bytes().to_vec()),
+                    "/scripts.html" => ("200 OK", "text/html", "", SCRIPTS_HTML.as_bytes().to_vec()),
                     // A filter list of two rules (Task 5 of the week 34 plan).
                     "/list.txt" => (
                         "200 OK",

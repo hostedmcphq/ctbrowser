@@ -308,7 +308,7 @@ fn answered(
             }
             set_scripts(
                 &manager,
-                pagekit::page_scripts(&url, Post::WebKit),
+                pagekit::page_scripts(&url, Post::WebKit, crate::tabs::incognito(tab)),
                 pagekit::frame_scripts(&policy),
             );
             false
