@@ -640,14 +640,26 @@ class TabStore(
                 tab.desktop = desktopByDefault
                 tab.groupId = if (s.isNull("group_id")) null else s.optString("group_id").takeIf { id -> groups.any { it.id == id } }
                 tab.lastActiveAt = now - 1000L * (items.size - s.optInt("position"))
-                val thumb = File(thumbsDir, "${tab.id}.jpg")
-                if (thumb.exists()) tab.thumbnail = BitmapFactory.decodeFile(thumb.path)
                 if (s.optBoolean("is_active")) activeIdSaved = tab.id
                 restored += tab
             }
             tabs.addAll(0, restored)
             switchTo(activeId.takeIf { id -> opened.any { it.id == id } } ?: activeIdSaved ?: tabs.last().id)
             done()
+            loadThumbnails(restored)
+        }
+    }
+
+    /** The stored pictures of [restored], read off the main thread: a dozen of them take 100 ms. */
+    private fun loadThumbnails(restored: List<Tab>) {
+        val dir = thumbsDir
+        core.executor.run({
+            restored.map { tab -> File(dir, "${tab.id}.jpg").takeIf { it.exists() }?.let { BitmapFactory.decodeFile(it.path) } }
+        }) { r ->
+            val pictures = r.getOrNull() ?: return@run
+            // One taken since then is newer.
+            restored.forEachIndexed { i, tab -> if (tab.thumbnail == null) tab.thumbnail = pictures[i] }
+            tabsChanged()
         }
     }
 

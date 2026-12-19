@@ -110,8 +110,9 @@ fun profileSheet(browser: BrowserActivity) {
         val name = profile.label(t(R.string.profile_main))
         val count = tp(R.plurals.tabs_count, tabCount(browser, profile))
         avatarCell(browser, p, profileAvatar(browser, profile, 20f), name, count, active) {
+            // Once the sheet is gone: the change keeps the main thread busy, which its exit would show.
+            sheet.onDismiss = { browser.switchProfile(profile.id) }
             sheet.dismiss()
-            browser.switchProfile(profile.id)
         }.apply { contentDescription = "$name. $count"; tag = "profile:" + profile.id }
     } + if (profiles.full) emptyList() else listOf(avatarCell(browser, p, ImageView(browser).apply {
         setImageDrawable(icon(browser, R.drawable.ic_add, p.ink))
@@ -152,10 +153,13 @@ fun editProfileSheet(browser: BrowserActivity, profile: Profile?, onChanged: () 
         val name = field.text.toString().trim()
         // Main goes back to its translated name; another profile needs one.
         if (name.isEmpty() && profile?.main != true) { field.requestFocus(); return }
+        if (profile == null) sheet.onDismiss = {
+            profiles.create(name, color) { r ->
+                r.onSuccess { browser.switchProfile(it.id); onChanged() }.onFailure { failed() }
+            }
+        }
         sheet.dismiss()
-        if (profile == null) profiles.create(name, color) { r ->
-            r.onSuccess { browser.switchProfile(it.id); onChanged() }.onFailure { failed() }
-        } else profiles.update(profile.id, name, color) { r ->
+        if (profile != null) profiles.update(profile.id, name, color) { r ->
             if (r.isFailure) failed()
             browser.showProfile()
             onChanged()

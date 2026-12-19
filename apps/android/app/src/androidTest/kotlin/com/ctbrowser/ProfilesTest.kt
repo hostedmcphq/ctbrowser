@@ -12,6 +12,8 @@ import com.ctbrowser.core.DeviceInfo
 import com.ctbrowser.profiles.Profile
 import com.ctbrowser.profiles.Profiles
 import com.ctbrowser.profiles.profileSheet
+import org.json.JSONArray
+import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -101,10 +103,13 @@ class ProfilesTest {
                 go(s, shop.id)
                 open(s, server.base + "site")
                 SystemClock.sleep(500) // the visit is written in its lane
+                val page = JSONObject().put("limit", 20)
+                fun visited() = JSONArray(app.graph.core.call("history.listHistory", page).toString()).let { a ->
+                    (0 until a.length()).any { a.getJSONObject(it).getString("url") == server.base + "site" }
+                }
+                assertTrue("the profile that opened the page", visited())
                 go(s, Profiles.MAIN)
-                val query = org.json.JSONObject().put("query", server.base).put("limit", 5).put("offset", 0)
-                val rows = app.graph.core.call("history.getHistory", query)
-                assertFalse("Main never saw the page: $rows", rows.toString().contains(server.base + "site"))
+                assertFalse("Main never saw the page", visited())
             }
         }
     }
