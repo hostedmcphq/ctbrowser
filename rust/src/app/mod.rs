@@ -10,6 +10,7 @@ pub mod omnibox;
 pub mod procedural;
 pub mod settings;
 pub mod sites;
+pub mod speech;
 pub mod stats;
 pub mod user_scripts;
 
