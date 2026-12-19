@@ -75,6 +75,8 @@ class AdblockSettingsScreen(private val browser: BrowserActivity) :
         listsRow = tile(R.drawable.ic_checklist, t(R.string.filter_lists), t(R.string.reading_lists)) { browser.openScreen("filters") }
         divider()
         tile(R.drawable.ic_edit, t(R.string.my_filters), t(R.string.my_filters_about)) { browser.openScreen("my_filters") }
+        divider()
+        tile(R.drawable.ic_code, t(R.string.my_scripts), t(R.string.my_scripts_about)) { browser.openScreen("my_scripts") }
         g.adblock.addListener(onStatus)
         build()
     }

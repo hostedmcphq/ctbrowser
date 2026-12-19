@@ -637,4 +637,18 @@
     <string name="trending_searches">Penelusuran trending</string>
     <string name="trending_searches_explained">Penelusuran populer di negara Anda saat address bar kosong. Hanya kode negara Anda yang dikirim ke ctbrowser.com</string>
     <string name="trending_in_x">Trending di %1$s</string>
+    <string name="my_scripts">Skrip saya</string>
+    <string name="my_scripts_about">Skrip Anda sendiri untuk situs yang Anda pilih</string>
+    <string name="add_script">Tambah skrip</string>
+    <string name="edit_script">Edit skrip</string>
+    <string name="import_user_js">Impor file .user.js</string>
+    <string name="no_scripts_yet">Belum ada skrip. Tambahkan satu, atau impor file .user.js.</string>
+    <string name="script_needs_match">Tambahkan baris @match atau @include agar skrip tahu situsnya.</string>
+    <string name="script_too_large">Skrip ini lebih dari 1 MB.</string>
+    <string name="scripts_note">Skrip berjalan di situs pada baris @match-nya, hanya di tab biasa, tidak pernah di tab samaran. Tambahkan hanya kode yang Anda percaya: kode itu bisa membaca dan mengubah halaman tersebut.</string>
+    <string name="script_deleted">Skrip dihapus</string>
+    <string name="could_not_read_the_file">File tidak dapat dibaca</string>
+    <string name="read_aloud">Bacakan</string>
+    <string name="pause_reading">Jeda membaca</string>
+    <string name="reading_speed">Kecepatan membaca</string>
 </resources>

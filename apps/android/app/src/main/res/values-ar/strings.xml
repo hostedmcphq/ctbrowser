@@ -706,4 +706,18 @@
     <string name="trending_searches">عمليات البحث الرائجة</string>
     <string name="trending_searches_explained">عمليات البحث الشائعة في بلدك عندما يكون شريط العناوين فارغًا. يُرسل رمز بلدك فقط إلى ctbrowser.com</string>
     <string name="trending_in_x">الرائج في %1$s</string>
+    <string name="my_scripts">نصوصي البرمجية</string>
+    <string name="my_scripts_about">نصوصك البرمجية للمواقع التي تختارها</string>
+    <string name="add_script">إضافة نص برمجي</string>
+    <string name="edit_script">تعديل النص البرمجي</string>
+    <string name="import_user_js">استيراد ملف ‎.user.js</string>
+    <string name="no_scripts_yet">لا توجد نصوص برمجية بعد. أضف واحدًا أو استورد ملف ‎.user.js.</string>
+    <string name="script_needs_match">أضف سطر @match أو @include ليعرف النص البرمجي مواقعه.</string>
+    <string name="script_too_large">هذا النص البرمجي أكبر من 1 ميغابايت.</string>
+    <string name="scripts_note">يعمل النص البرمجي على المواقع المذكورة في أسطر @match، في علامات التبويب العادية فقط، ولا يعمل أبدًا في التصفح المتخفي. أضف فقط شيفرة تثق بها: فهي تستطيع قراءة تلك الصفحات وتغييرها.</string>
+    <string name="script_deleted">تم حذف النص البرمجي</string>
+    <string name="could_not_read_the_file">تعذّرت قراءة الملف</string>
+    <string name="read_aloud">القراءة بصوت عالٍ</string>
+    <string name="pause_reading">إيقاف القراءة مؤقتًا</string>
+    <string name="reading_speed">سرعة القراءة</string>
 </resources>

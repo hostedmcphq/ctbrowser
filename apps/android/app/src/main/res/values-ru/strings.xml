@@ -679,4 +679,18 @@
     <string name="trending_searches">Популярные запросы</string>
     <string name="trending_searches_explained">Популярные запросы в вашей стране, когда адресная строка пуста. На ctbrowser.com отправляется только код страны</string>
     <string name="trending_in_x">Популярно: %1$s</string>
+    <string name="my_scripts">Мои скрипты</string>
+    <string name="my_scripts_about">Ваши скрипты для выбранных сайтов</string>
+    <string name="add_script">Добавить скрипт</string>
+    <string name="edit_script">Изменить скрипт</string>
+    <string name="import_user_js">Импортировать файл .user.js</string>
+    <string name="no_scripts_yet">Скриптов пока нет. Добавьте скрипт или импортируйте файл .user.js.</string>
+    <string name="script_needs_match">Добавьте строку @match или @include, чтобы скрипт знал свои сайты.</string>
+    <string name="script_too_large">Этот скрипт больше 1 МБ.</string>
+    <string name="scripts_note">Скрипт работает на сайтах из своих строк @match, только в обычных вкладках, никогда в режиме инкогнито. Добавляйте только код, которому доверяете: он может читать и менять эти страницы.</string>
+    <string name="script_deleted">Скрипт удалён</string>
+    <string name="could_not_read_the_file">Не удалось прочитать файл</string>
+    <string name="read_aloud">Читать вслух</string>
+    <string name="pause_reading">Приостановить чтение</string>
+    <string name="reading_speed">Скорость чтения</string>
 </resources>

@@ -348,7 +348,7 @@ class TabWebViews(
         tab.httpsTry = if (target != clean) clean else null
         applySite(tab, web, target)
         // The browser's own offline copies are the one non-web address it loads.
-        if (!offlineAccess(web, target) && scripts.beforeNavigate(web, target)) return
+        if (!offlineAccess(web, target) && scripts.beforeNavigate(web, target, tab.incognito)) return
         val headers = privacyHeaders()
         if (headers.isEmpty()) web.loadUrl(target) else web.loadUrl(target, headers)
     }
@@ -402,13 +402,13 @@ class TabWebViews(
     fun restore(tab: Tab, url: String, state: android.os.Bundle): Boolean {
         val web = tab.web ?: return false
         applySite(tab, web, url)
-        if (scripts.beforeNavigate(web, url)) return false
+        if (scripts.beforeNavigate(web, url, tab.incognito)) return false
         return runCatching { web.restoreState(state) }.getOrNull() != null
     }
 
     fun reload(tab: Tab) {
         val web = tab.web ?: return
-        tab.url?.let { applySite(tab, web, it); scripts.beforeNavigate(web, it) }
+        tab.url?.let { applySite(tab, web, it); scripts.beforeNavigate(web, it, tab.incognito) }
         web.reload()
     }
 
@@ -535,7 +535,7 @@ class TabWebViews(
                 loadLater(tab, url)
                 return true
             }
-            if (scripts.beforeNavigate(view, url)) {
+            if (scripts.beforeNavigate(view, url, tab.incognito)) {
                 // intent:, tel:, mailto:, market: go to the system (docs/07 §4.2).
                 externalApp(tab, url, request.hasGesture())
                 // A pop-up that only handed its address to an app would stay as an empty tab.

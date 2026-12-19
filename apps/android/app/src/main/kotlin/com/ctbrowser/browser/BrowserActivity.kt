@@ -1650,6 +1650,9 @@ class BrowserActivity : ComponentActivity(), TabStore.Host {
     /** My filters changed: host scripts carry the user's element rules from the next navigation. */
     fun myFiltersChanged() = scripts.reset()
 
+    /** My scripts changed: open tabs get them from their next navigation. */
+    fun userScriptsChanged() = scripts.reset()
+
     private fun adblockChanged() {
         if (graph.adblock.generation != engineGeneration) {
             engineGeneration = graph.adblock.generation

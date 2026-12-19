@@ -653,4 +653,18 @@
     <string name="trending_searches">Beliebte Suchanfragen</string>
     <string name="trending_searches_explained">Beliebte Suchanfragen in deinem Land, wenn die Adressleiste leer ist. Nur dein Ländercode geht an ctbrowser.com</string>
     <string name="trending_in_x">Beliebt in %1$s</string>
+    <string name="my_scripts">Meine Skripte</string>
+    <string name="my_scripts_about">Eigene Skripte für Websites Ihrer Wahl</string>
+    <string name="add_script">Skript hinzufügen</string>
+    <string name="edit_script">Skript bearbeiten</string>
+    <string name="import_user_js">.user.js-Datei importieren</string>
+    <string name="no_scripts_yet">Noch keine Skripte. Fügen Sie eines hinzu oder importieren Sie eine .user.js-Datei.</string>
+    <string name="script_needs_match">Fügen Sie eine @match- oder @include-Zeile hinzu, damit das Skript seine Websites kennt.</string>
+    <string name="script_too_large">Dieses Skript ist größer als 1 MB.</string>
+    <string name="scripts_note">Ein Skript läuft auf den Websites aus seinen @match-Zeilen, nur in normalen Tabs, nie im Inkognito-Modus. Fügen Sie nur Code hinzu, dem Sie vertrauen: Er kann diese Seiten lesen und ändern.</string>
+    <string name="script_deleted">Skript gelöscht</string>
+    <string name="could_not_read_the_file">Die Datei konnte nicht gelesen werden</string>
+    <string name="read_aloud">Vorlesen</string>
+    <string name="pause_reading">Vorlesen pausieren</string>
+    <string name="reading_speed">Lesegeschwindigkeit</string>
 </resources>

@@ -24,8 +24,8 @@ import java.util.WeakHashMap
  * script ran.
  */
 class HostScripts(private val core: Core, private val genericSource: String) {
-    /** Origins already prepared per WebView; null = nothing to inject for that origin. */
-    private val added = WeakHashMap<WebView, MutableMap<String, ScriptHandler?>>()
+    /** Origins already prepared per WebView, with the host script and user scripts added there. */
+    private val added = WeakHashMap<WebView, MutableMap<String, List<ScriptHandler>>>()
 
     /** The fallback script per WebView, re-added after each host script so it runs last. */
     private val fallbacks = WeakHashMap<WebView, ScriptHandler>()
@@ -57,17 +57,17 @@ class HostScripts(private val core: Core, private val genericSource: String) {
      * Prepares a main-frame navigation to [url]. Returns true when the URL is not for the
      * WebView (other schemes go to the system, docs/07 §4.2).
      */
-    fun beforeNavigate(view: WebView, url: String): Boolean {
+    fun beforeNavigate(view: WebView, url: String, incognito: Boolean): Boolean {
         val uri = Uri.parse(url)
         val scheme = uri.scheme?.lowercase() ?: return false
         if (scheme !in webSchemes) return true
-        if (scheme == "http" || scheme == "https") prepare(view, uri, url)
+        if (scheme == "http" || scheme == "https") prepare(view, uri, url, incognito)
         return false
     }
 
-    /** A new engine or a changed switch: scripts are rebuilt on the next navigation. */
+    /** A new engine, a changed switch or My scripts: scripts are rebuilt on the next navigation. */
     fun reset() {
-        added.values.forEach { origins -> origins.values.forEach { it?.remove() } }
+        added.values.forEach { origins -> origins.values.forEach { list -> list.forEach { it.remove() } } }
         added.keys.forEach { it.removeJavascriptInterface("__ctNative") }
         added.clear()
         fallbacks.values.forEach { it.remove() }
@@ -75,7 +75,7 @@ class HostScripts(private val core: Core, private val genericSource: String) {
     }
 
     @SuppressLint("RequiresFeature", "JavascriptInterface")
-    private fun prepare(view: WebView, uri: Uri, url: String) {
+    private fun prepare(view: WebView, uri: Uri, url: String, incognito: Boolean) {
         val host = uri.host ?: return
         if (!supported) return
         val port = if (uri.port != -1) ":${uri.port}" else ""
@@ -87,11 +87,22 @@ class HostScripts(private val core: Core, private val genericSource: String) {
         if (origin in origins) return
         val source = CtCore.hostScript(url)
         val other = (if (uri.scheme == "https") "http" else "https") + "://$host$port"
-        origins[origin] = source?.let { WebViewCompat.addDocumentStartJavaScript(view, it, setOf(origin, other)) }
+        val rules = setOf(origin, other)
+        // User scripts never run in incognito tabs (docs/superpowers/specs/2026-12-19-five-features-design.md §5).
+        val users = if (incognito) emptyList() else userScripts(url)
+        origins[origin] = listOfNotNull(source).plus(users).map { WebViewCompat.addDocumentStartJavaScript(view, it, rules) }
         if (source != null || view !in fallbacks) {
             fallbacks.remove(view)?.remove()
             fallbacks[view] = WebViewCompat.addDocumentStartJavaScript(view, FALLBACK, setOf("*"))
         }
+    }
+
+    /** One guarded source per user script that may run on the origin; the core keeps them in memory. */
+    private fun userScripts(url: String): List<String> {
+        val list = runCatching {
+            Core.unwrap(CtCore.call("scripts.forUrl", JSONObject().put("url", url).toString())) as? JSONArray
+        }.getOrNull() ?: return emptyList()
+        return (0 until list.length()).map { list.getString(it) }
     }
 
     /** Synchronous, read-only lookup for the fallback script (docs/07 §4.1). */

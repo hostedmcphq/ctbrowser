@@ -653,4 +653,18 @@
     <string name="trending_searches">ट्रेंडिंग खोजें</string>
     <string name="trending_searches_explained">एड्रेस बार खाली होने पर आपके देश की लोकप्रिय खोजें। ctbrowser.com को केवल आपके देश का कोड भेजा जाता है</string>
     <string name="trending_in_x">%1$s में ट्रेंडिंग</string>
+    <string name="my_scripts">मेरी स्क्रिप्ट</string>
+    <string name="my_scripts_about">आपकी चुनी हुई साइटों के लिए आपकी अपनी स्क्रिप्ट</string>
+    <string name="add_script">स्क्रिप्ट जोड़ें</string>
+    <string name="edit_script">स्क्रिप्ट बदलें</string>
+    <string name="import_user_js">.user.js फ़ाइल इंपोर्ट करें</string>
+    <string name="no_scripts_yet">अभी कोई स्क्रिप्ट नहीं है। एक जोड़ें या .user.js फ़ाइल इंपोर्ट करें।</string>
+    <string name="script_needs_match">\@match या @include पंक्ति जोड़ें, ताकि स्क्रिप्ट को उसकी साइटें पता हों।</string>
+    <string name="script_too_large">यह स्क्रिप्ट 1 MB से बड़ी है।</string>
+    <string name="scripts_note">स्क्रिप्ट अपनी @match पंक्तियों में दी गई साइटों पर चलती है, सिर्फ़ सामान्य टैब में, गुप्त टैब में कभी नहीं। सिर्फ़ भरोसेमंद कोड जोड़ें: यह उन पेजों को पढ़ और बदल सकता है।</string>
+    <string name="script_deleted">स्क्रिप्ट मिटा दी गई</string>
+    <string name="could_not_read_the_file">फ़ाइल पढ़ी नहीं जा सकी</string>
+    <string name="read_aloud">पढ़कर सुनाएँ</string>
+    <string name="pause_reading">पढ़ना रोकें</string>
+    <string name="reading_speed">पढ़ने की गति</string>
 </resources>

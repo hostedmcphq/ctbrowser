@@ -653,4 +653,18 @@
     <string name="trending_searches">Trend aramalar</string>
     <string name="trending_searches_explained">Adres çubuğu boşken ülkenizdeki popüler aramalar. ctbrowser.com\'a yalnızca ülke kodunuz gönderilir</string>
     <string name="trending_in_x">%1$s gündemi</string>
+    <string name="my_scripts">Betiklerim</string>
+    <string name="my_scripts_about">Seçtiğiniz siteler için kendi betikleriniz</string>
+    <string name="add_script">Betik ekle</string>
+    <string name="edit_script">Betiği düzenle</string>
+    <string name="import_user_js">.user.js dosyasını içe aktar</string>
+    <string name="no_scripts_yet">Henüz betik yok. Bir tane ekleyin veya bir .user.js dosyasını içe aktarın.</string>
+    <string name="script_needs_match">Betiğin sitelerini bilmesi için bir @match veya @include satırı ekleyin.</string>
+    <string name="script_too_large">Bu betik 1 MB\'tan büyük.</string>
+    <string name="scripts_note">Betik, @match satırlarındaki sitelerde yalnızca normal sekmelerde çalışır, Gizli sekmelerde asla çalışmaz. Yalnızca güvendiğiniz kodu ekleyin: bu sayfaları okuyabilir ve değiştirebilir.</string>
+    <string name="script_deleted">Betik silindi</string>
+    <string name="could_not_read_the_file">Dosya okunamadı</string>
+    <string name="read_aloud">Sesli oku</string>
+    <string name="pause_reading">Okumayı duraklat</string>
+    <string name="reading_speed">Okuma hızı</string>
 </resources>

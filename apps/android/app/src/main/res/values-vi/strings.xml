@@ -640,4 +640,18 @@
     <string name="trending_searches">Tìm kiếm thịnh hành</string>
     <string name="trending_searches_explained">Các tìm kiếm phổ biến ở quốc gia của bạn khi thanh địa chỉ trống. Chỉ mã quốc gia của bạn được gửi đến ctbrowser.com</string>
     <string name="trending_in_x">Thịnh hành tại %1$s</string>
+    <string name="my_scripts">Tập lệnh của tôi</string>
+    <string name="my_scripts_about">Tập lệnh riêng của bạn cho các trang bạn chọn</string>
+    <string name="add_script">Thêm tập lệnh</string>
+    <string name="edit_script">Sửa tập lệnh</string>
+    <string name="import_user_js">Nhập tệp .user.js</string>
+    <string name="no_scripts_yet">Chưa có tập lệnh nào. Hãy thêm một tập lệnh hoặc nhập tệp .user.js.</string>
+    <string name="script_needs_match">Hãy thêm dòng @match hoặc @include để tập lệnh biết trang của nó.</string>
+    <string name="script_too_large">Tập lệnh này lớn hơn 1 MB.</string>
+    <string name="scripts_note">Tập lệnh chạy trên các trang trong dòng @match của nó, chỉ trong thẻ thường, không bao giờ trong thẻ ẩn danh. Chỉ thêm mã bạn tin tưởng: mã có thể đọc và thay đổi các trang đó.</string>
+    <string name="script_deleted">Đã xóa tập lệnh</string>
+    <string name="could_not_read_the_file">Không thể đọc tệp</string>
+    <string name="read_aloud">Đọc to</string>
+    <string name="pause_reading">Tạm dừng đọc</string>
+    <string name="reading_speed">Tốc độ đọc</string>
 </resources>

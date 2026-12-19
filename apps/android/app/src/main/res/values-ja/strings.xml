@@ -640,4 +640,18 @@
     <string name="trending_searches">急上昇ワード</string>
     <string name="trending_searches_explained">アドレスバーが空のときに、お住まいの国で人気の検索を表示します。ctbrowser.com に送られるのは国コードだけです</string>
     <string name="trending_in_x">%1$s の急上昇ワード</string>
+    <string name="my_scripts">マイスクリプト</string>
+    <string name="my_scripts_about">選んだサイトで動く自分のスクリプト</string>
+    <string name="add_script">スクリプトを追加</string>
+    <string name="edit_script">スクリプトを編集</string>
+    <string name="import_user_js">.user.js ファイルを読み込む</string>
+    <string name="no_scripts_yet">スクリプトはまだありません。追加するか、.user.js ファイルを読み込んでください。</string>
+    <string name="script_needs_match">\@match または @include の行を追加して、スクリプトを動かすサイトを指定してください。</string>
+    <string name="script_too_large">このスクリプトは 1 MB を超えています。</string>
+    <string name="scripts_note">スクリプトは @match 行のサイトで、通常のタブでのみ動きます。シークレット タブでは動きません。信頼できるコードだけを追加してください。そのページを読み取り、変更できます。</string>
+    <string name="script_deleted">スクリプトを削除しました</string>
+    <string name="could_not_read_the_file">ファイルを読み込めませんでした</string>
+    <string name="read_aloud">読み上げ</string>
+    <string name="pause_reading">読み上げを一時停止</string>
+    <string name="reading_speed">読み上げの速さ</string>
 </resources>

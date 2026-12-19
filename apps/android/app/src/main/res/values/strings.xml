@@ -652,4 +652,18 @@
     <string name="trending_searches">Trending searches</string>
     <string name="trending_searches_explained">Popular searches in your country when the address bar is empty. Only your country code goes to ctbrowser.com</string>
     <string name="trending_in_x">Trending in %1$s</string>
+    <string name="my_scripts">My scripts</string>
+    <string name="my_scripts_about">Your own scripts for the sites you choose</string>
+    <string name="add_script">Add script</string>
+    <string name="edit_script">Edit script</string>
+    <string name="import_user_js">Import .user.js file</string>
+    <string name="no_scripts_yet">No scripts yet. Add one, or import a .user.js file.</string>
+    <string name="script_needs_match">Add a @match or @include line so the script knows its sites.</string>
+    <string name="script_too_large">This script is over 1 MB.</string>
+    <string name="scripts_note">A script runs on the sites in its @match lines, in normal tabs only, never in incognito. Add only code you trust: it can read and change those pages.</string>
+    <string name="script_deleted">Script deleted</string>
+    <string name="could_not_read_the_file">Could not read the file</string>
+    <string name="read_aloud">Read aloud</string>
+    <string name="pause_reading">Pause reading</string>
+    <string name="reading_speed">Reading speed</string>
 </resources>

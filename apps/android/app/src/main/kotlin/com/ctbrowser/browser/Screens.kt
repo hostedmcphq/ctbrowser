@@ -19,6 +19,7 @@ object Screens {
             "adblock" -> AdblockSettingsScreen(activity)
             "filters" -> FilterListsScreen(activity)
             "my_filters" -> com.ctbrowser.adblock.MyFiltersScreen(activity)
+            "my_scripts" -> com.ctbrowser.adblock.MyScriptsScreen(activity)
             "bookmarks" -> BookmarksScreen(activity)
             "reading_list" -> com.ctbrowser.bookmarks.ReadingListScreen(activity)
             "history" -> HistoryScreen(activity)

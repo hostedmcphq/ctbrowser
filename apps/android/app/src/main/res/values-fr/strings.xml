@@ -666,4 +666,18 @@
     <string name="trending_searches">Recherches tendances</string>
     <string name="trending_searches_explained">Recherches populaires dans votre pays quand la barre d\'adresse est vide. Seul le code de votre pays est envoyé à ctbrowser.com</string>
     <string name="trending_in_x">Tendances : %1$s</string>
+    <string name="my_scripts">Mes scripts</string>
+    <string name="my_scripts_about">Vos propres scripts pour les sites de votre choix</string>
+    <string name="add_script">Ajouter un script</string>
+    <string name="edit_script">Modifier le script</string>
+    <string name="import_user_js">Importer un fichier .user.js</string>
+    <string name="no_scripts_yet">Aucun script pour l\'instant. Ajoutez-en un ou importez un fichier .user.js.</string>
+    <string name="script_needs_match">Ajoutez une ligne @match ou @include pour indiquer au script ses sites.</string>
+    <string name="script_too_large">Ce script dépasse 1 Mo.</string>
+    <string name="scripts_note">Un script s\'exécute sur les sites de ses lignes @match, dans les onglets normaux uniquement, jamais en navigation privée. N\'ajoutez que du code de confiance : il peut lire et modifier ces pages.</string>
+    <string name="script_deleted">Script supprimé</string>
+    <string name="could_not_read_the_file">Impossible de lire le fichier</string>
+    <string name="read_aloud">Lire à voix haute</string>
+    <string name="pause_reading">Mettre la lecture en pause</string>
+    <string name="reading_speed">Vitesse de lecture</string>
 </resources>
