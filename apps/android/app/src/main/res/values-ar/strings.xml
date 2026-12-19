@@ -721,4 +721,17 @@
     <string name="read_aloud">القراءة بصوت عالٍ</string>
     <string name="pause_reading">إيقاف القراءة مؤقتًا</string>
     <string name="reading_speed">سرعة القراءة</string>
+    <string name="profiles">الملفات الشخصية</string>
+    <string name="profile_main">الرئيسي</string>
+    <string name="add_profile">إضافة ملف شخصي</string>
+    <string name="manage_profiles">إدارة الملفات الشخصية</string>
+    <string name="profile_name">اسم الملف الشخصي</string>
+    <string name="profile_x">الملف الشخصي: %1$s</string>
+    <string name="switch_profile">تبديل الملف الشخصي</string>
+    <string name="switching_closes_incognito">سيتم إغلاق علامات تبويب التصفح المتخفي.</string>
+    <string name="delete_profile">حذف الملف الشخصي</string>
+    <string name="delete_profile_explained">سيتم حذف عمليات تسجيل الدخول وعلامات التبويب والسجلّ والإشارات المرجعية وقائمة التنزيلات الخاصة به من هذا الجهاز. ستبقى الملفات التي تم تنزيلها.</string>
+    <string name="profiles_explained">لكل ملف شخصي عمليات تسجيل دخول وعلامات تبويب وسجلّ وإشارات مرجعية خاصة به. الإعدادات وحظر الإعلانات مشتركة.</string>
+    <string name="profile_limit">يمكنك إنشاء ما يصل إلى %1$d ملفات شخصية.</string>
+    <string name="could_not_change_profile">تعذّر تغيير الملف الشخصي. أعد المحاولة</string>
 </resources>

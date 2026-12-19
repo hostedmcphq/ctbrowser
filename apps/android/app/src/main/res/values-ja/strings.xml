@@ -655,4 +655,17 @@
     <string name="read_aloud">読み上げ</string>
     <string name="pause_reading">読み上げを一時停止</string>
     <string name="reading_speed">読み上げの速さ</string>
+    <string name="profiles">プロファイル</string>
+    <string name="profile_main">メイン</string>
+    <string name="add_profile">プロファイルを追加</string>
+    <string name="manage_profiles">プロファイルを管理</string>
+    <string name="profile_name">プロファイル名</string>
+    <string name="profile_x">プロファイル: %1$s</string>
+    <string name="switch_profile">プロファイルを切り替え</string>
+    <string name="switching_closes_incognito">シークレット タブは閉じられます。</string>
+    <string name="delete_profile">プロファイルを削除</string>
+    <string name="delete_profile_explained">このプロファイルのログイン情報、タブ、履歴、ブックマーク、ダウンロード一覧がこのデバイスから削除されます。ダウンロードしたファイルは残ります。</string>
+    <string name="profiles_explained">ログイン情報、タブ、履歴、ブックマークはプロファイルごとに別々です。設定と広告ブロックは共通です。</string>
+    <string name="profile_limit">プロファイルは %1$d 個まで作成できます。</string>
+    <string name="could_not_change_profile">プロファイルを変更できませんでした。もう一度お試しください</string>
 </resources>

@@ -668,4 +668,17 @@
     <string name="read_aloud">Sesli oku</string>
     <string name="pause_reading">Okumayı duraklat</string>
     <string name="reading_speed">Okuma hızı</string>
+    <string name="profiles">Profiller</string>
+    <string name="profile_main">Ana profil</string>
+    <string name="add_profile">Profil ekle</string>
+    <string name="manage_profiles">Profilleri yönet</string>
+    <string name="profile_name">Profil adı</string>
+    <string name="profile_x">Profil: %1$s</string>
+    <string name="switch_profile">Profil değiştir</string>
+    <string name="switching_closes_incognito">Gizli sekmeleriniz kapanacak.</string>
+    <string name="delete_profile">Profili sil</string>
+    <string name="delete_profile_explained">Bu profilin oturumları, sekmeleri, geçmişi, yer işaretleri ve indirme listesi bu cihazdan silinir. İndirilen dosyalar kalır.</string>
+    <string name="profiles_explained">Her profilin kendi oturumları, sekmeleri, geçmişi ve yer işaretleri vardır. Ayarlar ve reklam engelleme ortaktır.</string>
+    <string name="profile_limit">En fazla %1$d profiliniz olabilir.</string>
+    <string name="could_not_change_profile">Profil değiştirilemedi. Tekrar deneyin</string>
 </resources>

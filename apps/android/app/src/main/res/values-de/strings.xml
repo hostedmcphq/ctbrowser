@@ -668,4 +668,17 @@
     <string name="read_aloud">Vorlesen</string>
     <string name="pause_reading">Vorlesen pausieren</string>
     <string name="reading_speed">Lesegeschwindigkeit</string>
+    <string name="profiles">Profile</string>
+    <string name="profile_main">Hauptprofil</string>
+    <string name="add_profile">Profil hinzufügen</string>
+    <string name="manage_profiles">Profile verwalten</string>
+    <string name="profile_name">Profilname</string>
+    <string name="profile_x">Profil: %1$s</string>
+    <string name="switch_profile">Profil wechseln</string>
+    <string name="switching_closes_incognito">Deine Inkognito-Tabs werden geschlossen.</string>
+    <string name="delete_profile">Profil löschen</string>
+    <string name="delete_profile_explained">Anmeldungen, Tabs, Verlauf, Lesezeichen und Downloadliste dieses Profils werden von diesem Gerät gelöscht. Heruntergeladene Dateien bleiben erhalten.</string>
+    <string name="profiles_explained">Jedes Profil hat eigene Anmeldungen, Tabs, einen eigenen Verlauf und eigene Lesezeichen. Einstellungen und Werbeblocker gelten für alle.</string>
+    <string name="profile_limit">Du kannst bis zu %1$d Profile haben.</string>
+    <string name="could_not_change_profile">Das Profil konnte nicht geändert werden. Versuch es noch einmal</string>
 </resources>

@@ -667,4 +667,17 @@
     <string name="read_aloud">Read aloud</string>
     <string name="pause_reading">Pause reading</string>
     <string name="reading_speed">Reading speed</string>
+    <string name="profiles">Profiles</string>
+    <string name="profile_main">Main</string>
+    <string name="add_profile">Add profile</string>
+    <string name="manage_profiles">Manage profiles</string>
+    <string name="profile_name">Profile name</string>
+    <string name="profile_x">Profile: %1$s</string>
+    <string name="switch_profile">Switch profile</string>
+    <string name="switching_closes_incognito">Your incognito tabs will close.</string>
+    <string name="delete_profile">Delete profile</string>
+    <string name="delete_profile_explained">Its logins, tabs, history, bookmarks and downloads list will be deleted from this device. Downloaded files stay.</string>
+    <string name="profiles_explained">Each profile keeps its own logins, tabs, history and bookmarks. Settings and ad blocking are shared.</string>
+    <string name="profile_limit">You can have up to %1$d profiles.</string>
+    <string name="could_not_change_profile">Could not change the profile. Try again</string>
 </resources>

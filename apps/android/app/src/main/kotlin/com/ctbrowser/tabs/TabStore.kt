@@ -579,6 +579,8 @@ class TabStore(
     fun enterProfile(id: String, dir: File, reopen: Boolean, done: () -> Unit) {
         core.executor.cancel(saveLater)
         dirty = false
+        // One made by an Activity that was recreated in the middle of the change.
+        tabs.forEach { if (it.web != null) host?.destroyWebView(it) }
         tabs.clear()
         groups.clear()
         closed.clear()

@@ -681,4 +681,17 @@
     <string name="read_aloud">Lire à voix haute</string>
     <string name="pause_reading">Mettre la lecture en pause</string>
     <string name="reading_speed">Vitesse de lecture</string>
+    <string name="profiles">Profils</string>
+    <string name="profile_main">Principal</string>
+    <string name="add_profile">Ajouter un profil</string>
+    <string name="manage_profiles">Gérer les profils</string>
+    <string name="profile_name">Nom du profil</string>
+    <string name="profile_x">Profil : %1$s</string>
+    <string name="switch_profile">Changer de profil</string>
+    <string name="switching_closes_incognito">Vos onglets de navigation privée seront fermés.</string>
+    <string name="delete_profile">Supprimer le profil</string>
+    <string name="delete_profile_explained">Ses connexions, onglets, historique, favoris et liste de téléchargements seront supprimés de cet appareil. Les fichiers téléchargés sont conservés.</string>
+    <string name="profiles_explained">Chaque profil a ses propres connexions, onglets, historique et favoris. Les paramètres et le blocage des pubs sont partagés.</string>
+    <string name="profile_limit">Vous pouvez avoir jusqu\'à %1$d profils.</string>
+    <string name="could_not_change_profile">Impossible de modifier le profil. Réessayez</string>
 </resources>

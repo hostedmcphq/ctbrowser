@@ -58,6 +58,7 @@ import com.ctbrowser.ui.iconButton
 import com.ctbrowser.ui.whenTapped
 import com.ctbrowser.ui.text
 import org.json.JSONObject
+import com.ctbrowser.profiles.profileSheet
 import com.ctbrowser.ui.t
 
 /** `pauseTimers` is global and outlives an activity: the next one resumes what this one paused. */
@@ -247,6 +248,56 @@ class BrowserActivity : ComponentActivity(), TabStore.Host {
     private fun tabsStarted() {
         started = true
         afterStart.toList().also { afterStart.clear() }.forEach { it() }
+    }
+
+    // ---------- profiles (docs/superpowers/specs/2026-12-19-profiles-design.md) ----------
+
+    /** The new tab page's avatar after a change of profile, its name or its colour. */
+    fun showProfile() = ntp.showProfile(graph.profiles.active.takeIf { graph.profiles.supported })
+
+    /**
+     * The whole browser in profile [id], its tabs as they were left; [done] runs there. Incognito
+     * tabs belong to no profile and close, so with one open the person is asked first.
+     */
+    fun switchProfile(id: String, done: () -> Unit = {}) {
+        if (id == graph.profiles.active.id) return done()
+        if (tabs.tabs.none { it.incognito }) return enterProfile(id, done)
+        confirmSheet(this, palette, t(R.string.switch_profile), t(R.string.switching_closes_incognito), t(R.string.switch_profile), destructive = false) {
+            enterProfile(id, done)
+        }
+    }
+
+    private fun enterProfile(id: String, done: () -> Unit) {
+        if (!started) return whenStarted { enterProfile(id, done) }
+        started = false // a link from another app waits for the new profile's tabs
+        stopEditing()
+        closeFind()
+        navigator.popAll()
+        captureActive()
+        // No tap reaches the old tabs while the core changes over (a few milliseconds).
+        window.addFlags(WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE)
+        val session = tabs.leaveProfile()
+        graph.profiles.switch(id, session) { r ->
+            window.clearFlags(WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE)
+            if (r.isFailure) {
+                tabs.stay()
+                tabsStarted()
+                snack(t(R.string.could_not_change_profile))
+                return@switch
+            }
+            // What this run learned about sites belongs to the old profile.
+            certBypass.clear()
+            scripts.reset()
+            incognitoLocked = false
+            val reopen = !graph.profiles.firstOpen(id) || graph.settings.restoreTabs
+            tabs.enterProfile(id, graph.profiles.dir(id), reopen) {
+                ntpShownFor = "" // read the new tab page again, even for the same kind of page
+                showProfile()
+                render()
+                tabsStarted()
+                done()
+            }
+        }
     }
 
     /**
@@ -623,6 +674,12 @@ class BrowserActivity : ComponentActivity(), TabStore.Host {
         ntp.onVoice = if (omnibox.voiceAvailable) ({ voiceSearch() }) else null
         ntp.level = { graph.settings.filterPreset }
         ntp.onProtection = { openScreen("adblock") }
+        ntp.onProfile = { profileSheet(this) }
+        // After the first frame: asking WebView for profiles loads it.
+        afterFirstFrame += {
+            showProfile()
+            graph.profiles.sweep()
+        }
         toolbarPrefs()
         omniboxStore.onChange = { s ->
             omnibox.applyInline(s.query, s.inline)

@@ -25,6 +25,8 @@ import com.ctbrowser.R
 import com.ctbrowser.core.Format
 import com.ctbrowser.core.Core
 import com.ctbrowser.core.DisplayUrl
+import com.ctbrowser.profiles.Profile
+import com.ctbrowser.profiles.profileAvatar
 import com.ctbrowser.ui.Palette
 import com.ctbrowser.ui.dp
 import com.ctbrowser.ui.dpf
@@ -213,6 +215,19 @@ class NewTabView(
     /** The week card opens Ad blocking; null leaves it a card to read. */
     var onProtection: (() -> Unit)? = null
 
+    /** Opens the profile sheet from the avatar; the page shows none until [showProfile]. */
+    var onProfile: (() -> Unit)? = null
+    private val avatar = FrameLayout(context).apply { visibility = GONE }
+
+    /** The active profile's avatar at the top right, or none (WebView without profiles). */
+    fun showProfile(profile: Profile?) {
+        avatar.removeAllViews()
+        avatar.visibility = if (profile == null) GONE else VISIBLE
+        if (profile == null) return
+        avatar.addView(profileAvatar(context, profile), LayoutParams(dp(32), dp(32), Gravity.CENTER))
+        avatar.contentDescription = t(R.string.profile_x, profile.label(t(R.string.profile_main)))
+    }
+
     /** Google Play's rating dialog (docs/06 §18, [ReviewPrompt]); null never asks. */
     var rating: Rating? = null
 
@@ -262,6 +277,7 @@ class NewTabView(
         scroll.isVerticalScrollBarEnabled = false
         scroll.addView(column, MATCH_PARENT, WRAP_CONTENT)
         scroll.setOnScrollChangeListener { _, _, y, _, _ ->
+            avatar.translationY = -y.toFloat() // it scrolls away with the page
             val visible = y < gap.height + dp(56) - dp(8)
             if (visible != searchVisible) {
                 searchVisible = visible
@@ -269,11 +285,14 @@ class NewTabView(
             }
         }
         addView(scroll, LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        avatar.background = ripple(palette, null, oval(Color.WHITE))
+        avatar.whenTapped { onProfile?.invoke() }
+        addView(avatar, LayoutParams(dp(48), dp(48), Gravity.TOP or Gravity.END).apply { topMargin = dp(4); marginEnd = dp(8) })
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
-        val g = (h * 0.24f).toInt().coerceIn(dp(24), dp(320))
+        val g = (h * 0.24f).toInt().coerceIn(dp(56), dp(320)) // the avatar's row at least
         if (gap.layoutParams.height != g) post {
             gap.layoutParams = gap.layoutParams.apply { height = g }
             // A short window (landscape, split screen) keeps the field and drops the mark.

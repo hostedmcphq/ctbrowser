@@ -682,4 +682,17 @@
     <string name="read_aloud">Leer en voz alta</string>
     <string name="pause_reading">Pausar lectura</string>
     <string name="reading_speed">Velocidad de lectura</string>
+    <string name="profiles">Perfiles</string>
+    <string name="profile_main">Principal</string>
+    <string name="add_profile">Añadir perfil</string>
+    <string name="manage_profiles">Gestionar perfiles</string>
+    <string name="profile_name">Nombre del perfil</string>
+    <string name="profile_x">Perfil: %1$s</string>
+    <string name="switch_profile">Cambiar de perfil</string>
+    <string name="switching_closes_incognito">Se cerrarán tus pestañas de incógnito.</string>
+    <string name="delete_profile">Eliminar perfil</string>
+    <string name="delete_profile_explained">Sus inicios de sesión, pestañas, historial, favoritos y lista de descargas se eliminarán de este dispositivo. Los archivos descargados se conservan.</string>
+    <string name="profiles_explained">Cada perfil tiene sus propios inicios de sesión, pestañas, historial y favoritos. La configuración y el bloqueo de anuncios se comparten.</string>
+    <string name="profile_limit">Puedes tener hasta %1$d perfiles.</string>
+    <string name="could_not_change_profile">No se pudo cambiar el perfil. Inténtalo de nuevo</string>
 </resources>

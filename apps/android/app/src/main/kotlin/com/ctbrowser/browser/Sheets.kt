@@ -74,15 +74,18 @@ fun inputField(context: Context, p: Palette, value: String, hint: String, url: B
     setPadding(context.dp(14), context.dp(12), context.dp(14), context.dp(12))
 }
 
-/** Cancel on the left, the action filled on the right: the end of every asking sheet. */
-fun sheetActions(context: Context, p: Palette, sheet: Sheet, action: String, fill: Int = p.accent, onAction: () -> Unit): View =
+/**
+ * Cancel on the left, the action filled on the right: the end of every asking sheet. Without
+ * [dismiss] the action closes the sheet itself, once its answer is complete.
+ */
+fun sheetActions(context: Context, p: Palette, sheet: Sheet, action: String, fill: Int = p.accent, dismiss: Boolean = true, onAction: () -> Unit): View =
     LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL or Gravity.END
         setPadding(context.dp(8), context.dp(8), context.dp(20), 0)
         addView(textButton(context, p, t(R.string.cancel), p.inkMuted) { sheet.dismiss() })
         addView(primaryButton(context, p, action, fill) {
-            sheet.dismiss()
+            if (dismiss) sheet.dismiss()
             onAction()
         }, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = context.dp(8) })
     }
@@ -94,7 +97,7 @@ fun confirmSheet(activity: Activity, p: Palette, title: String, message: String?
     if (message != null) sheet.content.addView(text(activity, message, 15f, p.inkMuted).apply {
         setPadding(activity.dp(20), 0, activity.dp(20), activity.dp(8))
     })
-    sheet.content.addView(sheetActions(activity, p, sheet, action, if (destructive) p.alert else p.accent, onConfirm))
+    sheet.content.addView(sheetActions(activity, p, sheet, action, if (destructive) p.alert else p.accent, onAction = onConfirm))
     sheet.show()
 }
 

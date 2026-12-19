@@ -682,4 +682,17 @@
     <string name="read_aloud">Ler em voz alta</string>
     <string name="pause_reading">Pausar leitura</string>
     <string name="reading_speed">Velocidade de leitura</string>
+    <string name="profiles">Perfis</string>
+    <string name="profile_main">Principal</string>
+    <string name="add_profile">Adicionar perfil</string>
+    <string name="manage_profiles">Gerenciar perfis</string>
+    <string name="profile_name">Nome do perfil</string>
+    <string name="profile_x">Perfil: %1$s</string>
+    <string name="switch_profile">Trocar de perfil</string>
+    <string name="switching_closes_incognito">Suas guias anônimas serão fechadas.</string>
+    <string name="delete_profile">Excluir perfil</string>
+    <string name="delete_profile_explained">Os logins, as guias, o histórico, os favoritos e a lista de downloads dele serão excluídos deste dispositivo. Os arquivos baixados são mantidos.</string>
+    <string name="profiles_explained">Cada perfil tem seus próprios logins, guias, histórico e favoritos. As configurações e o bloqueio de anúncios são compartilhados.</string>
+    <string name="profile_limit">Você pode ter até %1$d perfis.</string>
+    <string name="could_not_change_profile">Não foi possível alterar o perfil. Tente novamente</string>
 </resources>

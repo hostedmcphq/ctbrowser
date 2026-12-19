@@ -105,4 +105,35 @@ class ProfilesTest {
     fun theFirstFreeColourIsSuggested() {
         assertEquals("0 and 2 are taken", 1, profiles().freeColor())
     }
+
+    @Test
+    fun aSwitchSavesTheOldSessionFirst() {
+        val p = profiles()
+        fake.on("profiles.switch") { a -> answer = list(a.getString("id"), row("main", "", 0, 3), row(work, "Work", 2, 1)); null }
+        var done = false
+        p.switch(work, JSONObject().put("tabs", JSONArray())) { done = it.isSuccess }
+        assertTrue(done)
+        assertEquals(listOf("settings.saveSession", "profiles.switch", "profiles.list"), fake.calls.map { it.first })
+        assertEquals("the tabs of the profile that is left", "main", fake.calls[0].second.getString("profile"))
+        assertEquals(work, p.active.id)
+    }
+
+    @Test
+    fun aSessionThatCannotBeSavedStopsTheSwitch() {
+        val p = profiles()
+        fake.on("settings.saveSession") { error("disk full") }
+        var failed = false
+        p.switch(work, JSONObject()) { failed = it.isFailure }
+        assertTrue(failed)
+        assertTrue("the tabs would be lost", fake.called("profiles.switch").isEmpty())
+        assertEquals("main", p.active.id)
+    }
+
+    @Test
+    fun onlyTheFirstVisitOfARunFollowsReopenTabs() {
+        val p = profiles()
+        assertFalse("the app started in Main", p.firstOpen("main"))
+        assertTrue(p.firstOpen(work))
+        assertFalse(p.firstOpen(work))
+    }
 }

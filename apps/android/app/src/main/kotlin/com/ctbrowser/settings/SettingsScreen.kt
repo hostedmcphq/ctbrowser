@@ -56,6 +56,11 @@ class SettingsScreen(private val browser: BrowserActivity, private val group: St
             browser.openScreen("adblock")
         }
         divider()
+        val profiles = browser.graph.profiles
+        if (profiles.supported) {
+            tile(R.drawable.ic_person, t(R.string.profiles), profiles.active.label(t(R.string.profile_main))) { browser.openScreen("profiles") }
+            divider()
+        }
         tile(R.drawable.ic_search, t(R.string.search), ENGINES.firstOrNull { it.first == s.searchEngine }?.second ?: "DuckDuckGo") {
             browser.openScreen("settings:search")
         }

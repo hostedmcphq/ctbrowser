@@ -39,11 +39,20 @@ class Profiles(
         private set
     lateinit var active: Profile
         private set
-    private var max = 5
+    var max = 5
+        private set
+    private val opened = HashSet<String>()
 
     init {
         read(first)
+        opened += active.id
     }
+
+    /**
+     * True the first time [id] opens in this run: its tabs then follow "Reopen tabs on start".
+     * Later its tabs always come back as they were left.
+     */
+    fun firstOpen(id: String): Boolean = opened.add(id)
 
     /** Offered only where WebView can keep logins apart, the rule incognito follows (ADR-23). */
     val supported: Boolean get() = webProfiles()

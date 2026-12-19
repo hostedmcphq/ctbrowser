@@ -694,4 +694,17 @@
     <string name="read_aloud">Читать вслух</string>
     <string name="pause_reading">Приостановить чтение</string>
     <string name="reading_speed">Скорость чтения</string>
+    <string name="profiles">Профили</string>
+    <string name="profile_main">Основной</string>
+    <string name="add_profile">Добавить профиль</string>
+    <string name="manage_profiles">Управление профилями</string>
+    <string name="profile_name">Название профиля</string>
+    <string name="profile_x">Профиль: %1$s</string>
+    <string name="switch_profile">Сменить профиль</string>
+    <string name="switching_closes_incognito">Вкладки инкогнито закроются.</string>
+    <string name="delete_profile">Удалить профиль</string>
+    <string name="delete_profile_explained">Входы на сайты, вкладки, история, закладки и список загрузок этого профиля будут удалены с устройства. Скачанные файлы останутся.</string>
+    <string name="profiles_explained">У каждого профиля свои входы на сайты, вкладки, история и закладки. Настройки и блокировка рекламы общие.</string>
+    <string name="profile_limit">Профилей может быть не больше %1$d.</string>
+    <string name="could_not_change_profile">Не удалось изменить профиль. Повторите попытку</string>
 </resources>

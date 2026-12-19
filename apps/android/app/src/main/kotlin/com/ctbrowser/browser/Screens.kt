@@ -26,6 +26,7 @@ object Screens {
             "clear" -> ClearDataScreen(activity)
             "recent" -> RecentTabsScreen(activity)
             "downloads" -> com.ctbrowser.downloads.DownloadsScreen(activity)
+            "profiles" -> com.ctbrowser.profiles.ProfilesScreen(activity)
             "site_settings" -> com.ctbrowser.settings.SiteSettingsScreen(activity)
             "about" -> com.ctbrowser.settings.AboutScreen(activity)
             "licences" -> com.ctbrowser.settings.LicencesScreen(activity)

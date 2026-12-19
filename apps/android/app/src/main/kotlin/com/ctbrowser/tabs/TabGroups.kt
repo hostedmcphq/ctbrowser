@@ -51,6 +51,9 @@ private val GROUP_COLOR_NAMES = intArrayOf(
     R.string.color_teal, R.string.color_rose, R.string.color_green,
 )
 
+/** The tint itself, dark enough for a white letter in both themes (a profile's avatar). */
+fun groupTint(index: Int): Int = GROUP_COLORS[index.coerceIn(0, GROUP_COLORS.size - 1)]
+
 fun groupColor(index: Int, p: Palette): Int {
     val c = GROUP_COLORS[index.coerceIn(0, GROUP_COLORS.size - 1)]
     if (!p.dark) return c

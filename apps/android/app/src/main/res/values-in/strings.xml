@@ -652,4 +652,17 @@
     <string name="read_aloud">Bacakan</string>
     <string name="pause_reading">Jeda membaca</string>
     <string name="reading_speed">Kecepatan membaca</string>
+    <string name="profiles">Profil</string>
+    <string name="profile_main">Utama</string>
+    <string name="add_profile">Tambah profil</string>
+    <string name="manage_profiles">Kelola profil</string>
+    <string name="profile_name">Nama profil</string>
+    <string name="profile_x">Profil: %1$s</string>
+    <string name="switch_profile">Ganti profil</string>
+    <string name="switching_closes_incognito">Tab samaran Anda akan ditutup.</string>
+    <string name="delete_profile">Hapus profil</string>
+    <string name="delete_profile_explained">Login, tab, histori, bookmark, dan daftar unduhannya akan dihapus dari perangkat ini. File yang sudah diunduh tetap ada.</string>
+    <string name="profiles_explained">Setiap profil punya login, tab, histori, dan bookmark sendiri. Setelan dan pemblokiran iklan dipakai bersama.</string>
+    <string name="profile_limit">Anda dapat memiliki hingga %1$d profil.</string>
+    <string name="could_not_change_profile">Profil tidak dapat diubah. Coba lagi</string>
 </resources>

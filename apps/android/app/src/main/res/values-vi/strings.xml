@@ -655,4 +655,17 @@
     <string name="read_aloud">Đọc to</string>
     <string name="pause_reading">Tạm dừng đọc</string>
     <string name="reading_speed">Tốc độ đọc</string>
+    <string name="profiles">Hồ sơ</string>
+    <string name="profile_main">Chính</string>
+    <string name="add_profile">Thêm hồ sơ</string>
+    <string name="manage_profiles">Quản lý hồ sơ</string>
+    <string name="profile_name">Tên hồ sơ</string>
+    <string name="profile_x">Hồ sơ: %1$s</string>
+    <string name="switch_profile">Chuyển hồ sơ</string>
+    <string name="switching_closes_incognito">Các thẻ ẩn danh của bạn sẽ đóng.</string>
+    <string name="delete_profile">Xóa hồ sơ</string>
+    <string name="delete_profile_explained">Thông tin đăng nhập, thẻ, lịch sử, dấu trang và danh sách tải xuống của hồ sơ này sẽ bị xóa khỏi thiết bị. Các tệp đã tải xuống vẫn được giữ lại.</string>
+    <string name="profiles_explained">Mỗi hồ sơ có thông tin đăng nhập, thẻ, lịch sử và dấu trang riêng. Cài đặt và tính năng chặn quảng cáo được dùng chung.</string>
+    <string name="profile_limit">Bạn có thể có tối đa %1$d hồ sơ.</string>
+    <string name="could_not_change_profile">Không thể thay đổi hồ sơ. Hãy thử lại</string>
 </resources>
