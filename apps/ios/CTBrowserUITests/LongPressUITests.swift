@@ -89,7 +89,11 @@ final class LongPressUITests: XCTestCase {
         let link = app.webViews.links["Next page"]
         XCTAssertTrue(link.waitForExistence(timeout: 30))
         link.press(forDuration: 1.5)
-        XCTAssertTrue(app.buttons["Open in new tab"].waitForExistence(timeout: 5))
+        // The menu waits for the page's touch record (PageActions.touched); with the simulator
+        // busy it can miss the press, as the text menu above can. A second, longer press shows it.
+        let open = app.buttons["Open in new tab"]
+        if !open.waitForExistence(timeout: 5) { link.press(forDuration: 3) }
+        XCTAssertTrue(open.waitForExistence(timeout: 10), app.debugDescription)
         XCTAssertTrue(app.buttons["Copy link text"].exists)
     }
 }

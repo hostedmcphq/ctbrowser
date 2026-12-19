@@ -47,10 +47,14 @@ final class OfflineTests: XCTestCase {
         return (vc, nav)
     }
 
-    private func loaded(_ vc: BrowserViewController, _ path: String) async throws -> Tab {
+    /// `titled`: the page has a `<title>`. WebKit can report it a moment after `isLoading` turned
+    /// false (simulator iOS 27.2), and the saved file is named after it.
+    private func loaded(_ vc: BrowserViewController, _ path: String, titled: Bool = true) async throws -> Tab {
         vc.browser.open(base + path)
         let tab = try XCTUnwrap(vc.browser.active)
-        try await waitUntil(20) { tab.web?.url?.path() == path && tab.web?.isLoading == false }
+        try await waitUntil(20) {
+            tab.web?.url?.path() == path && tab.web?.isLoading == false && (!titled || !(tab.web?.title ?? "").isEmpty)
+        }
         return tab
     }
 
@@ -83,7 +87,7 @@ final class OfflineTests: XCTestCase {
         XCTAssertFalse(item.fileName.contains("/"))
         XCTAssertFalse(item.fileName.contains(":"))
         XCTAssertTrue(item.fileName.hasSuffix(".webarchive"))
-        let untitled = try await loaded(vc, "/untitled.html")
+        let untitled = try await loaded(vc, "/untitled.html", titled: false)
         let otherSaved = await vc.browser.downloads.savePage(untitled)
         let other = try XCTUnwrap(otherSaved)
         XCTAssertEqual(other.fileName, "localhost.webarchive")

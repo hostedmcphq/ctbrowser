@@ -10,6 +10,8 @@ final class BrowserViewController: UIViewController, ScreenHost {
     let browser: Browser
     let topBar = TopBar()
     let newTabView = NewTabView()
+    /// When the app last came to the front: the rating dialog never asks at launch (ReviewPrompt).
+    private var foregroundSince = Date()
     let blockedView = BlockedPageView()
     let errorView = PageErrorView()
     private let barBackground = UIView()
@@ -308,11 +310,15 @@ final class BrowserViewController: UIViewController, ScreenHost {
                 guard let self else { return }
                 self.saveSession()
                 self.incognitoLock.appDidEnterBackground(hasIncognito: !self.browser.store.tabs(incognito: true).isEmpty)
+                WebCache.trimIfNeeded()
             }
         }
         // iOS may have closed the Secure DNS listener while the app was suspended.
-        NotificationCenter.default.addObserver(forName: UIScene.willEnterForegroundNotification, object: nil, queue: .main) { _ in
-            MainActor.assumeIsolated { SecureDns.shared.restartIfNeeded() }
+        NotificationCenter.default.addObserver(forName: UIScene.willEnterForegroundNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated {
+                SecureDns.shared.restartIfNeeded()
+                self?.foregroundSince = Date()
+            }
         }
         // Ad blocking on or off for the whole app: the counter reads the switch again.
         NotificationCenter.default.addObserver(forName: .ctSettingsChanged, object: nil, queue: .main) { [weak self] note in
@@ -563,7 +569,10 @@ final class BrowserViewController: UIViewController, ScreenHost {
         }
 
         let ntp = tab.isNewTabPage && tab.blockedPage == nil
-        if ntp, newTabView.isHidden || tabChanged { newTabView.reload(incognito: incognito) }
+        if ntp, newTabView.isHidden || tabChanged {
+            newTabView.reload(incognito: incognito)
+            if !incognito { ReviewPrompt.askIfDue(in: view.window?.windowScene, foreground: Date().timeIntervalSince(foregroundSince)) }
+        }
         newTabView.isHidden = !ntp
         blockedView.isHidden = tab.blockedPage == nil
         if let page = tab.blockedPage {

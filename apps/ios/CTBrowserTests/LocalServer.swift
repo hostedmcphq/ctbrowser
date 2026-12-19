@@ -154,6 +154,13 @@ func waitLoaded(_ web: WKWebView, seconds: Double = 15) async throws {
         if Date() > deadline { throw CtTestError.timeout }
         try await Task.sleep(for: .milliseconds(50))
     }
+    // WebKit can report the page's title a moment after `isLoading` turned false (simulator iOS
+    // 27.2): wait for the document's own title, read in the app's world (pages may run no script).
+    let title = try? await web.callAsyncJavaScript("return document.title", contentWorld: .defaultClient) as? String
+    guard let title, !title.isEmpty else { return }
+    while web.title != title, Date() < deadline {
+        try await Task.sleep(for: .milliseconds(50))
+    }
 }
 
 enum CtTestError: Error { case timeout }
