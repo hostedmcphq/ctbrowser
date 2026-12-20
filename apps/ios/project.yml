@@ -13,6 +13,10 @@ settings:
     # PT Billion Jaya Group (docs/decisions/2026-12-07-ios-rilis.md); the simulator needs no team.
     DEVELOPMENT_TEAM: 59T9LR42SG
     ENABLE_USER_SCRIPT_SANDBOXING: YES
+  configs:
+    Release:
+      # The heavy work is in the Rust core: Swift for size takes 138 KB off the zipped app (docs/09 §8.4).
+      SWIFT_OPTIMIZATION_LEVEL: "-Osize"
 targets:
   CTBrowser:
     type: application
