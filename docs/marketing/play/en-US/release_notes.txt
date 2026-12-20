@@ -1,4 +1,6 @@
-• Uses less battery: pages stop running while CTBrowser is in the background.
-• Takes less space: the page cache stays under 100 MB.
-• After setup, make CTBrowser your default browser in one tap.
-• Full-screen video now covers the whole screen on Android 10 and earlier too.
+• Data saver: images and videos no longer load on their own, always or only on mobile data.
+• Profiles: up to five, each with its own sign-ins, tabs and bookmarks.
+• Full-page screenshot, and Read aloud in Simplified view.
+• Backup and restore in one file, locked with a password.
+• Copied links leave their trackers behind. Add your own search engine.
+• Fixed: closing the last incognito tab now clears its cache from the phone.

@@ -1,4 +1,6 @@
-• Tiết kiệm pin hơn: trang dừng chạy khi CTBrowser ở chế độ nền.
-• Tốn ít dung lượng hơn: bộ nhớ đệm trang luôn dưới 100 MB.
-• Sau khi thiết lập, đặt CTBrowser làm trình duyệt mặc định chỉ với một lần chạm.
-• Video toàn màn hình giờ chiếm trọn màn hình cả trên Android 10 trở về trước.
+• Tiết kiệm dữ liệu: hình ảnh và video không tự tải, luôn luôn hoặc chỉ khi dùng dữ liệu di động.
+• Hồ sơ: tối đa năm, mỗi hồ sơ có đăng nhập, thẻ và dấu trang riêng.
+• Chụp toàn bộ trang và Đọc to trong Chế độ xem đơn giản.
+• Sao lưu và khôi phục trong một tệp khóa bằng mật khẩu.
+• Liên kết đã sao chép không còn trình theo dõi. Thêm công cụ tìm kiếm của riêng bạn.
+• Đã sửa: đóng thẻ ẩn danh cuối cùng nay sẽ xóa bộ nhớ đệm của thẻ khỏi điện thoại.
