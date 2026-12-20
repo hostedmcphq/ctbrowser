@@ -711,4 +711,7 @@
     <string name="data_saver_explained">Изображения не загружаются, а видео не запускаются сами. Списки фильтров обновляются только по вашему запросу. Чтобы видеть изображения на сайте, разрешите их в настройках этого сайта.</string>
     <string name="on_mobile_data">При мобильном интернете</string>
     <string name="held_by_data_saver">Отключены экономией трафика</string>
+    <string name="full_page_screenshot">Скриншот всей страницы</string>
+    <string name="taking_full_page_screenshot">Создаётся скриншот всей страницы…</string>
+    <string name="downloaded_x_without_its_end">%1$s скачан. Страница очень длинная, поэтому её конец не вошёл</string>
 </resources>

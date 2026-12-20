@@ -74,6 +74,7 @@ class BrowserActivity : ComponentActivity(), TabStore.Host {
     private val permissions by lazy { PermissionBroker(this) }
     private val pageActions by lazy { PageActions(this) }
     internal val picker by lazy { ElementPicker(this) }
+    internal val pageShot by lazy { PageShot(this) }
     private var findBar: FindBar? = null
     private var findTabId: String? = null
     private val tabs get() = graph.tabs
@@ -537,6 +538,7 @@ class BrowserActivity : ComponentActivity(), TabStore.Host {
         // Read aloud never goes on in the background (docs/superpowers/specs/2026-12-19-five-features-design.md §1);
         // paused, so Play after the return goes on from the paragraph that was reading.
         readAloud?.pause()
+        pageShot.interrupt()
         // Away, pages run no timers or animations (docs/09 §2.3 rule 4); pauseTimers holds for every WebView.
         tabs.active?.web?.onPause()
         tabs.tabs.firstNotNullOfOrNull { it.web }?.let { it.pauseTimers(); timersPaused = true }
@@ -655,7 +657,7 @@ class BrowserActivity : ComponentActivity(), TabStore.Host {
         content.addView(suggestions, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         layoutColumn()
         barHider = BarHider(barBox, groupStrip, content, { barAtBottom }) { barState() }
-        webviews.onPageScroll = { tab, dy -> if (tab.id == tabs.activeId) barHider?.scrolled(dy) }
+        webviews.onPageScroll = { tab, dy -> if (tab.id == tabs.activeId && !pageShot.running) barHider?.scrolled(dy) }
         root.addView(column, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         navigator = Navigator(root, column)
 
@@ -844,6 +846,7 @@ class BrowserActivity : ComponentActivity(), TabStore.Host {
 
     /** The active tab's page changed: chrome, counter polling, new tab page, warnings. */
     private fun pageChanged(tab: Tab) {
+        pageShot.pageChanged()
         // Behind the HTTPS-first warning the address is the http:// one the person is asked about.
         // The bar shows for another tab, a page that starts, and whatever pins it (§5.6).
         val started = tab.loading && !(barFor == tab.id && barLoading)
@@ -1144,6 +1147,18 @@ class BrowserActivity : ComponentActivity(), TabStore.Host {
     /** "Download page" (docs/09 §11.4): the page as one `.mht` file in Downloads. */
     fun savePage(tab: Tab) = downloads.savePage(tab)
 
+    /** Menu › Full-page screenshot: the whole page as one picture in Downloads. */
+    fun saveShot(tab: Tab) {
+        stopEditing()
+        closeFind()
+        downloads.saveShot(tab)
+    }
+
+    /** [view] over the page while a picture of all of it is taken ([PageShot]). */
+    fun coverPage(view: View) = content.addView(view, 1, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+
+    fun uncoverPage(view: View) = content.removeView(view)
+
     /** An offline page from Downloads, in a new tab (docs/09 §11.4). */
     fun openOffline(d: com.ctbrowser.downloads.Download) {
         graph.downloads.offlineCopy(d) { r ->
@@ -1407,8 +1422,10 @@ class BrowserActivity : ComponentActivity(), TabStore.Host {
 
     fun removeOverlay(view: View) = root.removeView(view)
 
-    fun snack(message: String, action: String? = null, bottomDp: Int? = null, replaces: View? = null, onAction: (() -> Unit)? = null) =
-        Snack.show(root, palette, message, action, bottomDp = bottomDp ?: if (barAtBottom && navigator.isEmpty) 68 else 16, replaces = replaces, onAction = onAction)
+    fun snack(message: String, action: String? = null, bottomDp: Int? = null, replaces: View? = null, ms: Long = 4000, onAction: (() -> Unit)? = null) =
+        Snack.show(root, palette, message, action, bottomDp = bottomDp ?: if (barAtBottom && navigator.isEmpty) 68 else 16, replaces = replaces, ms = ms, onAction = onAction)
+
+    fun clearSnack() = Snack.clear(root)
 
     // ---------- back ----------
 
@@ -1426,6 +1443,7 @@ class BrowserActivity : ComponentActivity(), TabStore.Host {
         if (picker.back()) return
         if (lockView != null) return moveTaskToBack(true).let {} // the locked tab is not touched
         if (navigator.back()) return
+        if (pageShot.cancel()) return
         if (omnibox.isEditing) return stopEditing()
         if (findBar != null) return closeFind()
         if (customView != null) return exitFullscreen()
@@ -1859,6 +1877,9 @@ class BrowserActivity : ComponentActivity(), TabStore.Host {
         }
         menu.item(R.drawable.ic_chrome_reader_mode, t(R.string.simplified_view), enabled = page != null && page.startsWith("http") && !tab.loading) { openReader(tab) }
         menu.item(R.drawable.ic_download_for_offline, t(R.string.download_page), enabled = page != null && page.startsWith("http") && !tab.loading) { savePage(tab) }
+        // Pictures of incognito pages stay off, as the system's own (docs/07 §3); no page shows under a warning.
+        menu.item(R.drawable.ic_photo_camera, t(R.string.full_page_screenshot),
+            enabled = page != null && page.startsWith("http") && !tab.loading && !tab.incognito && overlayKey == null) { saveShot(tab) }
         menu.item(R.drawable.ic_add_to_home_screen, t(R.string.add_to_home_screen), enabled = page != null && page.startsWith("http")) { pageActions.addToHomeScreen(tab) }
         menu.item(R.drawable.ic_print, t(R.string.print), enabled = page != null) { pageActions.print(tab) }
         val desktop = themedSwitch(this, palette).apply { isChecked = tab.desktop; isClickable = false; isFocusable = false }

@@ -50,17 +50,18 @@ fun text(context: Context, value: CharSequence, sizeSp: Float, color: Int, bold:
 /**
  * A short message for 4 seconds with at most one action (docs/10 §4): a capsule as wide as its
  * words, centred above the bar. [replaces] is a control in the same spot, the switcher's New tab
- * button: it waits under the message, and the message leaves with that control's screen.
+ * button: it waits under the message, and the message leaves with that control's screen. Work that
+ * ends by itself gives its longest time as [ms], and clears the message when it ends.
  */
 object Snack {
     const val TAG = "ct_snack"
 
     fun show(
         host: ViewGroup, palette: Palette, message: String, action: String? = null, bottomDp: Int = 16,
-        replaces: View? = null, onAction: (() -> Unit)? = null,
+        replaces: View? = null, ms: Long = 4000, onAction: (() -> Unit)? = null,
     ) {
         val ctx = host.context
-        host.findViewWithTag<View>(TAG)?.let { host.removeView(it) }
+        clear(host)
         val inv = if (palette.dark) Palette.LIGHT else Palette.DARK
         val bar = LinearLayout(ctx).apply {
             tag = TAG
@@ -97,7 +98,11 @@ object Snack {
         bar.alpha = 0f
         bar.translationY = ctx.dpf(8f)
         bar.animate().alpha(1f).translationY(0f).setDuration(Theme.ms(150)).start()
-        bar.postDelayed({ if (bar.parent != null) bar.animate().alpha(0f).setDuration(Theme.ms(150)).withEndAction { host.removeView(bar) }.start() }, 4000)
+        bar.postDelayed({ if (bar.parent != null) bar.animate().alpha(0f).setDuration(Theme.ms(150)).withEndAction { host.removeView(bar) }.start() }, ms)
+    }
+
+    fun clear(host: ViewGroup) {
+        host.findViewWithTag<View>(TAG)?.let { host.removeView(it) }
     }
 
     /** [under] fades out and stops taking taps while [bar] shows; [bar] goes when [under] leaves the screen. */

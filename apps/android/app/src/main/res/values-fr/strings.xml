@@ -698,4 +698,7 @@
     <string name="data_saver_explained">Les images ne se chargent pas et les vidéos ne démarrent pas toutes seules. Les listes de filtres ne sont mises à jour qu’à votre demande. Pour voir les images d’un site, autorisez-les dans ses paramètres.</string>
     <string name="on_mobile_data">Avec les données mobiles</string>
     <string name="held_by_data_saver">Retenues par l’Économiseur de données</string>
+    <string name="full_page_screenshot">Capture de la page entière</string>
+    <string name="taking_full_page_screenshot">Capture de la page entière en cours…</string>
+    <string name="downloaded_x_without_its_end">%1$s téléchargé. La page est très longue, il en manque la fin</string>
 </resources>

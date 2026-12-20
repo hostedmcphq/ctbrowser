@@ -685,4 +685,7 @@
     <string name="data_saver_explained">इमेज लोड नहीं होतीं और वीडियो अपने-आप शुरू नहीं होते। फ़िल्टर सूचियां सिर्फ़ आपके कहने पर अपडेट होती हैं। किसी साइट की इमेज देखने के लिए, उसकी साइट सेटिंग में अनुमति दें।</string>
     <string name="on_mobile_data">मोबाइल डेटा पर</string>
     <string name="held_by_data_saver">डेटा सेवर ने रोका है</string>
+    <string name="full_page_screenshot">पूरे पेज का स्क्रीनशॉट</string>
+    <string name="taking_full_page_screenshot">पूरे पेज का स्क्रीनशॉट लिया जा रहा है…</string>
+    <string name="downloaded_x_without_its_end">%1$s डाउनलोड हो गया। पेज बहुत लंबा है, इसलिए उसका आखिरी हिस्सा इसमें नहीं है</string>
 </resources>

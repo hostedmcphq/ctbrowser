@@ -738,4 +738,7 @@
     <string name="data_saver_explained">لا تُحمَّل الصور ولا تبدأ مقاطع الفيديو من تلقاء نفسها. لا تُحدَّث قوائم الفلاتر إلا عندما تطلب ذلك. لرؤية صور موقع ما، اسمح بها في إعدادات ذلك الموقع.</string>
     <string name="on_mobile_data">عند استخدام بيانات الجوّال</string>
     <string name="held_by_data_saver">محجوبة بواسطة توفير البيانات</string>
+    <string name="full_page_screenshot">لقطة شاشة للصفحة كاملة</string>
+    <string name="taking_full_page_screenshot">جارٍ التقاط الصفحة كاملة…</string>
+    <string name="downloaded_x_without_its_end">تم تنزيل %1$s. الصفحة طويلة جدًا، لذا لا تظهر نهايتها</string>
 </resources>

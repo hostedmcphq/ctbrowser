@@ -155,7 +155,7 @@ class DownloadFlow(private val activity: BrowserActivity) {
     fun savePage(tab: Tab) {
         val web = tab.web ?: return
         val url = tab.url?.takeIf { it.startsWith("http") } ?: return
-        val name = clean(tab.title.take(100), DisplayUrl.of(url).domain.ifEmpty { "page" }) + ".mht"
+        val name = pageName(tab, url) + ".mht"
         withStorage {
             val tmp = java.io.File(activity.cacheDir, "offline-${UUID.randomUUID()}.mhtml")
             web.saveWebArchive(tmp.path, false) { path ->
@@ -179,6 +179,34 @@ class DownloadFlow(private val activity: BrowserActivity) {
             }
         }
     }
+
+    /** The whole page as one JPEG in Downloads ([PageShot]). */
+    fun saveShot(tab: Tab) {
+        val url = tab.url?.takeIf { it.startsWith("http") && !tab.incognito } ?: return
+        val name = pageName(tab, url) + ".jpg"
+        val failed = { activity.snack(t(R.string.x_could_not_be_saved, name)) }
+        withStorage {
+            activity.pageShot.start(tab, failed = failed, done = { picture, cut ->
+                activity.graph.executor.run({
+                    try {
+                        java.io.ByteArrayOutputStream().also { check(picture.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, it)) }.toByteArray()
+                    } finally {
+                        picture.recycle()
+                    }
+                }) { bytes ->
+                    bytes.fold({ gateway.saveBytes(url, name, "image/jpeg", it, false) { r -> r.fold({ d -> shotSaved(d, cut) }, { failed() }) } }, { failed() })
+                }
+            })
+        }
+    }
+
+    private fun shotSaved(d: Download, cut: Boolean) {
+        if (!cut) return onCompleted(d)
+        activity.snack(t(R.string.downloaded_x_without_its_end, d.fileName), t(R.string.open)) { open(d) }
+    }
+
+    /** A page's file is named after its title, else its site. */
+    private fun pageName(tab: Tab, url: String) = clean(tab.title.take(100), DisplayUrl.of(url).domain.ifEmpty { "page" })
 
     fun pageFile(tab: Tab, json: String) {
         val req = pageRequest ?: return
