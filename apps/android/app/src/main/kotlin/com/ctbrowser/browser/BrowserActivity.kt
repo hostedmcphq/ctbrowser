@@ -196,7 +196,7 @@ class BrowserActivity : ComponentActivity(), TabStore.Host {
             navigator.push(WelcomeScreen(this, palette, graph.core, graph.settings, graph.adblock) {
                 navigator.pop()
                 // Then the system's own "default browser" dialog (owner, 19 December 2026).
-                DeviceInfo.browserRoleIntent(this)?.let(askForRole)
+                DeviceInfo.browserRoleIntent(this)?.let { askForRole(it) {} }
             })
         }
         // The screens that were open before a recreate (theme change) come back, without sliding in.
@@ -1496,9 +1496,21 @@ class BrowserActivity : ComponentActivity(), TabStore.Host {
     private var stopped = false
     /** When the app last came to the front: the rating dialog never asks at launch (ReviewPrompt). */
     private var foregroundSince = 0L
-    /** Starts the system's "default browser" dialog; tests watch it instead. */
-    @Suppress("DEPRECATION")
-    internal var askForRole: (Intent) -> Unit = { startActivityForResult(it, 0) }
+    /** Starts the system's "default browser" dialog and hands on its answer; tests watch it instead. */
+    internal var askForRole: (Intent, (resultCode: Int) -> Unit) -> Unit = { dialog, answer -> startForResult(dialog) { code, _ -> answer(code) } }
+
+    /**
+     * Settings › Make CTBrowser your default browser: the system's dialog, or its default apps
+     * screen where there is none. Once someone chose "Don't ask again" the system says no at once
+     * and shows nothing, so a no faster than a person gives it opens that screen too.
+     */
+    fun makeDefault(openDefaultApps: () -> Unit = { DeviceInfo.openDefaultApps(this) }) {
+        val dialog = DeviceInfo.browserRoleIntent(this) ?: return openDefaultApps()
+        val asked = SystemClock.elapsedRealtime()
+        askForRole(dialog) { code ->
+            if (code != RESULT_OK && SystemClock.elapsedRealtime() - asked < 1_000) openDefaultApps()
+        }
+    }
 
     private fun pipSupported() = Build.VERSION.SDK_INT >= 26 &&
         packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_PICTURE_IN_PICTURE)

@@ -30,7 +30,15 @@ object DeviceInfo {
             .firstOrNull { it.length == 2 }?.lowercase() ?: ""
     }
 
+    /**
+     * Android 10+: who holds the browser role. Asking who opens a link is for older ones only: since
+     * Android 11 an app does not see the other browsers, and the answer is always this app.
+     */
     fun isDefaultBrowser(context: Context): Boolean {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val roles = context.getSystemService(RoleManager::class.java)
+            if (roles != null && roles.isRoleAvailable(RoleManager.ROLE_BROWSER)) return roles.isRoleHeld(RoleManager.ROLE_BROWSER)
+        }
         val pkg = context.packageManager.resolveActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://")), 0)
             ?.activityInfo?.packageName
         return pkg == context.packageName
@@ -44,13 +52,8 @@ object DeviceInfo {
         return roles.createRequestRoleIntent(RoleManager.ROLE_BROWSER)
     }
 
-    /** Android 10+: the system role dialog; older: the default apps screen. */
-    fun requestDefaultBrowser(activity: Activity) {
-        browserRoleIntent(activity)?.let {
-            @Suppress("DEPRECATION")
-            activity.startActivityForResult(it, 0)
-            return
-        }
+    /** The system's screen for default apps. */
+    fun openDefaultApps(activity: Activity) {
         runCatching { activity.startActivity(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)) }
     }
 

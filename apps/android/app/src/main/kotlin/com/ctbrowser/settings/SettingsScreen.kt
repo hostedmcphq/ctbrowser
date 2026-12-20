@@ -49,7 +49,7 @@ class SettingsScreen(private val browser: BrowserActivity, private val group: St
     private fun groups() {
         if (!DeviceInfo.isDefaultBrowser(activity)) {
             tile(R.drawable.ic_open_in_browser, t(R.string.make_ctbrowser_your_default), t(R.string.links_from_other_apps_open_here), accent = true) {
-                DeviceInfo.requestDefaultBrowser(activity)
+                browser.makeDefault()
             }
             divider()
         }
