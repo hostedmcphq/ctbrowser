@@ -1,6 +1,6 @@
 # 06 · Mobile App (Android, Kotlin)
 
-Versi 1.16 · 7 Desember 2026 · berjalan (§8.7: setelan ala Via, docs/decisions/2026-12-07-setelan-via.md; versi 1.15 — rebrand CTBrowser, docs/decisions/2026-12-07-rebrand-ctbrowser.md: paket `com.ctbrowser`, `CtApp`, `CtCore`, target iOS `CTBrowser`, tag log `CT`; versi 1.14 — `SiteButton` dan `showSiteSheet` menggantikan `ShieldCounter`, `showShieldSheet` dan `showSiteInfoSheet`; iOS `ShieldPanel` dihapus; versi 1.13 — §8.7: laporan privasi dan view source, docs/decisions/2026-12-05-laporan-privasi.md; versi 1.12 — §9: halaman unduhan dengan tab jenis file, docs/decisions/2026-12-06-halaman-unduhan.md; versi 1.11 — §11: tata letak RTL bahasa Arab diuji pemilik di Redmi; versi 1.10 — halaman status menggantikan `ErrorView`, `CertificateView`, `InsecureSiteView` dan `BlockedPageView`, docs/decisions/2026-12-05-halaman-status.md; versi 1.9 — snack bar berupa kapsul, di pengalih tab di tempat tombol New tab; versi 1.8 — §16: `versionCode` 11001–11002 terpakai uji ukuran di internal testing, rumus baru 1.0.0 → 110000; `useLegacyPackaging = false`; versi 1.7 — §11: UI dalam 13 bahasa listing; versi 1.6 — minggu 16: grup tab, Reading list, mode baca, simpan offline, data situs, widget, PiP, cari teks terpilih; versi 1.5 — minggu 15: menu tekan lama, find in page, print, Add to Home screen, tab tertutup tersimpan, suara, paste and go, pintasan launcher §8.7; versi 1.4 — minggu 14: unduhan §9, Secure DNS §7, login situs, Site settings dan izin situs §8.7; versi 1.3 — kelas sesuai kode, tes instrumented, migrasi selesai; versi 1.2 — UI native Kotlin menggantikan Flutter, ADR-24; fitur halaman setara Chrome §8.7; versi 1.1 — Fase 0 selesai; versi 1.0 — 3 November 2026, draf)
+Versi 1.18 · 19 Desember 2026 · berjalan (§8.9: hemat data; versi 1.17 — §8.8: profil di Android dan iOS; versi 1.16 — §8.7: setelan ala Via, docs/decisions/2026-12-07-setelan-via.md; versi 1.15 — rebrand CTBrowser, docs/decisions/2026-12-07-rebrand-ctbrowser.md: paket `com.ctbrowser`, `CtApp`, `CtCore`, target iOS `CTBrowser`, tag log `CT`; versi 1.14 — `SiteButton` dan `showSiteSheet` menggantikan `ShieldCounter`, `showShieldSheet` dan `showSiteInfoSheet`; iOS `ShieldPanel` dihapus; versi 1.13 — §8.7: laporan privasi dan view source, docs/decisions/2026-12-05-laporan-privasi.md; versi 1.12 — §9: halaman unduhan dengan tab jenis file, docs/decisions/2026-12-06-halaman-unduhan.md; versi 1.11 — §11: tata letak RTL bahasa Arab diuji pemilik di Redmi; versi 1.10 — halaman status menggantikan `ErrorView`, `CertificateView`, `InsecureSiteView` dan `BlockedPageView`, docs/decisions/2026-12-05-halaman-status.md; versi 1.9 — snack bar berupa kapsul, di pengalih tab di tempat tombol New tab; versi 1.8 — §16: `versionCode` 11001–11002 terpakai uji ukuran di internal testing, rumus baru 1.0.0 → 110000; `useLegacyPackaging = false`; versi 1.7 — §11: UI dalam 13 bahasa listing; versi 1.6 — minggu 16: grup tab, Reading list, mode baca, simpan offline, data situs, widget, PiP, cari teks terpilih; versi 1.5 — minggu 15: menu tekan lama, find in page, print, Add to Home screen, tab tertutup tersimpan, suara, paste and go, pintasan launcher §8.7; versi 1.4 — minggu 14: unduhan §9, Secure DNS §7, login situs, Site settings dan izin situs §8.7; versi 1.3 — kelas sesuai kode, tes instrumented, migrasi selesai; versi 1.2 — UI native Kotlin menggantikan Flutter, ADR-24; fitur halaman setara Chrome §8.7; versi 1.1 — Fase 0 selesai; versi 1.0 — 3 November 2026, draf)
 
 Dokumen ini menjelaskan app Android: lapisan, fitur, Store, navigasi, integrasi WebView dan Rust, build release, pengujian, dan migrasi dari implementasi Flutter (selesai 4 Desember 2026). Desain perilaku browser (tab, adblock, omnibox) ada di 09; kontrak Rust di 03; arah visual di DESIGN.md.
 
@@ -198,11 +198,11 @@ Kode ini sudah berjalan sejak Fase 2 (ADR-21) dan dipindah apa adanya; `pages` d
 
 | Setelan | Normal | Incognito | Alasan |
 |---|---|---|---|
-| Profil (`WebViewCompat.setProfile`) | default | `ct_incognito` | ADR-23; dipanggil sebelum WebView memuat apa pun |
+| Profil (`WebViewCompat.setProfile`) | default untuk Utama, `ct_p_<id>` untuk profil lain (§8.8) | `ct_incognito` | ADR-23, ADR-35; dipanggil sebelum WebView memuat apa pun |
 | `settings.cacheMode` | `LOAD_DEFAULT` | `LOAD_NO_CACHE` | |
 | Cookie pihak ketiga (`CookieManager.setAcceptThirdPartyCookies`) | `false` | `false` | Privasi; sakelar per situs bila login pihak ketiga rusak (Fase 5) |
 | Safe Browsing (`WebSettingsCompat.setSafeBrowsingEnabled`) | `true` | `true` | Lewat compat karena `minSdk` 24 |
-| `settings.mediaPlaybackRequiresUserGesture` | `true` | `true` | Hemat data dan baterai |
+| `settings.mediaPlaybackRequiresUserGesture` | `true` | `true` | Hemat data dan baterai. Video tanpa suara tetap mulai sendiri; itu ditahan Hemat data (§8.9) |
 | `settings.setSupportMultipleWindows` | `true` | `true` | `target=_blank` → tab baru lewat `onCreateWindow` |
 | `settings.javaScriptCanOpenWindowsAutomatically` | `false` | `false` | Blok pop-up |
 | `settings.allowFileAccess` / `allowContentAccess` | `false` | `false` | 07 §4.2 |
@@ -267,6 +267,37 @@ Saat `onPageFinished` tab normal: `evaluateJavascript` mencari ikon terbaik hala
 Izin manifest tambahan: `CAMERA`, `RECORD_AUDIO` + `MODIFY_AUDIO_SETTINGS` (WebRTC), `ACCESS_COARSE_LOCATION`, `ACCESS_FINE_LOCATION` (terpasang minggu 14; semuanya diminta runtime saat situs meminta, 07 §6; `uses-feature` kamera, mikrofon, lokasi dengan `required="false"` agar Play tidak menyaring perangkat tanpa kamera atau GPS. Karena `CAMERA` dideklarasikan, `ACTION_IMAGE_CAPTURE` untuk unggah file butuh izin itu: `chooseFiles` memintanya lebih dulu, dan pilihan kamera hilang dari pemilih bila ditolak), `USE_BIOMETRIC`, `com.android.launcher.permission.INSTALL_SHORTCUT` (`maxSdkVersion="25"`, terpasang minggu 15). `<queries>` untuk `android.speech.action.RECOGNIZE_SPEECH` (minggu 15). `FileProvider` dengan path hanya `cacheDir/share` dan `cacheDir/capture`; file di keduanya yang lebih tua dari sehari dihapus saat browser dibuka.
 
 ---
+
+### 8.8 Profil (ADR-35)
+
+Profil seperti di Chrome: login, cookie, cache, tab, riwayat, bookmark, daftar unduhan, dan izin situs terpisah; filter list, skrip, pengaturan, dan statistik bersama. Data lama menjadi profil Utama tanpa dipindahkan.
+
+| Hal | Android | iOS |
+|---|---|---|
+| Daftar dan pindah | `profiles/Profiles.kt`, `BrowserActivity.switchProfile`, `TabStore.leaveProfile`/`enterProfile` | `Profiles/Profiles.swift`, `BrowserViewController.switchProfile`, `Browser.leaveProfile`/`enterProfile` |
+| Data web | `ProfileStore`, `ct_p_<id>`; tanpa `MULTI_PROFILE` profil tidak ditawarkan | `WKWebsiteDataStore(forIdentifier:)`, Utama memakai `.default()` |
+| Secure DNS | Proxy WebView berlaku untuk semua profil | `SecureDns.configure` memasang proxy ke setiap store, juga saat setelan berubah |
+| Thumbnail | `profiles/<id>/thumbs/`, Utama tetap di `thumbs/` | sama, di folder data core |
+| Hapus | Baris dan folder di core, lalu profil WebView. WebView hanya menghapus profil yang belum dipakai di proses itu, dan menghapus folder yang penuh menahan utas utama. Jadi profil itu dikosongkan sekarang (`WebStorageCompat.deleteBrowsingData` dan `clearCache(true)`), ditandai berkas `emptied.<nama>`, lalu foldernya dihapus tak lama sesudah start berikutnya (`sweep`) | Baris dan folder di core, lalu `WKWebsiteDataStore.remove(forIdentifier:)`, diperiksa lagi setengah detik kemudian karena proses jaringan WebKit bisa menulis foldernya kembali. Bila store masih dipakai, isinya dikosongkan dan store dihapus saat start (`sweep`) |
+| Tampilan | Avatar 32 dp di kanan atas halaman tab baru, lembar avatar, Settings → Profiles | sama, 32 pt |
+
+Urutan pindah: tab incognito terbuka → tanya dulu; simpan sesi profil lama, lepas semua WebView, tutup incognito, `profiles.switch`, muat tab profil baru. Tab yang ditinggal di proses ini selalu kembali; setelah app dibuka ulang mengikuti "Reopen tabs on start". Tab aktif yang tersimpan adalah halaman terakhir yang dipakai, juga bila pengguna pindah dari halaman tab baru atau tab incognito. Kunci incognito dan link yang menunggunya ikut hilang bersama tab incognito. Tampilan sederhana memuat gambar dengan data web profil tabnya, juga untuk tab incognito. Bila core menolak, tab lama dilanjutkan dan snack memberi tahu.
+
+### 8.9 Hemat data (ADR-36)
+
+Settings → Hemat data: Mati (bawaan), Saat memakai data seluler, Selalu. Selama menahan: gambar dari jaringan tidak dimuat, video tidak mulai atau memuat sendiri, dan list filter tidak diperbarui tanpa diminta. Aturan, batas, dan hasil ukur: docs/superpowers/specs/2026-12-19-data-saver-design.md.
+
+| Hal | Android | iOS |
+|---|---|---|
+| Menahan sekarang | `TabWebViews.savesData`, jaringan dari `MeteredWatch` | `DataSaver.holds`, jaringan dari `NetworkCost` |
+| Gambar | `applyImages` → `blockNetworkImage`; gambar yang ditahan muncul sendiri begitu jaringan atau pilihan berubah | daftar WebKit `images-v1`; gambar yang ditahan muncul saat halaman dimuat lagi |
+| Video | skrip core lewat `addDocumentStartJavaScript` (`applyPrefs`) | skrip core lewat `WKUserScript` (`PrivacyScripts.current(metered:)`) |
+| List filter | `FilterUpdateCoordinator` mengirim `metered` ke `filters.planUpdate` | `FilterUpdater` sama; bertanya ke sistem dengan `NetworkCost.now()`, karena update latar mulai sebelum sistem menyebut jaringannya. Bila dibatalkan sebelum ada jawaban, jaringan dianggap berbayar |
+| Tampilan sederhana | `Reader.kt`: gambar mengikuti halaman asalnya; video dan audio tanpa `autoplay`, `preload="none"`, selalu dengan kontrol | sama (`Reader.swift`, `ReaderScreen`) |
+| Tampilan | Lembar pilihan dengan penjelasan; Site settings → Images menulis "Ditahan oleh Hemat data" | sama |
+| Tes | `DataSaverTest` dan `HeldVideoTest` (perangkat; yang kedua dengan sentuhan asli, juga saat ponsel terkunci), `FilterUpdateCoordinatorTest` | `DataSaverTests`, `DataSaverUITests` (sentuhan asli) |
+
+Situs dengan Images › Izinkan tetap menampilkan gambarnya. Perubahan setelan atau jaringan berlaku untuk video mulai halaman berikutnya.
 
 ## 9. Download
 

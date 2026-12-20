@@ -24,7 +24,8 @@ each side's logins, tabs, history and bookmarks apart, without logging out and i
 - No PIN or lock on a profile. It separates accounts; it does not hide them from someone holding
   the device.
 - No sync and no account.
-- Linux and Windows come later and do not show the feature.
+- Linux and Windows have it too (owner, 19 December 2026, after the first version of this design). They are
+  compiled here and tested by the owner.
 - No store upload.
 
 ## Approaches

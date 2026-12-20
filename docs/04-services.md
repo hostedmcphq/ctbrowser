@@ -1,6 +1,6 @@
 # 04 · Services
 
-Versi 1.10 · 7 Desember 2026 · berjalan (rebrand CTBrowser, docs/decisions/2026-12-07-rebrand-ctbrowser.md: crate `ct_core`, `CtError`; versi 1.9 — §2: `Cargo.toml` tanpa `embedded-domain-resolver`, `addr` pindah ke dev-dependency; versi 1.8 — `check_navigation` minggu 17; versi 1.7 — Reading list, simpan offline, mode baca terpasang minggu 16; versi 1.6 — `PageActions`, sesi dengan tab tertutup; versi 1.5 — `SiteService` dan `PermissionBroker` terpasang; versi 1.4 — history per hari, log lewat liblog, FRB dihapus; versi 1.3 — koordinator klien pindah ke Kotlin, bridge JNI, ADR-24 sampai ADR-26; `SiteService`, `SecureDnsProxy`, `PermissionBroker`; versi 1.2 — Fase 1 selesai; versi 1.1 — Fase 0; versi 1.0 — draf)
+Versi 1.12 · 19 Desember 2026 · berjalan (§4.2, §4.5, §9: hemat data; versi 1.11 — §9b: profil; versi 1.10 — rebrand CTBrowser, docs/decisions/2026-12-07-rebrand-ctbrowser.md: crate `ct_core`, `CtError`; versi 1.9 — §2: `Cargo.toml` tanpa `embedded-domain-resolver`, `addr` pindah ke dev-dependency; versi 1.8 — `check_navigation` minggu 17; versi 1.7 — Reading list, simpan offline, mode baca terpasang minggu 16; versi 1.6 — `PageActions`, sesi dengan tab tertutup; versi 1.5 — `SiteService` dan `PermissionBroker` terpasang; versi 1.4 — history per hari, log lewat liblog, FRB dihapus; versi 1.3 — koordinator klien pindah ke Kotlin, bridge JNI, ADR-24 sampai ADR-26; `SiteService`, `SecureDnsProxy`, `PermissionBroker`; versi 1.2 — Fase 1 selesai; versi 1.1 — Fase 0; versi 1.0 — draf)
 
 Service adalah lapisan `app/` di crate `ct_core` (Rust) ditambah beberapa koordinator di app Kotlin yang mengurus hal yang hanya bisa dilakukan platform (jaringan, WebView, siklus hidup app). Kontrak publiknya di dokumen 03; dokumen ini menjelaskan isinya.
 
@@ -365,12 +365,13 @@ Mengetahui list apa yang aktif, kapan harus diperbarui, memvalidasi teks yang di
 ### 4.2 Rencana update
 
 ```rust
-pub fn plan_update(&self, force: bool) -> Result<Vec<FetchPlan>> {
+pub fn plan_update(&self, force: bool, hold: bool) -> Result<Vec<FetchPlan>> { // hold: hemat data menahan
     let now = now_ms();
     Ok(self.repo.enabled_lists()?
         .into_iter()
         .filter(|l| force || l.last_checked_at.map_or(true, |t| now - t > l.expires_hours as i64 * 3_600_000))
-        .filter(|l| l.backoff_until.map_or(true, |t| now >= t))
+        .filter(|l| force || l.backoff_until.map_or(true, |t| now >= t))
+        .filter(|l| force || !hold || l.last_checked_at.is_none())   // tanpa list itu tidak ada yang diblokir
         .map(|l| FetchPlan { id: l.id, url: l.url, if_none_match: l.etag, if_modified_since: l.last_modified })
         .collect())
 }
@@ -423,7 +424,7 @@ Untuk iOS (Fase 8) serta desktop macOS dan Linux (Fase 9, ADR-31) `FilterService
 | Frame pertama selesai + 2 detik, `first_run == true` | `plan_update(force: true)`, unduh semua paralel (maks 3), `rebuild_engine` sekali di akhir |
 | App kembali ke foreground, cek terakhir > 6 jam | `plan_update(false)` |
 | Pengguna menekan "Update now" | `plan_update(true)` |
-| Koneksi metered (data seluler) dan pengguna memilih "Wi-Fi only" | Tunda, kecuali `first_run` |
+| Hemat data menahan (`Settings::saves_data(metered)`) | `plan_update(false, metered)` hanya memberi list yang belum pernah diambil; "Update now" tetap mengambil semua |
 
 Status ditampilkan di Pengaturan → Ad blocking (jumlah aturan, waktu update, error per list).
 
@@ -461,7 +462,8 @@ Status ditampilkan di Pengaturan → Ad blocking (jumlah aturan, waktu update, e
 ## 9. SettingsService dan StatsService
 
 - Settings disimpan sebagai JSON per kunci; perubahan `adblock`/`cosmetic` langsung diteruskan ke `AdblockService` (atomik); perubahan default situs (`javascript`, `popups`, `third_party_cookies`, `sound`) membatalkan cache `SiteService`.
-- Validasi `save_settings` (`app/settings.rs::validate`): `secure_dns` = `off`, nama resolver (`SECURE_DNS_RESOLVERS`) atau URL `https://` dengan host, ≤ 2048 karakter, tanpa spasi (ada); `download_wifi_only_mb` ≤ 100 000 (ada); minggu 16: `text_zoom` 50–300, `homepage` kosong atau URL http(s) ternormalisasi, `toolbar_shortcut` dari daftar tetap. Nilai lama yang tidak lolos dikembalikan ke default saat start. Bahasa app tidak divalidasi di Rust karena disimpan Android (03 §6.8).
+- Validasi `save_settings` (`app/settings.rs::validate`): `secure_dns` = `off`, nama resolver (`SECURE_DNS_RESOLVERS`) atau URL `https://` dengan host, ≤ 2048 karakter, tanpa spasi (ada); `download_wifi_only_mb` ≤ 100 000 (ada); minggu 16: `text_zoom` 50–300, `homepage` kosong atau URL http(s) ternormalisasi, `toolbar_shortcut` dari daftar tetap. Hemat data (19 Desember 2026): `data_saver` = `off`, `mobile`, atau `always`. Nilai lama yang tidak lolos dikembalikan ke default saat start. Bahasa app tidak divalidasi di Rust karena disimpan Android (03 §6.8).
+- Hemat data (ADR-36): `Settings::saves_data(metered)` satu-satunya aturan kapan menahan; `app/video.js` (13,5 KB tanpa komentarnya, 4,6 KB terkompres) skrip yang menahan video dan suara, dipasang platform di setiap frame sebelum skrip halaman. Apa yang dihitung sebagai ketukan ada di docs/superpowers/specs/2026-12-19-data-saver-design.md. Tes: `rust/tests/data_saver.rs`; perilaku skripnya diuji dengan sentuhan asli per platform (06 §8.9, 09 §11.8).
 - Sesi (minggu 15, grup dipakai minggu 16): `save_session` menulis tab terbuka, ≤ 10 tab tertutup terbaru (`closed_at`), dan grup yang masih punya tab dalam satu transaksi; `load_session` membaca `tab_session` versi lama tanpa kolom baru sebagai tab tanpa grup.
 - `StatsService` memakai penghitung atomik di memori, flush ke `stats_daily` tiap 5 detik bila ada perubahan. Hari dihitung dengan `CoreConfig.utc_offset_minutes` (jam perangkat). `trackers` = request terblokir yang tidak tampil (XHR, websocket, ping, lainnya). Estimasi byte dihemat memakai rata-rata per tipe (script 24 KB, image 18 KB, lainnya 4 KB), diberi label "estimated" di UI.
 
@@ -471,10 +473,18 @@ Status ditampilkan di Pengaturan → Ad blocking (jumlah aturan, waktu update, e
 
 - Satu baris `site_settings` per domain terdaftar (02 §2.3); `adblock_enabled`/`cosmetic_enabled` tetap dipakai `AdblockService` lewat repo yang sama.
 - Cache `RwLock<HashMap<String, SiteSettings>>` berisi hanya situs dengan nilai bukan default, dimuat saat init (jumlahnya kecil), sehingga `site_permission` sync tanpa I/O (JNI bertipe, 03 §6.9).
-- `site_permission(url, p)`: ambil domain terdaftar → baris cache atau default → `Default` diganti nilai `Settings` untuk JavaScript, pop-up, cookie pihak ketiga, suara; kamera, mikrofon, lokasi tetap `Default` ("tanya").
+- `site_permission(url, p)`: ambil domain terdaftar → baris cache atau default → `Default` diganti nilai `Settings` untuk JavaScript, pop-up, cookie pihak ketiga, suara, dan untuk gambar dari `images` bersama `data_saver` (03 §6.9); kamera, mikrofon, lokasi tetap `Default` ("tanya").
 - Clear browsing data tidak menghapus `site_settings`; "Reset" per situs dan "Reset all" ada di Settings → Site settings.
 - Terpasang 4 Desember 2026 (`app/sites.rs`): cache memuat semua baris; baris yang kembali ke default dihapus dari tabel; allowlist `AdblockService` dibangun dari `SiteService::disabled()` saat start dan dijaga sinkron oleh `set_site_enabled`, `reset_site_settings`, `reset_all_site_settings`. Tes di `rust/tests/sites.rs` (migrasi v1, domain terdaftar, penyelesaian default, baris dan restart).
 - Tes: domain terdaftar (`m.a.example` dan `a.example` satu baris), penyelesaian default, cache diperbarui setelah set/reset.
+
+## 9b. Profil (ADR-35)
+
+- `app/profiles.rs`: `ProfileData` memegang service yang datanya milik satu profil (history, bookmark, omnibox, unduhan, situs, sesi). `AppContext` menyimpannya di `ArcSwap`, jadi pindah profil menukar satu penunjuk. Engine adblock, filter list, pengaturan, statistik, dan skrip pengguna tetap satu untuk semua profil.
+- `switch_profile`: buka database tujuan dulu, flush history profil lama, tandai aktif di `ct.db` utama, ganti allowlist adblock, lalu tukar. Bila database tujuan tidak bisa dibuka, profil lama tetap aktif.
+- Maksimal 5 profil. Utama tidak bisa dihapus; profil aktif harus ditinggalkan dulu.
+- `with_downloads(profile, …)` membuka database profil lain untuk satu panggilan, karena unduhan dapat selesai setelah pindah profil.
+- Tes: `rust/tests/profiles.rs`.
 
 ## 10. Service sisi klien lainnya (Kotlin)
 

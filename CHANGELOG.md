@@ -5,6 +5,22 @@ Notable changes per release. Dates are UTC. The format follows
 
 ## [Unreleased]
 
+### Android, iOS and desktop
+
+- Data saver: images, videos that start or load ahead by themselves, and filter list updates nobody
+  asked for wait, always or only on mobile data. A tap plays a video as before, and a site can be
+  allowed to show its images.
+- Profiles: up to five, each with its own sign-ins, tabs, history, bookmarks and site settings.
+- One new look for every question, choice and form.
+
+### Android
+
+- Fixed: closing the last incognito tab left the cache of its pages on the device. It is emptied at
+  once now, and what an earlier version left goes at the first start.
+- Fixed: clearing cookies and site data, by hand or on exit, left what the background workers of
+  sites had stored, and the sign-ins to sites that ask with a browser dialog.
+- Fixed: Settings did not offer to make CTBrowser the default browser on Android 11 and later.
+
 ### Desktop (macOS, Windows, Linux)
 
 - First desktop release in preparation, for the Mac App Store, Microsoft Store and Snap Store.

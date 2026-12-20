@@ -1,6 +1,6 @@
 # 03 · API Spec
 
-Versi 1.12 · 8 Desember 2026 · berjalan (jendela desktop di sesi tab: `TabSnapshot.window`, `WindowState`, `TabSession.windows`; versi 1.11 — setelan ala Via, docs/decisions/2026-12-07-setelan-via.md: Filter saya `adblock.*MyFilter*`, `SiteSettings.user_agent`/`images`, `SitePermission::Images`, field `Settings` baru; versi 1.10 — rebrand CTBrowser, docs/decisions/2026-12-07-rebrand-ctbrowser.md: `CtCore`, `CtError`, C ABI `ct_*`, kanal halaman `ct*`; versi 1.9 — `tab_requests` untuk laporan privasi, log request per tab di `check_request`; versi 1.8 — `check_navigation` minggu 17; versi 1.7 — Reading list dan `search_url` terpasang minggu 16; versi 1.6 — `save_session`/`load_session` terpasang, Reading list dibuat saat pertama dipakai; versi 1.5 — `api::sites` terpasang dengan `reset_all_site_settings` dan JNI `sitePermission`; versi 1.4 — history satu baris per halaman per hari, FRB dihapus; versi 1.3 — bridge JNI + dispatcher JSON menggantikan FRB, ADR-25; `api::sites`, reading list, sesi dengan grup dan tab tertutup, field `Settings` minggu 14–16; versi 1.2 — Fase 1 selesai; versi 1.1 — Fase 0; versi 1.0 — draf)
+Versi 1.14 · 19 Desember 2026 · berjalan (§6.8 hemat data: `Settings.data_saver`, `saves_data`, `video_script`, `plan_update(force, metered)`; versi 1.13 — §6.12 `api::profiles`, `profile` opsional di panggilan unduhan dan `saveSession`; versi 1.12 — jendela desktop di sesi tab: `TabSnapshot.window`, `WindowState`, `TabSession.windows`; versi 1.11 — setelan ala Via, docs/decisions/2026-12-07-setelan-via.md: Filter saya `adblock.*MyFilter*`, `SiteSettings.user_agent`/`images`, `SitePermission::Images`, field `Settings` baru; versi 1.10 — rebrand CTBrowser, docs/decisions/2026-12-07-rebrand-ctbrowser.md: `CtCore`, `CtError`, C ABI `ct_*`, kanal halaman `ct*`; versi 1.9 — `tab_requests` untuk laporan privasi, log request per tab di `check_request`; versi 1.8 — `check_navigation` minggu 17; versi 1.7 — Reading list dan `search_url` terpasang minggu 16; versi 1.6 — `save_session`/`load_session` terpasang, Reading list dibuat saat pertama dipakai; versi 1.5 — `api::sites` terpasang dengan `reset_all_site_settings` dan JNI `sitePermission`; versi 1.4 — history satu baris per halaman per hari, FRB dihapus; versi 1.3 — bridge JNI + dispatcher JSON menggantikan FRB, ADR-25; `api::sites`, reading list, sesi dengan grup dan tab tertutup, field `Settings` minggu 14–16; versi 1.2 — Fase 1 selesai; versi 1.1 — Fase 0; versi 1.0 — draf)
 
 CTBrowser tidak punya backend. "API" di dokumen ini adalah tiga kontrak:
 
@@ -163,7 +163,8 @@ pub enum ApplyOutcome {
 pub enum FilterPreset { Standar, Maksimal }
 
 pub fn list_filters() -> Result<Vec<FilterListInfo>, CtError>;
-pub fn plan_update(force: bool) -> Result<Vec<FetchPlan>, CtError>;          // list aktif yang jatuh tempo; force mengabaikan backoff
+pub fn plan_update(force: bool, metered: bool) -> Result<Vec<FetchPlan>, CtError>; // list aktif yang jatuh tempo; force mengabaikan backoff;
+                                                                            // metered: bila hemat data menahan, hanya list yang belum pernah diambil
 pub fn apply_list(id: String, status: u16, body: Vec<u8>,
                   etag: Option<String>, last_modified: Option<String>) -> Result<ApplyOutcome, CtError>;
 pub fn apply_include(id: String, url: String, body: Vec<u8>) -> Result<ApplyOutcome, CtError>; // Updated bila semua include lengkap
@@ -250,12 +251,14 @@ pub struct DownloadRecord {
 }
 pub fn suggest_file_name(url: String, content_disposition: Option<String>, mime: Option<String>) -> String;
 pub fn create_download(url: String, file_name: String, mime: Option<String>,
-                       system_id: Option<i64>, incognito: bool) -> Result<DownloadRecord, CtError>; // nama disanitasi lagi
-pub fn update_download_status(id: i64, status: DownloadStatus, total: Option<i64>, local_uri: Option<String>) -> Result<(), CtError>;
-pub fn list_downloads() -> Result<Vec<DownloadRecord>, CtError>;
-pub fn rename_download(id: i64, file_name: String) -> Result<(), CtError>; // nama akhir dari sistem ("-1" bila nama terpakai)
+                       system_id: Option<i64>, incognito: bool, profile: Option<String>) -> Result<DownloadRecord, CtError>; // nama disanitasi lagi
+pub fn update_download_status(id: i64, status: DownloadStatus, total: Option<i64>, local_uri: Option<String>, profile: Option<String>) -> Result<(), CtError>;
+pub fn list_downloads(profile: Option<String>) -> Result<Vec<DownloadRecord>, CtError>;
+pub fn rename_download(id: i64, file_name: String, profile: Option<String>) -> Result<(), CtError>; // nama akhir dari sistem ("-1" bila nama terpakai)
 pub fn delete_download(id: i64) -> Result<(), CtError>;
 ```
+
+`profile` (dispatcher: `"profile"`, boleh tidak ada) menunjuk profil pemilik unduhan; tanpa itu profil aktif. `delete_download` selalu untuk profil aktif, karena hanya dipanggil dari daftarnya (juga di desktop). Unduhan bisa selesai setelah pengguna pindah profil, dan `id` berulang antarprofil karena databasenya terpisah.
 
 ### 6.8 `api::settings`
 
@@ -298,6 +301,7 @@ pub struct Settings {
     pub gpc: bool,                     // Sec-GPC: 1 dan navigator.globalPrivacyControl; default true
     pub block_webrtc: bool,            // RTCPeerConnection dihapus dari halaman dan frame; default false
     pub images: String,                // always | wifi (bukan jaringan berbayar) | never; default always
+    pub data_saver: String,            // off | mobile (jaringan berbayar) | always; default off (docs/superpowers/specs/2026-12-19-data-saver-design.md)
     pub hide_toolbar_on_scroll: bool,  // bar sembunyi saat menggulir ke bawah; default true
     pub haptics: bool,                 // getaran saat menyentuh tombol dan saklar; default true (docs/decisions/2026-12-07-settings-kategori.md)
     pub trending: bool,                // penelusuran trending negara di omnibox kosong; default true (docs/decisions/2026-12-07-trending.md)
@@ -324,9 +328,12 @@ pub struct TabSession { pub tabs: Vec<TabSnapshot>, pub groups: Vec<TabGroup>,
                          pub windows: Vec<WindowState> }   // windows: desktop saja, tidak ada di JSON saat kosong
 pub fn get_settings() -> Result<Settings, CtError>;
 pub fn save_settings(settings: Settings) -> Result<(), CtError>;   // sakelar adblock/kosmetik langsung berlaku
+// Hemat data (19 Desember 2026, ADR-36). Dispatcher: settings.savesData {metered}, settings.videoScript.
+pub fn saves_data(metered: bool) -> bool;                          // menahan sekarang: always, atau mobile di jaringan berbayar
+pub fn video_script() -> &'static str;                             // skrip document-start untuk semua frame selama saves_data
 // Minggu 15 (terpasang 4 Desember 2026) menggantikan save_tab_session/load_tab_session;
-// tab_session versi 2 tetap terbaca. Dispatcher: settings.saveSession {session}, settings.loadSession.
-pub fn save_session(session: TabSession) -> Result<(), CtError>;           // tab terbuka + ≤ 10 tertutup (terbaru) + grup yang masih berisi tab; incognito tidak pernah dikirim
+// tab_session versi 2 tetap terbaca. Dispatcher: settings.saveSession {session, profile?}, settings.loadSession.
+pub fn save_session(session: TabSession, profile: Option<String>) -> Result<(), CtError>;           // tab terbuka + ≤ 10 tertutup (terbaru) + grup yang masih berisi tab; incognito tidak pernah dikirim
 pub fn load_session() -> Result<TabSession, CtError>;                      // tab terbuka menurut posisi, lalu tab tertutup terbaru dulu
 ```
 
@@ -363,8 +370,23 @@ pub fn user_agent_presets() -> serde_json::Value;                               
 
 Terpasang 4 Desember 2026. JNI bertipe: `CtCore.sitePermission(url: String, permission: Int): Int` dengan `permission` = urutan `SitePermission` di atas (0 JavaScript … 6 Location, 7 ProtectedMedia, 8 Images) dan hasil 0/1/2 = `Default`/`Allow`/`Block`; lewat dispatcher: `sites.getSiteSettings`, `sites.setSitePermission`, `sites.listSiteSettings`, `sites.resetSiteSettings`, `sites.resetAllSiteSettings`, `sites.sitePermission`. `adblock.setSiteEnabled` menulis kolom `adblock_enabled` lewat `SiteService` yang sama.
 
-`site_permission` menyelesaikan `Default` dengan `Settings`: `Javascript` → `javascript`, `Popups` → `popups`, `ThirdPartyCookies` → `third_party_cookies`, `Sound` → `sound`; `Camera`, `Microphone`, `Location`, `ProtectedMedia` tetap `Default` yang berarti "tanya". `Images`: `never` → `Block`, `always` → `Allow`, `wifi` tetap `Default` dan platform memutuskan dari jaringan (berbayar → blokir). User agent per situs tidak lewat `site_permission`: platform membaca `user_agent` dari `get_site_settings` (memori, tanpa I/O) sebelum navigasi; toggle Situs desktop di tab menang setelah diketuk. Dipanggil sinkron sebelum navigasi frame utama (JavaScript, cookie pihak ketiga) dan saat situs meminta izin, jadi lewat JNI bertipe.
+`site_permission` menyelesaikan `Default` dengan `Settings`: `Javascript` → `javascript`, `Popups` → `popups`, `ThirdPartyCookies` → `third_party_cookies`, `Sound` → `sound`; `Camera`, `Microphone`, `Location`, `ProtectedMedia` tetap `Default` yang berarti "tanya". `Images`: `images = never` atau `data_saver = always` → `Block`; `images = wifi` atau `data_saver = mobile` tetap `Default` dan platform memutuskan dari jaringan (berbayar → blokir); selain itu `Allow`. Pilihan situs sendiri selalu menang. Alamat kosong memberi nilai untuk situs tanpa pilihan sendiri (label "default" di layar Site settings). User agent per situs tidak lewat `site_permission`: platform membaca `user_agent` dari `get_site_settings` (memori, tanpa I/O) sebelum navigasi; toggle Situs desktop di tab menang setelah diketuk. Dipanggil sinkron sebelum navigasi frame utama (JavaScript, cookie pihak ketiga) dan saat situs meminta izin, jadi lewat JNI bertipe.
 ```
+
+### 6.12 `api::profiles` (ADR-35)
+
+```rust
+pub struct Profile { pub id: String, pub name: String, pub color: u8, pub tabs: u32 }
+pub struct Profiles { pub active: String, pub max: u32, pub profiles: Vec<Profile> } // max = 5
+pub fn list() -> Result<Profiles, CtError>;
+pub fn create(id: String, name: String, color: u8) -> Result<Profile, CtError>; // id: UUID v4 huruf kecil dari app; nama 1–30 karakter; warna 0..5
+pub fn update(id: String, name: String, color: u8) -> Result<Profile, CtError>; // nama "" hanya untuk "main"
+pub fn switch(id: String) -> Result<(), CtError>;                              // simpan sesi profil lama dulu, muat sesi baru sesudahnya
+pub fn delete(id: String) -> Result<(), CtError>;                              // "main" dan profil aktif ditolak
+pub fn clear_others(types: Vec<String>) -> Result<(), CtError>;                // hapus data saat keluar untuk profil yang tidak aktif: history, tabs
+```
+
+Dispatcher: `profiles.list`, `profiles.create`, `profiles.update`, `profiles.switch`, `profiles.delete`, `profiles.clearOthers`. Riwayat, bookmark, omnibox, unduhan, izin situs, dan sesi tab selalu milik profil aktif. `saveSession` dengan `profile` yang bukan profil aktif ditolak, jadi simpan yang terlambat tidak masuk ke profil lain. Nilai yang tidak sah menghasilkan `InvalidInput`.
 
 ---
 

@@ -1,6 +1,6 @@
 # 02 · Database
 
-Versi 1.9 · 8 Desember 2026 · berjalan (jendela desktop di sesi tab: migrasi `0006_tab_windows`, skema versi 6; versi 1.8 — setelan ala Via, docs/decisions/2026-12-07-setelan-via.md: migrasi `0005_site_ua_images`, file `filters/my-filters.txt`, field `Settings` baru; versi 1.7 — rebrand CTBrowser, docs/decisions/2026-12-07-rebrand-ctbrowser.md: nama dan crate `ct_core`; versi 1.6 — folder Reading list terpasang minggu 16; versi 1.5 — migrasi `0003_tabs_reading_list` terpasang, skema versi 3, folder Reading list dibuat saat pertama dipakai; versi 1.4 — migrasi `0002_site_settings` terpasang, skema versi 2; versi 1.3 — pemilik file klien pindah ke Kotlin, ADR-24; migrasi 0002 dan 0003 direncanakan §2.3; versi 1.2 — Fase 1 selesai; versi 1.1 — Fase 0; versi 1.0 — draf)
+Versi 1.10 · 19 Desember 2026 · berjalan (profil, docs/superpowers/specs/2026-12-19-profiles-design.md: migrasi `0008_profiles`, skema versi 8, satu database per profil; versi 1.9 — jendela desktop di sesi tab: migrasi `0006_tab_windows`, skema versi 6; versi 1.8 — setelan ala Via, docs/decisions/2026-12-07-setelan-via.md: migrasi `0005_site_ua_images`, file `filters/my-filters.txt`, field `Settings` baru; versi 1.7 — rebrand CTBrowser, docs/decisions/2026-12-07-rebrand-ctbrowser.md: nama dan crate `ct_core`; versi 1.6 — folder Reading list terpasang minggu 16; versi 1.5 — migrasi `0003_tabs_reading_list` terpasang, skema versi 3, folder Reading list dibuat saat pertama dipakai; versi 1.4 — migrasi `0002_site_settings` terpasang, skema versi 2; versi 1.3 — pemilik file klien pindah ke Kotlin, ADR-24; migrasi 0002 dan 0003 direncanakan §2.3; versi 1.2 — Fase 1 selesai; versi 1.1 — Fase 0; versi 1.0 — draf)
 
 Semua data persisten CTBrowser dikelola oleh Rust (`ct_core::infra`). UI (Kotlin) tidak membuka file DB (ADR-03). Migrasi UI ke native tidak mengubah skema atau lokasi file, jadi data build Flutter terbaca langsung oleh app native (06 §19.1).
 
@@ -13,6 +13,7 @@ Semua path relatif terhadap `Context.getFilesDir()` (Android: `/data/data/com.ct
 | Data | Lokasi | Format | Pemilik |
 |---|---|---|---|
 | Bookmark, history, unduhan, pengaturan, statistik, allowlist, sesi tab | `ct.db` | SQLite (WAL) | `infra::sqlite` |
+| Data profil selain Utama: bookmark, history, unduhan, allowlist dan izin situs, sesi tab | `profiles/<id>/ct.db` (skema yang sama), thumbnail di `profiles/<id>/thumbs/` | SQLite (WAL) | `app::profiles`; foldernya terhapus bersama profilnya |
 | Teks filter list mentah | `filters/lists/<list_id>.txt` | Teks UTF-8 | `infra::fs::FsFilterStore` |
 | Engine adblock terserialisasi | `filters/engine.dat` | Biner `adblock` (versi-terikat) | `infra::adblock` |
 | Filter saya | `filters/my-filters.txt` | Teks UTF-8, satu aturan ABP per baris; baris kosong, `!` dan `# ` diabaikan. Dibangun menjadi engine kecil di RAM, dicek sebelum engine utama, tidak ikut `engine.dat` | `infra::fs::FsFilterStore` |
@@ -188,7 +189,7 @@ Dimasukkan di migrasi `0001`:
 | Tabel | Isi |
 |---|---|
 | `filter_lists` | Semua baris katalog 09 §3.2 dari `rust/assets/catalog.json` (umum + 39 regional). `enabled` dihitung saat first run: preset dari RAM (`total_ram_mb` ≤ 4096 → Standar, selain itu Maksimal), regional bila `lang` cocok dengan `CoreConfig.locale`. Rilis berikutnya menyinkronkan katalog (list baru ditambah, URL diperbarui, pilihan pengguna dipertahankan) |
-| `settings` | Satu kunci per field `Settings` (03 §6.8), ditulis `SettingsService` saat start dari `Settings::default()` ditimpa nilai tersimpan, bukan oleh SQL. Default: `search_engine = "duckduckgo"`, `suggestions = true`, `adblock = true`, `cosmetic = true`, `filter_preset` (dari RAM, lihat baris atas), `max_live_tabs = 0` (otomatis dari RAM), `crash_reports = false` (tidak dipakai, ADR-27), `theme = "system"`, `desktop_mode_default = false`, `javascript = true`, `onboarding_done = false`, `address_bar_bottom = false`, `restore_tabs = true`; field minggu 14 dan 16 dengan default di 03 §6.8; setelan ala Via (7 Desember 2026): `clear_on_exit = false`, `clear_on_exit_types = "tabs,history,cookies,cache"`, `gpc = true`, `block_webrtc = false`, `images = "always"`, `hide_toolbar_on_scroll = true`. Field baru tidak butuh migrasi SQL |
+| `settings` | Satu kunci per field `Settings` (03 §6.8), ditulis `SettingsService` saat start dari `Settings::default()` ditimpa nilai tersimpan, bukan oleh SQL. Default: `search_engine = "duckduckgo"`, `suggestions = true`, `adblock = true`, `cosmetic = true`, `filter_preset` (dari RAM, lihat baris atas), `max_live_tabs = 0` (otomatis dari RAM), `crash_reports = false` (tidak dipakai, ADR-27), `theme = "system"`, `desktop_mode_default = false`, `javascript = true`, `onboarding_done = false`, `address_bar_bottom = false`, `restore_tabs = true`; field minggu 14 dan 16 dengan default di 03 §6.8; setelan ala Via (7 Desember 2026): `clear_on_exit = false`, `clear_on_exit_types = "tabs,history,cookies,cache"`, `gpc = true`, `block_webrtc = false`, `images = "always"`, `hide_toolbar_on_scroll = true`; hemat data (19 Desember 2026): `data_saver = "off"`. Field baru tidak butuh migrasi SQL |
 | `bookmarks` | Folder root "Bookmarks" (`id = 1`) |
 
 URL list dicek ulang di Fase 1 (sumber bisa pindah).
@@ -241,6 +242,23 @@ CREATE TABLE tab_windows (
 ```
 
 `save_session` menyimpan hanya jendela yang punya tab terbuka; `load_session` mengurutkan tab terbuka menurut `window_id`, lalu `position`. Tes: `rust/tests/storage.rs`.
+
+`0007_user_scripts.sql` (docs/superpowers/specs/2026-12-19-five-features-design.md) — terpasang 19 Desember 2026 (`SCHEMA_VERSION = 7`): tabel skrip pengguna per situs.
+
+`0008_profiles.sql` (docs/superpowers/specs/2026-12-19-profiles-design.md, ADR-35) — terpasang 19 Desember 2026 (`SCHEMA_VERSION = 8`):
+
+```sql
+CREATE TABLE profiles (
+  id       TEXT    PRIMARY KEY,            -- 'main', selain itu UUID v4 huruf kecil dari app
+  name     TEXT    NOT NULL,               -- '' = "Utama" terjemahan app
+  color    INTEGER NOT NULL,               -- 0..5, warna grup tab
+  position INTEGER NOT NULL,
+  tabs     INTEGER NOT NULL DEFAULT 0,     -- tab terbuka di sesi tersimpan terakhir
+  active   INTEGER NOT NULL DEFAULT 0
+);
+```
+
+Daftar profil hidup di `ct.db` utama. Database profil lain punya tabel yang sama karena memakai migrasi yang sama, tetapi tidak membacanya. Pengaturan, statistik, filter list, dan skrip pengguna tetap dibaca dari `ct.db` utama untuk semua profil. Di desktop data web profil selain Utama ada di luar database ini: macOS mengelolanya per id, Windows di `EBWebView\WV2Profile_<id heksadesimal>`, Linux di `profiles/<id>/web`. Saat start, folder di `profiles/` tanpa baris dihapus, dan profil aktif yang databasenya hilang atau rusak kembali ke Utama (`rust/tests/profiles.rs`).
 
 `0003_tabs_reading_list.sql` (minggu 15; kolom grup dan `unread` mulai dipakai minggu 16; 03 §6.5 dan §6.8, 09 §11) — terpasang 4 Desember 2026 (`SCHEMA_VERSION = 3`):
 
@@ -402,7 +420,8 @@ Lihat §2.2. Fixture uji ada di `rust/tests/fixtures/` (`adblock_fixture.txt`, `
 | `stats_daily` | 365 hari | Sama |
 | `downloads` | Sampai pengguna menghapus; file tidak ikut terhapus kecuali dipilih | Manual |
 | Thumbnail | Dihapus saat tab ditutup; sapu yatim saat startup | `ThumbnailStore` |
-| Hapus data penjelajahan | Pengguna memilih rentang (1 jam, 24 jam, 7 hari, semua) dan jenis (history, cookie dan data situs, cache). Cookie, storage, dan cache WebView tidak punya tanggal, jadi selalu dihapus seluruhnya; layar menyebutkannya. History "semua" juga menghapus `site_icons/` | `api::history::clear_history(range)` + `CookieManager.removeAllCookies`, `WebStorage.deleteAllData`, `WebView.clearCache(true)` di `BrowsingDataCleaner` (Kotlin) |
+| Hapus data penjelajahan | Pengguna memilih rentang (1 jam, 24 jam, 7 hari, semua) dan jenis (history, cookie dan data situs, cache). Cookie, storage, dan cache WebView tidak punya tanggal, jadi selalu dihapus seluruhnya; layar menyebutkannya. Cookie dan data situs membawa service worker, Cache Storage, login HTTP, dan isi cache (`WebStorageCompat.deleteBrowsingData`, 19 Desember 2026); WebView lama tanpa API itu hanya cookie dan storage. History "semua" juga menghapus `site_icons/` | `api::history::clear_history(range)` + `Profiles.clearWeb` (Kotlin) |
+| Profil | Sampai pengguna menghapusnya: database, thumbnail, dan data WebView ikut terhapus, file unduhan tetap | `api::profiles::delete` + penghapusan penyimpanan WebView per platform (06 §8.8) |
 | Incognito | Tidak pernah ditulis | 07 §3 |
 
 ---

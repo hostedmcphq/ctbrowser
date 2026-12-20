@@ -1,6 +1,6 @@
 # 07 · Security
 
-Versi 1.13 · 9 Desember 2026 · berjalan (§12: Secure DNS desktop; versi 1.12 — §13: setelan ala Via, docs/decisions/2026-12-07-setelan-via.md; versi 1.11 — rebrand CTBrowser, docs/decisions/2026-12-07-rebrand-ctbrowser.md: nama, paket, mapping R8 di `~/.config/ctbrowser`; versi 1.10 — §13: laporan privasi dan view source; versi 1.9 — §6: kebijakan privasi di `ctbrowser.com`; versi 1.8 — `tool/check.sh rust-device` §8; versi 1.7 — halaman diblokir filter §13, identitas ke situs §6; versi 1.6 — minggu 16: halaman offline dengan path di-resolve, mode baca, hapus data situs, widget §13; versi 1.5 — menu tekan lama, paste and go, pintasan §13; versi 1.4 — izin situs terpasang §6, §13; versi 1.3 — cleartext untuk konten web, CI tanpa Dart; versi 1.2 — UI native, kanal JS lewat androidx.webkit, tanpa SDK crash: ADR-24, ADR-27; ancaman fitur halaman §13; versi 1.1 — Fase 0 selesai; versi 1.0 — 3 November 2026, draf)
+Versi 1.15 · 19 Desember 2026 · berjalan (§3: cache disk incognito, §13: hemat data; versi 1.14 — §3.1: isolasi profil; versi 1.13 — §12: Secure DNS desktop; versi 1.12 — §13: setelan ala Via, docs/decisions/2026-12-07-setelan-via.md; versi 1.11 — rebrand CTBrowser, docs/decisions/2026-12-07-rebrand-ctbrowser.md: nama, paket, mapping R8 di `~/.config/ctbrowser`; versi 1.10 — §13: laporan privasi dan view source; versi 1.9 — §6: kebijakan privasi di `ctbrowser.com`; versi 1.8 — `tool/check.sh rust-device` §8; versi 1.7 — halaman diblokir filter §13, identitas ke situs §6; versi 1.6 — minggu 16: halaman offline dengan path di-resolve, mode baca, hapus data situs, widget §13; versi 1.5 — menu tekan lama, paste and go, pintasan §13; versi 1.4 — izin situs terpasang §6, §13; versi 1.3 — cleartext untuk konten web, CI tanpa Dart; versi 1.2 — UI native, kanal JS lewat androidx.webkit, tanpa SDK crash: ADR-24, ADR-27; ancaman fitur halaman §13; versi 1.1 — Fase 0 selesai; versi 1.0 — 3 November 2026, draf)
 
 Browser adalah app dengan permukaan serangan terbesar di ponsel pengguna: ia memuat kode dari siapa saja. Dokumen ini memetakan ancaman yang relevan untuk CTBrowser dan kontrol yang kita pasang. Render dan sandbox halaman adalah tanggung jawab WebView sistem (Chromium/WebKit) yang diperbarui lewat Play/App Store; kita tidak menambal engine (ADR-01).
 
@@ -33,12 +33,25 @@ Di luar lingkup: eksploit engine render (diperbaiki vendor WebView), perangkat y
 | Tanpa history | `TabWebView` tidak memanggil `recordVisit` untuk tab incognito; Rust `HistoryService` tetap menolak bila diberi flag incognito (pertahanan ganda) | MVP |
 | Tanpa sesi | Tab incognito tidak pernah masuk `tab_session` | MVP |
 | Tanpa thumbnail di disk | Thumbnail incognito disimpan di memori saja | MVP |
-| Tanpa cache | `cacheMode = LOAD_NO_CACHE` di WebView tab incognito, cache profil `ct_incognito` dihapus bersama profilnya | MVP |
-| Bersih saat ditutup | Tab incognito terakhir ditutup, dan setiap app start (app dibunuh saat incognito terbuka) → `ProfileStore.deleteProfile("ct_incognito")` (cookie, storage, cache profil itu) | Fase 3 (ADR-23) |
+| Tanpa cache | `cacheMode = LOAD_NO_CACHE` di WebView tab incognito. Itu hanya melarang membaca: selama tab incognito terbuka, WebView tetap menulis cache HTTP ke disk di dalam profil `ct_incognito`. Cache itu dibuang saat tab incognito terakhir ditutup (baris berikut). iOS dan desktop memakai penyimpanan di memori | MVP |
+| Bersih saat ditutup | Tab incognito terakhir ditutup → profil `ct_incognito` dikosongkan seketika (`Profiles.endIncognito`): cookie, storage, service worker, Cache Storage, login HTTP (`WebStorageCompat.deleteBrowsingData`), dan berkas cache disk (`clearCache(true)`, karena penghapusan yang pertama hanya membuat cache tidak terbaca). Profil yang sudah kosong ditandai berkas `emptied.<nama>` dan foldernya dihapus tak lama sesudah start berikutnya (`Profiles.sweep`): `ProfileStore.deleteProfile` hanya berhasil sebelum profil itu dipakai di proses yang sama. Bila app dibunuh saat incognito terbuka, start berikutnya mengosongkannya dan start sesudahnya menghapus foldernya. WebView baru mencatat nama profil baru beberapa detik sesudah berkasnya ada; bila app dibunuh di antaranya, profil itu tidak terdaftar, dan WebView memberikan foldernya ke profil baru berikutnya. Karena itu app menandai sendiri profil yang dipakai dengan berkas `used.<nama>`, dan start berikutnya juga mengosongkan yang hanya dikenal dari tanda itu. Sampai versi 1.0.4 cache disk itu tertinggal, karena kegagalan `deleteProfile` tidak diperiksa (63 MB di ponsel uji). Diperbaiki 19 Desember 2026; tes `IncognitoTest.closingTheLastIncognitoTabTakesItsPagesOffTheDisk` mencari isi halaman di semua berkas WebView, `WebDataTest` memeriksa service worker, Cache Storage, login HTTP, dan profil yang dilupakan WebView | Fase 3 (ADR-23) |
 | Saran pencarian mati | `OmniboxStore` tidak meminta saran jarak jauh di incognito | MVP |
 | Screenshot | `FLAG_SECURE` pada window saat tab incognito aktif (pengalih tab dan recents tidak menampilkan isi) | MVP |
 | Isolasi cookie penuh | Profil WebView `ct_incognito` lewat `WebViewCompat.setProfile` sebelum WebView dipakai (ADR-23); di era Flutter lewat patch fork #5 | Fase 3 (ADR-23) |
 | Unduhan | Tetap masuk folder Download sistem; dialog memberi tahu sebelum mulai | MVP (09 §6.3) |
+
+### 3.1 Isolasi profil (ADR-35)
+
+Profil memisahkan akun dan data, bukan kunci: siapa pun yang memegang perangkat dapat membuka semua profil. Tidak ada PIN.
+
+| Kontrol | Mekanisme |
+|---|---|
+| Cookie, storage, cache | Satu penyimpanan WebView per profil (Android `ProfileStore`, Apple `WKWebsiteDataStore(forIdentifier:)`). Kegagalan membuka penyimpanan profil tidak pernah jatuh ke penyimpanan Utama |
+| Riwayat, bookmark, unduhan, izin situs, sesi | Satu database per profil (02 §1); sesi yang terlambat disimpan untuk profil lain ditolak core |
+| Sertifikat dan halaman http yang disetujui | Diingat per proses dan dilupakan saat pindah profil |
+| Id profil | Hanya UUID huruf kecil yang diterima, karena id menjadi nama folder |
+| Hapus profil | Konfirmasi dulu; database, thumbnail, dan data web terhapus, sisa dibersihkan saat start |
+| Clear browsing data | Hanya profil aktif; "Clear data on exit" berlaku untuk semua profil |
 
 ## 4. Keamanan WebView dan bridge
 
@@ -239,5 +252,6 @@ Setiap insiden dicatat di `docs/incidents/<tanggal>-<slug>.md` (apa, dampak, seb
 | Hapus data saat keluar (§5.3) | Data tersisa setelah pengguna memilih hapus; data hilang tanpa dipilih | Mati secara bawaan; jenis yang dicentang dihapus saat Keluar (Android) dan di setiap cold start sebelum tab kembali dan sebelum halaman dimuat (iOS menahan muatan sampai penghapusan selesai); tab, riwayat, ikon, sesi, cache, cookie dan storage lewat API yang sama dengan Clear browsing data |
 | Global Privacy Control, blokir WebRTC (§5.4) | Situs menjual data; IP lokal atau publik bocor lewat WebRTC | `Sec-GPC: 1` pada muatan dari browser dan `navigator.globalPrivacyControl` di setiap frame (nyala bawaan); blokir WebRTC (mati bawaan, teks setelan memperingatkan panggilan video) menghapus `RTCPeerConnection` dan kerabatnya dari halaman dan frame sama-origin buatan halaman. `X-Requested-With` tidak bisa dihapus: WebView mengirimnya lagi sejak penghapusannya dibatalkan, dan API allowlist sudah deprecated (androidx.webkit 1.18) |
 | Gambar (§5.5) | Gambar terunduh lewat data seluler | "Hanya di Wi-Fi" memblokir di jaringan berbayar (`NET_CAPABILITY_NOT_METERED` Android, `isExpensive`/`isConstrained` iOS); izin situs menang; gambar `data:` tetap tampil |
+| Hemat data (ADR-36) | Halaman lewat server pemadat; skrip app membuka jalan bagi halaman; situs mengenali pengguna dari setelannya | Tidak ada server: halaman tetap dari situs ke perangkat. Skrip video berjalan di dunia halaman tanpa kanal ke app dan tanpa rahasia, jadi halaman tidak mendapat kemampuan baru. Situs dapat melihat bahwa video menunggu ketukan (`play()` ditolak `NotAllowedError`, sama seperti browser yang melarang autoplay); itu satu ciri kecil tambahan, hanya selama Hemat data menahan |
 | Toolbar sembunyi saat menggulir (§5.6) | Halaman meniru bar browser saat bar asli tersembunyi | Bar selalu tampil di puncak halaman, saat halaman mulai dimuat, di halaman error dan peringatan, saat mengetik di omnibox atau cari di halaman, di halaman pendek, dan saat TalkBack/VoiceOver aktif; menggulir ke atas sedikit memunculkannya |
 
