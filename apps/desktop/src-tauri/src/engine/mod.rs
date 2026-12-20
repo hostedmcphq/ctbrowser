@@ -2,6 +2,8 @@
 //! thread with the core's data folder, `install` on each page webview before its first navigation.
 use std::path::Path;
 
+use crate::page_shot::{Picture, Shot};
+
 #[cfg(any(windows, test))]
 mod frame_scripts;
 #[cfg(target_os = "linux")]
@@ -48,6 +50,17 @@ pub trait Engine: Send + Sync {
     fn save_page(&self, _webview: &tauri::Webview, path: &Path, done: Saved) {
         done(Err(format!("{}: no saving here", path.display())))
     }
+    /// Full-page screenshot (page_shot.rs), off the main thread: `shot`'s page stands still from here,
+    /// under a picture of itself where the OS lets the app put one over it.
+    fn hold(&self, _shot: &Shot) -> Result<(), String> {
+        Ok(())
+    }
+    /// The whole page, once it was scrolled through.
+    fn picture(&self, _shot: &Shot) -> Result<Picture, String> {
+        Err("no pictures here".into())
+    }
+    /// Ends `hold`.
+    fn let_go(&self, _webview: &tauri::Webview) {}
     /// A load the app starts (a typed address, a bookmark, Retry): `url` in `webview`, its
     /// request carrying `headers` (privacy.rs). A link the page follows never comes here.
     fn load(

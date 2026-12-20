@@ -167,11 +167,15 @@ async function start(): Promise<void> {
     if (e.tab === activeId) bar.note(t("pop_up_ad_blocked"));
   });
   // A download from a tab of this window (docs/09 §6): Show opens its folder with the file selected.
-  await listen<{ id: number; state: "started" | "done" | "failed" | "saved" | "not-saved" | "waiting"; name: string }>("download", (e) => {
+  await listen<{ id: number; state: "started" | "done" | "failed" | "saved" | "saved-cut" | "not-saved" | "taking" | "waiting"; name: string }>("download", (e) => {
     // The Downloads screen follows its files.
     if (screen.shows("downloads")) screen.refresh();
+    // Full-page screenshot: until it is there, the page is gone or Cancel (page_shot.rs, at most 40 s).
+    if (e.state === "taking") return bar.note(t("taking_full_page_screenshot"), { label: t("cancel"), run: () => void call("shot_cancel") }, 45_000);
     // Download page (Task 9 of the P2 plan): the copy is there at once; Open shows it in a tab.
-    if (e.state === "saved") return bar.note(t("downloaded_x", e.name), { label: t("open"), run: () => void call("download_open", { id: e.id }) });
+    const open = { label: t("open"), run: () => void call("download_open", { id: e.id }) };
+    if (e.state === "saved") return bar.note(t("downloaded_x", e.name), open);
+    if (e.state === "saved-cut") return bar.note(t("downloaded_x_without_its_end", e.name), open);
     if (e.state === "not-saved") return bar.note(t("x_could_not_be_saved", e.name));
     // Large files wait for Wi-Fi: the file is in Downloads, Paused.
     if (e.state === "waiting") {

@@ -444,7 +444,7 @@ export class Toolbar extends HTMLElement {
    * A short note beside the omnibox (Pop-up ad blocked, Downloaded x), gone after 3 s, or 6 s
    * when it has a button, so there is time to reach it.
    */
-  note(text: string, action?: { label: string; run: () => void }): void {
+  note(text: string, action?: { label: string; run: () => void }, ms = action ? 6000 : 3000): void {
     window.clearTimeout(this.noteTimer);
     this.message.classList.add("note");
     this.message.textContent = text;
@@ -458,7 +458,7 @@ export class Toolbar extends HTMLElement {
       : null;
     this.noteTimer = window.setTimeout(() => {
       if (this.message.textContent === text) this.clearNote();
-    }, action ? 6000 : 3000);
+    }, ms);
   }
 
   private clearNote(): void {

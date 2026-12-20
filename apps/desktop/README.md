@@ -40,7 +40,8 @@ Indonesian), `screens`, `adblock`, `filters`, `history`, `bookmarks`, `downloads
 UI modes `overlay`, `window`, `favicons`, `tabstrip`, `newtab`, `suggest` (the fixture stands in for
 DuckDuckGo's suggestions and ctbrowser.com's trending), `toolbar`, `sitepanel`, `dlpanel` (a download
 that grows over 4 s) and `bookmarksbar`, the P2 page modes `share`, `pagemenu`, `status`, `signin`,
-`permission`, `applinks`, `offline`, `reader`, `source` (in `src/e2e/page.rs`) and `pip`, the P3
+`permission`, `applinks`, `offline`, `reader`, `source` (in `src/e2e/page.rs`), `pageshot` and
+`pageshot-stop` (full-page screenshots, and how they end early; in `src/e2e/page_shot.rs`) and `pip`, the P3
 privacy modes `sitepolicy`, `sitemedia`, `httpsfirst`, `privacysignals`, `privacyreport`, `picker`
 (in `src/e2e/page.rs`), `sitesettings` and `safebrowsing`, `datasaver` (what a page still asks the
 fixture for while the data saver holds, and the lists that wait with it) and `savertaps` (real mouse

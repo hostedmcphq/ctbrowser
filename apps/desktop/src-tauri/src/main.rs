@@ -30,6 +30,7 @@ mod opened;
 mod overlay;
 mod page;
 mod page_menu;
+mod page_shot;
 mod pagekit;
 mod picker;
 mod privacy;
@@ -274,6 +275,7 @@ fn main() {
             commands::download_open,
             commands::download_remove,
             commands::download_cancel,
+            commands::shot_cancel,
             commands::tab_open,
             commands::download_show,
             commands::tab_move,

@@ -5,6 +5,7 @@
 //! (WebKitGTK 2.24+ C API, docs/decisions/2026-12-08-g-desktop.md).
 //! A tab's main-frame documents, scripts and page messages are in `nav`.
 mod nav;
+mod shot;
 
 use std::ffi::{CStr, CString};
 use std::path::{Path, PathBuf};
@@ -331,6 +332,19 @@ impl Engine for LinuxEngine {
         if let Err(e) = result {
             failed(Err(e.to_string()));
         }
+    }
+
+    fn hold(&self, shot: &crate::page_shot::Shot) -> Result<(), String> {
+        shot::still(&shot.webview, true);
+        Ok(())
+    }
+
+    fn picture(&self, shot: &crate::page_shot::Shot) -> Result<crate::page_shot::Picture, String> {
+        crate::page_shot::stitch::<shot::Bitmap>(shot)
+    }
+
+    fn let_go(&self, webview: &tauri::Webview) {
+        shot::still(webview, false);
     }
 
     fn ready(&self) -> bool {

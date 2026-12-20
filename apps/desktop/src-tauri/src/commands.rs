@@ -486,6 +486,12 @@ pub async fn download_cancel(id: i64) -> Result<(), String> {
     crate::wifi_wait::cancel(id)
 }
 
+/// The note's Cancel while a full-page screenshot is taken.
+#[tauri::command]
+pub async fn shot_cancel() {
+    crate::page_shot::cancel();
+}
+
 /// The download note's Show: the file in its folder.
 #[tauri::command]
 pub async fn download_show(id: i64) -> Result<(), String> {

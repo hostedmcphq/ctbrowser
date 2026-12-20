@@ -393,6 +393,10 @@ pub fn serve() -> (u16, Log) {
                 if path.starts_with("/slow.html") {
                     std::thread::sleep(std::time::Duration::from_secs(3));
                 }
+                // An image of a full-page screenshot that is not there at once.
+                if path.starts_with("/shot-slow.svg") {
+                    std::thread::sleep(std::time::Duration::from_millis(2500));
+                }
                 // A film slow enough to be swept up before it comes.
                 if path.starts_with("/clip.mp4?v-measured") {
                     std::thread::sleep(std::time::Duration::from_secs(1));
@@ -441,6 +445,8 @@ pub fn serve() -> (u16, Log) {
             // WebKit plays a film only from a server that gives it in parts.
             "/clip.mp4" if range.is_empty() => ("200 OK", "video/mp4", "Accept-Ranges: bytes\r\n", CLIP.to_vec()),
             "/clip.mp4" => ("206 Partial Content", "video/mp4", &clip_range, CLIP[from..=to].to_vec()),
+            "/shot.html" => ("200 OK", "text/html", "", super::page_shot::HTML.as_bytes().to_vec()),
+            "/shot-slow.svg" => ("200 OK", "image/svg+xml", "", super::page_shot::SLOW.to_vec()),
             "/offline.html" => ("200 OK", "text/html", "", br#"<!doctype html><title>Offline page</title><p>Saved words</p><img src="/ok.png">"#.to_vec()),
                     "/ac/" => ("200 OK", "application/json", "", br#"["q",["alpha one","alpha two"]]"#.to_vec()),
                     "/api/trending" => ("200 OK", "application/json", "", br#"{"terms":["trend a","trend b"]}"#.to_vec()),

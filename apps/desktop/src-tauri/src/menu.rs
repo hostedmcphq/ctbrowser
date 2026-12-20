@@ -65,6 +65,7 @@ pub enum Action {
     /// Share the active page (P2 Task 1).
     Share,
     DownloadPage,
+    FullPageScreenshot,
     ViewSource,
     ShowReader,
     CloseReader,
@@ -172,6 +173,7 @@ pub const IDS: &[&str] = &[
     "bookmarks-bar",
     "share",
     "download-page",
+    "full-page-screenshot",
     "view-source",
     "show-reader",
     "close-reader",
@@ -231,6 +233,7 @@ pub fn action(id: &str) -> Option<Action> {
         "bookmarks-bar" => BookmarksBar,
         "share" => Share,
         "download-page" => DownloadPage,
+        "full-page-screenshot" => FullPageScreenshot,
         "view-source" => ViewSource,
         "show-reader" => ShowReader,
         "close-reader" => CloseReader,
@@ -499,6 +502,11 @@ pub fn page_menu(
         .item(
             &MenuItemBuilder::with_id("download-page", tr("download_page"))
                 .enabled(web)
+                .build(app)?,
+        )
+        .item(
+            &MenuItemBuilder::with_id("full-page-screenshot", tr("full_page_screenshot"))
+                .enabled(tab.is_some_and(crate::page_shot::can))
                 .build(app)?,
         )
         .item(
@@ -1307,6 +1315,10 @@ pub fn run(app: &AppHandle, id: &str) {
         }),
         DownloadPage => on_active(&|id| {
             crate::downloads::save_page(app, id);
+            Ok(())
+        }),
+        FullPageScreenshot => on_active(&|id| {
+            crate::page_shot::save(app, id);
             Ok(())
         }),
         ViewSource => on_active(&|id| tabs.open_source(app, id).map(|_| ())),

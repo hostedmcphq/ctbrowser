@@ -69,6 +69,7 @@
     "allow-download-open",
     "allow-download-remove",
     "allow-download-cancel",
+    "allow-shot-cancel",
     "allow-tab-open",
     "allow-download-show",
     "allow-tab-menu",

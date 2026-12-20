@@ -12,6 +12,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use crate::page_shot::{Picture, Shot};
+
 use ct_core::domain::model::{RequestInfo, SitePermission, Verdict};
 use webview2_com::Microsoft::Web::WebView2::Win32::{
     COREWEBVIEW2_NAVIGATION_KIND, COREWEBVIEW2_NAVIGATION_KIND_BACK_OR_FORWARD,
@@ -368,6 +370,66 @@ impl Engine for WinEngine {
         if let Err(e) = result {
             failed(Err(e.to_string()));
         }
+    }
+
+    /// The DevTools protocol takes the whole page at once.
+    fn picture(&self, shot: &Shot) -> Result<Picture, String> {
+        let page = shot.page()?;
+        let window = shot.webview.window();
+        let screen = window.scale_factor().map_err(|e| e.to_string())?;
+        // The protocol counts in pixels of a screen without scaling: the page's own times its zoom.
+        let zoom = page.density / screen;
+        // Chromium draws nothing below 16,384 px of a picture.
+        let plan = shot.plan(page.width * zoom, page.height * zoom, screen, 16_000.0)?;
+        let asked = serde_json::json!({
+            "format": "jpeg",
+            "quality": 90,
+            "captureBeyondViewport": true,
+            "clip": {
+                "x": 0,
+                "y": 0,
+                "width": f64::from(plan.width) / plan.scale,
+                "height": f64::from(plan.height) / plan.scale,
+                "scale": plan.scale / screen,
+            },
+        })
+        .to_string();
+        let (tx, rx) = std::sync::mpsc::channel::<Result<Vec<u8>, String>>();
+        shot.webview
+            .with_webview(move |platform| unsafe {
+                let answer = tx.clone();
+                let started = (|| -> windows_core::Result<()> {
+                    let core = platform.controller().CoreWebView2()?;
+                    let handler = CallDevToolsProtocolMethodCompletedHandler::create(Box::new(
+                        move |hr, json| {
+                            let _ = answer.send(hr.map_err(|e| e.to_string()).and_then(|_| {
+                                use base64::Engine as _;
+                                let v: serde_json::Value =
+                                    serde_json::from_str(&json).map_err(|e| e.to_string())?;
+                                let data = v["data"].as_str().ok_or("no picture")?;
+                                base64::engine::general_purpose::STANDARD
+                                    .decode(data)
+                                    .map_err(|e| e.to_string())
+                            }));
+                            Ok(())
+                        },
+                    ));
+                    core.CallDevToolsProtocolMethod(
+                        &HSTRING::from("Page.captureScreenshot"),
+                        &HSTRING::from(asked.as_str()),
+                        &handler,
+                    )
+                })();
+                if let Err(e) = started {
+                    let _ = tx.send(Err(e.to_string()));
+                }
+            })
+            .map_err(|e| e.to_string())?;
+        let jpeg = shot.wait(&rx)??;
+        Ok(Picture {
+            cut: plan.cut,
+            write: Box::new(move |path| std::fs::write(path, jpeg).map_err(|e| e.to_string())),
+        })
     }
 
     fn install(&self, webview: &tauri::Webview, id: u32) -> Result<(), String> {

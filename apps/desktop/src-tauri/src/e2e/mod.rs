@@ -3,6 +3,7 @@
 mod features;
 pub mod fixture;
 mod page;
+mod page_shot;
 mod profiles;
 mod shots;
 
@@ -2253,6 +2254,8 @@ pub fn run(app: AppHandle, mode: String) {
             "profiles" => profiles::run(&app, &base, &log),
             "profiles-left" => profiles::left(&app, &base),
             "shots" => shots::run(&app),
+            "pageshot" => page_shot::run(&app, &base),
+            "pageshot-stop" => page_shot::stop(&app, &base),
             other => features::run(&app, other, &base, &log)
                 .or_else(|| page::run(&app, other, &base, &log))
                 .unwrap_or_else(|| {

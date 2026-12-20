@@ -5,6 +5,7 @@
 mod agent;
 mod messages;
 mod nav;
+mod shot;
 mod ui;
 
 use std::cell::{Cell, RefCell};
@@ -74,7 +75,7 @@ fn read_rules(path: &Path, core_dir: &Path, rewritten: &Cell<bool>) -> Result<St
     }
 }
 
-fn describe(error: *mut NSError) -> String {
+pub(super) fn describe(error: *mut NSError) -> String {
     unsafe { error.as_ref() }
         .map(|e| e.localizedDescription().to_string())
         .unwrap_or_else(|| "unknown".into())
@@ -371,6 +372,18 @@ impl Engine for MacEngine {
         if let Err(e) = result {
             failed(Err(e.to_string()));
         }
+    }
+
+    fn hold(&self, shot: &crate::page_shot::Shot) -> Result<(), String> {
+        shot::hold(shot)
+    }
+
+    fn picture(&self, shot: &crate::page_shot::Shot) -> Result<crate::page_shot::Picture, String> {
+        crate::page_shot::stitch::<shot::Bitmap>(shot)
+    }
+
+    fn let_go(&self, webview: &tauri::Webview) {
+        shot::let_go(webview);
     }
 
     fn load(

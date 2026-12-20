@@ -15,6 +15,7 @@ fn main() {
             "download_open",
             "download_remove",
             "download_cancel",
+            "shot_cancel",
             "tab_open",
             "download_show",
             "tab_move",

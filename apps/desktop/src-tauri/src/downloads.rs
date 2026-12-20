@@ -355,63 +355,93 @@ pub fn save_page(app: &AppHandle, tab: u32) {
     else {
         return;
     };
-    let _ = std::fs::create_dir_all(&dir);
     let name = crate::offline::file_name(&info.title, &info.url, crate::offline::EXT);
-    let path = {
-        let going = GOING.lock().unwrap();
-        unique_path(&dir, &name, |p| {
-            p.exists() || going.values().flatten().any(|g| g.path == p)
-        })
-    };
-    let name = path
-        .file_name()
-        .map(|n| n.to_string_lossy().into_owned())
-        .unwrap_or(name);
-    let to = path.clone();
+    let path = free_path(&dir, &name);
     let after = app.clone();
-    let profile = crate::tabs::profile_of(tab);
-    let done: crate::engine::Saved = Box::new(move |result| {
-        let size = std::fs::metadata(&to).map_or(0, |m| m.len());
-        let recorded = result
-            .and_then(|()| match size {
-                0 => Err("empty".to_string()),
-                _ => Ok(()),
-            })
-            .and_then(|()| {
-                let local = to.to_string_lossy().into_owned();
-                let mime = Some(crate::offline::MIME.to_string());
-                core::create_download(
-                    info.url,
-                    name.clone(),
-                    mime,
-                    None,
-                    info.incognito,
-                    Some(profile.clone()),
-                )
-                .and_then(|r| {
-                    core::update_download_status(
-                        r.id,
-                        DownloadStatus::Done,
-                        Some(size as i64),
-                        Some(local),
-                        Some(profile.clone()),
-                    )
-                    .map(|_| r.id)
-                })
-                .map_err(|e| format!("{e:?}"))
-            });
-        match recorded {
-            Ok(id) => note(&after, &profile, tab, id, "saved", &name),
-            Err(e) => {
-                eprintln!("download page: {e}");
-                let _ = std::fs::remove_file(&to);
-                note(&after, &profile, tab, 0, "not-saved", &name);
-            }
-        }
-    });
+    let kept = Kept {
+        tab,
+        page: info,
+        profile: crate::tabs::profile_of(tab),
+        path: path.clone(),
+        mime: crate::offline::MIME,
+        state: "saved",
+    };
+    let done: crate::engine::Saved = Box::new(move |result| keep(&after, kept, result));
     app.state::<crate::Shell>()
         .engine
         .save_page(&webview, &path, done);
+}
+
+/// Where a file called `name` goes in `dir`: no other file and no download on its way has the place.
+pub(crate) fn free_path(dir: &Path, name: &str) -> PathBuf {
+    let _ = std::fs::create_dir_all(dir);
+    let going = GOING.lock().unwrap();
+    unique_path(dir, name, |p| {
+        p.exists() || going.values().flatten().any(|g| g.path == p)
+    })
+}
+
+/// A file the app made of a page (Download page, Full-page screenshot).
+pub(crate) struct Kept {
+    pub tab: u32,
+    pub page: crate::tablist::TabInfo,
+    pub profile: String,
+    pub path: PathBuf,
+    pub mime: &'static str,
+    /// What the chrome hears when it is there.
+    pub state: &'static str,
+}
+
+/// Lists the file as a finished download, or removes what is there of it when `result` says that it
+/// could not be made; the chrome hears which.
+pub(crate) fn keep(app: &AppHandle, kept: Kept, result: Result<(), String>) {
+    let Kept {
+        tab,
+        page,
+        profile,
+        path,
+        mime,
+        state,
+    } = kept;
+    let name = path
+        .file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    let size = std::fs::metadata(&path).map_or(0, |m| m.len());
+    let recorded = result
+        .and_then(|()| match size {
+            0 => Err("empty".to_string()),
+            _ => Ok(()),
+        })
+        .and_then(|()| {
+            core::create_download(
+                page.url,
+                name.clone(),
+                Some(mime.to_string()),
+                None,
+                page.incognito,
+                Some(profile.clone()),
+            )
+            .and_then(|r| {
+                core::update_download_status(
+                    r.id,
+                    DownloadStatus::Done,
+                    Some(size as i64),
+                    Some(path.to_string_lossy().into_owned()),
+                    Some(profile.clone()),
+                )
+                .map(|_| r.id)
+            })
+            .map_err(|e| format!("{e:?}"))
+        });
+    match recorded {
+        Ok(id) => note(app, &profile, tab, id, state, &name),
+        Err(e) => {
+            eprintln!("{name}: {e}");
+            let _ = std::fs::remove_file(&path);
+            note(app, &profile, tab, 0, "not-saved", &name);
+        }
+    }
 }
 
 /// Tells the chrome of `tab`'s window (the focused one if the tab has closed). A download of a

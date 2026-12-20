@@ -135,6 +135,8 @@ fn menus(app: &AppHandle, base: &str) -> bool {
         "reader-larger",
         // Block element: the ⋮ menu only, as on Android (P3 Task 7).
         "block-element",
+        // Full-page screenshot: the ⋮ menu only, where the row is off when there is no page to take.
+        "full-page-screenshot",
         // Close all tabs: ⋮ and the tab menu, as Android's tab switcher menu (P4 Task 1).
         "close-all",
         "tab-close-all",
