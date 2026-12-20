@@ -191,6 +191,26 @@ fn whole(seen: &Value) -> bool {
         && is(seen, "bottom", 3970.0, 4000.0)
 }
 
+/// The white over the still picture fades as a picture begins.
+#[cfg(target_os = "macos")]
+fn fades(app: &AppHandle, id: u32) -> bool {
+    let webview = app.get_webview(&crate::tabs::label(id)).expect("tab");
+    let white = || crate::engine::flashing(&webview);
+    let begun = start(app) && poll(|| white().is_some_and(|w| w > 0.0));
+    let faded = poll_for(Duration::from_secs(2), || white() == Some(0.0));
+    page_shot::cancel();
+    let over = poll(|| !page_shot::running()) && white().is_none();
+    begun && faded && over
+}
+
+/// The white that Windows and Linux put in the page leaves nothing in it.
+fn flashes(app: &AppHandle, id: u32) -> bool {
+    let divs = "document.documentElement.querySelectorAll(':scope > div').length";
+    tab_eval(app, id, page_shot::FLASH) == "1"
+        && tab_eval(app, id, divs) == "1"
+        && poll(|| tab_eval(app, id, divs) == "0")
+}
+
 pub fn run(app: &AppHandle, base: &str) -> bool {
     let a = reset(app);
     clear();
@@ -263,6 +283,10 @@ pub fn run(app: &AppHandle, base: &str) -> bool {
         });
     page_shot::MAX_PIXELS.store(80_000_000, Ordering::SeqCst);
 
+    let flash = load(app, a, url("")) && flashes(app, a);
+    #[cfg(target_os = "macos")]
+    let flash = flash && fades(app, a);
+
     let w = first(app);
     let secret = on_main(app, {
         let url = url("");
@@ -285,10 +309,11 @@ pub fn run(app: &AppHandle, base: &str) -> bool {
         && header
         && slow
         && cut
+        && flash
         && incognito;
     report(
         json!({"check": "pageshot", "pass": pass, "blank": blank, "loaded": loaded, "on": on,
-        "plain": plain, "same": same, "zoomed": zoomed, "shift": shift, "grow": grow, "header": header, "slow": slow, "cut": cut,
+        "plain": plain, "same": same, "zoomed": zoomed, "shift": shift, "grow": grow, "header": header, "slow": slow, "cut": cut, "flash": flash,
         "incognito": incognito, "before": before, "after": after, "seen": seen}),
     );
     pass

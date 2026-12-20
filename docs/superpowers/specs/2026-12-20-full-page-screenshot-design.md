@@ -40,7 +40,8 @@ or of the browser's own screens.
    Nothing half-written stays.
 8. While it works, a notice says "Taking a full-page screenshot…" with **Cancel**; on Android Back
    cancels too. The page takes no input meanwhile. On Android, iOS and macOS a still picture of it
-   covers the scrolling; on Linux and Windows the scrolling is visible.
+   covers the scrolling; on Linux and Windows the scrolling is visible. A white flash over the page
+   says that it began (DESIGN.md §6), unless the system asks for less motion; it is in no picture.
 9. It ends by itself after 40 seconds, or when the page leaves the screen: another tab, another screen
    of the app or, on phones, the app in the background.
 

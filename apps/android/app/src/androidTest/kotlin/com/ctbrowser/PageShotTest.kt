@@ -3,10 +3,12 @@ package com.ctbrowser
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.net.Uri
 import android.os.SystemClock
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -275,6 +277,25 @@ class PageShotTest {
             val rows = colours(picture, (200 * px).toInt())
             assertEquals("the top bar, once", 40f, rows.count { it == Color.RED } / px, 1.5f)
             assertEquals("no bottom bar", 0, rows.count { it == Color.MAGENTA })
+        }
+    }
+
+    /** The other tests see that it is in no picture. */
+    @Test
+    fun theStillPictureFlashesOnceAsItStarts() {
+        ActivityScenario.launch(BrowserActivity::class.java).use { s ->
+            open(s)
+            s.onActivity { a -> a.saveShot(a.graph.tabs.active!!) }
+            val seen = List(12) {
+                SystemClock.sleep(50)
+                var alpha = -1
+                s.onActivity { a -> alpha = (find(a) { it is ImageView && it.foreground is ColorDrawable }?.foreground as? ColorDrawable)?.alpha ?: -1 }
+                alpha
+            }
+            assertTrue("$seen", seen.max() > 60)
+            assertEquals("$seen", 0, seen.last())
+            s.onActivity { a -> assertTrue(a.pageShot.running); a.pageShot.cancel() }
+            waitFor(s, "the page in view") { !it.pageShot.running }
         }
     }
 

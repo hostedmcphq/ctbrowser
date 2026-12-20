@@ -5,7 +5,7 @@
 mod agent;
 mod messages;
 mod nav;
-mod shot;
+pub mod shot;
 mod ui;
 
 use std::cell::{Cell, RefCell};

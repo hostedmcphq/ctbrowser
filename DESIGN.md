@@ -157,6 +157,7 @@ Tab dan setelan (desktop P4, 14 Desember 2026, desain `docs/superpowers/specs/20
 | Omnibox diam ↔ edit (tombol bar keluar/masuk, field melebar, saran memudar masuk) | Menunjukkan field yang sama berubah mode | 200 ms `easeOutCubic`, saran 150 ms |
 | Progress 2 dp | Status muat | linear, pudar 120 ms di 100% |
 | Menu popup tumbuh dari tombolnya (skala 0,85 → 1 dan pudar), keluar memudar | Menunjukkan menu milik tombol mana | 150 ms `easeOutCubic` masuk, 100 ms keluar |
+| Kilat putih di atas halaman saat tangkapan layar halaman penuh dimulai (putih 85% memudar, satu kali) | Menunjukkan pengambilan sudah mulai, sebelum gambarnya jadi | 350 ms `easeOutCubic`, di Android sesudah menu tertutup |
 
 Semua menjadi 0 ms bila sistem meminta animasi dikurangi.
 

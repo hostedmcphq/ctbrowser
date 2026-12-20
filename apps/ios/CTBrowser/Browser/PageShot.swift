@@ -212,9 +212,22 @@ final class PageShot {
         guard let content = s.web.superview else { return }
         s.cover.frame = s.web.frame
         content.insertSubview(s.cover, aboveSubview: s.web)
+        flash(s.cover)
         content.isUserInteractionEnabled = false
         s.web.scrollView.showsVerticalScrollIndicator = false
         s.web.scrollView.showsHorizontalScrollIndicator = false
+    }
+
+    /// The white of a shutter over the still picture (DESIGN.md §6).
+    private func flash(_ cover: UIView) {
+        guard !UIAccessibility.isReduceMotionEnabled else { return }
+        let white = UIView(frame: cover.bounds)
+        white.backgroundColor = .white
+        white.alpha = 0.85
+        cover.addSubview(white)
+        UIView.animate(withDuration: 0.35, delay: 0, options: .curveEaseOut, animations: { white.alpha = 0 }) { _ in
+            white.removeFromSuperview()
+        }
     }
 
     /// The page as it was: styles, zoom, place; its still picture goes once it is drawn again.

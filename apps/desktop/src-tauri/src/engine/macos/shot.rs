@@ -2,6 +2,7 @@
 //! and the still picture over the page meanwhile.
 use std::cell::RefCell;
 use std::path::Path;
+use std::ptr::NonNull;
 use std::sync::mpsc;
 
 use block2::RcBlock;
@@ -9,11 +10,12 @@ use objc2::rc::{Retained, autoreleasepool};
 use objc2::runtime::AnyObject;
 use objc2::{AllocAnyThread, MainThreadMarker};
 use objc2_app_kit::{
-    NSBitmapImageFileType, NSBitmapImageRep, NSColorSpace, NSCompositingOperation,
-    NSDeviceRGBColorSpace, NSGraphicsContext, NSImage, NSImageCompressionFactor,
-    NSImageInterpolation, NSImageScaling, NSImageView, NSWindowOrderingMode,
+    NSAnimatablePropertyContainer, NSAnimationContext, NSBitmapImageFileType, NSBitmapImageRep,
+    NSColor, NSColorSpace, NSCompositingOperation, NSDeviceRGBColorSpace, NSGraphicsContext,
+    NSImage, NSImageCompressionFactor, NSImageInterpolation, NSImageScaling, NSImageView,
+    NSTextField, NSWindowOrderingMode, NSWorkspace,
 };
-use objc2_foundation::{NSDictionary, NSError, NSNumber, NSPoint, NSRect, NSSize};
+use objc2_foundation::{NSDictionary, NSError, NSNumber, NSPoint, NSRect, NSSize, ns_string};
 use objc2_web_kit::WKWebView;
 
 use crate::page_shot::{Sheet, Shot};
@@ -46,6 +48,7 @@ pub fn hold(shot: &Shot) -> Result<(), String> {
                 NSWindowOrderingMode::Above,
                 Some(page),
             );
+            flash(&cover, mtm);
             if let Some(window) = page.window()
                 && window.firstResponder().is_some_and(|r| *r == ***page)
             {
@@ -54,6 +57,42 @@ pub fn hold(shot: &Shot) -> Result<(), String> {
             COVER.set(Some(cover));
         })
         .map_err(|e| e.to_string())
+}
+
+/// The white of a shutter over the still picture (DESIGN.md §6); it goes with the picture.
+fn flash(cover: &NSImageView, mtm: MainThreadMarker) {
+    if NSWorkspace::sharedWorkspace().accessibilityDisplayShouldReduceMotion() {
+        return;
+    }
+    // An empty label: an NSBox loses its colour as soon as it lets something through.
+    let white = NSTextField::labelWithString(ns_string!(""), mtm);
+    white.setFrame(cover.bounds());
+    white.setBackgroundColor(Some(&NSColor::whiteColor()));
+    white.setDrawsBackground(true);
+    white.setAlphaValue(0.85);
+    cover.addSubview(&white);
+    let fade = RcBlock::new(|context: NonNull<NSAnimationContext>| {
+        unsafe { context.as_ref() }.setDuration(0.35);
+        white.animator().setAlphaValue(0.0);
+    });
+    NSAnimationContext::runAnimationGroup_completionHandler(&fade, None);
+}
+
+/// How white the still picture is.
+#[cfg(feature = "e2e")]
+pub fn flashing(webview: &tauri::Webview) -> Option<f64> {
+    let (tx, rx) = mpsc::channel();
+    let _ = webview.with_webview(move |_| {
+        let _ = tx.send(COVER.with_borrow(|cover| {
+            cover
+                .as_ref()?
+                .subviews()
+                .iter()
+                .find_map(|v| v.downcast::<NSTextField>().ok())
+                .map(|white| white.alphaValue())
+        }));
+    });
+    rx.recv().ok().flatten()
 }
 
 /// The page in view again, with the keys if nothing else took them.

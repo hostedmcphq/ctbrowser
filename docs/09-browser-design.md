@@ -525,8 +525,8 @@ Profil dan lembar bawah (19 Desember 2026), lalu hemat data bersama perbaikan ca
 
 | | Sebelum | Profil dan lembar bawah | Hemat data | Tangkapan layar |
 |---|---|---|---|---|
-| Unduhan APK arm64 | 3.019.723 B | 3.056.244 B (+36.521 B, +1,2%) | 3.066.256 B (+10.012 B, +0,3%) | 3.078.979 B (+12.723 B, +0,4%) |
-| iOS, `Payload` di-zip | 2.575.046 B | 2.657.777 B (+82.731 B, +3,2%) | 2.669.203 B (+11.426 B, +0,4%) | 2.699.957 B (+30.754 B, +1,2%), dengan `-Osize` **2.561.920 B** |
+| Unduhan APK arm64 | 3.019.723 B | 3.056.244 B (+36.521 B, +1,2%) | 3.066.256 B (+10.012 B, +0,3%) | 3.079.136 B (+12.880 B, +0,4%) |
+| iOS, `Payload` di-zip | 2.575.046 B | 2.657.777 B (+82.731 B, +3,2%) | 2.669.203 B (+11.426 B, +0,4%) | 2.699.957 B (+30.754 B, +1,2%), dengan `-Osize` **2.561.920 B** (sebelum kilatnya) |
 
 Skrip video (`rust/src/app/video.js`, 13,5 KB tanpa komentarnya, yang dibuang `rust/build.rs`) ada di biner ketiga platform dan menyumbang ± 4,6 KB terkompresi.
 
@@ -654,8 +654,8 @@ Tidak ada crate baru. Selisih simbol terbesar: `user_scripts` 7,4 KB, `procedura
 
 Profil dan dialog bergaya lembar (19 Desember 2026), lalu hemat data dan tangkapan layar halaman penuh (20 Desember 2026), build dan mesin yang sama, tanpa crate baru (hanya fitur tambahan milik crate `objc2` yang sudah ada):
 
-- DMG ULMO 3.044.829 → 3.120.885 B dengan profil (+76.056 B, +2,5%) → 3.129.501 B dengan hemat data (+8.616 B, +0,3%) → 3.145.737 B dengan tangkapan layar (+16.236 B, +0,5%): 854.263 B di bawah anggaran. UDZO 4.167.395 B;
-- biner `ctbrowser` 7,76 MB (7.757.072 B), +232.352 B (+3,1%) dari lima fitur untuk ketiganya bersama; tangkapan layar +33.312 B.
+- DMG ULMO 3.044.829 → 3.120.885 B dengan profil (+76.056 B, +2,5%) → 3.129.501 B dengan hemat data (+8.616 B, +0,3%) → 3.147.001 B dengan tangkapan layar (+17.500 B, +0,6%): 852.999 B di bawah anggaran. UDZO 4.168.520 B;
+- biner `ctbrowser` 7,76 MB (7.757.104 B), +232.384 B (+3,1%) dari lima fitur untuk ketiganya bersama; tangkapan layar +33.344 B.
 
 - **Anggaran:** DMG macOS ≤ 4 MB, diukur pada DMG ULMO dari `tool/build_dmg.sh` sejak 19 Desember 2026 (ADR-34; sebelumnya UDZO). Bila terlampaui, perlu ADR baru atau pemangkasan. Biner `ctbrowser` dan DMG UDZO tetap dicatat per fitur.
 - **Linux dan Windows:** `.deb` dan MSI diukur saat pengujian di VM, setelah fitur macOS lengkap (urutan pemilik, 8 Desember 2026). Acuan spike: `.deb` 6,1 MB tanpa LTO.

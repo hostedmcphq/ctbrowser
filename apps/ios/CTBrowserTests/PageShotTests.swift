@@ -256,6 +256,19 @@ final class PageShotTests: XCTestCase {
         XCTAssertFalse(rows.contains { near($0, (255, 0, 255)) }, "no bottom bar")
     }
 
+    /// The other tests see that it is in no picture.
+    func testTheStillPictureFlashesOnceAsItStarts() async throws {
+        let vc = try screen()
+        let tab = try await open(vc)
+        vc.saveShot(tab)
+        let over = { tab.web?.superview?.subviews.last { $0 is UIImageView } }
+        try await waitUntil(2) { over()?.subviews.first?.backgroundColor == .white }
+        try await waitUntil(1) { over()?.subviews.isEmpty == true }
+        XCTAssertTrue(vc.pageShot.running, "still at work")
+        vc.pageShot.cancel()
+        try await waitUntil(5) { !vc.pageShot.running }
+    }
+
     func testCancelLeavesNoFileAndThePageAsItWas() async throws {
         let vc = try screen()
         let tab = try await open(vc)

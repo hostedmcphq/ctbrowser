@@ -1,12 +1,15 @@
 package com.ctbrowser.browser
 
+import android.animation.ValueAnimator
 import android.app.ActivityManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.HardwareRenderer
 import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.RenderNode
+import android.graphics.drawable.ColorDrawable
 import android.hardware.HardwareBuffer
 import android.media.ImageReader
 import android.os.Build
@@ -17,6 +20,8 @@ import android.widget.ImageView
 import androidx.annotation.RequiresApi
 import com.ctbrowser.R
 import com.ctbrowser.tabs.Tab
+import com.ctbrowser.ui.EASE_OUT
+import com.ctbrowser.ui.Theme
 import com.ctbrowser.ui.t
 import org.json.JSONObject
 
@@ -73,6 +78,7 @@ class PageShot(private val activity: BrowserActivity) {
         step(s) {
             cover.setImageBitmap(s.camera.take())
             activity.coverPage(cover)
+            flash(cover)
             web.isVerticalScrollBarEnabled = false
             web.isHorizontalScrollBarEnabled = false
             activity.snack(t(R.string.taking_full_page_screenshot), t(R.string.cancel), ms = LONGEST_MS) { cancel() }
@@ -84,6 +90,19 @@ class PageShot(private val activity: BrowserActivity) {
                 settle(s)
             }
         }
+    }
+
+    /** The white of a shutter over the still picture, once the menu is gone (DESIGN.md §6). */
+    private fun flash(cover: ImageView) {
+        if (!Theme.animate()) return
+        val white = ColorDrawable(Color.WHITE).apply { alpha = 0 }
+        cover.foreground = white
+        ValueAnimator.ofInt(217, 0).apply {
+            startDelay = 100
+            duration = 350
+            interpolator = EASE_OUT
+            addUpdateListener { white.alpha = it.animatedValue as Int }
+        }.start()
     }
 
     /** Stops without a word; true when there was something to stop. */

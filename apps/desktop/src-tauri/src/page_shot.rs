@@ -19,6 +19,17 @@ pub static MAX_PIXELS: AtomicU64 = AtomicU64::new(80_000_000);
 /// How long the page is scrolled through, so that what loads on scrolling is there.
 const SCROLL_MS: u32 = 5_000;
 const LONGEST: Duration = Duration::from_secs(40);
+/// The white of a shutter (DESIGN.md §6), in the page where nothing can be put over it. It is gone before
+/// the first picture.
+#[cfg(any(not(target_os = "macos"), feature = "e2e"))]
+pub const FLASH: &str = "(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return 0;
+  const white = document.documentElement.appendChild(document.createElement('div'));
+  white.style.cssText = 'all:initial;position:fixed;inset:0;z-index:2147483647;background:#fff;pointer-events:none';
+  white.animate([{ opacity: 0.85 }, { opacity: 0 }], { duration: 350, easing: 'ease-out', fill: 'forwards' });
+  setTimeout(() => white.remove(), 350);
+  return 1;
+})()";
 
 /// The picture on its way; one at a time.
 static NOW: Mutex<Option<Arc<AtomicBool>>> = Mutex::new(None);
@@ -225,6 +236,11 @@ pub fn running() -> bool {
 fn take(shot: &Shot) -> Result<Picture, String> {
     let shell = shot.app.state::<crate::Shell>();
     shell.engine.hold(shot)?;
+    #[cfg(not(target_os = "macos"))]
+    {
+        shot.ask(FLASH.into())?;
+        shot.pause(400)?;
+    }
     let ready = format!("{}({SCROLL_MS}, false)", capture::scripts().ready);
     // Another page can load between two looks at the tab; what the script left in this one tells them apart.
     let here = "(Symbol.for('ct.capture') in window)";

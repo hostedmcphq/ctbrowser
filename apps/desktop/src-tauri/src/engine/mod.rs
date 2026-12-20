@@ -12,6 +12,8 @@ mod linux;
 mod macos;
 #[cfg(windows)]
 mod windows;
+#[cfg(all(feature = "e2e", target_os = "macos"))]
+pub use macos::shot::flashing;
 
 /// How a page save went (`Engine::save_page`).
 pub type Saved = Box<dyn FnOnce(Result<(), String>) + Send>;
