@@ -73,6 +73,14 @@ Automático
 Automático, según la memoria del dispositivo
 Atrás
 Volver a la página
+Crear copia de seguridad
+Copia de seguridad y restauración
+No se pudo guardar la copia de seguridad
+Necesitas esta contraseña para restaurar el archivo. Nadie puede recuperarla.
+Copia de seguridad restaurada
+Copia de seguridad guardada
+Favoritos, configuración, filtros, scripts y configuración de sitios en un solo archivo
+Contraseña incorrecta, o no es una copia de seguridad de CTBrowser
 Banners, anuncios de video y scripts de anuncios
 Bloqueo básico hasta que se descarguen las listas
 pertenece a otro sitio
@@ -500,6 +508,8 @@ Los anuncios se vuelven a bloquear en todas partes y cada sitio sigue la configu
 Restablecer sitio
 Los anuncios se vuelven a bloquear aquí y cada permiso sigue el valor predeterminado.
 ¿Restablecer %1$@?
+Restaurar
+Restaurar una copia de seguridad
 Reglas: %1$@
 Igual que el dispositivo
 Guardar

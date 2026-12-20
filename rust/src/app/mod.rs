@@ -1,6 +1,7 @@
 //! Services (use cases) and the process-wide context built by `init` (docs/01 §6.2).
 
 pub mod adblock;
+pub mod backup;
 pub mod bookmarks;
 pub mod capture;
 pub mod downloads;

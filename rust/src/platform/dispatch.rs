@@ -11,8 +11,8 @@ use serde_json::{json, Value};
 
 use crate::api::dto::CtError;
 use crate::api::{
-    adblock, bookmarks, capture, downloads, filters, history, init, omnibox, profiles, reader,
-    scripts, settings, sites,
+    adblock, backup, bookmarks, capture, downloads, filters, history, init, omnibox, profiles,
+    reader, scripts, settings, sites,
 };
 
 /// Runs `method` with `args` (a JSON object). Never panics: a panic inside the core comes back
@@ -113,6 +113,8 @@ pub const METHODS: &[&str] = &[
     "bookmarks.addToReadingList",
     "bookmarks.listReadingList",
     "bookmarks.setRead",
+    "backup.create",
+    "backup.restore",
     "omnibox.classifyInput",
     "omnibox.searchUrl",
     "omnibox.localSuggestions",
@@ -277,6 +279,9 @@ fn route(method: &str, a: &Value) -> Result<Value, CtError> {
         "bookmarks.setRead" => out(bookmarks::set_read(arg(a, "id")?, arg(a, "read")?)?),
         "bookmarks.exportHtml" => out(bookmarks::export_html()?),
         "bookmarks.importHtml" => out(bookmarks::import_html(arg(a, "html")?)?),
+
+        "backup.create" => out(backup::create(arg(a, "password")?)?),
+        "backup.restore" => out(backup::restore(arg(a, "file")?, arg(a, "password")?)?),
 
         "omnibox.classifyInput" => out(omnibox::classify_input(arg(a, "text")?)),
         "omnibox.searchUrl" => out(omnibox::search_url(arg(a, "text")?)),

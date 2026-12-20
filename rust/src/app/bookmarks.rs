@@ -232,7 +232,15 @@ impl BookmarkService {
             if rest.starts_with("<h3") {
                 let title = tag_text(html, at);
                 let parent = *stack.last().unwrap_or(&ROOT_ID);
-                pending_folder = Some(self.repo.insert(parent, None, &title, now)?.id);
+                // A folder that is there already takes the links, so a second import adds nothing.
+                let there =
+                    self.repo.children(parent)?.into_iter().find(|n| {
+                        n.is_folder && n.title == title && Some(n.id) != self.reading_id()
+                    });
+                pending_folder = Some(match there {
+                    Some(folder) => folder.id,
+                    None => self.repo.insert(parent, None, &title, now)?.id,
+                });
             } else if rest.starts_with("<dl") {
                 stack.push(
                     pending_folder

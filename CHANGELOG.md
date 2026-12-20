@@ -18,6 +18,8 @@ Notable changes per release. Dates are UTC. The format follows
   like are taken out, the rest of the address stays as it was.
 - A search engine of your own: Settings › Search engine › Custom address takes any address with `%s`
   where the search words go.
+- Backup and restore in Settings: bookmarks, reading list, settings, filters, scripts and site
+  settings in one file, locked with a password. A restore adds to what is there.
 - The address bar has squarer corners and a thinner ring while typing.
 - Smaller apps: the same features, texts and pictures, stored once or packed better.
 

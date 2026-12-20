@@ -22,7 +22,7 @@ export interface SidebarItem {
   depth?: number;
 }
 
-const GROUPS = ["profiles", "search", "privacy", "appearance", "tabs", "downloads", "accessibility"];
+const GROUPS = ["profiles", "search", "privacy", "appearance", "tabs", "downloads", "accessibility", "backup"];
 
 /** Which shell draws `ctbrowser://<root>/<sub>`, and its current sidebar item. */
 export function placeOf(root: string, sub: string): Place {
@@ -64,6 +64,7 @@ export function sidebarItems(shell: ShellKind): SidebarItem[] {
         group("tabs", t("tabs_and_browsing"), "tab"),
         group("downloads", t("downloads"), "download"),
         group("accessibility", t("accessibility"), "eyeglasses"),
+        group("backup", t("backup_and_restore"), "folder-zip"),
         { id: "about", label: t("about_ctbrowser"), icon: "info", url: "ctbrowser://about" },
       ];
     case "history":

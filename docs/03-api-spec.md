@@ -208,6 +208,8 @@ pub fn is_bookmarked(url: String) -> bool;                                      
 pub fn find_bookmark(url: String) -> Result<Option<BookmarkNode>, CtError>;           // bintang menu → edit
 pub fn list_folders() -> Result<Vec<BookmarkNode>, CtError>;                          // semua folder, root dulu (pemilih "Move to")
 pub fn export_html() -> Result<String, CtError>;                                      // Netscape Bookmark File
+pub fn backup::create(password: String) -> Result<String, CtError>;                   // isi file cadangan terkunci (09 §11.5, 07 §9)
+pub fn backup::restore(file: String, password: String) -> Result<(), CtError>;       // kata sandi atau file lain: InvalidInput, tanpa perubahan
 pub fn import_html(html: String) -> Result<u32, CtError>;                             // jumlah link baru
 
 // Reading list (terpasang minggu 16, 09 §11.4): folder khusus di bawah root, dibuat saat pertama dipakai

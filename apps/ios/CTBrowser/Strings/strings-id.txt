@@ -73,6 +73,14 @@ Otomatis
 Otomatis, sesuai memori perangkat ini
 Kembali
 Kembali ke halaman
+Cadangkan
+Cadangkan dan pulihkan
+Cadangan tidak dapat disimpan
+Kata sandi ini diperlukan untuk memulihkan file. Tidak ada yang dapat mengembalikannya bila lupa.
+Cadangan dipulihkan
+Cadangan disimpan
+Bookmark, setelan, filter, skrip, dan setelan situs dalam satu file
+Kata sandi salah, atau bukan cadangan CTBrowser
 Banner, iklan video, dan skrip iklan
 Pemblokiran dasar sampai daftar selesai diunduh
 milik situs lain
@@ -500,6 +508,8 @@ Reset semua situs?
 Reset situs
 Iklan kembali diblokir di sini dan setiap izin mengikuti default.
 Reset %1$@?
+Pulihkan
+Pulihkan cadangan
 Aturan: %1$@
 Sama dengan perangkat
 Simpan

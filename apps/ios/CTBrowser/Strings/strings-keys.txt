@@ -73,6 +73,14 @@ automatic
 automatic_from_this_device_s_memory
 back
 back_to_the_page
+back_up
+backup_and_restore
+backup_could_not_be_saved
+backup_password_note
+backup_restored
+backup_saved
+backup_summary
+backup_wrong
 banners_video_ads_and_ad_scripts
 basic_blocking_until_the_lists_download
 belongs_to_a_different_site
@@ -500,6 +508,8 @@ reset_all_sites_question
 reset_site
 reset_site_explained
 reset_x_question
+restore
+restore_a_backup
 rules_x
 same_as_device
 save

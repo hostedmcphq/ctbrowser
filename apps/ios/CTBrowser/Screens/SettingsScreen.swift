@@ -41,6 +41,7 @@ var appVersion: String {
 final class SettingsScreen: ListScreen {
     private weak var host: ScreenHost?
     private let group: String?
+    private lazy var backup = BackupRestore(on: self, host: host)
 
     init(host: ScreenHost, group: String? = nil) {
         self.host = host
@@ -120,6 +121,9 @@ final class SettingsScreen: ListScreen {
                 self?.host?.show(.settingsGroup(name))
             })
         }
+        add(Tile(icon: "archivebox", title: L("backup_and_restore"), subtitle: L("backup_summary")) { [weak self] in
+            self?.backup.show()
+        })
         add(Tile(icon: "info.circle", title: L("about_ctbrowser"), subtitle: L("version_x", appVersion)) { [weak self] in
             self?.host?.show(.about)
         })

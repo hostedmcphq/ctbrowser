@@ -454,6 +454,16 @@
     <string name="custom_address">Eigene Adresse</string>
     <string name="homepage_must_be_a_web_address">Geben Sie eine Webadresse ein, die mit http:// oder https:// beginnt</string>
     <string name="search_engine_address_rule">Geben Sie eine Webadresse ein, in der %1$s für die Suchbegriffe steht</string>
+    <string name="backup_and_restore">Sichern und wiederherstellen</string>
+    <string name="backup_summary">Lesezeichen, Einstellungen, Filter, Skripte und Website-Einstellungen in einer Datei</string>
+    <string name="back_up">Sichern</string>
+    <string name="restore_a_backup">Sicherung wiederherstellen</string>
+    <string name="restore">Wiederherstellen</string>
+    <string name="backup_password_note">Sie brauchen dieses Passwort, um die Datei wiederherzustellen. Niemand kann es zurückholen.</string>
+    <string name="backup_saved">Sicherung gespeichert</string>
+    <string name="backup_could_not_be_saved">Die Sicherung konnte nicht gespeichert werden</string>
+    <string name="backup_restored">Sicherung wiederhergestellt</string>
+    <string name="backup_wrong">Falsches Passwort oder keine CTBrowser-Sicherung</string>
     <string name="accessibility">Bedienungshilfen</string>
     <string name="text_size">Textgröße</string>
     <string name="text_size_explained">Größe des Textes auf Webseiten</string>

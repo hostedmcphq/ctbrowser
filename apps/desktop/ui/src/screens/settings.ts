@@ -21,6 +21,7 @@ import {
 } from "../settings.js";
 import { voiceAvailable } from "../voice.js";
 import { renderAdblockMain } from "./adblock.js";
+import { backupSettings } from "./backup.js";
 import { marked, matches } from "./find.js";
 import { profilesSettings } from "./profiles.js";
 import { card, go, headerSearch, note, notify, os, page, plainPage, redraw, row, selectRow, setSidebarCurrent } from "./kit.js";
@@ -44,7 +45,7 @@ const LANGUAGES: [string, string][] = [
   ["ar", "العربية"],
 ];
 
-export type Group = "profiles" | "search" | "privacy" | "appearance" | "tabs" | "downloads" | "accessibility";
+export type Group = "profiles" | "search" | "privacy" | "appearance" | "tabs" | "downloads" | "accessibility" | "backup";
 
 /** The groups' titles (literal keys, so tool/make_desktop_strings.py finds them). */
 const GROUPS: Record<Group, () => string> = {
@@ -55,6 +56,7 @@ const GROUPS: Record<Group, () => string> = {
   tabs: () => t("tabs_and_browsing"),
   downloads: () => t("downloads"),
   accessibility: () => t("accessibility"),
+  backup: () => t("backup_and_restore"),
 };
 
 function isGroup(sub: string): sub is Group {
@@ -413,6 +415,7 @@ export const GROUP_RENDERERS: Record<Group, (s: Settings) => Promise<HTMLElement
       wifiWait(s),
     ),
   ],
+  backup: backupSettings,
   accessibility: async (s) => [
     card(
       selectRow({

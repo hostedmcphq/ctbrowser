@@ -463,6 +463,16 @@
     <string name="custom_address">عنوان مخصّص</string>
     <string name="homepage_must_be_a_web_address">أدخِل عنوان ويب يبدأ بـ http:// أو https://</string>
     <string name="search_engine_address_rule">أدخل عنوان ويب يحتوي على %1$s في مكان كلمات البحث</string>
+    <string name="backup_and_restore">النسخ الاحتياطي والاستعادة</string>
+    <string name="backup_summary">الإشارات المرجعية والإعدادات وعوامل التصفية والنصوص البرمجية وإعدادات المواقع في ملف واحد</string>
+    <string name="back_up">نسخ احتياطي</string>
+    <string name="restore_a_backup">استعادة نسخة احتياطية</string>
+    <string name="restore">استعادة</string>
+    <string name="backup_password_note">تحتاج إلى كلمة المرور هذه لاستعادة الملف. لا يمكن لأحد استردادها.</string>
+    <string name="backup_saved">تم حفظ النسخة الاحتياطية</string>
+    <string name="backup_could_not_be_saved">تعذّر حفظ النسخة الاحتياطية</string>
+    <string name="backup_restored">تمت استعادة النسخة الاحتياطية</string>
+    <string name="backup_wrong">كلمة المرور خاطئة، أو الملف ليس نسخة احتياطية من CTBrowser</string>
     <string name="accessibility">تسهيل الاستخدام</string>
     <string name="text_size">حجم النص</string>
     <string name="text_size_explained">حجم النص في صفحات الويب</string>

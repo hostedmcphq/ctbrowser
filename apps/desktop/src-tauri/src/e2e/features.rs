@@ -40,6 +40,7 @@ pub fn run(app: &AppHandle, mode: &str, base: &str, log: &fixture::Log) -> Optio
         "home" => home(app, base),
         "pinch" => pinch(app, base),
         "welcome" => welcome(app),
+        "backup" => backup(app),
         "dock" => dock(app),
         "lock" => lock(app, base),
         "diagnostics" => diagnostics(app, base),
@@ -1705,6 +1706,7 @@ fn shell_mode(app: &AppHandle, base: &str) -> bool {
         ("ctbrowser://settings/tabs", Some("tabs_and_browsing")),
         ("ctbrowser://settings/downloads", Some("downloads")),
         ("ctbrowser://settings/accessibility", Some("accessibility")),
+        ("ctbrowser://settings/backup", Some("backup_and_restore")),
         ("ctbrowser://settings/nope", Some("ad_blocking")),
         ("ctbrowser://adblock", Some("ad_blocking")),
         ("ctbrowser://adblock/lists", Some("ad_blocking")),
@@ -1791,6 +1793,61 @@ fn shell_mode(app: &AppHandle, base: &str) -> bool {
     let pass = wrong.is_empty() && narrow_bad.is_empty() && wide;
     report(
         json!({"check": "shell", "pass": pass, "wrong": wrong, "narrow": narrow_bad, "wide": wide}),
+    );
+    pass
+}
+
+/// Settings › Backup and restore: the file comes back with its own password only.
+fn backup(app: &AppHandle) -> bool {
+    use ct_core::api::settings::{get_settings, save_settings};
+    use tauri::async_runtime::block_on;
+    let Ok(before) = get_settings() else {
+        return false;
+    };
+    let zoom = |percent: u32| {
+        let mut s = get_settings().unwrap_or_default();
+        s.text_zoom = percent;
+        save_settings(s).is_ok()
+    };
+    // The page offers both, from the sidebar's own address.
+    let blank = reset(app);
+    let _ = on_main(app, move |a| {
+        a.state::<Tabs>()
+            .navigate(a, blank, "ctbrowser://settings/backup")
+    });
+    let rows = poll(|| {
+        chrome_eval(
+            app,
+            "document.querySelectorAll('ct-screen:not([hidden]) button.row').length",
+        ) == "2"
+    });
+    zoom(130);
+    let made = block_on(crate::commands::backup_create(app.clone(), "kopi".into()));
+    let file = made
+        .as_ref()
+        .ok()
+        .and_then(|p| std::fs::read_to_string(p).ok())
+        .unwrap_or_default();
+    zoom(90);
+    let restore = |password: &str| {
+        block_on(crate::commands::backup_restore(
+            app.clone(),
+            file.clone(),
+            password.into(),
+        ))
+        .is_ok()
+    };
+    let size = || get_settings().map(|s| s.text_zoom).unwrap_or_default();
+    let refused = !restore("teh") && size() == 90;
+    let restored = restore("kopi") && size() == 130;
+    if let Ok(path) = &made {
+        let _ = std::fs::remove_file(path);
+    }
+    let _ = save_settings(before);
+    let pass = rows && refused && restored;
+    report(
+        json!({"check": "backup", "pass": pass, "rows": rows, "made": made.is_ok(),
+        "refused": refused, "restored": restored}),
     );
     pass
 }

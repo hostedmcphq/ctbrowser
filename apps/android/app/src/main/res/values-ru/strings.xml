@@ -458,6 +458,16 @@
     <string name="custom_address">Свой адрес</string>
     <string name="homepage_must_be_a_web_address">Введите веб-адрес, который начинается с http:// или https://</string>
     <string name="search_engine_address_rule">Введите веб-адрес, где вместо слов запроса стоит %1$s</string>
+    <string name="backup_and_restore">Резервная копия и восстановление</string>
+    <string name="backup_summary">Закладки, настройки, фильтры, скрипты и настройки сайтов в одном файле</string>
+    <string name="back_up">Создать копию</string>
+    <string name="restore_a_backup">Восстановить из копии</string>
+    <string name="restore">Восстановить</string>
+    <string name="backup_password_note">Этот пароль нужен для восстановления файла. Вернуть его не сможет никто.</string>
+    <string name="backup_saved">Резервная копия сохранена</string>
+    <string name="backup_could_not_be_saved">Не удалось сохранить резервную копию</string>
+    <string name="backup_restored">Данные восстановлены</string>
+    <string name="backup_wrong">Неверный пароль, или это не резервная копия CTBrowser</string>
     <string name="accessibility">Специальные возможности</string>
     <string name="text_size">Размер текста</string>
     <string name="text_size_explained">Размер текста на веб-страницах</string>

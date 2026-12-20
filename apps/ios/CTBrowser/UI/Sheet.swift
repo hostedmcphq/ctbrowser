@@ -426,7 +426,7 @@ final class ChoiceSheet: Sheet {
 /// Asks for one line of text: a name, an address, a list URL (Android `promptSheet`).
 @MainActor
 func promptSheet(on host: UIViewController, title: String, placeholder: String, action: String,
-                 initial: String = "", url: Bool = false, message: String? = nil, incognito: Bool = false,
+                 initial: String = "", url: Bool = false, password: Bool = false, message: String? = nil, incognito: Bool = false,
                  onDone: @escaping (String) -> Void) {
     let sheet = Sheet(incognito: incognito)
     sheet.heading(title)
@@ -435,7 +435,16 @@ func promptSheet(on host: UIViewController, title: String, placeholder: String, 
         let text = sheet?.fields.first?.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         if !text.isEmpty { sheet?.close { onDone(text) } }
     }
-    sheet.focus = sheet.field(initial, placeholder: placeholder, url: url, onReturn: done)
+    let field = sheet.field(initial, placeholder: placeholder, url: url, onReturn: done)
+    if password {
+        // Shown as typed, so nothing may correct or learn it.
+        field.autocapitalizationType = .none
+        field.autocorrectionType = .no
+        field.spellCheckingType = .no
+        field.smartQuotesType = .no
+        field.smartDashesType = .no
+    }
+    sheet.focus = field
     sheet.actions(action, closes: false, onAction: done)
     host.present(sheet, animated: true)
 }

@@ -11,6 +11,7 @@ const cases = [
   ["settings", "", "settings", "adblock"], ["settings", "search", "settings", "search"],
   ["settings", "privacy", "settings", "privacy"], ["settings", "tabs", "settings", "tabs"],
   ["settings", "downloads", "settings", "downloads"], ["settings", "accessibility", "settings", "accessibility"],
+  ["settings", "backup", "settings", "backup"],
   ["settings", "nope", "settings", "adblock"], ["adblock", "", "settings", "adblock"],
   ["adblock", "lists", "settings", "adblock"], ["adblock", "my-filters", "settings", "adblock"],
   ["site-settings", "", "settings", "privacy"], ["site-settings", "news.example", "settings", "privacy"],
@@ -29,7 +30,7 @@ test("place_of_every_address", () => {
 test("appearance_sits_between_privacy_and_tabs", () => {
   assert.deepEqual(
     sidebarItems("settings").map((i) => i.id),
-    ["adblock", "profiles", "search", "privacy", "appearance", "tabs", "downloads", "accessibility", "about"],
+    ["adblock", "profiles", "search", "privacy", "appearance", "tabs", "downloads", "accessibility", "backup", "about"],
   );
   assert.equal(placeOf("settings", "appearance").item, "appearance");
 });

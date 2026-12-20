@@ -47,6 +47,29 @@ impl SettingsService {
         self.current.read().clone()
     }
 
+    /// A backup's settings over the current ones, field by field: a field this version does not
+    /// know, or a value it refuses, leaves the current one.
+    pub fn restore(&self, fields: serde_json::Map<String, serde_json::Value>) -> Result<()> {
+        let mut settings = self.get();
+        for (key, value) in fields {
+            // "" is "as the device" from a phone; the desktop's own choice stays.
+            if key == "language" && value == "" {
+                continue;
+            }
+            let mut map = serde_json::to_value(&settings)?;
+            match map.get_mut(&key) {
+                Some(field) => *field = value,
+                None => continue,
+            }
+            if let Ok(next) = serde_json::from_value::<Settings>(map) {
+                if validate(&next).is_ok() {
+                    settings = next;
+                }
+            }
+        }
+        self.save(settings)
+    }
+
     pub fn save(&self, settings: Settings) -> Result<()> {
         validate(&settings)?;
         let entries: Vec<(String, String)> = match serde_json::to_value(&settings)? {

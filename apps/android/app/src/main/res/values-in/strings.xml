@@ -450,6 +450,16 @@
     <string name="custom_address">Alamat kustom</string>
     <string name="homepage_must_be_a_web_address">Masukkan alamat web yang diawali http:// atau https://</string>
     <string name="search_engine_address_rule">Masukkan alamat web dengan %1$s di tempat kata pencarian</string>
+    <string name="backup_and_restore">Cadangkan dan pulihkan</string>
+    <string name="backup_summary">Bookmark, setelan, filter, skrip, dan setelan situs dalam satu file</string>
+    <string name="back_up">Cadangkan</string>
+    <string name="restore_a_backup">Pulihkan cadangan</string>
+    <string name="restore">Pulihkan</string>
+    <string name="backup_password_note">Kata sandi ini diperlukan untuk memulihkan file. Tidak ada yang dapat mengembalikannya bila lupa.</string>
+    <string name="backup_saved">Cadangan disimpan</string>
+    <string name="backup_could_not_be_saved">Cadangan tidak dapat disimpan</string>
+    <string name="backup_restored">Cadangan dipulihkan</string>
+    <string name="backup_wrong">Kata sandi salah, atau bukan cadangan CTBrowser</string>
     <string name="accessibility">Aksesibilitas</string>
     <string name="text_size">Ukuran teks</string>
     <string name="text_size_explained">Ukuran teks di halaman web</string>

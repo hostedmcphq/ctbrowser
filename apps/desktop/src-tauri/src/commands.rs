@@ -459,6 +459,29 @@ pub async fn bookmarks_export(app: AppHandle) -> Result<String, String> {
     Ok(path.to_string_lossy().into_owned())
 }
 
+/// Back up: a file locked with `password` in the downloads folder (docs/09 §11.5); its path.
+#[tauri::command]
+pub async fn backup_create(app: AppHandle, password: String) -> Result<String, String> {
+    let file = ct_core::api::backup::create(password).map_err(|e| format!("{e:?}"))?;
+    let dir = crate::downloads::folder(&app).ok_or("no downloads folder")?;
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let path = crate::downloads::unique_path(&dir, "ctbrowser.ctbackup", |p| p.exists());
+    std::fs::write(&path, file).map_err(|e| e.to_string())?;
+    *EXPORTED.lock().unwrap() = Some(path.clone());
+    Ok(path.to_string_lossy().into_owned())
+}
+
+/// Restore: puts back what `file` holds, then every window follows the settings and bookmarks.
+/// An error, with nothing changed, for another password or file.
+#[tauri::command]
+pub async fn backup_restore(app: AppHandle, file: String, password: String) -> Result<(), String> {
+    ct_core::api::backup::restore(file, password).map_err(|e| format!("{e:?}"))?;
+    on_main(&app, |a| {
+        crate::settings_applied(a);
+        bookmarks_changed(a);
+    })
+}
+
 /// The export note's Show: the exported file in its folder.
 #[tauri::command]
 pub async fn bookmarks_export_show() -> Result<(), String> {

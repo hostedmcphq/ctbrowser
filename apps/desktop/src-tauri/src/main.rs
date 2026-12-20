@@ -272,6 +272,8 @@ fn main() {
             commands::browsing_data_clear,
             commands::bookmarks_export,
             commands::bookmarks_export_show,
+            commands::backup_create,
+            commands::backup_restore,
             commands::download_open,
             commands::download_remove,
             commands::download_cancel,

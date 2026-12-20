@@ -73,6 +73,14 @@ Automatisch
 Automatisch, nach dem Speicher dieses Geräts
 Zurück
 Zurück zur Seite
+Sichern
+Sichern und wiederherstellen
+Die Sicherung konnte nicht gespeichert werden
+Sie brauchen dieses Passwort, um die Datei wiederherzustellen. Niemand kann es zurückholen.
+Sicherung wiederhergestellt
+Sicherung gespeichert
+Lesezeichen, Einstellungen, Filter, Skripte und Website-Einstellungen in einer Datei
+Falsches Passwort oder keine CTBrowser-Sicherung
 Banner, Videowerbung und Werbeskripte
 Grundschutz, bis die Listen heruntergeladen sind
 gehört zu einer anderen Website
@@ -500,6 +508,8 @@ Alle Websites zurücksetzen?
 Website zurücksetzen
 Werbung wird hier wieder blockiert und jede Berechtigung folgt dem Standard.
 %1$@ zurücksetzen?
+Wiederherstellen
+Sicherung wiederherstellen
 Regeln: %1$@
 Wie Gerät
 Speichern

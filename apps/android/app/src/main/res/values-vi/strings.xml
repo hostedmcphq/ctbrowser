@@ -452,6 +452,16 @@
     <string name="custom_address">Địa chỉ tùy chỉnh</string>
     <string name="homepage_must_be_a_web_address">Hãy nhập địa chỉ web bắt đầu bằng http:// hoặc https://</string>
     <string name="search_engine_address_rule">Nhập địa chỉ web có %1$s ở vị trí của từ khóa tìm kiếm</string>
+    <string name="backup_and_restore">Sao lưu và khôi phục</string>
+    <string name="backup_summary">Dấu trang, cài đặt, bộ lọc, tập lệnh và cài đặt trang web trong một tệp</string>
+    <string name="back_up">Sao lưu</string>
+    <string name="restore_a_backup">Khôi phục bản sao lưu</string>
+    <string name="restore">Khôi phục</string>
+    <string name="backup_password_note">Bạn cần mật khẩu này để khôi phục tệp. Không ai có thể lấy lại mật khẩu.</string>
+    <string name="backup_saved">Đã lưu bản sao lưu</string>
+    <string name="backup_could_not_be_saved">Không thể lưu bản sao lưu</string>
+    <string name="backup_restored">Đã khôi phục bản sao lưu</string>
+    <string name="backup_wrong">Sai mật khẩu, hoặc không phải bản sao lưu của CTBrowser</string>
     <string name="accessibility">Hỗ trợ tiếp cận</string>
     <string name="text_size">Cỡ chữ</string>
     <string name="text_size_explained">Cỡ chữ trên trang web</string>

@@ -65,7 +65,7 @@
     "allow-filters-updating",
     "allow-browsing-data-clear",
     "allow-bookmarks-export",
-    "allow-bookmarks-export-show",
+    "allow-bookmarks-export-show",     "allow-backup-create",     "allow-backup-restore",
     "allow-download-open",
     "allow-download-remove",
     "allow-download-cancel",

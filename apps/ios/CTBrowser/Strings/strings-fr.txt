@@ -73,6 +73,14 @@ Automatique
 Automatique, selon la mémoire de cet appareil
 Retour
 Retour à la page
+Sauvegarder
+Sauvegarde et restauration
+Impossible d'enregistrer la sauvegarde
+Vous aurez besoin de ce mot de passe pour restaurer le fichier. Personne ne peut le récupérer.
+Sauvegarde restaurée
+Sauvegarde enregistrée
+Favoris, paramètres, filtres, scripts et paramètres des sites dans un seul fichier
+Mot de passe incorrect, ou fichier qui n'est pas une sauvegarde CTBrowser
 Bannières, pubs vidéo et scripts publicitaires
 Blocage de base jusqu’au téléchargement des listes
 appartient à un autre site
@@ -500,6 +508,8 @@ Réinitialiser tous les sites ?
 Réinitialiser le site
 Les pubs sont de nouveau bloquées ici et chaque autorisation suit la valeur par défaut.
 Réinitialiser %1$@ ?
+Restaurer
+Restaurer une sauvegarde
 Règles : %1$@
 Comme l’appareil
 Enregistrer

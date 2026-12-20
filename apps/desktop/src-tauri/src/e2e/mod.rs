@@ -359,6 +359,7 @@ pub fn run(app: AppHandle, mode: String) {
                             "tabs_and_browsing",
                             "downloads",
                             "accessibility",
+                            "backup_and_restore",
                             "about_ctbrowser",
                         ]
                         .into_iter()

@@ -4,6 +4,7 @@
 //! I/O, the rest are called off the UI thread.
 
 pub mod adblock;
+pub mod backup;
 pub mod bookmarks;
 pub mod capture;
 pub mod downloads;

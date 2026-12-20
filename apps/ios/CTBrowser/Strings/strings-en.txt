@@ -73,6 +73,14 @@ Automatic
 Automatic, from this device's memory
 Back
 Back to the page
+Back up
+Backup and restore
+The backup could not be saved
+You need this password to restore the file. Nobody can recover it.
+Backup restored
+Backup saved
+Bookmarks, settings, filters, scripts and site settings in one file
+Wrong password, or not a CTBrowser backup
 Banners, video ads and ad scripts
 Basic blocking until the lists download
 belongs to a different site
@@ -500,6 +508,8 @@ Reset all sites?
 Reset site
 Ads are blocked here again and every permission follows the default.
 Reset %1$@?
+Restore
+Restore a backup
 Rules: %1$@
 Same as device
 Save

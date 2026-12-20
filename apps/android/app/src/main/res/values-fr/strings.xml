@@ -456,6 +456,16 @@
     <string name="custom_address">Adresse personnalisée</string>
     <string name="homepage_must_be_a_web_address">Saisissez une adresse Web qui commence par http:// ou https://</string>
     <string name="search_engine_address_rule">Saisissez une adresse Web avec %1$s à la place des mots recherchés</string>
+    <string name="backup_and_restore">Sauvegarde et restauration</string>
+    <string name="backup_summary">Favoris, paramètres, filtres, scripts et paramètres des sites dans un seul fichier</string>
+    <string name="back_up">Sauvegarder</string>
+    <string name="restore_a_backup">Restaurer une sauvegarde</string>
+    <string name="restore">Restaurer</string>
+    <string name="backup_password_note">Vous aurez besoin de ce mot de passe pour restaurer le fichier. Personne ne peut le récupérer.</string>
+    <string name="backup_saved">Sauvegarde enregistrée</string>
+    <string name="backup_could_not_be_saved">Impossible d\'enregistrer la sauvegarde</string>
+    <string name="backup_restored">Sauvegarde restaurée</string>
+    <string name="backup_wrong">Mot de passe incorrect, ou fichier qui n\'est pas une sauvegarde CTBrowser</string>
     <string name="accessibility">Accessibilité</string>
     <string name="text_size">Taille du texte</string>
     <string name="text_size_explained">Taille du texte sur les pages Web</string>

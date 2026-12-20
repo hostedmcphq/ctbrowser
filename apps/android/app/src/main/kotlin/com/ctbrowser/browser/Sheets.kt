@@ -62,13 +62,15 @@ fun textButton(context: Context, p: Palette, label: String, color: Int = p.accen
     }
 
 /** Single-line text field on the field tint, used by sheets that ask for a name or address. */
-fun inputField(context: Context, p: Palette, value: String, hint: String, url: Boolean = false): EditText = EditText(context).apply {
+fun inputField(context: Context, p: Palette, value: String, hint: String, url: Boolean = false, password: Boolean = false): EditText = EditText(context).apply {
     setText(value)
     this.hint = hint
     setSingleLine()
     style(16f, p.ink)
     setHintTextColor(p.inkMuted)
     inputType = if (url) InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
+    // Shown as typed, and the keyboard neither corrects nor learns it.
+    else if (password) InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
     else InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
     background = rounded(p.field, context.dpf(12f))
     setPadding(context.dp(14), context.dp(12), context.dp(14), context.dp(12))
@@ -85,11 +87,11 @@ fun confirmSheet(activity: Activity, p: Palette, title: String, message: String?
 
 /** Asks for one line of text, such as a folder name; the keyboard opens with it. */
 fun promptSheet(activity: Activity, p: Palette, title: String, hint: String, action: String, initial: String = "", url: Boolean = false, message: String? = null,
-                onDone: (String) -> Unit) {
+                password: Boolean = false, onDone: (String) -> Unit) {
     val sheet = Sheet(activity, p)
     sheet.title(title)
     message?.let { sheet.message(it) }
-    val field = inputField(activity, p, initial, hint, url)
+    val field = inputField(activity, p, initial, hint, url, password)
     sheet.field(field)
     fun done() {
         val value = field.text.toString().trim()

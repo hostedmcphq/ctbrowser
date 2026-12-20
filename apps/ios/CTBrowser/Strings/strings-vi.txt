@@ -73,6 +73,14 @@ Tự động
 Tự động, theo bộ nhớ của thiết bị này
 Quay lại
 Quay lại trang
+Sao lưu
+Sao lưu và khôi phục
+Không thể lưu bản sao lưu
+Bạn cần mật khẩu này để khôi phục tệp. Không ai có thể lấy lại mật khẩu.
+Đã khôi phục bản sao lưu
+Đã lưu bản sao lưu
+Dấu trang, cài đặt, bộ lọc, tập lệnh và cài đặt trang web trong một tệp
+Sai mật khẩu, hoặc không phải bản sao lưu của CTBrowser
 Biểu ngữ, quảng cáo video và tập lệnh quảng cáo
 Chặn cơ bản cho đến khi tải xong danh sách
 thuộc về một trang web khác
@@ -500,6 +508,8 @@ Quảng cáo sẽ lại bị chặn ở mọi nơi và mỗi trang web tuân the
 Đặt lại trang web
 Quảng cáo sẽ lại bị chặn ở đây và mỗi quyền tuân theo mặc định.
 Đặt lại %1$@?
+Khôi phục
+Khôi phục bản sao lưu
 Quy tắc: %1$@
 Giống thiết bị
 Lưu

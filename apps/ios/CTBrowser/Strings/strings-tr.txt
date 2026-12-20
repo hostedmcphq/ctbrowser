@@ -73,6 +73,14 @@ Otomatik
 Otomatik, bu cihazın belleğine göre
 Geri
 Sayfaya dön
+Yedekle
+Yedekle ve geri yükle
+Yedek kaydedilemedi
+Dosyayı geri yüklemek için bu şifre gerekir. Unutulursa kimse kurtaramaz.
+Yedek geri yüklendi
+Yedek kaydedildi
+Yer işaretleri, ayarlar, filtreler, komut dosyaları ve site ayarları tek dosyada
+Şifre yanlış veya bu bir CTBrowser yedeği değil
 Banner’lar, video reklamlar ve reklam komut dosyaları
 Listeler inene kadar temel engelleme
 başka bir siteye ait
@@ -500,6 +508,8 @@ Tüm siteler sıfırlansın mı?
 Siteyi sıfırla
 Reklamlar burada yeniden engellenir ve her izin varsayılanı izler.
 %1$@ sıfırlansın mı?
+Geri yükle
+Yedeği geri yükle
 Kural: %1$@
 Cihazla aynı
 Kaydet

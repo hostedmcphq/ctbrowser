@@ -73,6 +73,14 @@ Automático
 Automático, pela memória deste dispositivo
 Voltar
 Voltar à página
+Fazer backup
+Backup e restauração
+Não foi possível salvar o backup
+Você precisa desta senha para restaurar o arquivo. Ninguém pode recuperá-la.
+Backup restaurado
+Backup salvo
+Favoritos, configurações, filtros, scripts e configurações de sites em um só arquivo
+Senha incorreta, ou não é um backup do CTBrowser
 Banners, anúncios em vídeo e scripts de anúncio
 Bloqueio básico até as listas serem baixadas
 pertence a outro site
@@ -500,6 +508,8 @@ Redefinir todos os sites?
 Redefinir site
 Os anúncios voltam a ser bloqueados aqui e cada permissão segue o padrão.
 Redefinir %1$@?
+Restaurar
+Restaurar um backup
 Regras: %1$@
 Igual ao dispositivo
 Salvar

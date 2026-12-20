@@ -70,6 +70,20 @@ impl SiteService {
         self.change(site, |s| s.user_agent = value.to_string())
     }
 
+    /// The whole row, from a backup. Refused when its host is not a site's own domain.
+    pub fn put(&self, row: SiteSettings) -> Result<()> {
+        if crate::domain::url::registrable_domain(&row.host).as_deref() != Some(row.host.as_str())
+            || !crate::domain::user_agent::valid(&row.user_agent)
+        {
+            return Err(crate::domain::error::DomainError::InvalidInput(format!(
+                "site: {}",
+                row.host
+            )));
+        }
+        let site = row.host.clone();
+        self.change(&site, |s| *s = row.clone())
+    }
+
     pub fn set_adblock(&self, site: &str, enabled: bool) -> Result<()> {
         self.change(site, |s| s.adblock = enabled)
     }

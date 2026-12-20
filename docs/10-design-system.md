@@ -98,6 +98,7 @@ Halaman utama Settings hanya berisi baris kelompok (ikon, nama, ringkasan isi, c
 | Appearance | Theme, language, address bar top/bottom, hide the toolbar when scrolling (7 Desember 2026), toolbar button (minggu 16), dark mode for sites (minggu 16) | ada |
 | Tabs and browsing | Homepage (halaman tab baru atau URL), reopen tabs on start, tabs kept in memory, desktop site by default | ada; dikelompokkan 7 Desember 2026 |
 | Accessibility | Text size, force enable zoom, haptic feedback (7 Desember 2026) | ada (minggu 16) |
+| Backup and restore | Cadangkan dan pulihkan lewat satu file berkata sandi (20 Desember 2026; 09 §11.5) | ada |
 | Downloads | Downloads (buka layar), Ask before downloading, Large files wait for Wi-Fi | ada |
 | Languages | Bahasa app (`en`, `id`) | 14 |
 | About CTBrowser | Version, Android System WebView, Rate CTBrowser, Share diagnostics (laporan ditampilkan dulu, lalu Share), Open source licences (per grup: Android, inti Rust, skrip halaman, font dan ikon), Filter list authors (06 §18.1) | ada (minggu 18) |

@@ -12,6 +12,8 @@ fn main() {
             "browsing_data_clear",
             "bookmarks_export",
             "bookmarks_export_show",
+            "backup_create",
+            "backup_restore",
             "download_open",
             "download_remove",
             "download_cancel",

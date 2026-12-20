@@ -454,6 +454,16 @@
     <string name="custom_address">Özel adres</string>
     <string name="homepage_must_be_a_web_address">http:// veya https:// ile başlayan bir web adresi girin</string>
     <string name="search_engine_address_rule">Arama sözcüklerinin yerinde %1$s bulunan bir web adresi girin</string>
+    <string name="backup_and_restore">Yedekle ve geri yükle</string>
+    <string name="backup_summary">Yer işaretleri, ayarlar, filtreler, komut dosyaları ve site ayarları tek dosyada</string>
+    <string name="back_up">Yedekle</string>
+    <string name="restore_a_backup">Yedeği geri yükle</string>
+    <string name="restore">Geri yükle</string>
+    <string name="backup_password_note">Dosyayı geri yüklemek için bu şifre gerekir. Unutulursa kimse kurtaramaz.</string>
+    <string name="backup_saved">Yedek kaydedildi</string>
+    <string name="backup_could_not_be_saved">Yedek kaydedilemedi</string>
+    <string name="backup_restored">Yedek geri yüklendi</string>
+    <string name="backup_wrong">Şifre yanlış veya bu bir CTBrowser yedeği değil</string>
     <string name="accessibility">Erişilebilirlik</string>
     <string name="text_size">Metin boyutu</string>
     <string name="text_size_explained">Web sayfalarındaki metnin boyutu</string>

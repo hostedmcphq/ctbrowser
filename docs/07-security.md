@@ -116,7 +116,7 @@ Aturan `+js(...)` hanya bisa menjalankan scriptlet yang ada di resource bawaan a
 | Identitas ke situs | User-Agent dan client hints WebView tanpa penanda app (09 §11.4). Batas yang diketahui: WebView 158 tetap mengirim `X-Requested-With` dengan nama paket app ke setiap situs, termasuk dari tab incognito; allow-list untuk menghapusnya tidak didukung WebView 158 dan bertanda `RestrictedApi` di androidx.webkit 1.18 |
 | Saran pencarian | Teks yang diketik dikirim ke mesin pencari pilihan pengguna setelah ≥ 2 karakter; bisa dimatikan; mati di incognito |
 | Filter list | Request unduhan memuat User-Agent app (versi) saja |
-| Backup Android | `android:allowBackup="false"` di manifest (diperiksa 4 Desember 2026): tidak ada data app di backup cloud maupun transfer perangkat. Bookmark dipindah lewat ekspor/impor HTML |
+| Backup Android | `android:allowBackup="false"` di manifest (diperiksa 4 Desember 2026): tidak ada data app di backup cloud maupun transfer perangkat. Data dipindah lewat file cadangan berkata sandi (§9) atau ekspor/impor bookmark HTML |
 | Log | Tidak ada URL lengkap di log prod; host saja di level `debug` |
 | Hapus data | Pengaturan → Privacy → Clear browsing data (02 §12) |
 | Kebijakan privasi | `https://ctbrowser.com/privacy` (en) dan `/id/privacy` (id), Cloudflare Pages (docs/decisions/2026-12-06-kebijakan-privasi-pages.md), wajib untuk Play. Halaman tanpa skrip, analitik, maupun permintaan ke pihak ketiga; CSP `default-src 'none'` |
@@ -179,7 +179,7 @@ Isian lain yang sama untuk A dan B: Account creation "My app does not allow user
 | Upload keystore | Salinan terenkripsi di luar perangkat kerja (pengelola sandi pemilik) |
 | Kunci service account Play | Bisa dicabut dan dibuat ulang di Google Cloud (proyek `bishare`); akses per app diatur di Play Console |
 | `mapping.txt` R8 per versi | `~/.config/ctbrowser/mapping/<versi>/` dan diunggah ke Play bersama AAB |
-| Data pengguna | Ekspor/impor bookmark HTML (tanpa backup Android, §6) |
+| Data pengguna | Ekspor/impor bookmark HTML, dan Setelan › Backup and restore: satu file milik pengguna yang dikunci kata sandi (tanpa backup Android, §6). Isi: setelan, My filters, list filter dan list tambahan, skrip, serta bookmark, Reading list dan setelan situs profil yang aktif; tanpa riwayat, tab, cookie dan unduhan. Kunci (`rust/src/domain/seal.rs`): PBKDF2-HMAC-SHA256 600.000 putaran dengan salt 16 byte per file, lalu dua kunci terpisah untuk keystream HMAC-SHA256 mode counter dan untuk tag HMAC-SHA256 atas seluruh isi (encrypt-then-MAC). Disusun dari `sha2` yang sudah ada di inti, sebab crate cipher menambah ukuran setiap app; diuji dengan vektor RFC 4231 dan RFC 7914. Skrip di file itu ikut berjalan sesudah dipulihkan, jadi hanya file sendiri yang patut dipulihkan |
 
 ## 10. Respons insiden
 

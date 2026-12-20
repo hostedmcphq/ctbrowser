@@ -80,6 +80,8 @@ class SettingsScreen(private val browser: BrowserActivity, private val group: St
             tile(icon, title(name), t(summary)) { browser.openScreen("settings:$name") }
         }
         divider()
+        tile(R.drawable.ic_folder_zip, t(R.string.backup_and_restore), t(R.string.backup_summary)) { BackupRestore(browser) { build() }.show() }
+        divider()
         tile(R.drawable.ic_info, t(R.string.about_ctbrowser), t(R.string.version_x, About.version())) { browser.openScreen("about") }
     }
 
