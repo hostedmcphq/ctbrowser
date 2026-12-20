@@ -668,4 +668,8 @@
     <string name="profiles_explained">ログイン情報、タブ、履歴、ブックマークはプロファイルごとに別々です。設定と広告ブロックは共通です。</string>
     <string name="profile_limit">プロファイルは %1$d 個まで作成できます。</string>
     <string name="could_not_change_profile">プロファイルを変更できませんでした。もう一度お試しください</string>
+    <string name="data_saver">データセーバー</string>
+    <string name="data_saver_explained">画像は読み込まれず、動画は自動で始まりません。フィルタリストは指示したときだけ更新されます。サイトの画像を見るには、そのサイトの設定で許可してください。</string>
+    <string name="on_mobile_data">モバイルデータ使用時</string>
+    <string name="held_by_data_saver">データセーバーにより保留中</string>
 </resources>

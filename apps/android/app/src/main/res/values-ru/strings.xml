@@ -707,4 +707,8 @@
     <string name="profiles_explained">У каждого профиля свои входы на сайты, вкладки, история и закладки. Настройки и блокировка рекламы общие.</string>
     <string name="profile_limit">Профилей может быть не больше %1$d.</string>
     <string name="could_not_change_profile">Не удалось изменить профиль. Повторите попытку</string>
+    <string name="data_saver">Экономия трафика</string>
+    <string name="data_saver_explained">Изображения не загружаются, а видео не запускаются сами. Списки фильтров обновляются только по вашему запросу. Чтобы видеть изображения на сайте, разрешите их в настройках этого сайта.</string>
+    <string name="on_mobile_data">При мобильном интернете</string>
+    <string name="held_by_data_saver">Отключены экономией трафика</string>
 </resources>

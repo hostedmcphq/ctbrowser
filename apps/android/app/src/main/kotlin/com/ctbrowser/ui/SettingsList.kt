@@ -137,11 +137,12 @@ class SettingsTile(
     fun setSubtitle(v: String) { sub.text = v }
 }
 
-/** A list of choices in a sheet, the current one filled and ticked; [lead] draws an option's own picture. */
+/** A list of choices in a sheet, the current one filled and ticked; [lead] draws an option's own picture, [message] explains. */
 fun choiceSheet(activity: Activity, p: Palette, title: String, options: List<Pair<String, String>>, current: String, repick: Set<String> = emptySet(),
-                lead: ((String) -> View)? = null, onPick: (String) -> Unit) {
+                lead: ((String) -> View)? = null, message: String? = null, onPick: (String) -> Unit) {
     val sheet = Sheet(activity, p)
     sheet.title(title)
+    message?.let { sheet.message(it) }
     for ((id, label) in options) sheet.row(null, label, lead = lead?.invoke(id), leadDp = 36, selected = id == current, haptic = Haptic.SELECT) {
         if (id != current || id in repick) onPick(id)
     }

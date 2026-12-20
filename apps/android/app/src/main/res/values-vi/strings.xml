@@ -668,4 +668,8 @@
     <string name="profiles_explained">Mỗi hồ sơ có thông tin đăng nhập, thẻ, lịch sử và dấu trang riêng. Cài đặt và tính năng chặn quảng cáo được dùng chung.</string>
     <string name="profile_limit">Bạn có thể có tối đa %1$d hồ sơ.</string>
     <string name="could_not_change_profile">Không thể thay đổi hồ sơ. Hãy thử lại</string>
+    <string name="data_saver">Tiết kiệm dữ liệu</string>
+    <string name="data_saver_explained">Hình ảnh không tải và video không tự phát. Danh sách bộ lọc chỉ cập nhật khi bạn yêu cầu. Để xem hình ảnh của một trang web, hãy cho phép trong cài đặt của trang đó.</string>
+    <string name="on_mobile_data">Khi dùng dữ liệu di động</string>
+    <string name="held_by_data_saver">Bị Tiết kiệm dữ liệu giữ lại</string>
 </resources>

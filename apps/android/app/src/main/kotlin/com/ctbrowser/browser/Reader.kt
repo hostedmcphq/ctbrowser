@@ -53,7 +53,11 @@ object Reader {
     /** The article on [web]'s page, or null when Readability finds none. */
     fun parse(context: Context, web: WebView, done: (Article?) -> Unit) {
         val js = parseJs ?: ("(function(){var module;" + asset(context, "Readability.js") +
-            "\ntry{var a=new Readability(document.cloneNode(true)).parse();" +
+            "\ntry{var d=document.cloneNode(true);" +
+            // Nothing plays or loads ahead by itself here, and each can be started without the page's script.
+            "d.querySelectorAll('video,audio').forEach(function(m){m.removeAttribute('autoplay');" +
+            "m.setAttribute('preload','none');m.setAttribute('controls','')});" +
+            "var a=new Readability(d).parse();" +
             "return a&&a.content?JSON.stringify({title:a.title||'',byline:a.byline||'',site:a.siteName||''," +
             "content:a.content,lang:a.lang||'',dir:a.dir||''}):null}catch(e){return null}})()").also { parseJs = it }
         web.evaluateJavascript(js) { r ->
@@ -159,6 +163,9 @@ class ReaderScreen(
             allowContentAccess = false
             textZoom = zoom
         }
+        // Images wait here as on the page itself: the site's choice, the images setting, the data saver.
+        browser.webviews.applyImages(web, url)
+        browser.webviews.reader = web to url
         // The page is styled in the app's own colours: no algorithmic darkening on top.
         if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {
             WebSettingsCompat.setAlgorithmicDarkeningAllowed(web.settings, false)
@@ -205,6 +212,7 @@ class ReaderScreen(
 
     override fun onClosed() {
         if (browser.readAloud === speech) browser.readAloud = null
+        if (browser.webviews.reader?.first === web) browser.webviews.reader = null
         speech.shutdown()
         web.stopLoading()
         web.destroy()

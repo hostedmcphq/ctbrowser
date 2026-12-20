@@ -695,4 +695,8 @@
     <string name="profiles_explained">Cada perfil tem seus próprios logins, guias, histórico e favoritos. As configurações e o bloqueio de anúncios são compartilhados.</string>
     <string name="profile_limit">Você pode ter até %1$d perfis.</string>
     <string name="could_not_change_profile">Não foi possível alterar o perfil. Tente novamente</string>
+    <string name="data_saver">Economia de dados</string>
+    <string name="data_saver_explained">As imagens não carregam e os vídeos não começam sozinhos. As listas de filtros só são atualizadas quando você pede. Para ver as imagens de um site, permita-as nas configurações dele.</string>
+    <string name="on_mobile_data">Com dados móveis</string>
+    <string name="held_by_data_saver">Retidas pela Economia de dados</string>
 </resources>

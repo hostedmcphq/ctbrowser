@@ -734,4 +734,8 @@
     <string name="profiles_explained">لكل ملف شخصي عمليات تسجيل دخول وعلامات تبويب وسجلّ وإشارات مرجعية خاصة به. الإعدادات وحظر الإعلانات مشتركة.</string>
     <string name="profile_limit">يمكنك إنشاء ما يصل إلى %1$d ملفات شخصية.</string>
     <string name="could_not_change_profile">تعذّر تغيير الملف الشخصي. أعد المحاولة</string>
+    <string name="data_saver">توفير البيانات</string>
+    <string name="data_saver_explained">لا تُحمَّل الصور ولا تبدأ مقاطع الفيديو من تلقاء نفسها. لا تُحدَّث قوائم الفلاتر إلا عندما تطلب ذلك. لرؤية صور موقع ما، اسمح بها في إعدادات ذلك الموقع.</string>
+    <string name="on_mobile_data">عند استخدام بيانات الجوّال</string>
+    <string name="held_by_data_saver">محجوبة بواسطة توفير البيانات</string>
 </resources>

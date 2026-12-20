@@ -681,4 +681,8 @@
     <string name="profiles_explained">Her profilin kendi oturumları, sekmeleri, geçmişi ve yer işaretleri vardır. Ayarlar ve reklam engelleme ortaktır.</string>
     <string name="profile_limit">En fazla %1$d profiliniz olabilir.</string>
     <string name="could_not_change_profile">Profil değiştirilemedi. Tekrar deneyin</string>
+    <string name="data_saver">Veri tasarrufu</string>
+    <string name="data_saver_explained">Resimler yüklenmez ve videolar kendiliğinden başlamaz. Filtre listeleri yalnızca siz istediğinizde güncellenir. Bir sitenin resimlerini görmek için site ayarlarından izin verin.</string>
+    <string name="on_mobile_data">Mobil veri kullanırken</string>
+    <string name="held_by_data_saver">Veri tasarrufu tarafından bekletiliyor</string>
 </resources>

@@ -695,4 +695,8 @@
     <string name="profiles_explained">Cada perfil tiene sus propios inicios de sesión, pestañas, historial y favoritos. La configuración y el bloqueo de anuncios se comparten.</string>
     <string name="profile_limit">Puedes tener hasta %1$d perfiles.</string>
     <string name="could_not_change_profile">No se pudo cambiar el perfil. Inténtalo de nuevo</string>
+    <string name="data_saver">Ahorro de datos</string>
+    <string name="data_saver_explained">Las imágenes no se cargan y los videos no empiezan solos. Las listas de filtros se actualizan solo cuando lo pides. Para ver las imágenes de un sitio, permítelas en su configuración.</string>
+    <string name="on_mobile_data">Con datos móviles</string>
+    <string name="held_by_data_saver">Retenidas por Ahorro de datos</string>
 </resources>

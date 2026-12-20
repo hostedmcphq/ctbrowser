@@ -73,7 +73,9 @@ class AppGraph(app: CtApp, settings: JSONObject, profiles: JSONObject, val total
     val http = Http(CtApp.userAgent(BuildConfig.VERSION_NAME)).also { it.proxy = { secureDns.proxyForApp() } }
     val settings = SettingsStore(core, settings)
     val profiles = com.ctbrowser.profiles.Profiles(core, app.filesDir, profiles)
-    val filters = FilterUpdateCoordinator(core, http)
+    val filters = FilterUpdateCoordinator(core, http) {
+        app.getSystemService(android.net.ConnectivityManager::class.java)?.isActiveNetworkMetered ?: false
+    }
     val adblock = AdblockStatusStore(core, filters)
     val downloads = com.ctbrowser.downloads.DownloadGateway(app, core, this.profiles)
     /** Process wide like WebView's proxy setting; applied by the browser before its first page. */

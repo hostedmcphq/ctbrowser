@@ -665,4 +665,8 @@
     <string name="profiles_explained">Setiap profil punya login, tab, histori, dan bookmark sendiri. Setelan dan pemblokiran iklan dipakai bersama.</string>
     <string name="profile_limit">Anda dapat memiliki hingga %1$d profil.</string>
     <string name="could_not_change_profile">Profil tidak dapat diubah. Coba lagi</string>
+    <string name="data_saver">Hemat data</string>
+    <string name="data_saver_explained">Gambar tidak dimuat dan video tidak mulai sendiri. Daftar filter diperbarui hanya jika Anda memintanya. Untuk melihat gambar di sebuah situs, izinkan di setelan situs tersebut.</string>
+    <string name="on_mobile_data">Saat memakai data seluler</string>
+    <string name="held_by_data_saver">Ditahan oleh Hemat data</string>
 </resources>

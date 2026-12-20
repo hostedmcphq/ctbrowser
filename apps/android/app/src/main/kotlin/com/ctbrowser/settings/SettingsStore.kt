@@ -34,6 +34,8 @@ class SettingsStore(private val core: Core, initial: JSONObject) {
     val trending get() = json.optBoolean("trending", true)
     /** Images: `always`, `wifi` or `never` (docs/decisions/2026-12-07-setelan-via.md §5.5). */
     val images: String get() = json.optString("images", "always")
+    /** Data saver: `off`, `mobile` or `always` (docs/superpowers/specs/2026-12-19-data-saver-design.md). */
+    val dataSaver: String get() = json.optString("data_saver", "off")
     val onboardingDone get() = json.optBoolean("onboarding_done", false)
     val addressBarBottom get() = json.optBoolean("address_bar_bottom", false)
     val restoreTabs get() = json.optBoolean("restore_tabs", true)

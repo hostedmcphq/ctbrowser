@@ -681,4 +681,8 @@
     <string name="profiles_explained">हर प्रोफ़ाइल के लॉगिन, टैब, इतिहास और बुकमार्क अलग होते हैं. सेटिंग और विज्ञापन ब्लॉक करना सभी में एक जैसा रहता है.</string>
     <string name="profile_limit">आप ज़्यादा से ज़्यादा %1$d प्रोफ़ाइल रख सकते हैं.</string>
     <string name="could_not_change_profile">प्रोफ़ाइल नहीं बदली जा सकी. फिर से कोशिश करें</string>
+    <string name="data_saver">डेटा सेवर</string>
+    <string name="data_saver_explained">इमेज लोड नहीं होतीं और वीडियो अपने-आप शुरू नहीं होते। फ़िल्टर सूचियां सिर्फ़ आपके कहने पर अपडेट होती हैं। किसी साइट की इमेज देखने के लिए, उसकी साइट सेटिंग में अनुमति दें।</string>
+    <string name="on_mobile_data">मोबाइल डेटा पर</string>
+    <string name="held_by_data_saver">डेटा सेवर ने रोका है</string>
 </resources>

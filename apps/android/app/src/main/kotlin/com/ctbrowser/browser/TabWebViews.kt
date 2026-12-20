@@ -258,6 +258,7 @@ class TabWebViews(
     private val doNotTrack = java.util.WeakHashMap<WebView, androidx.webkit.ScriptHandler?>()
     private val gpc = java.util.WeakHashMap<WebView, androidx.webkit.ScriptHandler?>()
     private val noWebrtc = java.util.WeakHashMap<WebView, androidx.webkit.ScriptHandler?>()
+    private val heldVideo = java.util.WeakHashMap<WebView, androidx.webkit.ScriptHandler?>()
 
     /**
      * Settings for every page (docs/09 §11.3, §11.4): text size, zoom on sites that turn it off,
@@ -276,7 +277,20 @@ class TabWebViews(
         // In every frame (§5.4): the GPC signal, and no WebRTC when the person chose so.
         startScript(gpc, web, GPC_JS, prefs.gpc)
         startScript(noWebrtc, web, noWebrtcJs, prefs.blockWebrtc)
+        val saves = savesData()
+        startScript(heldVideo, web, if (saves) videoJs else "", saves)
     }
+
+    /** The data saver holds things back now; the rule is the core's, and off costs nothing. */
+    fun savesData(): Boolean = prefs.dataSaver != "off" &&
+        ask("settings.savesData", JSONObject().put("metered", metered())) == true
+
+    /** Videos wait for a tap: WebView alone lets muted ones start. */
+    private val videoJs by lazy { ask("settings.videoScript") as? String ?: "" }
+
+    /** Answered from the core's memory, no I/O. */
+    private fun ask(method: String, args: JSONObject = JSONObject()): Any? =
+        runCatching { Core.unwrap(CtCore.call(method, args.toString())) }.getOrNull()
 
     private val noWebrtcJs by lazy { activity.assets.open("js/no_webrtc.js").bufferedReader().use { it.readText() } }
 
@@ -434,13 +448,23 @@ class TabWebViews(
      * Images for the page (docs/decisions/2026-12-07-setelan-via.md §5.5). `data:` images use no
      * network and stay; held images load by themselves once allowed again.
      */
-    private fun applyImages(web: WebView, url: String) {
+    fun applyImages(web: WebView, url: String) {
         val block = ImagePolicy.blocks(SitePolicy.state(url, SitePermission.Images), metered())
         if (web.settings.blockNetworkImage != block) web.settings.blockNetworkImage = block
     }
 
+    /** The network changed: images follow at once, videos from the next page on. */
+    fun networkChanged() {
+        if (prefs.dataSaver != "off") for (tab in store.tabs) tab.web?.let { applyPrefs(it) }
+        imagesChanged()
+    }
+
+    /** The open simplified view and the address of its page: its images follow too. */
+    var reader: Pair<WebView, String>? = null
+
     /** The network or the images setting changed: open pages follow without loading again. */
     fun imagesChanged() {
+        reader?.let { (web, url) -> applyImages(web, url) }
         for (tab in store.tabs) {
             val web = tab.web ?: continue
             val url = web.url ?: tab.url ?: continue

@@ -694,4 +694,8 @@
     <string name="profiles_explained">Chaque profil a ses propres connexions, onglets, historique et favoris. Les paramètres et le blocage des pubs sont partagés.</string>
     <string name="profile_limit">Vous pouvez avoir jusqu\'à %1$d profils.</string>
     <string name="could_not_change_profile">Impossible de modifier le profil. Réessayez</string>
+    <string name="data_saver">Économiseur de données</string>
+    <string name="data_saver_explained">Les images ne se chargent pas et les vidéos ne démarrent pas toutes seules. Les listes de filtres ne sont mises à jour qu’à votre demande. Pour voir les images d’un site, autorisez-les dans ses paramètres.</string>
+    <string name="on_mobile_data">Avec les données mobiles</string>
+    <string name="held_by_data_saver">Retenues par l’Économiseur de données</string>
 </resources>

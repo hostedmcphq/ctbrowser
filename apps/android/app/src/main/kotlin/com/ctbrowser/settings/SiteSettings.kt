@@ -65,6 +65,10 @@ object SitePolicy {
         return PermissionState.entries.getOrElse(CtCore.sitePermission(url, p.ordinal)) { PermissionState.Default }
     }
 
+    /** What a site without a choice of its own gets. */
+    fun allSites(p: SitePermission): PermissionState =
+        PermissionState.entries.getOrElse(CtCore.sitePermission("", p.ordinal)) { PermissionState.Default }
+
     /** The site's user agent choice, `""` for the default; read from the core's memory, no I/O. */
     fun userAgent(url: String?): String {
         if (url == null || !url.startsWith("http")) return ""
@@ -154,7 +158,10 @@ class SiteSettingsScreen(private val browser: BrowserActivity) :
             "wifi" to t(R.string.only_on_wi_fi),
             "never" to t(R.string.never),
         )
-        tile(R.drawable.ic_image, t(R.string.images), value = options.firstOrNull { it.first == current }?.second) {
+        // The data saver goes before this choice: say so, or "Always" would look broken.
+        val held = current != "never" && browser.webviews.savesData()
+        tile(R.drawable.ic_image, t(R.string.images), if (held) t(R.string.held_by_data_saver) else null,
+            value = options.firstOrNull { it.first == current }?.second) {
             choiceSheet(activity, p, t(R.string.images), options, current) { picked ->
                 g.settings.set("images", picked) { build() }
             }
@@ -273,10 +280,11 @@ class SiteDetailScreen(private val browser: BrowserActivity, private val host: S
     private fun defaultLabel(perm: SitePermission): String {
         if (perm.asks) return t(R.string.ask_default)
         if (perm == SitePermission.Images) {
-            return t(when (g.settings.images) {
-                "never" -> R.string.blocked_default
-                "wifi" -> R.string.only_on_wi_fi_default
-                else -> R.string.allowed_default
+            // The core's answer for a site without a choice: the images setting and the data saver.
+            return t(when (SitePolicy.allSites(SitePermission.Images)) {
+                PermissionState.Block -> R.string.blocked_default
+                PermissionState.Default -> R.string.only_on_wi_fi_default
+                PermissionState.Allow -> R.string.allowed_default
             })
         }
         val on = when (perm) {

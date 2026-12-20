@@ -681,4 +681,8 @@
     <string name="profiles_explained">Jedes Profil hat eigene Anmeldungen, Tabs, einen eigenen Verlauf und eigene Lesezeichen. Einstellungen und Werbeblocker gelten für alle.</string>
     <string name="profile_limit">Du kannst bis zu %1$d Profile haben.</string>
     <string name="could_not_change_profile">Das Profil konnte nicht geändert werden. Versuch es noch einmal</string>
+    <string name="data_saver">Datensparmodus</string>
+    <string name="data_saver_explained">Bilder werden nicht geladen und Videos starten nicht von selbst. Filterlisten werden nur aktualisiert, wenn Sie es verlangen. Um die Bilder einer Website zu sehen, erlauben Sie sie in deren Website-Einstellungen.</string>
+    <string name="on_mobile_data">Bei mobilen Daten</string>
+    <string name="held_by_data_saver">Vom Datensparmodus zurückgehalten</string>
 </resources>

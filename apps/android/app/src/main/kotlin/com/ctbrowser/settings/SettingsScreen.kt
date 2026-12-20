@@ -57,6 +57,8 @@ class SettingsScreen(private val browser: BrowserActivity, private val group: St
             browser.openScreen("adblock")
         }
         divider()
+        dataSaver()
+        divider()
         val profiles = browser.graph.profiles
         if (profiles.supported) {
             tile(R.drawable.ic_person, t(R.string.profiles), profiles.active.label(t(R.string.profile_main))) { browser.openScreen("profiles") }
@@ -77,6 +79,16 @@ class SettingsScreen(private val browser: BrowserActivity, private val group: St
         }
         divider()
         tile(R.drawable.ic_info, t(R.string.about_ctbrowser), t(R.string.version_x, About.version())) { browser.openScreen("about") }
+    }
+
+    /** Data saver (docs/superpowers/specs/2026-12-19-data-saver-design.md): the core holds images, video and list updates. */
+    private fun dataSaver() {
+        val options = listOf("off" to t(R.string.off), "mobile" to t(R.string.on_mobile_data), "always" to t(R.string.always))
+        tile(R.drawable.ic_wifi_off, t(R.string.data_saver), options.firstOrNull { it.first == s.dataSaver }?.second ?: t(R.string.off)) {
+            choiceSheet(activity, p, t(R.string.data_saver), options, s.dataSaver, message = t(R.string.data_saver_explained)) { id ->
+                s.set("data_saver", id) { build() }
+            }
+        }
     }
 
     private fun search() {

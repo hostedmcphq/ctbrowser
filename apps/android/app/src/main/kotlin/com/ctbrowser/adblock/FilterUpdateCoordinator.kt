@@ -16,9 +16,10 @@ import com.ctbrowser.ui.t
 
 /**
  * Loads the engine, then downloads due filter lists and rebuilds once (docs/04 §4.5, docs/01 §5.2).
- * Rust decides what is due and validates; this class only moves bytes (ADR-26).
+ * Rust decides what is due and validates; this class only moves bytes (ADR-26). [metered]: the
+ * network costs money now, for the data saver.
  */
-class FilterUpdateCoordinator(private val core: Core, private val http: Http) {
+class FilterUpdateCoordinator(private val core: Core, private val http: Http, private val metered: () -> Boolean) {
 
     /** A status from the core; `installed` = a new engine is serving requests. Main thread. */
     var onEngine: ((status: EngineStatus, installed: Boolean) -> Unit)? = null
@@ -61,7 +62,7 @@ class FilterUpdateCoordinator(private val core: Core, private val http: Http) {
         core.executor.post { onRunning?.invoke(true, null) }
         var error: String? = null
         try {
-            val plans = core.call("filters.planUpdate", JSONObject().put("force", force)) as? JSONArray ?: JSONArray()
+            val plans = core.call("filters.planUpdate", JSONObject().put("force", force).put("metered", metered())) as? JSONArray ?: JSONArray()
             if (plans.length() > 0) {
                 val jobs = (0 until plans.length()).map { i -> downloads.submit<Result<Boolean>> { runCatching { fetch(plans.getJSONObject(i)) } } }
                 val results = jobs.map { it.get() }

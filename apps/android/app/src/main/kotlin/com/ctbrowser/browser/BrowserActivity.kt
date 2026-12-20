@@ -140,7 +140,7 @@ class BrowserActivity : ComponentActivity(), TabStore.Host {
         graph.secureDns.apply(graph.settings.secureDns, graph.settings.secureDnsStrict)
         if (Bench.ON) Bench.mark("secure_dns")
         webviews = TabWebViews(this, graph.core, graph.http, tabs, scripts, certBypass, graph.settings, graph.profiles) { palette.dark }
-        val metered = MeteredWatch(this) { webviews.imagesChanged() }
+        val metered = MeteredWatch(this) { webviews.networkChanged() }
         meteredWatch = metered
         webviews.metered = { metered.metered }
         wirePageCallbacks()
