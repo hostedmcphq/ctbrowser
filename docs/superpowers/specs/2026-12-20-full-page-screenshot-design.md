@@ -1,6 +1,8 @@
 # Full-page screenshot
 
 Status: approved by the owner on 20 December 2026 ("tangkapan layar dulu"), from the outline in chat.
+Changed the same day while it was built: WebKit's PDF, picked in the outline for iOS and macOS, spoils
+pages with CSS masks, so WebKit takes and joins screenfuls like Android (see Approaches).
 
 ## Why
 
@@ -37,7 +39,10 @@ or of the browser's own screens.
 7. If it fails (the page was closed, left or crashed, no space), the notice is "x could not be saved".
    Nothing half-written stays.
 8. While it works, a notice says "Taking a full-page screenshot…" with **Cancel**; on Android Back
-   cancels too. The page stands still meanwhile and takes no touches.
+   cancels too. The page takes no input meanwhile. On Android, iOS and macOS a still picture of it
+   covers the scrolling; on Linux and Windows the scrolling is visible.
+9. It ends by itself after 40 seconds, or when the page leaves the screen: another tab, another screen
+   of the app or, on phones, the app in the background.
 
 A fixed header or a cookie bar shows once, not on every screenful. With the data saver on, held images
 stay empty: the scroll pass asks for nothing the page could not ask for itself.
@@ -46,50 +51,56 @@ stay empty: the scroll pass asks for nothing the page could not ask for itself.
 
 | | What it gives | Why or why not |
 |---|---|---|
-| **The engine's own whole-page picture, and stitching only on Android** | The page as it is, a fixed header once | Picked |
-| Stitching screenfuls on every platform | One way to do it everywhere | Seams, repeated headers and slow, where three engines do better by themselves |
+| **Joining screenfuls, and the engine's own whole-page picture only in WebView2** | The page as it is on the screen, on every platform | Picked. One page script for four engines hides repeated bars |
+| The engine's own whole-page picture on all but Android | No joins | Picked first, dropped after tests on real pages: WebKit's `createPDF` draws everything with a CSS mask as a filled box (icons on Wikipedia and Apple, images on Detik) and comes in sheets of 14,400 pt; its `takeSnapshot` is blank below the window |
 | Saving a PDF everywhere | Sharp at any size | A long PDF page opens badly in chats and galleries; Print does this already |
 
-Per engine:
+The page is scrolled a screenful at a time and each is drawn into its place in one bitmap:
 
-- **WebKit (iOS, macOS):** `createPDF` without a rectangle gives one page as tall as the document, with
-  the screen's styles; it is then drawn into a bitmap. Tried on 20 December on a page of 5,058 px: 34 ms,
-  a fixed header once, a sticky bar, canvas and WebGL in place. `takeSnapshot` with a rectangle of the
-  whole document stays blank below the window, so it is no use here.
-- **WebView2:** `Page.captureScreenshot` of the DevTools protocol with `captureBeyondViewport`, the same
-  call path as **Download page**.
-- **WebKitGTK:** `snapshot` with `SnapshotRegion::FullDocument`.
-- **Android WebView** has none. `enableSlowWholeDocumentDraw` would make drawing slower for every page of
-  the run, so the page is scrolled a screenful at a time and each is drawn into its place in one bitmap.
-  On Android 10 and later the phone's GPU draws it (`HardwareRenderer` into an `ImageReader`), which gives
-  exactly what the screen shows, videos and WebGL included, in about 9 ms a screenful. Before Android 10
-  it is `WebView.draw` on a bitmap. From the second screenful on, what is `fixed` at the top is hidden,
-  what is `fixed` at the bottom shows on the last screenful only, and what is `sticky` stays at its own
-  place in the page; all of it comes back afterwards. A page whose content moves meanwhile is taken
-  again, at most twice.
+- **Android WebView:** on Android 10 and later the phone's GPU draws it (`HardwareRenderer` into an
+  `ImageReader`), which gives exactly what the screen shows, videos and WebGL included, in about 9 ms a
+  screenful. Before Android 10 it is `WebView.draw` on a bitmap.
+- **WebKit (iOS, macOS):** `takeSnapshot` of what is in view.
+- **WebKitGTK:** `snapshot` with `SnapshotRegion::Visible`, into a `GdkPixbuf`: a cairo image ends at
+  32,767 px.
+
+`capture_still.js` in the core runs before each screenful. What is `fixed` at the top shows on the first
+one only, what is `fixed` at the bottom on the last one only, and what is `sticky` stays at its own place
+in the page; all of it comes back afterwards. It waits for images in view. A page whose content moves
+meanwhile, or whose end moves down by less than two screenfuls, is taken again, at most twice. A page
+that still shifts then does so on every scroll, like one whose header gets smaller: what shifted is moved
+back with the margin of `<html>`, so the picture has no seam.
+
+**WebView2** takes the whole page at once: `Page.captureScreenshot` of the DevTools protocol with
+`captureBeyondViewport`, the same call path as **Download page**.
 
 ## Limits
 
 - Size: 40 million pixels on phones and 80 million on desktops, on Android no more than a third of the
-  free memory. The longest side is 65,000 px (JPEG ends at 65,535), 32,767 px in WebKitGTK (cairo) and
-  16,000 px in WebView2. The rule is one function in the core, `capture.plan`.
+  free memory, on iOS no more than a third of what the app may still take. The longest side is 65,000 px
+  (JPEG ends at 65,535), in WebView2 16,000 px. The rule is one function in the core, `capture.plan`.
 - A page that scrolls inside a box of its own gives only what is on the screen.
+- A list without an end gives what was there when the picture was begun.
+- In WebView2 a bar at the bottom shows where the window's bottom was, not at the end of the picture.
 - JPEG at quality 90. A long page as PNG is several times as large.
 - Android 7 to 9: a running video and WebGL content stay empty, and some layers come out slightly wrong,
   because `WebView.draw` draws without the GPU there.
 
 ## Left to the builder
 
-- The scroll pass is one script in the core, `rust/src/app/capture.js`, used by all platforms.
+- Two page scripts in the core, `rust/src/app/capture.js` (the scroll pass) and
+  `rust/src/app/capture_still.js` (before each screenful), both from `capture.scripts`.
 - Order of work: core script and its tests, Android, iOS, macOS, then Windows and Linux (type-checked
   here; the owner tests them later).
 
 ## Tests
 
-- **Core:** the script is embedded without comments, like the video script.
-- **Each platform, on a page of its own:** a fixed header, a sticky bar, an image that loads on
-  scrolling, a colour band near the end. The picture has the page's height, the header's colour once, the
-  image and the band at their places; the page is back at its scroll position and unchanged.
+- **Core:** the scripts are embedded without comments, like the video script; the sizes of `capture.plan`.
+- **Each platform, on a page of its own:** a bar at the top, one at the bottom, a sticky one, one that
+  scrolls along in a box, a part made on scrolling, a colour band near the end and a ruler down the side.
+  The picture has the page's height and each of them once at its place; the page is back at its scroll
+  position, zoom and styles. The same for a page that shifts, one that grows, one whose header
+  gets smaller and one with a late image.
 - The row is off in incognito and on the new tab page; a page closed halfway gives the failure notice and
   leaves no file; a page over the limit is cut and the notice says so.
 - Android tests run on the Redmi with the dev flavor, desktop ones in hidden windows.

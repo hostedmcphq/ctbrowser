@@ -10,6 +10,7 @@ Notable changes per release. Dates are UTC. The format follows
 - Data saver: images, videos that start or load ahead by themselves, and filter list updates nobody
   asked for wait, always or only on mobile data. A tap plays a video as before, and a site can be
   allowed to show its images.
+- Full-page screenshot in the menu: the whole page as one picture in Downloads.
 - Profiles: up to five, each with its own sign-ins, tabs, history, bookmarks and site settings.
 - One new look for every question, choice and form.
 

@@ -1,6 +1,6 @@
 # 06 · Mobile App (Android, Kotlin)
 
-Versi 1.18 · 19 Desember 2026 · berjalan (§8.9: hemat data; versi 1.17 — §8.8: profil di Android dan iOS; versi 1.16 — §8.7: setelan ala Via, docs/decisions/2026-12-07-setelan-via.md; versi 1.15 — rebrand CTBrowser, docs/decisions/2026-12-07-rebrand-ctbrowser.md: paket `com.ctbrowser`, `CtApp`, `CtCore`, target iOS `CTBrowser`, tag log `CT`; versi 1.14 — `SiteButton` dan `showSiteSheet` menggantikan `ShieldCounter`, `showShieldSheet` dan `showSiteInfoSheet`; iOS `ShieldPanel` dihapus; versi 1.13 — §8.7: laporan privasi dan view source, docs/decisions/2026-12-05-laporan-privasi.md; versi 1.12 — §9: halaman unduhan dengan tab jenis file, docs/decisions/2026-12-06-halaman-unduhan.md; versi 1.11 — §11: tata letak RTL bahasa Arab diuji pemilik di Redmi; versi 1.10 — halaman status menggantikan `ErrorView`, `CertificateView`, `InsecureSiteView` dan `BlockedPageView`, docs/decisions/2026-12-05-halaman-status.md; versi 1.9 — snack bar berupa kapsul, di pengalih tab di tempat tombol New tab; versi 1.8 — §16: `versionCode` 11001–11002 terpakai uji ukuran di internal testing, rumus baru 1.0.0 → 110000; `useLegacyPackaging = false`; versi 1.7 — §11: UI dalam 13 bahasa listing; versi 1.6 — minggu 16: grup tab, Reading list, mode baca, simpan offline, data situs, widget, PiP, cari teks terpilih; versi 1.5 — minggu 15: menu tekan lama, find in page, print, Add to Home screen, tab tertutup tersimpan, suara, paste and go, pintasan launcher §8.7; versi 1.4 — minggu 14: unduhan §9, Secure DNS §7, login situs, Site settings dan izin situs §8.7; versi 1.3 — kelas sesuai kode, tes instrumented, migrasi selesai; versi 1.2 — UI native Kotlin menggantikan Flutter, ADR-24; fitur halaman setara Chrome §8.7; versi 1.1 — Fase 0 selesai; versi 1.0 — 3 November 2026, draf)
+Versi 1.19 · 20 Desember 2026 · berjalan (§8.10: tangkapan layar halaman penuh; versi 1.18 — §8.9: hemat data; versi 1.17 — §8.8: profil di Android dan iOS; versi 1.16 — §8.7: setelan ala Via, docs/decisions/2026-12-07-setelan-via.md; versi 1.15 — rebrand CTBrowser, docs/decisions/2026-12-07-rebrand-ctbrowser.md: paket `com.ctbrowser`, `CtApp`, `CtCore`, target iOS `CTBrowser`, tag log `CT`; versi 1.14 — `SiteButton` dan `showSiteSheet` menggantikan `ShieldCounter`, `showShieldSheet` dan `showSiteInfoSheet`; iOS `ShieldPanel` dihapus; versi 1.13 — §8.7: laporan privasi dan view source, docs/decisions/2026-12-05-laporan-privasi.md; versi 1.12 — §9: halaman unduhan dengan tab jenis file, docs/decisions/2026-12-06-halaman-unduhan.md; versi 1.11 — §11: tata letak RTL bahasa Arab diuji pemilik di Redmi; versi 1.10 — halaman status menggantikan `ErrorView`, `CertificateView`, `InsecureSiteView` dan `BlockedPageView`, docs/decisions/2026-12-05-halaman-status.md; versi 1.9 — snack bar berupa kapsul, di pengalih tab di tempat tombol New tab; versi 1.8 — §16: `versionCode` 11001–11002 terpakai uji ukuran di internal testing, rumus baru 1.0.0 → 110000; `useLegacyPackaging = false`; versi 1.7 — §11: UI dalam 13 bahasa listing; versi 1.6 — minggu 16: grup tab, Reading list, mode baca, simpan offline, data situs, widget, PiP, cari teks terpilih; versi 1.5 — minggu 15: menu tekan lama, find in page, print, Add to Home screen, tab tertutup tersimpan, suara, paste and go, pintasan launcher §8.7; versi 1.4 — minggu 14: unduhan §9, Secure DNS §7, login situs, Site settings dan izin situs §8.7; versi 1.3 — kelas sesuai kode, tes instrumented, migrasi selesai; versi 1.2 — UI native Kotlin menggantikan Flutter, ADR-24; fitur halaman setara Chrome §8.7; versi 1.1 — Fase 0 selesai; versi 1.0 — 3 November 2026, draf)
 
 Dokumen ini menjelaskan app Android: lapisan, fitur, Store, navigasi, integrasi WebView dan Rust, build release, pengujian, dan migrasi dari implementasi Flutter (selesai 4 Desember 2026). Desain perilaku browser (tab, adblock, omnibox) ada di 09; kontrak Rust di 03; arah visual di DESIGN.md.
 
@@ -298,6 +298,19 @@ Settings → Hemat data: Mati (bawaan), Saat memakai data seluler, Selalu. Selam
 | Tes | `DataSaverTest` dan `HeldVideoTest` (perangkat; yang kedua dengan sentuhan asli, juga saat ponsel terkunci), `FilterUpdateCoordinatorTest` | `DataSaverTests`, `DataSaverUITests` (sentuhan asli) |
 
 Situs dengan Images › Izinkan tetap menampilkan gambarnya. Perubahan setelan atau jaringan berlaku untuk video mulai halaman berikutnya.
+
+### 8.10 Tangkapan layar halaman penuh
+
+Menu → Full-page screenshot menyimpan seluruh halaman sebagai satu JPEG di Downloads. Halaman digulir satu layar demi satu layar di balik gambar diamnya sendiri, dan tiap layar digambar di tempatnya dalam satu bitmap. Skrip dan ukuran dari core (03 §6.13). Aturan dan batas: docs/superpowers/specs/2026-12-20-full-page-screenshot-design.md.
+
+| Hal | Android | iOS |
+|---|---|---|
+| Kelas | `browser/PageShot.kt` | `Browser/PageShot.swift` |
+| Gambar satu layar | Android 10+: `HardwareRenderer` ke `ImageReader`, sama seperti di layar; Android 7–9: `WebView.draw` | `WKWebView.takeSnapshot` |
+| Batas piksel | 40 juta, dan sepertiga memori kosong | 40 juta, dan sepertiga dari `os_proc_available_memory()` |
+| Berhenti | Cancel atau Back tanpa pesan; tab ditutup, halaman pindah, app ke latar, atau 40 detik: "x could not be saved" | sama, tanpa Back; juga saat layar lain menutup halaman |
+| Baris menu mati | Halaman tab baru, sedang memuat, halaman status, tab incognito | sama |
+| Tes | `PageShotTest` (perangkat) | `PageShotTests` |
 
 ## 9. Download
 
