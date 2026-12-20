@@ -457,6 +457,7 @@
     <string name="home">Главная</string>
     <string name="custom_address">Свой адрес</string>
     <string name="homepage_must_be_a_web_address">Введите веб-адрес, который начинается с http:// или https://</string>
+    <string name="search_engine_address_rule">Введите веб-адрес, где вместо слов запроса стоит %1$s</string>
     <string name="accessibility">Специальные возможности</string>
     <string name="text_size">Размер текста</string>
     <string name="text_size_explained">Размер текста на веб-страницах</string>

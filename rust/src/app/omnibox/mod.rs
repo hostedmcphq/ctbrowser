@@ -97,9 +97,7 @@ impl OmniboxService {
         if !enabled || text.chars().count() < 2 {
             return None;
         }
-        engines::by_id(engine)
-            .suggest
-            .map(|t| engines::fill(t, text))
+        engines::suggest(engine).map(|t| engines::fill(t, text))
     }
 
     pub fn parse_remote(&self, body: &str) -> Vec<String> {

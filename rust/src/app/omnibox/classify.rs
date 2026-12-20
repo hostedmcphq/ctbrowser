@@ -1,6 +1,6 @@
 //! Omnibox input → URL or search (docs/09 §4.1). Pure string work, no storage.
 
-use super::engines::{by_id, fill};
+use super::engines::{self, fill};
 use crate::domain::model::InputKind;
 use crate::domain::url::has_known_suffix;
 
@@ -10,7 +10,7 @@ pub fn classify(input: &str, engine: &str) -> InputKind {
         return InputKind::Empty;
     }
     let search = |q: &str| InputKind::Search {
-        url: fill(by_id(engine).search, q),
+        url: engines::search(engine, q),
     };
     let lower = text.to_ascii_lowercase();
 

@@ -515,6 +515,7 @@ Suchen
 Sprachsuche
 Downloads durchsuchen
 Suchmaschine
+Geben Sie eine Webadresse ein, in der %1$@ für die Suchbegriffe steht
 Verlauf durchsuchen
 Bild mit %1$@ suchen
 Einmal mit einer anderen Suchmaschine suchen: Geben Sie g (Google), ddg (DuckDuckGo), b (Bing) oder w (Wikipedia) und ein Leerzeichen vor Ihren Suchbegriffen ein.

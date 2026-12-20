@@ -515,6 +515,7 @@ search
 search_by_voice
 search_downloads
 search_engine
+search_engine_address_rule
 search_history
 search_image_with_x
 search_keywords_note

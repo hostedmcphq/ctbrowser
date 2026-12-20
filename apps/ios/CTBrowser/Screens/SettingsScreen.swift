@@ -6,6 +6,17 @@ let searchEngines: [(String, String)] = [
     ("startpage", "Startpage"), ("ecosia", "Ecosia"), ("brave", "Brave Search"),
 ]
 
+/// An engine's name: the app's own, or the host of an address of the person's own.
+func searchEngineName(_ engine: String) -> String {
+    searchEngines.first { $0.0 == engine }?.1 ?? ownEngineHost(engine) ?? "DuckDuckGo"
+}
+
+/// The host of an own engine's address; nil for the engines the app names.
+func ownEngineHost(_ engine: String) -> String? {
+    guard engine.contains("://"), let host = URL(string: engine.replacingOccurrences(of: "%s", with: "x"))?.host() else { return nil }
+    return host.hasPrefix("www.") ? String(host.dropFirst(4)) : host
+}
+
 /// A language's name in that language, as Settings › Language shows it (Android `Language.SUPPORTED`).
 func appLanguageName(_ code: String) -> String {
     let names = [
@@ -99,7 +110,7 @@ final class SettingsScreen: ListScreen {
             self?.host?.show(.profiles)
         })
         let engine = s["search_engine"] as? String ?? "duckduckgo"
-        add(Tile(icon: "magnifyingglass", title: L("search"), subtitle: searchEngines.first { $0.0 == engine }?.1 ?? "DuckDuckGo") { [weak self] in
+        add(Tile(icon: "magnifyingglass", title: L("search"), subtitle: searchEngineName(engine)) { [weak self] in
             self?.host?.show(.settingsGroup("search"))
         })
         for (name, icon, summary) in [("privacy", "lock", "settings_privacy_summary"), ("appearance", "circle.lefthalf.filled", "settings_appearance_summary"),
@@ -117,11 +128,7 @@ final class SettingsScreen: ListScreen {
     private func search(_ s: [String: Any], _ on: (String) -> Bool) {
         let engine = s["search_engine"] as? String ?? "duckduckgo"
         add(Tile(icon: "magnifyingglass", title: L("search_engine"),
-                 value: searchEngines.first { $0.0 == engine }?.1 ?? "DuckDuckGo") { [weak self] in
-            self?.choose(L("search_engine"), searchEngines, engine, lead: { Sheet.engineIcon($0) }) {
-                AppSettings.set("search_engine", $0)
-            }
-        })
+                 value: searchEngineName(engine)) { [weak self] in self?.pickEngine(engine) })
         add(Tile(icon: "lightbulb", title: L("search_suggestions"), subtitle: L("sends_what_you_type_to_your"),
                  isOn: on("suggestions"), onSwitch: { AppSettings.set("suggestions", $0) }))
         add(Tile(icon: "chart.line.uptrend.xyaxis", title: L("trending_searches"), subtitle: L("trending_searches_explained"),
@@ -266,6 +273,26 @@ final class SettingsScreen: ListScreen {
             self?.reload()
         }
         present(sheet, animated: true)
+    }
+
+    /// The engines, and one of the person's own (docs/09 §11.2): its address, `%s` where the words go.
+    private func pickEngine(_ engine: String) {
+        let own = ownEngineHost(engine)
+        choose(L("search_engine"), searchEngines + [("custom", L("custom_address"))], own == nil ? engine : "custom", repick: ["custom"],
+               lead: { $0 == "custom" ? Sheet.siteIcon(own ?? "+", title: "") : Sheet.engineIcon($0) }) { [weak self] id in
+            guard let self else { return }
+            if id != "custom" { AppSettings.set("search_engine", id); return }
+            let rule = L("search_engine_address_rule", "%s")
+            promptSheet(on: self, title: L("search_engine"), placeholder: "https://example.com/search?q=%s", action: L("use_address"),
+                        initial: own == nil ? "" : engine, url: true, message: rule) { [weak self] text in
+                if let address = try? CtCore.call("omnibox.engineAddress", ["text": text]) as? String {
+                    AppSettings.set("search_engine", address)
+                    self?.reload()
+                } else {
+                    self?.showSnack(rule)
+                }
+            }
+        }
     }
 
     /// Homepage (docs/09 §11.5): the new tab page, or an address of the person's own, read by the

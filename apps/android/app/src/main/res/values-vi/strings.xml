@@ -451,6 +451,7 @@
     <string name="home">Trang chủ</string>
     <string name="custom_address">Địa chỉ tùy chỉnh</string>
     <string name="homepage_must_be_a_web_address">Hãy nhập địa chỉ web bắt đầu bằng http:// hoặc https://</string>
+    <string name="search_engine_address_rule">Nhập địa chỉ web có %1$s ở vị trí của từ khóa tìm kiếm</string>
     <string name="accessibility">Hỗ trợ tiếp cận</string>
     <string name="text_size">Cỡ chữ</string>
     <string name="text_size_explained">Cỡ chữ trên trang web</string>

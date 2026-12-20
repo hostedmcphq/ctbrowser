@@ -84,9 +84,11 @@ fun confirmSheet(activity: Activity, p: Palette, title: String, message: String?
 }
 
 /** Asks for one line of text, such as a folder name; the keyboard opens with it. */
-fun promptSheet(activity: Activity, p: Palette, title: String, hint: String, action: String, initial: String = "", url: Boolean = false, onDone: (String) -> Unit) {
+fun promptSheet(activity: Activity, p: Palette, title: String, hint: String, action: String, initial: String = "", url: Boolean = false, message: String? = null,
+                onDone: (String) -> Unit) {
     val sheet = Sheet(activity, p)
     sheet.title(title)
+    message?.let { sheet.message(it) }
     val field = inputField(activity, p, initial, hint, url)
     sheet.field(field)
     fun done() {

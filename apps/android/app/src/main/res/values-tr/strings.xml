@@ -453,6 +453,7 @@
     <string name="home">Ana sayfa</string>
     <string name="custom_address">Özel adres</string>
     <string name="homepage_must_be_a_web_address">http:// veya https:// ile başlayan bir web adresi girin</string>
+    <string name="search_engine_address_rule">Arama sözcüklerinin yerinde %1$s bulunan bir web adresi girin</string>
     <string name="accessibility">Erişilebilirlik</string>
     <string name="text_size">Metin boyutu</string>
     <string name="text_size_explained">Web sayfalarındaki metnin boyutu</string>

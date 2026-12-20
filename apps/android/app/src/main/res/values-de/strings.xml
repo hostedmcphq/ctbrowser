@@ -453,6 +453,7 @@
     <string name="home">Startseite</string>
     <string name="custom_address">Eigene Adresse</string>
     <string name="homepage_must_be_a_web_address">Geben Sie eine Webadresse ein, die mit http:// oder https:// beginnt</string>
+    <string name="search_engine_address_rule">Geben Sie eine Webadresse ein, in der %1$s für die Suchbegriffe steht</string>
     <string name="accessibility">Bedienungshilfen</string>
     <string name="text_size">Textgröße</string>
     <string name="text_size_explained">Größe des Textes auf Webseiten</string>

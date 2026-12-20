@@ -6,6 +6,17 @@ import XCTest
 /// The long-press menu for links and images (docs/decisions/2026-12-05-minggu25-26-ios-fitur-halaman.md §3.2).
 @MainActor
 final class PageActionsTests: XCTestCase {
+    func testAnOwnEngineIsItsAddressAndIsShownByItsHost() throws {
+        try TestCore.start()
+        let own = try XCTUnwrap(try CtCore.call("omnibox.engineAddress", ["text": "www.example.com/find?q=%s"]) as? String)
+        XCTAssertEqual(own, "https://www.example.com/find?q=%s")
+        XCTAssertEqual(searchEngineName(own), "example.com")
+        XCTAssertEqual(searchEngineName("bing"), "Bing")
+        XCTAssertNil(ownEngineHost("bing"))
+        XCTAssertNil(try CtCore.call("omnibox.engineAddress", ["text": "example.com/find"]))
+        XCTAssertEqual(L("search_engine_address_rule", "%s").components(separatedBy: "%s").count, 2)
+    }
+
     private var server: LocalServer!
     private var base = ""
     private var snacks: [String] = []

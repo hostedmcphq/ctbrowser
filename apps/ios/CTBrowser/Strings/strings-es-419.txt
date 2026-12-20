@@ -515,6 +515,7 @@ Buscar
 Búsqueda por voz
 Buscar descargas
 Motor de búsqueda
+Ingresa una dirección web con %1$@ en el lugar de las palabras de búsqueda
 Buscar en el historial
 Buscar imagen con %1$@
 Para buscar una vez con otro motor, escribe g (Google), ddg (DuckDuckGo), b (Bing) o w (Wikipedia) y un espacio antes de tus palabras.

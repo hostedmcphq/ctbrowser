@@ -515,6 +515,7 @@ Ara
 Sesle ara
 İndirilenlerde ara
 Arama motoru
+Arama sözcüklerinin yerinde %1$@ bulunan bir web adresi girin
 Geçmişte ara
 Resmi %1$@ ile ara
 Bir kez başka bir motorla aramak için kelimelerinizden önce g (Google), ddg (DuckDuckGo), b (Bing) veya w (Wikipedia) ve bir boşluk yazın.

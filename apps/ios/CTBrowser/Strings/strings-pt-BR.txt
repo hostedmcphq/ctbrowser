@@ -515,6 +515,7 @@ Pesquisar
 Pesquisa por voz
 Pesquisar downloads
 Mecanismo de pesquisa
+Digite um endereço da Web com %1$@ no lugar das palavras da pesquisa
 Pesquisar no histórico
 Pesquisar imagem com %1$@
 Para pesquisar uma vez com outro mecanismo, digite g (Google), ddg (DuckDuckGo), b (Bing) ou w (Wikipédia) e um espaço antes das palavras.

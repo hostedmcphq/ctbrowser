@@ -451,6 +451,7 @@
     <string name="home">홈</string>
     <string name="custom_address">맞춤 주소</string>
     <string name="homepage_must_be_a_web_address">http:// 또는 https://로 시작하는 웹 주소를 입력하세요</string>
+    <string name="search_engine_address_rule">검색어가 들어갈 자리에 %1$s를 넣은 웹 주소를 입력하세요</string>
     <string name="accessibility">접근성</string>
     <string name="text_size">텍스트 크기</string>
     <string name="text_size_explained">웹페이지의 텍스트 크기</string>

@@ -453,6 +453,7 @@
     <string name="home">होम</string>
     <string name="custom_address">कस्टम पता</string>
     <string name="homepage_must_be_a_web_address">http:// या https:// से शुरू होने वाला वेब पता डालें</string>
+    <string name="search_engine_address_rule">ऐसा वेब पता डालें जिसमें खोज के शब्दों की जगह %1$s हो</string>
     <string name="accessibility">सुलभता</string>
     <string name="text_size">टेक्स्ट का साइज़</string>
     <string name="text_size_explained">वेब पेजों पर टेक्स्ट का साइज़</string>

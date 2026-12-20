@@ -515,6 +515,7 @@ Penelusuran
 Telusuri dengan suara
 Cari download
 Mesin telusur
+Masukkan alamat web dengan %1$@ di tempat kata pencarian
 Telusuri histori
 Telusuri gambar dengan %1$@
 Cari sekali dengan mesin lain: ketik g (Google), ddg (DuckDuckGo), b (Bing), atau w (Wikipedia) dan spasi sebelum kata pencarian.

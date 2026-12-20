@@ -2,8 +2,8 @@
 // SettingsScreen.kt) in the desktop shell (docs/superpowers/specs/2026-12-12-desktop-screens-redesign-design.md):
 // the sidebar lists the groups, the column shows one. Settings opens on Ad blocking, the first
 // group. Only what desktop does shows (R-26): Appearance waits for theme and language on desktop.
-import { call } from "../ipc.js";
-import { engineMark, h } from "../dom.js";
+import { call, core } from "../ipc.js";
+import { engineMark, h, siteLetter } from "../dom.js";
 import { t } from "../i18n.js";
 import {
   ENGINES,
@@ -11,6 +11,7 @@ import {
   clearKinds,
   clearOnExitWith,
   getSettings,
+  ownEngineHost,
   resolverAddressOk,
   secureDnsChoice,
   setSetting,
@@ -221,23 +222,62 @@ function secureDns(s: Settings): HTMLElement {
   );
 }
 
-const engineOf = (s: Settings): string => (ENGINES.some(([id]) => id === s.search_engine) ? s.search_engine : "duckduckgo");
+/** The search engine, and one of the person's own (docs/09 §11.2): Custom address shows a field
+ * under the select; only an address with `%s` where the search words go is saved. */
+function searchEngine(s: Settings): HTMLElement[] {
+  const host = ownEngineHost(s.search_engine);
+  const value = host ? "custom" : ENGINES.some(([id]) => id === s.search_engine) ? s.search_engine : "duckduckgo";
+  const rule = t("search_engine_address_rule", "%s");
+  const field = h("input", {
+    class: "field",
+    type: "text",
+    spellcheck: "false",
+    autocomplete: "off",
+    "aria-label": rule,
+    placeholder: "https://example.com/search?q=%s",
+  });
+  field.value = host ? s.search_engine : "";
+  const problem = h("p", { class: "problem", role: "alert", hidden: true }, rule);
+  const save = async (engine: string): Promise<void> => {
+    await setSetting("search_engine", engine);
+    redraw();
+  };
+  const use = async (): Promise<void> => {
+    const address = await core<string | null>("omnibox.engineAddress", { text: field.value });
+    problem.hidden = address !== null;
+    if (address !== null) await save(address);
+  };
+  field.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") void use();
+  });
+  const address = h(
+    "div",
+    { class: "row field-row", hidden: !host },
+    h("div", { class: "field-line" }, field, h("button", { class: "button", type: "button", onclick: () => void use() }, t("use_address"))),
+    problem,
+  );
+  return [
+    selectRow({
+      title: t("search_engine"),
+      mark: host ? siteLetter("site-letter small", host, host) : engineMark(value),
+      value,
+      options: [...ENGINES, ["custom", host || t("custom_address")]],
+      onChange: async (picked) => {
+        address.hidden = picked !== "custom";
+        if (picked === "custom") field.focus();
+        else await save(picked);
+      },
+    }),
+    address,
+  ];
+}
 
 /** Each group's cards, in Android's order; the Settings search draws them too. */
 export const GROUP_RENDERERS: Record<Group, (s: Settings) => Promise<HTMLElement[]>> = {
   profiles: profilesSettings,
   search: async (s) => [
     card(
-      selectRow({
-        title: t("search_engine"),
-        mark: engineMark(engineOf(s)),
-        value: engineOf(s),
-        options: ENGINES,
-        onChange: async (picked) => {
-          await setSetting("search_engine", picked);
-          redraw();
-        },
-      }),
+      ...searchEngine(s),
       row({
         title: t("search_suggestions"),
         subtitle: t("sends_what_you_type_to_your"),

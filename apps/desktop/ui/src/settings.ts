@@ -54,6 +54,16 @@ export const ENGINES: [string, string][] = [
   ["brave", "Brave Search"],
 ];
 
+/** The host an own engine's address is shown by; "" for the engines the app names. */
+export function ownEngineHost(engine: string): string {
+  if (!engine.includes("://")) return "";
+  try {
+    return new URL(engine.replaceAll("%s", "x")).hostname.replace(/^www\./, "");
+  } catch {
+    return "";
+  }
+}
+
 /** Text size (Settings → Accessibility; Android's choices, src-tauri/src/zoom.rs SIZES): the page
  * zoom new tabs get and Actual size returns to. */
 export const TEXT_SIZES = [50, 75, 90, 100, 115, 130, 150, 175, 200, 250, 300] as const;

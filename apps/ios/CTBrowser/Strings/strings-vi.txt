@@ -515,6 +515,7 @@ Tìm kiếm
 Tìm kiếm bằng giọng nói
 Tìm tệp đã tải xuống
 Công cụ tìm kiếm
+Nhập địa chỉ web có %1$@ ở vị trí của từ khóa tìm kiếm
 Tìm trong lịch sử
 Tìm hình ảnh bằng %1$@
 Để tìm kiếm bằng công cụ khác một lần, hãy nhập g (Google), ddg (DuckDuckGo), b (Bing) hoặc w (Wikipedia) và một dấu cách trước từ khóa.

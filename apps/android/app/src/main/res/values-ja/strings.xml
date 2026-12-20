@@ -451,6 +451,7 @@
     <string name="home">ホーム</string>
     <string name="custom_address">カスタムのアドレス</string>
     <string name="homepage_must_be_a_web_address">http:// または https:// で始まるウェブアドレスを入力してください</string>
+    <string name="search_engine_address_rule">検索語の位置に %1$s を入れたウェブアドレスを入力してください</string>
     <string name="accessibility">ユーザー補助</string>
     <string name="text_size">テキストのサイズ</string>
     <string name="text_size_explained">ウェブページのテキストのサイズ</string>

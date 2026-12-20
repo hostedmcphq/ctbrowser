@@ -17,7 +17,7 @@ pub fn search_url(text: String) -> String {
         .unwrap_or_default();
     let q: String = text.split_whitespace().collect::<Vec<_>>().join(" ");
     let q: String = q.chars().take(500).collect();
-    crate::app::omnibox::engines::fill(crate::app::omnibox::engines::by_id(&engine).search, &q)
+    crate::app::omnibox::engines::search(&engine, &q)
 }
 
 pub fn local_suggestions(text: String, limit: u32) -> Result<Vec<Suggestion>, CtError> {
@@ -37,6 +37,12 @@ pub fn suggest_request_url(text: String) -> Option<String> {
 /// Domain-first split of a URL for the omnibox, tab cards and lists (DESIGN.md §2).
 pub fn display_url(url: String) -> DisplayUrl {
     crate::domain::url::display_parts(&url)
+}
+
+/// [text] as the address of a search engine of the person's own, ready for the `search_engine`
+/// setting (docs/09 §11.2); None when it has no `%s` after the host.
+pub fn engine_address(text: String) -> Option<String> {
+    crate::app::omnibox::engines::own_address(&text)
 }
 
 /// [link] as it is copied or shared: without `utm_…`, `fbclid` and the like (docs/09 §11.3).

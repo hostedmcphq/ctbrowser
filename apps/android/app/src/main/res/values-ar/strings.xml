@@ -462,6 +462,7 @@
     <string name="home">الرئيسية</string>
     <string name="custom_address">عنوان مخصّص</string>
     <string name="homepage_must_be_a_web_address">أدخِل عنوان ويب يبدأ بـ http:// أو https://</string>
+    <string name="search_engine_address_rule">أدخل عنوان ويب يحتوي على %1$s في مكان كلمات البحث</string>
     <string name="accessibility">تسهيل الاستخدام</string>
     <string name="text_size">حجم النص</string>
     <string name="text_size_explained">حجم النص في صفحات الويب</string>

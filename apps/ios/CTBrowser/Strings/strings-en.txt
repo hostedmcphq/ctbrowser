@@ -515,6 +515,7 @@ Search
 Search by voice
 Search downloads
 Search engine
+Enter a web address with %1$@ where the search words go
 Search history
 Search image with %1$@
 Search once with another engine: type g (Google), ddg (DuckDuckGo), b (Bing) or w (Wikipedia) and a space before your words.

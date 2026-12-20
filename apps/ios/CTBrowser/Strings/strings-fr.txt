@@ -515,6 +515,7 @@ Rechercher
 Recherche vocale
 Rechercher dans les téléchargements
 Moteur de recherche
+Saisissez une adresse Web avec %1$@ à la place des mots recherchés
 Rechercher dans l’historique
 Rechercher l’image avec %1$@
 Pour chercher une fois avec un autre moteur, tapez g (Google), ddg (DuckDuckGo), b (Bing) ou w (Wikipédia) et une espace avant vos mots.

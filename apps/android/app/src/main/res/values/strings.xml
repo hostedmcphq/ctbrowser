@@ -452,6 +452,7 @@
     <string name="home">Home</string>
     <string name="custom_address">Custom address</string>
     <string name="homepage_must_be_a_web_address">Enter a web address that starts with http:// or https://</string>
+    <string name="search_engine_address_rule">Enter a web address with %1$s where the search words go</string>
     <string name="accessibility">Accessibility</string>
     <string name="text_size">Text size</string>
     <string name="text_size_explained">Size of text on web pages</string>

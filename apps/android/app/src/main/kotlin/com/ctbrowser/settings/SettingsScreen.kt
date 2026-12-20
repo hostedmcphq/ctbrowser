@@ -6,6 +6,8 @@ import com.ctbrowser.browser.promptSheet
 import com.ctbrowser.net.DOH_RESOLVERS
 import com.ctbrowser.ui.Snack
 import com.ctbrowser.browser.BrowserActivity
+import com.ctbrowser.core.Core
+import com.ctbrowser.core.CtCore
 import com.ctbrowser.core.DeviceInfo
 import com.ctbrowser.onboarding.ENGINES
 import com.ctbrowser.onboarding.ENGINE_MARKS
@@ -64,7 +66,7 @@ class SettingsScreen(private val browser: BrowserActivity, private val group: St
             tile(R.drawable.ic_person, t(R.string.profiles), profiles.active.label(t(R.string.profile_main))) { browser.openScreen("profiles") }
             divider()
         }
-        tile(R.drawable.ic_search, t(R.string.search), ENGINES.firstOrNull { it.first == s.searchEngine }?.second ?: "DuckDuckGo") {
+        tile(R.drawable.ic_search, t(R.string.search), engineName()) {
             browser.openScreen("settings:search")
         }
         for ((name, icon, summary) in listOf(
@@ -92,11 +94,15 @@ class SettingsScreen(private val browser: BrowserActivity, private val group: St
     }
 
     private fun search() {
-        val engine = tile(R.drawable.ic_search, t(R.string.search_engine), value = ENGINES.firstOrNull { it.first == s.searchEngine }?.second ?: "DuckDuckGo") {}
+        val engine = tile(R.drawable.ic_search, t(R.string.search_engine), value = engineName()) {}
         engine.whenTapped {
-            choiceSheet(activity, p, t(R.string.search_engine), ENGINES, s.searchEngine, lead = { id ->
-                com.ctbrowser.browser.SiteIconView(activity, p).apply { setMark(ENGINE_MARKS.getValue(id)) }
-            }) { id -> s.set("search_engine", id) { build() } }
+            val own = s.searchEngine.takeIf { ownEngineHost(it) != null }
+            choiceSheet(activity, p, t(R.string.search_engine), ENGINES + (OWN_ENGINE to t(R.string.custom_address)), if (own == null) s.searchEngine else OWN_ENGINE,
+                repick = setOf(OWN_ENGINE), lead = { id ->
+                    com.ctbrowser.browser.SiteIconView(activity, p).apply {
+                        ENGINE_MARKS[id]?.let { setMark(it) } ?: set(own?.let { ownEngineHost(it) } ?: "+", null)
+                    }
+                }) { id -> if (id == OWN_ENGINE) ownEngine(own.orEmpty()) else s.set("search_engine", id) { build() } }
         }
         divider()
         tile(R.drawable.ic_lightbulb, t(R.string.search_suggestions), t(R.string.sends_what_you_type_to_your), checked = s.suggestions,
@@ -105,6 +111,18 @@ class SettingsScreen(private val browser: BrowserActivity, private val group: St
         tile(R.drawable.ic_travel_explore, t(R.string.trending_searches), t(R.string.trending_searches_explained), checked = s.trending,
             onSwitch = { on -> s.set("trending", on) })
         note(t(R.string.search_keywords_note))
+    }
+
+    private fun engineName() = ENGINES.firstOrNull { it.first == s.searchEngine }?.second ?: ownEngineHost(s.searchEngine) ?: "DuckDuckGo"
+
+    /** A search engine of the person's own (docs/09 §11.2): its address, `%s` where the words go. */
+    private fun ownEngine(current: String) {
+        val rule = t(R.string.search_engine_address_rule, "%s")
+        promptSheet(activity, p, t(R.string.search_engine), "https://example.com/search?q=%s", t(R.string.use_address), initial = current, url = true, message = rule) { text ->
+            val address = runCatching { Core.unwrap(CtCore.call("omnibox.engineAddress", org.json.JSONObject().put("text", text).toString())) as? String }.getOrNull()
+            if (address == null) Snack.show(activity.findViewById(android.R.id.content), p, rule)
+            else s.set("search_engine", address) { build() }
+        }
     }
 
     private fun privacy() {
@@ -222,6 +240,11 @@ class SettingsScreen(private val browser: BrowserActivity, private val group: St
     }
 
     companion object {
+        private const val OWN_ENGINE = "custom"
+
+        /** The host an own engine's address is shown by; null for the engines the app names. */
+        fun ownEngineHost(engine: String): String? = if ("://" in engine) Uri.parse(engine).host?.removePrefix("www.") else null
+
         /** The screen's title: Settings, or the group's name. */
         fun title(group: String?): String = t(when (group) {
             "search" -> R.string.search

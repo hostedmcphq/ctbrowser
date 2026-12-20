@@ -6,6 +6,7 @@ use std::sync::Arc;
 
 use parking_lot::RwLock;
 
+use crate::app::omnibox::engines::known as engine_ok;
 use crate::domain::error::{DomainError, Result};
 use crate::domain::model::{Settings, CLEAR_ON_EXIT_TYPES};
 use crate::domain::ports::SettingsRepo;
@@ -119,6 +120,9 @@ fn validate(s: &Settings) -> Result<()> {
             s.secure_dns
         )));
     }
+    if !engine_ok(&s.search_engine) {
+        return bad("search_engine");
+    }
     if s.download_wifi_only_mb > 100_000 {
         return bad("download_wifi_only_mb");
     }
@@ -163,6 +167,9 @@ fn home_shortcuts_ok(shortcuts: &[crate::domain::model::HomeShortcut]) -> bool {
 fn repair(s: &mut Settings, d: &Settings) {
     if !secure_dns_ok(&s.secure_dns) {
         s.secure_dns = d.secure_dns.clone();
+    }
+    if !engine_ok(&s.search_engine) {
+        s.search_engine = d.search_engine.clone();
     }
     if s.download_wifi_only_mb > 100_000 {
         s.download_wifi_only_mb = d.download_wifi_only_mb;
