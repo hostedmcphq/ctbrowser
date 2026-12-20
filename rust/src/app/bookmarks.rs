@@ -218,7 +218,8 @@ impl BookmarkService {
     }
 
     /// Imports `<DT><H3>` folders and `<DT><A HREF>` links under the root. Returns links added;
-    /// URLs that are already bookmarked or not http(s) are skipped.
+    /// URLs that are already bookmarked or not http(s) are skipped; one that waits in the Reading
+    /// list becomes a bookmark.
     pub fn import_html(&self, html: &str) -> Result<u32> {
         let mut stack = vec![ROOT_ID];
         let mut pending_folder: Option<i64> = None;
@@ -256,10 +257,9 @@ impl BookmarkService {
                 if let Some(href) = attr(&html[at..tag_end], "href") {
                     if let Some(url) = normalize(&href) {
                         if !self.urls.read().contains(&url) {
+                            // Not a plain insert: the page may wait in the Reading list.
                             let parent = *stack.last().unwrap_or(&ROOT_ID);
-                            self.repo
-                                .insert(parent, Some(&url), &tag_text(html, at), now)?;
-                            self.urls.write().insert(url);
+                            self.add_bookmark(Some(parent), &url, &tag_text(html, at))?;
                             added += 1;
                         }
                     }

@@ -235,3 +235,28 @@ fn a_move_at_the_top_counts_only_what_the_tree_shows() {
         "the Reading list keeps its page"
     );
 }
+
+/// A link of the file that waits in the Reading list becomes a bookmark, as with the star; it does
+/// not stop the links after it.
+#[test]
+fn an_import_takes_a_page_of_the_reading_list() {
+    let dir = TempDir::new("import-reading");
+    let ctx = context(&dir);
+    let b = &ctx.profile().bookmarks;
+    b.add_to_reading_list("https://a.example/", "A").unwrap();
+    let html = r#"<DL><DT><H3>Kopi</H3><DL>
+        <DT><A HREF="https://a.example/">A baru</A>
+        <DT><A HREF="https://b.example/">B</A></DL></DL>"#;
+    assert_eq!(b.import_html(html).unwrap(), 2);
+    let folder = b.children(None).unwrap()[0].id;
+    let titles: Vec<_> = b
+        .children(Some(folder))
+        .unwrap()
+        .into_iter()
+        .map(|n| n.title)
+        .collect();
+    assert_eq!(titles, ["A baru", "B"]);
+    assert!(b.reading_list().unwrap().is_empty());
+    assert!(b.is_bookmarked("https://a.example/"));
+    assert_eq!(b.import_html(html).unwrap(), 0);
+}

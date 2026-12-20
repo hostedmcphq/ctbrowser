@@ -49,6 +49,11 @@ fn another_device_gets_everything_and_twice_changes_nothing() {
 
     let to = context(&b);
     to.my_filters.set("||own.example^").unwrap();
+    // Bookmarked in the backup, waiting in the Reading list here.
+    to.profile()
+        .bookmarks
+        .add_to_reading_list("https://kopi.example/", "Kopi")
+        .unwrap();
     to.profile()
         .bookmarks
         .add_bookmark(None, "https://own.example/", "Own")

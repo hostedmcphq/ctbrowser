@@ -48,7 +48,7 @@ data class Node(val id: Long, val parentId: Long?, val isFolder: Boolean, val ur
 }
 
 /** The root folder's name on screen, whatever title it has in the database. */
-const val ROOT_NAME = "Bookmarks"
+val ROOT_NAME: String get() = t(R.string.bookmarks)
 
 /**
  * The bookmarks screen's state (docs/06 §4 `BookmarksStore`): one folder at a time, folders
