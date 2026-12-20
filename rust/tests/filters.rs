@@ -90,7 +90,7 @@ fn download_build_load_cycle() {
         EngineStatus::Starter { .. }
     ));
 
-    let plan = ctx.filters.plan_update(false).unwrap();
+    let plan = ctx.filters.plan_update(false, false).unwrap();
     assert_eq!(plan.len(), 1);
     assert_eq!(plan[0].if_none_match, None);
 
@@ -100,10 +100,10 @@ fn download_build_load_cycle() {
         .unwrap();
     assert_eq!(out, ApplyOutcome::Updated { rules: 2 });
     assert!(
-        ctx.filters.plan_update(false).unwrap().is_empty(),
+        ctx.filters.plan_update(false, false).unwrap().is_empty(),
         "fresh for 2 days"
     );
-    let forced = ctx.filters.plan_update(true).unwrap();
+    let forced = ctx.filters.plan_update(true, false).unwrap();
     assert_eq!(forced[0].if_none_match.as_deref(), Some("\"v1\""));
 
     assert_eq!(
@@ -178,7 +178,7 @@ fn rejections_and_backoff() {
     assert_eq!(row.last_error.as_deref(), Some("HTTP 503"));
     assert!(
         !ctx.filters
-            .plan_update(false)
+            .plan_update(false, false)
             .unwrap()
             .iter()
             .any(|p| p.id == "easylist"),
@@ -186,7 +186,7 @@ fn rejections_and_backoff() {
     );
     assert!(
         ctx.filters
-            .plan_update(true)
+            .plan_update(true, false)
             .unwrap()
             .iter()
             .any(|p| p.id == "easylist"),

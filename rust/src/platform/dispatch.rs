@@ -142,6 +142,8 @@ pub const METHODS: &[&str] = &[
     "sites.userAgentPresets",
     "settings.getSettings",
     "settings.saveSettings",
+    "settings.savesData",
+    "settings.videoScript",
     "settings.saveSession",
     "settings.loadSession",
     "profiles.list",
@@ -195,7 +197,10 @@ fn route(method: &str, a: &Value) -> Result<Value, CtError> {
         "adblock.removeMyFilter" => out(adblock::remove_my_filter(arg(a, "rule")?)?),
 
         "filters.listFilters" => out(filters::list_filters()?),
-        "filters.planUpdate" => out(filters::plan_update(arg(a, "force")?)?),
+        "filters.planUpdate" => out(filters::plan_update(
+            arg(a, "force")?,
+            arg::<Option<bool>>(a, "metered")?.unwrap_or(false),
+        )?),
         "filters.applyList" => out(filters::apply_list(
             arg(a, "id")?,
             arg(a, "status")?,
@@ -339,6 +344,8 @@ fn route(method: &str, a: &Value) -> Result<Value, CtError> {
 
         "settings.getSettings" => out(settings::get_settings()?),
         "settings.saveSettings" => out(settings::save_settings(arg(a, "settings")?)?),
+        "settings.savesData" => out(settings::saves_data(arg(a, "metered")?)),
+        "settings.videoScript" => out(settings::video_script()),
         "settings.saveSession" => out(settings::save_session(
             arg(a, "session")?,
             arg(a, "profile")?,

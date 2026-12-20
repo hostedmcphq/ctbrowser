@@ -151,8 +151,9 @@ impl FilterService {
         Ok(info(self.repo.get(&row.id)?.unwrap_or(row)))
     }
 
-    /// Enabled lists that are due (docs/04 §4.2), with conditional request headers.
-    pub fn plan_update(&self, force: bool) -> Result<Vec<FetchPlan>> {
+    /// Enabled lists that are due (docs/04 §4.2), with conditional request headers. `hold` (the
+    /// data saver) leaves only those never fetched: without them nothing would be blocked.
+    pub fn plan_update(&self, force: bool, hold: bool) -> Result<Vec<FetchPlan>> {
         let now = now_ms();
         Ok(self
             .repo
@@ -160,6 +161,7 @@ impl FilterService {
             .into_iter()
             .filter(|l| l.enabled)
             .filter(|l| force || l.backoff_until.is_none_or(|t| now >= t))
+            .filter(|l| force || !hold || l.last_checked_at.is_none())
             .filter(|l| {
                 force
                     || l.last_checked_at

@@ -98,8 +98,9 @@ impl SiteService {
 
     /// The state that applies: `Default` is settled from `settings` for JavaScript, pop-ups,
     /// third-party cookies and sound; camera, microphone, location and protected content stay
-    /// `Default` ("ask"). Images: `never` blocks, `always` allows, `wifi` stays `Default` for the
-    /// platform to settle from the network (docs/decisions/2026-12-07-setelan-via.md §5.5).
+    /// `Default` ("ask"). Images: `never` or the data saver's `always` blocks, `wifi` or its
+    /// `mobile` stays `Default` for the platform to settle from the network
+    /// (docs/decisions/2026-12-07-setelan-via.md §5.5), and else they are allowed.
     pub fn effective(
         &self,
         site: Option<&str>,
@@ -115,11 +116,13 @@ impl SiteService {
             SitePermission::Popups => settings.popups,
             SitePermission::ThirdPartyCookies => settings.third_party_cookies,
             SitePermission::Sound => settings.sound,
-            SitePermission::Images => match settings.images.as_str() {
-                "never" => false,
-                "always" => true,
-                _ => return PermissionState::Default,
-            },
+            SitePermission::Images => {
+                match (settings.images.as_str(), settings.data_saver.as_str()) {
+                    ("never", _) | (_, "always") => false,
+                    ("always", "off") => true,
+                    _ => return PermissionState::Default,
+                }
+            }
             SitePermission::Camera
             | SitePermission::Microphone
             | SitePermission::Location

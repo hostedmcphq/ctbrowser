@@ -169,6 +169,33 @@ fn every_method_routes_and_answers_json() {
         ),
         "Allow"
     );
+    // Data saver: one answer for images, video and list updates.
+    let saves = |metered: bool| ok("settings.savesData", json!({ "metered": metered }));
+    assert_eq!((saves(false), saves(true)), (json!(false), json!(false)));
+    let mut s = ok("settings.getSettings", json!({}));
+    s["data_saver"] = json!("mobile");
+    ok("settings.saveSettings", json!({ "settings": s }));
+    assert_eq!((saves(false), saves(true)), (json!(false), json!(true)));
+    let images = json!({ "url": "https://news.example/", "permission": "Images" });
+    assert_eq!(ok("sites.sitePermission", images.clone()), "Default");
+    s["data_saver"] = json!("always");
+    ok("settings.saveSettings", json!({ "settings": s }));
+    assert_eq!((saves(false), saves(true)), (json!(true), json!(true)));
+    assert_eq!(ok("sites.sitePermission", images), "Block");
+    assert!(ok("settings.videoScript", json!({}))
+        .as_str()
+        .unwrap()
+        .contains("HTMLMediaElement"));
+    // `metered` may be left out; lists never fetched come with the saver on too.
+    let plan = |args: Value| ok("filters.planUpdate", args).as_array().unwrap().len();
+    assert!(plan(json!({ "force": false })) > 0);
+    assert_eq!(
+        plan(json!({ "force": false, "metered": true })),
+        plan(json!({ "force": true, "metered": true }))
+    );
+    s["data_saver"] = json!("off");
+    ok("settings.saveSettings", json!({ "settings": s }));
+
     let s = ok("settings.getSettings", json!({}));
     assert_eq!(s["images"], "always");
     assert_eq!(s["gpc"], true);

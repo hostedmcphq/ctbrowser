@@ -5,9 +5,12 @@ pub fn list_filters() -> Result<Vec<FilterListInfo>, CtError> {
     Ok(ctx()?.filters.list()?)
 }
 
-/// Lists that are due for a check (all enabled lists with `force`).
-pub fn plan_update(force: bool) -> Result<Vec<FetchPlan>, CtError> {
-    Ok(ctx()?.filters.plan_update(force)?)
+/// Lists that are due for a check (all enabled lists with `force`). `metered`: the network costs
+/// money; with the data saver on, only lists never fetched are due.
+pub fn plan_update(force: bool, metered: bool) -> Result<Vec<FetchPlan>, CtError> {
+    let c = ctx()?;
+    let hold = c.settings.get().saves_data(metered);
+    Ok(c.filters.plan_update(force, hold)?)
 }
 
 /// Response of a planned GET. `NeedsIncludes` asks for `apply_include` per URL.

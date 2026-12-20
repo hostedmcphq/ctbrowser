@@ -83,6 +83,15 @@ fn secure_dns_ok(dns: &str) -> bool {
 /// Images: always, only on an unmetered network, never.
 pub const IMAGES: [&str; 3] = ["always", "wifi", "never"];
 
+/// Data saver: off, on a metered network, always.
+pub const DATA_SAVER: [&str; 3] = ["off", "mobile", "always"];
+
+/// Keeps videos from starting by themselves and from loading ahead: the page gets it at document
+/// start, in every frame, while the data saver is on. `play()` answers as a browser that wants a
+/// tap does (`NotAllowedError`), so players show their button; after a tap the element is the
+/// page's again. From `video.js` next to this file, without its comments (`build.rs`).
+pub const VIDEO_SCRIPT: &str = include_str!(concat!(env!("OUT_DIR"), "/video.js"));
+
 /// A comma list of [`CLEAR_ON_EXIT_TYPES`]; empty is allowed.
 fn clear_types_ok(types: &str) -> bool {
     types.is_empty() || types.split(',').all(|t| CLEAR_ON_EXIT_TYPES.contains(&t))
@@ -128,6 +137,9 @@ fn validate(s: &Settings) -> Result<()> {
     if !IMAGES.contains(&s.images.as_str()) {
         return bad("images");
     }
+    if !DATA_SAVER.contains(&s.data_saver.as_str()) {
+        return bad("data_saver");
+    }
     if !clear_types_ok(&s.clear_on_exit_types) {
         return bad("clear_on_exit_types");
     }
@@ -169,6 +181,9 @@ fn repair(s: &mut Settings, d: &Settings) {
     }
     if !IMAGES.contains(&s.images.as_str()) {
         s.images = d.images.clone();
+    }
+    if !DATA_SAVER.contains(&s.data_saver.as_str()) {
+        s.data_saver = d.data_saver.clone();
     }
     if !clear_types_ok(&s.clear_on_exit_types) {
         s.clear_on_exit_types = d.clear_on_exit_types.clone();

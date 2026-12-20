@@ -12,6 +12,16 @@ pub fn save_settings(settings: Settings) -> Result<(), CtError> {
     Ok(c.settings.save(settings)?)
 }
 
+/// Whether the data saver holds things back now; `metered` is the platform's word on the network.
+pub fn saves_data(metered: bool) -> bool {
+    ctx().is_ok_and(|c| c.settings.get().saves_data(metered))
+}
+
+/// What the page gets at document start, in every frame, while [`saves_data`].
+pub fn video_script() -> &'static str {
+    crate::app::settings::VIDEO_SCRIPT
+}
+
 /// Normal tabs only: open ones, up to 10 recently closed, and groups. Replaces the saved session.
 /// `profile`, when given, is the one the tabs belong to; refused once another is active.
 pub fn save_session(session: TabSession, profile: Option<String>) -> Result<(), CtError> {

@@ -491,6 +491,10 @@ pub struct Settings {
     pub block_webrtc: bool,
     /// Images: always | wifi (not on a metered network) | never (§5.5).
     pub images: String,
+    /// Data saver: off | mobile (on a metered network) | always. Holds images, videos that start
+    /// by themselves and list updates nobody asked for
+    /// (docs/superpowers/specs/2026-12-19-data-saver-design.md).
+    pub data_saver: String,
     /// The browser bar hides while the page scrolls down (§5.6).
     pub hide_toolbar_on_scroll: bool,
     /// A light vibration on taps and switches (docs/decisions/2026-12-07-settings-kategori.md).
@@ -551,10 +555,22 @@ impl Default for Settings {
             gpc: true,
             block_webrtc: false,
             images: "always".into(),
+            data_saver: "off".into(),
             hide_toolbar_on_scroll: true,
             haptics: true,
             trending: true,
             bookmarks_bar: false,
+        }
+    }
+}
+
+impl Settings {
+    /// Whether the data saver holds things back, on a network that costs money or not.
+    pub fn saves_data(&self, metered: bool) -> bool {
+        match self.data_saver.as_str() {
+            "always" => true,
+            "mobile" => metered,
+            _ => false,
         }
     }
 }
