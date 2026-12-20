@@ -227,11 +227,13 @@ pub fn rule_host(url: &str) -> Option<String> {
     u.host_str().map(str::to_lowercase)
 }
 
-/// Copy link address leaves out `mailto:` and `tel:` (Android).
-pub fn copied_link(href: &str) -> &str {
-    href.strip_prefix("mailto:")
+/// Copy link address leaves out `mailto:` and `tel:` (Android), and tracking parameters.
+pub fn copied_link(href: &str) -> String {
+    let link = href
+        .strip_prefix("mailto:")
         .or_else(|| href.strip_prefix("tel:"))
-        .unwrap_or(href)
+        .unwrap_or(href);
+    ct_core::api::omnibox::clean_link(link.into())
 }
 
 /// At most one menu per 500 ms per tab: a page cannot pop menus up by itself (Review Focus 5).
@@ -335,6 +337,10 @@ mod tests {
         assert_eq!(copied_link("mailto:a@b.c"), "a@b.c");
         assert_eq!(copied_link("tel:+62123"), "+62123");
         assert_eq!(copied_link("https://a.example/"), "https://a.example/");
+        assert_eq!(
+            copied_link("https://a.example/?id=1&utm_source=x"),
+            "https://a.example/?id=1"
+        );
     }
 
     #[test]

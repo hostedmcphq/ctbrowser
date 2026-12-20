@@ -60,10 +60,11 @@ object DeviceInfo {
     /** Incognito needs its own WebView profile; without it the option is not offered (ADR-23). */
     val multiProfile: Boolean by lazy { WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE) }
 
+    /** An address goes without its tracking parameters ([cleanLink]). */
     fun share(activity: Activity, text: String, subject: String?) {
         val send = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
-            putExtra(Intent.EXTRA_TEXT, text)
+            putExtra(Intent.EXTRA_TEXT, cleanLink(text))
             if (!subject.isNullOrEmpty()) putExtra(Intent.EXTRA_SUBJECT, subject)
         }
         runCatching { activity.startActivity(Intent.createChooser(send, null)) }

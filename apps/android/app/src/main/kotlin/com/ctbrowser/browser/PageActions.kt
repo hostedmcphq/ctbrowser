@@ -41,6 +41,7 @@ import com.ctbrowser.adblock.MyFilterRules
 import com.ctbrowser.adblock.addMyFilter
 import com.ctbrowser.core.DeviceInfo
 import com.ctbrowser.core.DisplayUrl
+import com.ctbrowser.core.cleanLink
 import com.ctbrowser.tabs.Tab
 import com.ctbrowser.ui.Palette
 import com.ctbrowser.ui.Sheet
@@ -112,7 +113,7 @@ class PageActions(private val activity: BrowserActivity) {
                     activity.openInNewTab(web, incognito = true)
                 }
             }
-            sheet.row(R.drawable.ic_link, t(R.string.copy_link_address)) { copy(href.removePrefix("mailto:").removePrefix("tel:"), R.string.link_copied) }
+            sheet.row(R.drawable.ic_link, t(R.string.copy_link_address)) { copy(cleanLink(href.removePrefix("mailto:").removePrefix("tel:")), R.string.link_copied) }
             if (linkText != null && image == null) sheet.row(R.drawable.ic_content_copy, t(R.string.copy_link_text)) { copy(linkText, R.string.text_copied) }
             if (web != null) {
                 sheet.row(R.drawable.ic_download, t(R.string.download_link)) { activity.download(tab, web) }

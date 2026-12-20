@@ -150,13 +150,13 @@ final class PageActions {
         let address = href.absoluteString
         let copied = address.hasPrefix("mailto:") ? String(address.dropFirst(7))
             : address.hasPrefix("tel:") ? String(address.dropFirst(4)) : address
-        items.append(Item(title: L("copy_link_address"), icon: "link") { [weak self] in self?.copy(copied, done: "link_copied") })
+        items.append(Item(title: L("copy_link_address"), icon: "link") { [weak self] in self?.copy(CtCore.cleanLink(copied), done: "link_copied") })
         if let text, !image {
             items.append(Item(title: L("copy_link_text"), icon: "doc.on.doc") { [weak self] in self?.copy(text, done: "text_copied") })
         }
         if let web {
             items.append(Item(title: L("download_link"), icon: "arrow.down.circle") { [weak self] in self?.download(tab, web) })
-            items.append(Item(title: L("share_link"), icon: "square.and.arrow.up") { [weak self] in self?.share([web]) })
+            items.append(Item(title: L("share_link"), icon: "square.and.arrow.up") { [weak self] in self?.share([URL(string: CtCore.cleanLink(web.absoluteString)) ?? web]) })
         }
         return items
     }

@@ -119,6 +119,7 @@ pub const METHODS: &[&str] = &[
     "omnibox.suggestRequestUrl",
     "omnibox.displayUrl",
     "omnibox.parseRemoteSuggestions",
+    "omnibox.cleanLink",
     "downloads.suggestFileName",
     "downloads.createDownload",
     "downloads.updateDownloadStatus",
@@ -284,6 +285,7 @@ fn route(method: &str, a: &Value) -> Result<Value, CtError> {
         )?),
         "omnibox.suggestRequestUrl" => out(omnibox::suggest_request_url(arg(a, "text")?)),
         "omnibox.displayUrl" => out(omnibox::display_url(arg(a, "url")?)),
+        "omnibox.cleanLink" => out(omnibox::clean_link(arg(a, "link")?)),
         "omnibox.parseRemoteSuggestions" => out(omnibox::parse_remote_suggestions(arg(a, "body")?)),
 
         "downloads.suggestFileName" => out(downloads::suggest_file_name(

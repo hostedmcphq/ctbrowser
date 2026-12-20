@@ -234,6 +234,7 @@ pub fn classify_input(text: String) -> InputKind;                 // JNI (CtCore
 pub fn search_url(text: String) -> String;                        // minggu 16, dispatcher omnibox.searchUrl {text}: pencarian dengan mesin pengguna tanpa aturan URL dan kata kunci (cari teks terpilih, 09 §11.3); spasi dirapikan, ≤ 500 karakter
 pub fn local_suggestions(text: String, limit: u32) -> Result<Vec<Suggestion>, CtError>;
 pub fn suggest_request_url(text: String) -> Option<String>;       // None bila mati, < 2 karakter, atau mesin tanpa saran
+pub fn clean_link(link: String) -> String;                       // tautan yang disalin/dibagikan, tanpa parameter pelacak (09 §11.3)
 pub fn parse_remote_suggestions(body: String) -> Vec<String>;     // format OpenSearch JSON semua mesin
 pub fn display_url(url: String) -> DisplayUrl;                    // JNI (CtCore.displayUrl, dipakai saat menggambar daftar); { sub, domain, rest, secure } (DESIGN.md §2)
 ```

@@ -65,3 +65,7 @@ object Format {
         }
     }
 }
+
+/** [link] as it is copied or shared: without `utm_…`, `fbclid` and the like. String rules only, safe on the UI thread. */
+fun cleanLink(link: String): String =
+    runCatching { Core.unwrap(CtCore.call("omnibox.cleanLink", JSONObject().put("link", link).toString())) as String }.getOrDefault(link)

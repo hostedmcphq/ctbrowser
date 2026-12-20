@@ -47,6 +47,11 @@ enum CtCore {
         return try decoder.decode(T.self, from: data)
     }
 
+    /// `link` as it is copied or shared: without `utm_…`, `fbclid` and the like.
+    static func cleanLink(_ link: String) -> String {
+        (try? call("omnibox.cleanLink", ["link": link]) as? String) ?? link
+    }
+
     /// nil to go ahead, "" when a rule blocks the page, else the address without tracking parameters.
     static func checkNavigation(_ url: String) -> String? {
         take(ct_check_navigation(url))

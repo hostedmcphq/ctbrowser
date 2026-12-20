@@ -21,6 +21,7 @@ import android.widget.TextView
 import com.ctbrowser.R
 import com.ctbrowser.core.Core
 import com.ctbrowser.core.DisplayUrl
+import com.ctbrowser.core.cleanLink
 import com.ctbrowser.core.Http
 import com.ctbrowser.ui.Palette
 import com.ctbrowser.ui.Theme
@@ -390,7 +391,7 @@ class SuggestionsView(context: Context, private var palette: Palette) : FrameLay
             })
         }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginStart = dp(12) })
         addView(iconButton(context, palette, R.drawable.ic_content_copy, t(R.string.copy_link), iconDp = 20) {
-            context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("URL", url))
+            context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("URL", cleanLink(url)))
             listener?.copied()
         })
         addView(iconButton(context, palette, R.drawable.ic_share, t(R.string.share), iconDp = 20) { listener?.share(url, title) })

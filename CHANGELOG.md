@@ -14,6 +14,9 @@ Notable changes per release. Dates are UTC. The format follows
 - Profiles: up to five, each with its own sign-ins, tabs, history, bookmarks and site settings.
 - One new look for every question, choice and form.
 - The search engines are shown by their own marks in the first run and in Settings.
+- A link that is copied or shared leaves its tracking behind: `utm_…`, `fbclid`, `gclid` and the
+  like are taken out, the rest of the address stays as it was.
+- The address bar has squarer corners and a thinner ring while typing.
 - Smaller apps: the same features, texts and pictures, stored once or packed better.
 
 ### Android

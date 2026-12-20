@@ -39,6 +39,11 @@ pub fn display_url(url: String) -> DisplayUrl {
     crate::domain::url::display_parts(&url)
 }
 
+/// [link] as it is copied or shared: without `utm_…`, `fbclid` and the like (docs/09 §11.3).
+pub fn clean_link(link: String) -> String {
+    crate::domain::url::clean_link(&link)
+}
+
 pub fn parse_remote_suggestions(body: String) -> Vec<String> {
     crate::app::omnibox::engines::parse_suggestions(&body)
 }

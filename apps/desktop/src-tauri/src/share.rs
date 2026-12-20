@@ -36,8 +36,15 @@ pub fn linux_copies() -> bool {
 }
 
 /// Shares `items` from window `n`, the picker next to `at` (window coordinates) or the ⋮ button.
-/// Main thread.
+/// Main thread. An address goes without its tracking parameters.
 pub fn share(app: &AppHandle, n: u32, items: Vec<ShareItem>, at: Option<(f64, f64)>) {
+    let items: Vec<ShareItem> = items
+        .into_iter()
+        .map(|item| match item {
+            ShareItem::Url(url) => ShareItem::Url(ct_core::api::omnibox::clean_link(url)),
+            other => other,
+        })
+        .collect();
     #[cfg(target_os = "linux")]
     {
         let _ = at;

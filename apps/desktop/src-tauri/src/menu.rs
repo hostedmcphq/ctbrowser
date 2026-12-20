@@ -905,7 +905,7 @@ fn page_action(
         }
         ReadLater => read_later(app, n, &href, menu.text.as_deref().unwrap_or_default()),
         CopyLink => {
-            set_text(crate::page_menu::copied_link(&href));
+            set_text(&crate::page_menu::copied_link(&href));
             note(app, n, tr("link_copied"));
         }
         CopyLinkText => {

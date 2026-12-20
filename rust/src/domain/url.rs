@@ -55,6 +55,75 @@ pub fn has_known_suffix(host: &str) -> bool {
     super::psl::parse(host).is_some_and(|n| n.has_known_suffix() && n.root().is_some())
 }
 
+/// Query parameters that only follow the person who opens the link: the names that start so, and
+/// the whole names. None of them changes what a page shows.
+const TRACKING_PREFIXES: [&str; 4] = ["utm_", "hsa_", "mtm_", "pk_"];
+const TRACKING: &[&str] = &[
+    "_branch_match_id",
+    "_branch_referrer",
+    "_ga",
+    "_gl",
+    "_hsenc",
+    "_hsmi",
+    "_openstat",
+    "dclid",
+    "epik",
+    "fbclid",
+    "gad_campaignid",
+    "gad_source",
+    "gbraid",
+    "gclid",
+    "gclsrc",
+    "igsh",
+    "igshid",
+    "li_fat_id",
+    "mc_cid",
+    "mc_eid",
+    "mkt_tok",
+    "msclkid",
+    "oly_anon_id",
+    "oly_enc_id",
+    "rb_clickid",
+    "srsltid",
+    "ttclid",
+    "twclid",
+    "vero_id",
+    "wbraid",
+    "wickedid",
+    "yclid",
+    "ysclid",
+];
+/// Sites whose Share button adds `si`, the sharer's mark; elsewhere the name may mean something.
+const SHARE_MARK: [&str; 3] = ["youtube.com", "youtu.be", "spotify.com"];
+
+/// A link as it is copied or shared: without its tracking parameters, every other byte as it was.
+/// Anything that is not an http(s) address comes back whole.
+pub fn clean_link(link: &str) -> String {
+    let web = ["http://", "https://"].iter().any(|s| {
+        link.get(..s.len())
+            .is_some_and(|h| h.eq_ignore_ascii_case(s))
+    });
+    let (address, fragment) = link.split_at(link.find('#').unwrap_or(link.len()));
+    let Some((page, query)) = address.split_once('?').filter(|_| web) else {
+        return link.to_string();
+    };
+    let marked = registrable_domain(page).is_some_and(|d| SHARE_MARK.contains(&d.as_str()));
+    let kept: Vec<&str> = query
+        .split('&')
+        .filter(|pair| {
+            let name = pair.split('=').next().unwrap_or("").to_ascii_lowercase();
+            !(TRACKING_PREFIXES.iter().any(|p| name.starts_with(p))
+                || TRACKING.contains(&name.as_str())
+                || marked && name == "si")
+        })
+        .collect();
+    if kept.is_empty() {
+        format!("{page}{fragment}")
+    } else {
+        format!("{page}?{}{fragment}", kept.join("&"))
+    }
+}
+
 /// Splits a URL for display: no scheme, `www.` kept as part of `sub`, path/query in `rest`.
 /// Non-http URLs come back whole in `rest`.
 pub fn display_parts(input: &str) -> crate::domain::model::DisplayUrl {
@@ -103,6 +172,41 @@ mod tests {
         assert!(normalize("javascript:alert(1)").is_none());
         assert!(normalize("data:text/html,hi").is_none());
         assert!(normalize("about:blank").is_none());
+    }
+
+    #[test]
+    fn a_copied_link_loses_only_its_tracking() {
+        for (link, clean) in [
+            (
+                "https://a.example/p?utm_source=x&id=7&UTM_Medium=y&fbclid=z#part",
+                "https://a.example/p?id=7#part",
+            ),
+            ("https://a.example/?gclid=1", "https://a.example/"),
+            // Everything else keeps its bytes: order, escapes, empty and repeated parameters.
+            (
+                "HTTPS://A.example/%7Ex?b=%20&a&&a=1&q=utm_source",
+                "HTTPS://A.example/%7Ex?b=%20&a&&a=1&q=utm_source",
+            ),
+            ("https://a.example/?", "https://a.example/?"),
+            (
+                "https://youtu.be/abc?si=me&t=10",
+                "https://youtu.be/abc?t=10",
+            ),
+            (
+                "https://www.youtube.com/watch?v=abc&si=me",
+                "https://www.youtube.com/watch?v=abc",
+            ),
+            ("https://a.example/?si=unit", "https://a.example/?si=unit"),
+            // A question mark in the fragment is not a query.
+            (
+                "https://a.example/#/x?utm_source=1",
+                "https://a.example/#/x?utm_source=1",
+            ),
+            ("a@b.c?utm_source=1", "a@b.c?utm_source=1"),
+            ("\u{1f600}\u{1f600}\u{1f600}", "\u{1f600}\u{1f600}\u{1f600}"),
+        ] {
+            assert_eq!(clean_link(link), clean);
+        }
     }
 
     #[test]

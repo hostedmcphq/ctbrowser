@@ -391,7 +391,7 @@ final class BrowserViewController: UIViewController, ScreenHost {
         suggestions.onOpen = { [weak self] text in self?.submit(text) }
         suggestions.onDismiss = { [weak self] in self?.topBar.endEditing() }
         suggestions.onCopy = { [weak self] url in
-            UIPasteboard.general.url = URL(string: url)
+            UIPasteboard.general.url = URL(string: CtCore.cleanLink(url))
             self?.topBar.endEditing()
         }
         suggestions.onShare = { [weak self] url in
@@ -1133,7 +1133,7 @@ final class BrowserViewController: UIViewController, ScreenHost {
     }
 
     private func share(_ url: String, from source: UIView? = nil) {
-        guard let target = URL(string: url) else { return }
+        guard let target = URL(string: CtCore.cleanLink(url)) else { return }
         let sheet = UIActivityViewController(activityItems: [target], applicationActivities: nil)
         sheet.popoverPresentationController?.sourceView = source ?? topBar.menuButton
         present(sheet, animated: true)
