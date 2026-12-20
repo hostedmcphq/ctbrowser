@@ -17,6 +17,7 @@ import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.io.File
 
 /**
  * What clearing a WebView profile takes away (docs/07 §3), on bare WebViews: no screen is needed,
@@ -75,6 +76,22 @@ class WebDataTest {
     @Test
     fun clearingCookiesAndSiteDataTakesThemToo() = leavesNothing(Profiles.MAIN) { done ->
         app.graph.profiles.clearWeb(app, listOf(Profiles.MAIN), cookies = true, cache = true, done)
+    }
+
+    /**
+     * WebView writes the name of a new profile down seconds after its files, so a run killed in
+     * between leaves files that no name leads to, and the next new profile would get them.
+     */
+    @Test
+    fun theStartEmptiesAProfileThatWebViewForgot() {
+        val name = "ct_p_forgotten" + SystemClock.elapsedRealtimeNanos()
+        val used = File(app.filesDir, "used.$name")
+        main {
+            used.createNewFile()
+            app.graph.profiles.sweep(app)
+        }
+        waitFor("it to be emptied") { app.graph.profiles.emptied(name).exists() }
+        assertFalse(used.exists())
     }
 
     private fun leavesNothing(profile: String, clear: (done: () -> Unit) -> Unit) {

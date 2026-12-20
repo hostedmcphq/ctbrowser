@@ -92,6 +92,16 @@ class ProfilesTest {
         assertEquals("the rows are unknown", listOf("ct_incognito"), profiles(JSONObject()).unneeded(names))
     }
 
+    /** WebView lists a new profile only seconds after its first use; a run killed before that left our mark. */
+    @Test
+    fun aProfileThatWebViewForgotIsKnownByItsMark() {
+        for (name in listOf("ct_incognito", "ct_p_$work", "ct_p_gone")) File(dir.root, "used.$name").createNewFile()
+        val known = profiles().known(listOf("Default", "ct_p_$work"))
+        assertEquals(setOf("Default", "ct_p_$work", "ct_incognito", "ct_p_gone"), known.toSet())
+        assertEquals("each once", 4, known.size)
+        assertEquals(listOf("ct_p_gone", "ct_incognito"), profiles().unneeded(known).sortedDescending())
+    }
+
     /** WebView's updates were uninstalled: asking it for a profile throws. */
     @Test
     fun withoutWebViewProfilesOnlyMainIsCleared() {

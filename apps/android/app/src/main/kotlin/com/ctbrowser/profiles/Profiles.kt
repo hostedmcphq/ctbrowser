@@ -153,8 +153,10 @@ class Profiles(
     /** Puts a new [web] in profile [id], before anything else is done with it. */
     fun apply(web: WebView, id: String) {
         val name = webName(id) ?: return
-        live += name
-        emptied(name).delete()
+        if (live.add(name)) {
+            runCatching { used(name).createNewFile() }
+            emptied(name).delete()
+        }
         // Not caught: a page in the wrong profile would use the other account.
         WebViewCompat.setProfile(web, name)
     }
@@ -220,15 +222,32 @@ class Profiles(
     private fun forgetWeb(context: Context, id: String) {
         val name = webName(id) ?: return
         if (!supported) return
-        if (!fullDelete && runCatching { ProfileStore.getInstance().deleteProfile(name) }.isSuccess) return
+        if (!fullDelete && runCatching { ProfileStore.getInstance().deleteProfile(name) }.getOrDefault(false)) {
+            used(name).delete()
+            return
+        }
         clearWeb(context, listOf(id), cookies = true, cache = true) {
-            if (name !in live) runCatching { emptied(name).createNewFile() }
+            if (name !in live) {
+                runCatching { emptied(name).createNewFile() }
+                used(name).delete()
+            }
         }
         live -= name
     }
 
     /** There from when the WebView profile [name] was emptied until it is used again or deleted. */
     fun emptied(name: String) = File(filesDir, "emptied.$name")
+
+    /**
+     * There from the first use of the WebView profile [name] until it is emptied. WebView writes the
+     * name of a new profile down seconds after its files: a run killed in between leaves files that
+     * only this mark knows of, and WebView would give their folder to the next new profile.
+     */
+    private fun used(name: String) = File(filesDir, USED + name)
+
+    /** The profiles WebView lists, and those it forgot. */
+    fun known(listed: List<String>): List<String> =
+        (listed + filesDir.list().orEmpty().filter { it.startsWith(USED) }.map { it.removePrefix(USED) }).distinct()
 
     /**
      * Soon after the start: the WebView profiles nothing needs any more. One that was not emptied
@@ -238,9 +257,13 @@ class Profiles(
         if (!supported) return
         runCatching {
             val store = ProfileStore.getInstance()
-            for (name in unneeded(store.allProfileNames)) runCatching {
-                if (fullDelete && !emptied(name).exists()) forgetWeb(context.applicationContext, idOf(name))
-                else if (store.deleteProfile(name)) emptied(name).delete()
+            val listed = store.allProfileNames
+            for (name in unneeded(known(listed))) runCatching {
+                if (name !in listed || fullDelete && !emptied(name).exists()) forgetWeb(context.applicationContext, idOf(name))
+                else if (store.deleteProfile(name)) {
+                    emptied(name).delete()
+                    used(name).delete()
+                }
             }
         }
     }
@@ -266,6 +289,7 @@ class Profiles(
         const val COLORS = 6
         const val MAX_NAME = 30
         private const val WEB = "ct_p_"
+        private const val USED = "used."
 
         /** WebView's name for profile [id]; null is its default profile, which is Main's. */
         fun webName(id: String): String? = when (id) {
