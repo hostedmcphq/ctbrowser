@@ -118,7 +118,7 @@ final class SettingsScreen: ListScreen {
         let engine = s["search_engine"] as? String ?? "duckduckgo"
         add(Tile(icon: "magnifyingglass", title: L("search_engine"),
                  value: searchEngines.first { $0.0 == engine }?.1 ?? "DuckDuckGo") { [weak self] in
-            self?.choose(L("search_engine"), searchEngines, engine, lead: { Sheet.siteIcon(WelcomeScreen.sites[$0] ?? $0, title: $0) }) {
+            self?.choose(L("search_engine"), searchEngines, engine, lead: { Sheet.engineIcon($0) }) {
                 AppSettings.set("search_engine", $0)
             }
         })

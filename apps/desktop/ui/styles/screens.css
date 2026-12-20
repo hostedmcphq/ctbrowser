@@ -132,6 +132,8 @@ button.row:disabled:hover { background: none; }
 .row[aria-checked="true"] .switch::after { inset-inline-start: 18px; background: var(--on-accent); }
 
 /* The system's own dropdown, drawn closed in the tokens. */
+.row-mark { flex: none; display: grid; place-items: center; }
+.row-mark svg { width: 18px; height: 18px; }
 .select-wrap { position: relative; flex: none; display: inline-flex; max-width: 50%; }
 .select {
   appearance: none; -webkit-appearance: none; height: 32px; min-width: 160px; max-width: 280px; width: 100%; box-sizing: border-box;
@@ -343,10 +345,10 @@ img.ntp-icon { background: var(--field); object-fit: contain; padding: 10px; }
   background: none; color: var(--ink-muted); font: inherit; font-size: 13.5px;
 }
 .welcome-engine:hover { background: color-mix(in srgb, var(--ink) 4%, transparent); }
-.welcome-letter {
-  display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px;
-  background: var(--accent-pill); color: var(--ink); font-size: 20px; font-weight: 600;
+.welcome-mark {
+  display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: var(--field);
 }
-.welcome-engine[aria-checked="true"] .welcome-letter { outline: 2px solid var(--accent); outline-offset: 3px; }
+.welcome-mark svg { width: 26px; height: 26px; }
+.welcome-engine[aria-checked="true"] .welcome-mark { outline: 2px solid var(--accent); outline-offset: 3px; }
 .welcome-engine[aria-checked="true"] .welcome-engine-name { color: var(--ink); font-weight: 600; }
 .welcome-start { margin-top: 36px; min-height: 44px; }

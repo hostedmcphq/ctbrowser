@@ -2,7 +2,7 @@
 // mark and wordmark, the blocking level, the search engine as six tiles, and Start browsing. Start
 // saves the choices, marks the first run done and shows the new tab page in this tab.
 import { call, core } from "../ipc.js";
-import { h } from "../dom.js";
+import { engineMark, h } from "../dom.js";
 import { t } from "../i18n.js";
 import { ENGINES, getSettings, setSetting } from "../settings.js";
 import { activeTabId } from "./kit.js";
@@ -71,7 +71,7 @@ registerScreen("welcome", async (_sub, host) => {
     h(
       "button",
       { class: "welcome-engine", type: "button", role: "radio", "data-engine": id, onclick: () => pickEngine(id) },
-      h("span", { class: "welcome-letter", "aria-hidden": "true" }, name.charAt(0)),
+      h("span", { class: "welcome-mark" }, engineMark(id)),
       h("span", { class: "welcome-engine-name" }, name),
     ),
   );

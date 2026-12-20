@@ -1,5 +1,6 @@
 // A small element builder: attributes, `on…` listeners, children. Text goes in as text nodes, never
 // as HTML, so page titles and URLs cannot inject markup into the chrome.
+import { ENGINE_MARKS } from "./engines.js";
 import { ICONS } from "./icons.js";
 
 type Child = Node | string | null | undefined | false;
@@ -57,5 +58,20 @@ export function icon(name: string): SVGSVGElement {
   const path = document.createElementNS(SVG, "path");
   path.setAttribute("d", spec.d);
   svg.append(path);
+  return svg;
+}
+
+/** A search engine's own mark in its own colours, hidden from screen readers: its name is beside it. */
+export function engineMark(engine: string): SVGSVGElement {
+  const svg = document.createElementNS(SVG, "svg");
+  svg.setAttribute("viewBox", "0 0 512 512");
+  svg.setAttribute("aria-hidden", "true");
+  for (const [fill, d] of ENGINE_MARKS[engine] ?? []) {
+    const path = document.createElementNS(SVG, "path");
+    path.setAttribute("fill", fill);
+    path.setAttribute("fill-rule", "evenodd");
+    path.setAttribute("d", d);
+    svg.append(path);
+  }
   return svg;
 }

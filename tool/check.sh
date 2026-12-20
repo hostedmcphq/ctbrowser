@@ -40,6 +40,7 @@ for part in "${parts[@]}"; do
       # JVM unit tests, the release build, and the size budget of docs/09 §8 (arm64 split
       # target 6 MB, hard ceiling 8 MB). Instrumented tests need a device: android-device.
       python3 tool/check_l10n.py
+      python3 -I tool/make_engine_icons.py --check   # the search engines' marks, all platforms
       python3 -I tool/make_licenses.py --check   # Settings → About lists every part in the APK
       (cd apps/android && ./gradlew -q :app:testDevDebugUnitTest :app:lintProdRelease :app:assembleProdRelease)
       for apk in apps/android/app/build/outputs/apk/prod/release/*-arm64-v8a-*.apk; do

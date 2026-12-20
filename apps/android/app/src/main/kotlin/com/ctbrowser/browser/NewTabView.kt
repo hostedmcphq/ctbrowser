@@ -66,6 +66,7 @@ fun tintFor(domain: String): Int {
 class SiteIconView(context: Context, private val palette: Palette, private val compact: Boolean = false) : View(context) {
     private var domain = ""
     private var bitmap: Bitmap? = null
+    private var mark: android.graphics.drawable.Drawable? = null
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val letter = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.WHITE
@@ -80,6 +81,13 @@ class SiteIconView(context: Context, private val palette: Palette, private val c
     fun set(domain: String, file: File?) {
         this.domain = domain
         bitmap = file?.let { decoded(it) }
+        mark = null
+        invalidate()
+    }
+
+    /** A drawn mark where a site's own icon would be: a search engine's. */
+    fun setMark(res: Int) {
+        mark = context.getDrawable(res)
         invalidate()
     }
 
@@ -100,8 +108,15 @@ class SiteIconView(context: Context, private val palette: Palette, private val c
         val size = minOf(width, height).toFloat()
         val r = size * 0.32f
         rect.set(0f, 0f, size, size)
+        val m = mark
         val b = bitmap
-        if (b != null) {
+        if (m != null) {
+            fill.color = palette.field
+            canvas.drawRoundRect(rect, r, r, fill)
+            val off = (size * 0.23f).toInt()
+            m.setBounds(off, off, size.toInt() - off, size.toInt() - off)
+            m.draw(canvas)
+        } else if (b != null) {
             fill.color = palette.field
             canvas.drawRoundRect(rect, r, r, fill)
             val g = if (compact) size * 0.8f else size * 0.54f

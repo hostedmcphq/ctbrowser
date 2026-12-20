@@ -28,11 +28,6 @@ final class WelcomeScreen: UIViewController {
         ("standar", "standard", "ads_trackers_cookie_notices_and_app"),
         ("maksimal", "maximum", "also_social_widgets_pop_ups_newsletter"),
     ]
-    /// The site each engine's tile draws its letter and tint from (Android `ENGINE_SITES`).
-    static let sites = [
-        "duckduckgo": "duckduckgo.com", "google": "google.com", "bing": "bing.com",
-        "startpage": "startpage.com", "ecosia": "ecosia.org", "brave": "brave.com",
-    ]
 
     /// `adblock` switches the lists when the level changes; nil only in tests of the layout.
     init(adblock: AdblockService?, onDone: @escaping () -> Void) {
@@ -192,7 +187,7 @@ final class WelcomeScreen: UIViewController {
         ])
     }
 
-    /// One engine: its letter tile (drawn as the new tab page's) over its name.
+    /// One engine: its mark on a tile over its name.
     private func tile(_ engine: (String, String)) -> UIButton {
         var config = UIButton.Configuration.plain()
         config.title = engine.1
@@ -200,6 +195,7 @@ final class WelcomeScreen: UIViewController {
         config.imagePadding = 6
         config.contentInsets = .init(top: 6, leading: 2, bottom: 6, trailing: 2)
         config.titleLineBreakMode = .byTruncatingTail
+        config.background.backgroundColor = .clear  // the ring marks the chosen one, not the system's tint
         let button = UIButton(configuration: config)
         button.changesSelectionAsPrimaryAction = false
         button.accessibilityLabel = engine.1
@@ -210,20 +206,17 @@ final class WelcomeScreen: UIViewController {
         return button
     }
 
-    /// The letter on the site's tint, 48 pt; the chosen one inside a 2 pt `accent` ring 3 pt out.
-    private func tileImage(site: String, chosen: Bool) -> UIImage {
+    /// The engine's mark on its 48 pt tile; the chosen one inside a 2 pt `accent` ring 3 pt out.
+    private func tileImage(_ engine: String, chosen: Bool) -> UIImage {
         let side: CGFloat = 58
-        let image = UIGraphicsImageRenderer(size: CGSize(width: side, height: side)).image { _ in
+        let image = UIGraphicsImageRenderer(size: CGSize(width: side, height: side)).image { context in
             let square = CGRect(x: 5, y: 5, width: 48, height: 48)
-            SiteTint.color(for: site).setFill()
-            UIBezierPath(roundedRect: square, cornerRadius: 48 * 0.32).fill()
-            let letter = (site.first.map { String($0).uppercased() } ?? "") as NSString
-            let attributes: [NSAttributedString.Key: Any] = [.font: Theme.font(.title, size: 20), .foregroundColor: UIColor.white]
-            let size = letter.size(withAttributes: attributes)
-            letter.draw(at: CGPoint(x: square.midX - size.width / 2, y: square.midY - size.height / 2), withAttributes: attributes)
+            EngineMark.draw(engine, tile: square, field: Theme.color(.field).resolvedColor(with: traitCollection), in: context.cgContext)
             if chosen {
                 Theme.color(.accent).resolvedColor(with: traitCollection).setStroke()
-                let ring = UIBezierPath(roundedRect: CGRect(x: 1, y: 1, width: side - 2, height: side - 2), cornerRadius: 48 * 0.32 + 4)
+                // A CGPath: UIBezierPath turns a corner of a third of the side into a circle.
+                let radius: CGFloat = 48 * 0.32 + 4
+                let ring = UIBezierPath(cgPath: CGPath(roundedRect: CGRect(x: 1, y: 1, width: side - 2, height: side - 2), cornerWidth: radius, cornerHeight: radius, transform: nil))
                 ring.lineWidth = 2
                 ring.stroke()
             }
@@ -252,7 +245,7 @@ final class WelcomeScreen: UIViewController {
             let on = engine == item.0
             chip.isSelected = on
             chip.accessibilityTraits = on ? [.button, .selected] : .button
-            chip.configuration?.image = tileImage(site: Self.sites[item.0] ?? item.0, chosen: on)
+            chip.configuration?.image = tileImage(item.0, chosen: on)
             chip.configuration?.baseForegroundColor = Theme.color(on ? .ink : .inkMuted)
             chip.configuration?.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer {
                 var a = $0

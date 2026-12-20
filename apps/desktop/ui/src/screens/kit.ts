@@ -274,6 +274,8 @@ export interface SelectRowOptions {
   /** Runs once the person picks another option (`change`, never on focus or on each key). */
   onChange: (value: string) => void | Promise<void>;
   disabled?: boolean;
+  /** Drawn before the choice: the chosen search engine's mark. */
+  mark?: Element;
 }
 
 /** A row with the system's own dropdown at its end. */
@@ -283,7 +285,7 @@ export function selectRow(o: SelectRowOptions): HTMLElement {
   select.value = o.value;
   select.addEventListener("change", () => void o.onChange(select.value));
   const text = h("span", { class: "row-text" }, h("span", { class: "row-title" }, o.title), o.subtitle ? h("span", { class: "row-sub" }, o.subtitle) : null);
-  return h("div", { class: "row select-row" }, text, h("span", { class: "select-wrap" }, select, icon("expand-more")));
+  return h("div", { class: "row select-row" }, text, o.mark ? h("span", { class: "row-mark" }, o.mark) : null, h("span", { class: "select-wrap" }, select, icon("expand-more")));
 }
 
 /** The last row menu: only its answer runs (an older menu closed without a choice never acts). */

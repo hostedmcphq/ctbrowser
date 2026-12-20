@@ -8,6 +8,8 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.ctbrowser.browser.BrandMark
 import com.ctbrowser.browser.BrowserActivity
 import com.ctbrowser.browser.SiteIconView
+import com.ctbrowser.onboarding.ENGINES
+import com.ctbrowser.onboarding.ENGINE_MARKS
 import com.ctbrowser.onboarding.WelcomeScreen
 import com.ctbrowser.ui.Palette
 import com.ctbrowser.ui.dp
@@ -61,6 +63,23 @@ class BrandTest {
         val mark = found as ImageView
         assertNotNull(mark.drawable)
         assertEquals(app.dp(22), mark.layoutParams.height)
+    }
+
+    /** Each search engine is shown by its own mark on a site tile, in both themes. */
+    @Test
+    fun everySearchEngineHasItsMark() {
+        assertEquals(ENGINES.map { it.first }.toSet(), ENGINE_MARKS.keys)
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            for (palette in listOf(Palette.LIGHT, Palette.DARK)) for ((id, res) in ENGINE_MARKS) {
+                val view = SiteIconView(app, palette).apply { setMark(res) }
+                view.layout(0, 0, 120, 120)
+                val b = android.graphics.Bitmap.createBitmap(120, 120, android.graphics.Bitmap.Config.ARGB_8888)
+                view.draw(android.graphics.Canvas(b))
+                assertEquals("$id: the tile", palette.field, b.getPixel(60, 8))
+                val drawn = (0 until 120 * 120).count { b.getPixel(it % 120, it / 120) != palette.field && it % 120 in 28..92 && it / 120 in 28..92 }
+                assertTrue("$id: $drawn pixels of the mark", drawn > 900)
+            }
+        }
     }
 
     /** Android 12+: the mark without the white tile, on the theme's paper (owner, 7 December 2026). */

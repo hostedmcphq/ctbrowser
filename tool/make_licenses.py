@@ -200,6 +200,9 @@ def bundled(texts: Texts, ios: bool = False) -> tuple[list[dict], list[dict]]:
         {"name": "Atkinson Hyperlegible Next", "version": "", "license": "OFL-1.1",
          "url": "https://www.brailleinstitute.org/freefont/", "texts": [texts.add(read(LICENSES / "OFL-AtkinsonHyperlegibleNext.txt"))]},
     ]
+    # Its file comes from a repository of DuckDuckGo's; the other engines' marks are plain shapes (NOTICE).
+    design.append({"name": "DuckDuckGo logo", "version": "", "license": "Apache-2.0",
+                   "url": "https://github.com/duckduckgo/duckduckgo-privacy-extension", "texts": [texts.add(read(LICENSES / "Apache-2.0.txt"))]})
     if not ios:
         design.append({"name": "Material Symbols", "version": "", "license": "Apache-2.0",
                        "url": "https://github.com/google/material-design-icons", "texts": [texts.add(read(LICENSES / "Apache-2.0.txt"))]})

@@ -327,6 +327,13 @@ class Sheet: UIViewController {
         v.contentMode = .scaleAspectFit
         return v
     }
+
+    /// A search engine's mark, as a row's icon.
+    static func engineIcon(_ engine: String) -> UIView {
+        let v = UIImageView(image: EngineMark.tile(engine, side: 40))
+        v.contentMode = .scaleAspectFit
+        return v
+    }
 }
 
 /// A row of the sheet, in a rounded field of its own that fills under a finger.

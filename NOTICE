@@ -38,6 +38,13 @@ Atkinson Hyperlegible Next fonts (apps/android/app/src/main/res/font/, web/ctbro
 Material Symbols icons (Android vector drawables, and the desktop app's icons drawn from them)
   Google. Apache License 2.0. https://github.com/google/material-design-icons
 
+tool/engines/ (search engine marks, and the files tool/make_engine_icons.py writes from them)
+  duckduckgo.svg: Duck Duck Go, Inc. Apache License 2.0.
+  https://github.com/duckduckgo/duckduckgo-privacy-extension
+  bing.svg, brave.svg, ecosia.svg, startpage.svg: shapes from Simple Icons, CC0 1.0.
+  https://github.com/simple-icons/simple-icons
+  google.svg: Google's "G".
+
 Filter lists downloaded at run time
 -----------------------------------
 
@@ -56,3 +63,6 @@ Trademarks
 ----------
 
 The Apache License does not grant permission to use the CTBrowser name or logo. See TRADEMARKS.md.
+
+The search engines' names and marks belong to their owners. The apps show them only beside the
+engine they name, where the user chooses one; none of the owners endorses CTBrowser.

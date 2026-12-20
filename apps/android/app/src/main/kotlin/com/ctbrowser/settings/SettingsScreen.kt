@@ -8,7 +8,7 @@ import com.ctbrowser.ui.Snack
 import com.ctbrowser.browser.BrowserActivity
 import com.ctbrowser.core.DeviceInfo
 import com.ctbrowser.onboarding.ENGINES
-import com.ctbrowser.onboarding.ENGINE_SITES
+import com.ctbrowser.onboarding.ENGINE_MARKS
 import com.ctbrowser.ui.ListScreen
 import com.ctbrowser.ui.SettingsTile
 import com.ctbrowser.ui.choiceSheet
@@ -95,7 +95,7 @@ class SettingsScreen(private val browser: BrowserActivity, private val group: St
         val engine = tile(R.drawable.ic_search, t(R.string.search_engine), value = ENGINES.firstOrNull { it.first == s.searchEngine }?.second ?: "DuckDuckGo") {}
         engine.whenTapped {
             choiceSheet(activity, p, t(R.string.search_engine), ENGINES, s.searchEngine, lead = { id ->
-                com.ctbrowser.browser.SiteIconView(activity, p).apply { set(ENGINE_SITES.getValue(id), null) }
+                com.ctbrowser.browser.SiteIconView(activity, p).apply { setMark(ENGINE_MARKS.getValue(id)) }
             }) { id -> s.set("search_engine", id) { build() } }
         }
         divider()

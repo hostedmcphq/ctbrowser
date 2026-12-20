@@ -1,0 +1,4 @@
+<!-- Written by tool/make_engine_icons.py. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="512" android:viewportHeight="512">
+    <path android:fillColor="#6563FF" android:fillType="evenOdd" android:pathData="m360 304l1-1c21-27 35-58 40-92-29 0-57 0-85 1-12 46-54 79-102 79-42 0-81-26-97-65-28 3-56 6-84 11 22 78 95 136 181 136 28 0 55-6 80-17l1-1 1 1 116 141c9 10 20 15 33 15 10 0 19-3 26-9 9-7 14-17 15-28 1-11-2-22-9-30l-117-141zm-251-121c2-56 49-100 105-100 54 0 99 40 105 93 28 1 55 1 83 2-5-99-87-178-188-178-104 0-188 84-188 187l0 4c28-4 55-6 83-8z"/>
+</vector>

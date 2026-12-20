@@ -13,6 +13,8 @@ Notable changes per release. Dates are UTC. The format follows
 - Full-page screenshot in the menu: the whole page as one picture in Downloads.
 - Profiles: up to five, each with its own sign-ins, tabs, history, bookmarks and site settings.
 - One new look for every question, choice and form.
+- The search engines are shown by their own marks in the first run and in Settings.
+- Smaller apps: the same features, texts and pictures, stored once or packed better.
 
 ### Android
 

@@ -31,6 +31,21 @@ final class WelcomeTests: XCTestCase {
         _ = try? CtCore.call("filters.setPreset", ["preset": "Standar"])
     }
 
+    /// Each search engine has its own mark, inside its grid, and its tile is drawn.
+    func testEverySearchEngineHasItsMark() throws {
+        XCTAssertEqual(Set(EngineMark.layers.keys), Set(searchEngines.map(\.0)))
+        for (engine, layers) in EngineMark.layers {
+            let all = CGMutablePath()
+            for (_, d) in layers { all.addPath(EngineMark.path(d)) }
+            let box = all.boundingBoxOfPath
+            XCTAssertTrue(CGRect(x: -1, y: -1, width: 514, height: 514).contains(box), "\(engine) \(box)")
+            XCTAssertGreaterThan(max(box.width, box.height), 480, engine)
+            XCTAssertEqual(EngineMark.tile(engine, side: 40).size, CGSize(width: 40, height: 40))
+        }
+        // A relative path: each step from the point before it, z back to the start.
+        XCTAssertEqual(EngineMark.path("m10 20l5-5-5-5zm1 1c1 2 3 4 5 6").boundingBoxOfPath, CGRect(x: 10, y: 10, width: 6, height: 17))
+    }
+
     private func screen(welcome: Bool) throws -> (BrowserViewController, AppNavigationController) {
         let vc = BrowserViewController(autoUpdate: false, restoreSession: false, welcome: welcome)
         let nav = AppNavigationController(rootViewController: vc)
@@ -81,7 +96,7 @@ final class WelcomeTests: XCTestCase {
         // beside the wordmark, what the chosen level blocks under the two ways, engines as tiles.
         XCTAssertNotNil(firstView(in: welcome.view) { $0 is BrandMarkView })
         XCTAssertEqual(welcome.levelNote.text, L("ads_trackers_cookie_notices_and_app"))
-        XCTAssertTrue(welcome.engineChips.allSatisfy { $0.configuration?.image != nil }, "each engine shows its letter tile")
+        XCTAssertTrue(welcome.engineChips.allSatisfy { $0.configuration?.image != nil }, "each engine shows its tile")
         XCTAssertTrue((welcome.presetCards + welcome.engineChips).allSatisfy { Haptics.kind(for: $0) == .select }, "a choice ticks")
         XCTAssertEqual(Haptics.kind(for: welcome.startButton), .confirm, "Start browsing is the main action")
         XCTAssertIdentical(welcome.startButton.superview, welcome.view, "Start browsing stays on screen, outside the scrolling choices")

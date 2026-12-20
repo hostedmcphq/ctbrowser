@@ -3,7 +3,7 @@
 // the sidebar lists the groups, the column shows one. Settings opens on Ad blocking, the first
 // group. Only what desktop does shows (R-26): Appearance waits for theme and language on desktop.
 import { call } from "../ipc.js";
-import { h } from "../dom.js";
+import { engineMark, h } from "../dom.js";
 import { t } from "../i18n.js";
 import {
   ENGINES,
@@ -221,6 +221,8 @@ function secureDns(s: Settings): HTMLElement {
   );
 }
 
+const engineOf = (s: Settings): string => (ENGINES.some(([id]) => id === s.search_engine) ? s.search_engine : "duckduckgo");
+
 /** Each group's cards, in Android's order; the Settings search draws them too. */
 export const GROUP_RENDERERS: Record<Group, (s: Settings) => Promise<HTMLElement[]>> = {
   profiles: profilesSettings,
@@ -228,7 +230,8 @@ export const GROUP_RENDERERS: Record<Group, (s: Settings) => Promise<HTMLElement
     card(
       selectRow({
         title: t("search_engine"),
-        value: ENGINES.some(([id]) => id === s.search_engine) ? s.search_engine : "duckduckgo",
+        mark: engineMark(engineOf(s)),
+        value: engineOf(s),
         options: ENGINES,
         onChange: async (picked) => {
           await setSetting("search_engine", picked);

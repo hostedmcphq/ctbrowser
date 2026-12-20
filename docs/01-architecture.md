@@ -191,6 +191,7 @@ Bentuk sejak minggu 13 (4 Desember 2026), setelah kode Flutter dihapus. Pohon in
     ├── make_resources.mjs            # rust/assets/resources.json (ADR-18)
     ├── make_icons.py                 # ikon launcher Android, ikon app dan ikon widget iOS (--ios)
     ├── make_ios_strings.py           # iOS: Strings/strings-*.txt app, Localizable.xcstrings widget dan InfoPlist.xcstrings dari strings.xml Android + apps/ios/strings
+    ├── make_engine_icons.py          # logo mesin pencari dari engines/*.svg: drawable Android, EngineMarks.swift, engines.ts (butuh fonttools)
     ├── make_widget_font.py           # atkinson_widget.ttf: hanya huruf yang dipakai widget iOS (butuh fonttools)
     ├── bench/                        # extract_urls.py, ad_urls.tsv (korpus benchmark), phone.py (anggaran 09 §8 di ponsel, build dev)
     └── fixtures/                     # halaman HTML uji

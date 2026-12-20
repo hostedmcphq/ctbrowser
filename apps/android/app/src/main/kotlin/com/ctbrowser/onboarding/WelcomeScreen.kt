@@ -41,10 +41,10 @@ val ENGINES = listOf(
     "startpage" to "Startpage", "ecosia" to "Ecosia", "brave" to "Brave Search",
 )
 
-/** The site each engine's tile draws its letter and tint from (DESIGN.md §5 `SiteIcon`). */
-val ENGINE_SITES = mapOf(
-    "duckduckgo" to "duckduckgo.com", "google" to "google.com", "bing" to "bing.com",
-    "startpage" to "startpage.com", "ecosia" to "ecosia.org", "brave" to "brave.com",
+/** Each engine's own mark, vectors from tool/make_engine_icons.py. */
+val ENGINE_MARKS = mapOf(
+    "duckduckgo" to R.drawable.engine_duckduckgo, "google" to R.drawable.engine_google, "bing" to R.drawable.engine_bing,
+    "startpage" to R.drawable.engine_startpage, "ecosia" to R.drawable.engine_ecosia, "brave" to R.drawable.engine_brave,
 )
 
 /**
@@ -112,7 +112,7 @@ class WelcomeScreen(
 
     init {
         for ((id, name) in ENGINES) {
-            val tile = EngineTile(context, p, ENGINE_SITES[id] ?: id, name) { engine = id; showEngine() }
+            val tile = EngineTile(context, p, ENGINE_MARKS.getValue(id), name) { engine = id; showEngine() }
             tiles += id to tile
             engines.addView(tile, GridLayout.LayoutParams(GridLayout.spec(GridLayout.UNDEFINED), GridLayout.spec(GridLayout.UNDEFINED, 1f)).apply {
                 width = 0
@@ -212,11 +212,11 @@ private class TwoWay(context: Context, private val p: Palette, labels: List<Stri
 }
 
 /**
- * One engine: its letter on its tint as on the new tab page (`SiteIconView`), its name under it.
+ * One engine: its mark on a tile as a site's icon on the new tab page (`SiteIconView`), its name under it.
  * The chosen one has a 2 dp `accent` ring 3 dp out from the icon and its name in `ink`.
  */
 @SuppressLint("ViewConstructor")
-private class EngineTile(context: Context, private val p: Palette, site: String, private val name: String, onPick: () -> Unit) : LinearLayout(context) {
+private class EngineTile(context: Context, private val p: Palette, mark: Int, private val name: String, onPick: () -> Unit) : LinearLayout(context) {
     private val ring = FrameLayout(context)
     private val label = text(context, name, 13f, p.inkMuted)
 
@@ -235,7 +235,7 @@ private class EngineTile(context: Context, private val p: Palette, site: String,
         background = ripple(p, null, rounded(Color.WHITE, context.dpf(16f)))
         contentDescription = name
         ring.setPadding(context.dp(5), context.dp(5), context.dp(5), context.dp(5))
-        ring.addView(SiteIconView(context, p).apply { set(site, null) }, FrameLayout.LayoutParams(context.dp(48), context.dp(48)))
+        ring.addView(SiteIconView(context, p).apply { setMark(mark) }, FrameLayout.LayoutParams(context.dp(48), context.dp(48)))
         addView(ring, LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
         label.gravity = Gravity.CENTER
         label.maxLines = 1

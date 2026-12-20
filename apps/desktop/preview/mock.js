@@ -13,6 +13,7 @@ const snapshot = {
     tab(2, "https://www.riverside-daily.pages.dev/weather", "Weekend weather: sunny, with a light wind from the sea", { can_back: true, incognito }),
     tab(3, "https://news.example.com/", "", { loading: true }),
   ],
+  groups: [],
   active: screen ? 1 : 2,
 };
 const now = Date.now();
