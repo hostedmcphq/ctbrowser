@@ -1,6 +1,6 @@
 # 03 · API Spec
 
-Versi 1.14 · 19 Desember 2026 · berjalan (§6.8 hemat data: `Settings.data_saver`, `saves_data`, `video_script`, `plan_update(force, metered)`; versi 1.13 — §6.12 `api::profiles`, `profile` opsional di panggilan unduhan dan `saveSession`; versi 1.12 — jendela desktop di sesi tab: `TabSnapshot.window`, `WindowState`, `TabSession.windows`; versi 1.11 — setelan ala Via, docs/decisions/2026-12-07-setelan-via.md: Filter saya `adblock.*MyFilter*`, `SiteSettings.user_agent`/`images`, `SitePermission::Images`, field `Settings` baru; versi 1.10 — rebrand CTBrowser, docs/decisions/2026-12-07-rebrand-ctbrowser.md: `CtCore`, `CtError`, C ABI `ct_*`, kanal halaman `ct*`; versi 1.9 — `tab_requests` untuk laporan privasi, log request per tab di `check_request`; versi 1.8 — `check_navigation` minggu 17; versi 1.7 — Reading list dan `search_url` terpasang minggu 16; versi 1.6 — `save_session`/`load_session` terpasang, Reading list dibuat saat pertama dipakai; versi 1.5 — `api::sites` terpasang dengan `reset_all_site_settings` dan JNI `sitePermission`; versi 1.4 — history satu baris per halaman per hari, FRB dihapus; versi 1.3 — bridge JNI + dispatcher JSON menggantikan FRB, ADR-25; `api::sites`, reading list, sesi dengan grup dan tab tertutup, field `Settings` minggu 14–16; versi 1.2 — Fase 1 selesai; versi 1.1 — Fase 0; versi 1.0 — draf)
+Versi 1.15 · 20 Desember 2026 · berjalan (§6.13 `api::capture`; versi 1.14 — §6.8 hemat data: `Settings.data_saver`, `saves_data`, `video_script`, `plan_update(force, metered)`; versi 1.13 — §6.12 `api::profiles`, `profile` opsional di panggilan unduhan dan `saveSession`; versi 1.12 — jendela desktop di sesi tab: `TabSnapshot.window`, `WindowState`, `TabSession.windows`; versi 1.11 — setelan ala Via, docs/decisions/2026-12-07-setelan-via.md: Filter saya `adblock.*MyFilter*`, `SiteSettings.user_agent`/`images`, `SitePermission::Images`, field `Settings` baru; versi 1.10 — rebrand CTBrowser, docs/decisions/2026-12-07-rebrand-ctbrowser.md: `CtCore`, `CtError`, C ABI `ct_*`, kanal halaman `ct*`; versi 1.9 — `tab_requests` untuk laporan privasi, log request per tab di `check_request`; versi 1.8 — `check_navigation` minggu 17; versi 1.7 — Reading list dan `search_url` terpasang minggu 16; versi 1.6 — `save_session`/`load_session` terpasang, Reading list dibuat saat pertama dipakai; versi 1.5 — `api::sites` terpasang dengan `reset_all_site_settings` dan JNI `sitePermission`; versi 1.4 — history satu baris per halaman per hari, FRB dihapus; versi 1.3 — bridge JNI + dispatcher JSON menggantikan FRB, ADR-25; `api::sites`, reading list, sesi dengan grup dan tab tertutup, field `Settings` minggu 14–16; versi 1.2 — Fase 1 selesai; versi 1.1 — Fase 0; versi 1.0 — draf)
 
 CTBrowser tidak punya backend. "API" di dokumen ini adalah tiga kontrak:
 
@@ -389,6 +389,19 @@ pub fn clear_others(types: Vec<String>) -> Result<(), CtError>;                /
 Dispatcher: `profiles.list`, `profiles.create`, `profiles.update`, `profiles.switch`, `profiles.delete`, `profiles.clearOthers`. Riwayat, bookmark, omnibox, unduhan, izin situs, dan sesi tab selalu milik profil aktif. `saveSession` dengan `profile` yang bukan profil aktif ditolak, jadi simpan yang terlambat tidak masuk ke profil lain. Nilai yang tidak sah menghasilkan `InvalidInput`.
 
 ---
+
+### 6.13 `api::capture` (20 Desember 2026)
+
+Tangkapan layar satu halaman penuh (docs/superpowers/specs/2026-12-20-full-page-screenshot-design.md): yang sama di semua platform. Dispatcher: `capture.plan {width, height, density, max_pixels, max_side}`, `capture.scripts`.
+
+```rust
+pub struct Plan { pub width: u32, pub height: u32, pub scale: f64, pub cut: bool }   // piksel; cut: ujung halaman tidak ikut
+pub struct Scripts { pub ready: &'static str, pub still: &'static str }              // ekspresi JavaScript, dipanggil dengan argumen di belakangnya
+pub fn plan(width: f64, height: f64, density: f64, max_pixels: f64, max_side: f64) -> Plan;   // halaman panjang mengecil dulu sampai setengah tajam, baru dipotong
+pub fn scripts() -> Scripts;
+// ready (ms, back): menggulir halaman sekali; '' selama berjalan, lalu ukuran halaman. back: kembali ke tempat semula
+// still (first, last, back): sebelum tiap layar; 'ready', 'wait' (gambar di layar belum datang), 'moved' (halaman bergeser atau memanjang: mulai lagi dari atas, paling banyak dua kali; sesudah itu skrip mengembalikan geserannya sendiri), '' (bukan halaman itu lagi)
+```
 
 ## 7. Endpoint admin — tidak berlaku
 

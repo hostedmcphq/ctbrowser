@@ -3,9 +3,20 @@
 
 use serde::Serialize;
 
-/// Scrolls the page through once, so that what loads on scrolling is there. From `capture.js` next to
-/// this file, without its comments (`build.rs`).
-pub const SCRIPT: &str = include_str!(concat!(env!("OUT_DIR"), "/capture.js"));
+/// The page's side of a picture, each an expression the app puts its arguments after. From the files
+/// next to this one, without their comments (`build.rs`).
+#[derive(Debug, Clone, Copy, Serialize)]
+pub struct Scripts {
+    /// `(ms, back)`: scrolls the page through once, so that what loads on scrolling is there.
+    pub ready: &'static str,
+    /// `(first, last, back)`: readies one screenful, where the engine draws only what is in view.
+    pub still: &'static str,
+}
+
+pub const SCRIPTS: Scripts = Scripts {
+    ready: include_str!(concat!(env!("OUT_DIR"), "/capture.js")),
+    still: include_str!(concat!(env!("OUT_DIR"), "/capture_still.js")),
+};
 
 /// The picture in pixels, and the pixels of one CSS pixel in it.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Serialize)]

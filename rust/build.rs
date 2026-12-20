@@ -6,7 +6,7 @@ use std::path::Path;
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
     let out = std::env::var("OUT_DIR").expect("OUT_DIR");
-    for name in ["video.js", "capture.js"] {
+    for name in ["video.js", "capture.js", "capture_still.js"] {
         let source = format!("src/app/{name}");
         println!("cargo:rerun-if-changed={source}");
         let script = std::fs::read_to_string(&source).expect(name);

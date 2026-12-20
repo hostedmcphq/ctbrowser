@@ -43,16 +43,14 @@ class PageShot(private val activity: BrowserActivity) {
         var cut = false
         /** Tenths of a second left to wait for images, for all screenfuls together. */
         var waits = 50
-        /** How often a page that shifted meanwhile is taken again. */
-        var again = 2
         /** Done, failed or cancelled: only the page is still to be put back. */
         var over = false
     }
 
     private val main = Handler(Looper.getMainLooper())
-    /** The core's script, `capture.js`, once it was asked for. */
+    /** The core's scripts, `capture.js` and `capture_still.js`, once they were asked for. */
     private var ready = ""
-    private val still by lazy { activity.assets.open("js/page_shot.js").bufferedReader().use { it.readText() } }
+    private var still = ""
     private var shot: Shot? = null
 
     /** From the first scroll until the page is back where it was. */
@@ -79,7 +77,12 @@ class PageShot(private val activity: BrowserActivity) {
             web.isHorizontalScrollBarEnabled = false
             activity.snack(t(R.string.taking_full_page_screenshot), t(R.string.cancel), ms = LONGEST_MS) { cancel() }
             main.postDelayed({ fail(s) }, LONGEST_MS)
-            core("capture.script", JSONObject(), s) { ready = it as String; settle(s) }
+            core("capture.scripts", JSONObject(), s) {
+                val scripts = it as JSONObject
+                ready = scripts.getString("ready")
+                still = scripts.getString("still")
+                settle(s)
+            }
         }
     }
 
@@ -111,7 +114,7 @@ class PageShot(private val activity: BrowserActivity) {
         if (!here(s) || runCatching(run).isFailure) fail(s)
     }
 
-    /** The core's script scrolls the page through once, so that what loads on scrolling is there. */
+    /** The core's first script scrolls the page through once, so that what loads on scrolling is there. */
     private fun settle(s: Shot) {
         s.web.evaluateJavascript("$ready($SCROLL_MS, false)") { answer ->
             step(s) {
@@ -119,10 +122,16 @@ class PageShot(private val activity: BrowserActivity) {
                 else {
                     check(answer.startsWith("\"")) { "the page gave no answer" }
                     s.web.zoomBy(0.02f) // the whole width, where the page is zoomed in
-                    drawn(s) { measure(s) }
+                    drawn(s) { begin(s) }
                 }
             }
         }
+    }
+
+    /** From the top of the page: its size may be another one further down. */
+    private fun begin(s: Shot) {
+        s.web.scrollTo(0, 0)
+        main.postDelayed({ step(s) { measure(s) } }, TILE_MS)
     }
 
     private fun measure(s: Shot) {
@@ -161,7 +170,7 @@ class PageShot(private val activity: BrowserActivity) {
                 check(answer != "\"\"") { "another page" }
                 when {
                     answer == "\"wait\"" && s.waits-- > 0 -> main.postDelayed({ step(s) { still(s, place, then) } }, 100)
-                    answer == "\"moved\"" && s.again-- > 0 -> measure(s)
+                    answer == "\"moved\"" -> begin(s)
                     else -> drawn(s) { draw(s); then() }
                 }
             }
@@ -219,10 +228,10 @@ class PageShot(private val activity: BrowserActivity) {
         web.isVerticalScrollBarEnabled = s.bars.first
         web.isHorizontalScrollBarEnabled = s.bars.second
         if (ready.isEmpty()) return uncover()
-        web.evaluateJavascript("$still(false, false, true);$ready(0, true)") {
+        web.evaluateJavascript("(() => { const here = Symbol.for('ct.capture') in window; $still(false, false, true); $ready(0, true); return here })()") { same ->
             // One after the other: a scroll of the view on top of the page's own adds the two up.
             shown(s) {
-                if (s.tab.web !== web) return@shown uncover()
+                if (s.tab.web !== web || same != "true") return@shown uncover()
                 @Suppress("DEPRECATION")
                 if (web.scale != s.zoom) web.zoomBy((s.zoom / web.scale).coerceIn(0.02f, 100f))
                 web.scrollTo(s.left, s.top)

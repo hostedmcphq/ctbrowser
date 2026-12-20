@@ -1,7 +1,7 @@
 //! Full-page screenshot (docs/superpowers/specs/2026-12-20-full-page-screenshot-design.md): the script
 //! that readies a page, and how large its picture gets.
 
-use ct_core::api::capture::{plan, script};
+use ct_core::api::capture::{plan, scripts};
 
 const PHONE: f64 = 40e6;
 const JPEG: f64 = 65_000.0;
@@ -60,12 +60,17 @@ fn nothing_to_draw_is_never_a_division_by_zero() {
     }
 }
 
-/// An expression the app puts its arguments after: `(…)(5000, false)`.
+/// Expressions the app puts its arguments after: `(…)(5000, false)`.
 #[test]
-fn the_script_is_one_expression() {
-    let js = script();
-    assert!(js.starts_with("((ms, back) => {"));
-    assert!(js.trim_end().ends_with("})"));
-    assert!(js.is_ascii());
-    assert!(!js.lines().any(|line| line.starts_with("//")));
+fn each_script_is_one_expression() {
+    let scripts = scripts();
+    for (js, takes) in [
+        (scripts.ready, "((ms, back) => {"),
+        (scripts.still, "((first, last, back) => {"),
+    ] {
+        assert!(js.starts_with(takes));
+        assert!(js.trim_end().ends_with("})"));
+        assert!(js.is_ascii());
+        assert!(!js.lines().any(|line| line.starts_with("//")));
+    }
 }

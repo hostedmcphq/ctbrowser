@@ -41,23 +41,31 @@ class PageShotTest {
 
     /**
      * 4,000 CSS px: a bar that stays at the top (red), one at the bottom (magenta), a sticky one at
-     * 600 (blue), a part made once it is scrolled to at 2,000 (green), a band at 3,900 (orange), and
-     * down the left side a grey that tells how far down the page it is.
+     * 600 (blue), one that says `fixed` in a box it scrolls along with at 1,200 (yellow), a part made
+     * once it is scrolled to at 2,000 (green), a band at 3,900 (orange), and down the left side a grey
+     * that tells how far down the page it is.
      */
     private val page = """<!doctype html><meta name=viewport content="width=device-width,initial-scale=1"><title>$title</title>
         <style>html{scroll-behavior:smooth}body{margin:0;background:#fff;position:relative}div{box-sizing:border-box}
         #ruler{position:absolute;left:0;top:0;width:40px;height:4000px;background:linear-gradient(#000,#fff)}
         #head,#foot{position:fixed;left:60px;right:0;height:40px;background:#f00;transition:opacity 2s}#head{top:0}#foot{bottom:0;height:30px;background:#f0f}
         #bar{position:sticky;top:40px;height:30px;margin-left:60px;background:#00f}
+        #box{position:absolute;top:1200px;left:60px;right:0;height:50px;transform:translateZ(0)}#held{position:fixed;inset:0;background:#ff0}
         .late{height:100px;margin-left:60px}.late.in{background:#0c0}#band{height:50px;margin-left:60px;background:#f80}</style>
         <div id=ruler></div><div id=head></div><div style="height:600px"></div><div id=bar style="top: 40px;"></div><div style="height:1370px"></div>
         <div class=late></div><div style="height:1800px"></div><div id=band></div><div style="height:50px"></div><div id=foot></div>
+        <div id=box><div id=held></div></div>
         <script>new IntersectionObserver(function(l){l.forEach(function(e){if(e.isIntersecting)e.target.classList.add('in')})}).observe(document.querySelector('.late'))
         // ?shift: once the page was scrolled through, a part of 100 px comes in above what was passed.
+        // ?grow: then one of 100 px comes in further down than what is in view.
+        // ?header: a part of 40 px at the top is there only while the page is at its top.
         // ?slow: an image comes in at the first scroll, and 2.5 s later what is in it.
+        if(location.search=='?header'){var h=document.createElement('div');h.id='lead';h.style.height='40px';document.body.prepend(h);document.getElementById('ruler').style.top='40px';document.getElementById('box').style.top='1240px'}
         var tops=0,once=false;onscroll=function(){
+          if(location.search=='?header'){var up=scrollY>0;document.getElementById('lead').style.display=up?'none':'';document.getElementById('ruler').style.top=up?'0px':'40px';document.getElementById('box').style.top=up?'1200px':'1240px'}
           if(scrollY<1)tops++;
-          if(location.search=='?shift'&&tops&&scrollY>1500&&!once){once=true;document.getElementById('ruler').style.top='100px';var d=document.createElement('div');d.style.height='100px';document.body.prepend(d)}
+          if(location.search=='?shift'&&tops&&scrollY>1500&&!once){once=true;document.getElementById('ruler').style.top='100px';document.getElementById('box').style.top='1300px';var d=document.createElement('div');d.style.height='100px';document.body.prepend(d)}
+          if(location.search=='?grow'&&tops&&scrollY>1500&&!once){once=true;var g=document.createElement('div');g.style.height='100px';document.body.insertBefore(g,document.getElementById('band'))}
           if(location.search=='?slow'&&!once){once=true;var i=new Image(100,100);i.style.cssText='position:absolute;left:60px;top:300px';i.src='/slow';document.body.append(i)}
         }</script>"""
 
@@ -110,7 +118,7 @@ class PageShotTest {
 
             // The page still draws in its window: both bars stand still over it.
             s.onActivity { it.clearSnack() }
-            js(s, "scrollTo({top:1200,behavior:'instant'})")
+            js(s, "scrollTo({top:1300,behavior:'instant'})")
             SystemClock.sleep(500)
             val rows = onScreen(s)
             assertEquals("the top bar on the screen", 40f, rows.count { it == Color.RED } / (width / pageWidth(s)), 1.5f)
@@ -173,6 +181,66 @@ class PageShotTest {
             val rows = colours(picture, (200 * px).toInt())
             assertEquals("the top bar, once", 40f, rows.count { it == Color.RED } / px, 1.5f)
             assertEquals("the bottom bar, once", 30f, rows.count { it == Color.MAGENTA } / px, 1.5f)
+        }
+    }
+
+    @Test
+    fun aPageThatGrowsFurtherDownMeanwhileIsTakenToItsEnd() {
+        ActivityScenario.launch(BrowserActivity::class.java).use { s ->
+            open(s, "?grow")
+            s.onActivity { a -> a.saveShot(a.graph.tabs.active!!) }
+            waitFor(s, "the notice") { a -> find(a) { it is TextView && it.text.toString() == a.getString(R.string.downloaded_x, "$title.jpg") } != null }
+            val picture = picture()
+            val px = picture.width / pageWidth(s)
+            assertEquals("the height", 4100f, picture.height / px, 2f)
+            val rows = colours(picture, (200 * px).toInt())
+            val band = rows.indices.filter { near(rows[it], Color.rgb(255, 136, 0)) }
+            assertEquals("the band further down", 4000f, band.first() / px, 5f)
+            assertEquals("the band, once", 50f, band.size / px, 5f)
+            assertEquals("the bottom bar, once", 30f, rows.count { it == Color.MAGENTA } / px, 1.5f)
+        }
+    }
+
+    /** What is below the header shifts on every scroll. */
+    @Test
+    fun aPageWhoseHeaderGetsSmallerHasNoSeam() {
+        ActivityScenario.launch(BrowserActivity::class.java).use { s ->
+            open(s, "?header")
+            s.onActivity { a -> a.saveShot(a.graph.tabs.active!!) }
+            waitFor(s, "the notice") { a -> find(a) { it is TextView && it.text.toString() == a.getString(R.string.downloaded_x, "$title.jpg") } != null }
+            waitFor(s, "the page in view") { !it.pageShot.running }
+            val picture = picture()
+            val px = picture.width / pageWidth(s)
+            assertEquals("the height", 4040f, picture.height / px, 2f)
+            val ruler = colours(picture, (20 * px).toInt())
+            val start = ruler.indexOfFirst { Color.green(it) < 128 }
+            assertEquals("the header", 40f, start / px, 1f)
+            val grey = ruler.drop(start)
+            for (y in grey.indices) assertEquals("row $y is from elsewhere", 255f * y / grey.size, Color.green(grey[y]).toFloat(), 3f)
+            val rows = colours(picture, (200 * px).toInt())
+            for ((colour, at) in listOf(Color.BLUE to 640f, Color.YELLOW to 1240f, Color.rgb(0, 204, 0) to 2040f, Color.rgb(255, 136, 0) to 3940f, Color.MAGENTA to 4010f)) {
+                assertEquals("$colour", at, rows.indexOfFirst { near(it, colour) } / px, 5f)
+            }
+            assertEquals("the page's own edge", "null", js(s, "document.documentElement.getAttribute('style')"))
+        }
+    }
+
+    /** The page left for another one: that one keeps its own place. */
+    @Test
+    fun anotherPageHalfwayLeavesNoFileAndIsNotScrolled() {
+        ActivityScenario.launch(BrowserActivity::class.java).use { s ->
+            open(s)
+            js(s, "scrollTo({top:900,behavior:'instant'})")
+            waitFor(s, "the place") { it.graph.tabs.active!!.web!!.scrollY > 0 }
+            SystemClock.sleep(400) // the toolbar rests
+            s.onActivity { a -> a.saveShot(a.graph.tabs.active!!) }
+            SystemClock.sleep(900)
+            s.onActivity { a -> assertTrue(a.pageShot.running); a.graph.tabs.active!!.web!!.loadUrl(server.base + "?other") }
+            waitFor(s, "the notice") { a -> find(a) { it is TextView && it.text.toString() == a.getString(R.string.x_could_not_be_saved, "$title.jpg") } != null }
+            waitFor(s, "the other page") { !it.pageShot.running && !it.graph.tabs.active!!.loading }
+            SystemClock.sleep(500)
+            assertEquals("its place", "0", js(s, "[location.search === '?other' ? Math.round(scrollY) : -1][0]"))
+            assertEquals(emptyList<Download>(), files())
         }
     }
 
@@ -280,6 +348,7 @@ class PageShotTest {
         }
         band("the top bar", Color.RED, 0, 40)
         band("the sticky bar", Color.BLUE, 600, 630)
+        band("the bar in a box", Color.YELLOW, 1200, 1250)
         band("the late part", Color.rgb(0, 204, 0), 2000, 2100)
         band("the band", Color.rgb(255, 136, 0), 3900, 3950)
         band("the bottom bar", Color.MAGENTA, 3970, 4000)
@@ -295,7 +364,7 @@ class PageShotTest {
 
     /** Place, zoom and styles of the page. */
     private fun state(s: ActivityScenario<BrowserActivity>) = js(s, """JSON.stringify([scrollX,Math.round(scrollY),visualViewport.scale,
-        ['head','foot','bar'].map(function(i){return document.getElementById(i).getAttribute('style')}),Object.getOwnPropertySymbols(window).filter(function(k){return /^ct\.(shot|capture)/.test(k.description)}).length])""")
+        ['head','foot','bar','held'].map(function(i){return document.getElementById(i).getAttribute('style')}),Object.getOwnPropertySymbols(window).filter(function(k){return /^ct\.(shot|capture)/.test(k.description)}).length])""")
 
     private fun pageWidth(s: ActivityScenario<BrowserActivity>) = js(s, "document.documentElement.clientWidth").toFloat()
 
