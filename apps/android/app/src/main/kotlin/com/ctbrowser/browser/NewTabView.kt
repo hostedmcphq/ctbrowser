@@ -263,7 +263,7 @@ class NewTabView(
 
         search.orientation = LinearLayout.HORIZONTAL
         search.gravity = Gravity.CENTER_VERTICAL
-        search.background = ripple(palette, rounded(palette.field, dpf(28f)), rounded(Color.WHITE, dpf(28f)))
+        search.background = ripple(palette, rounded(palette.field, dpf(16f)), rounded(Color.WHITE, dpf(16f)))
         search.contentDescription = t(R.string.search_or_type_a_web_address)
         search.addView(ImageView(context).apply { setImageDrawable(icon(context, R.drawable.ic_search, palette.accent)) },
             LinearLayout.LayoutParams(dp(24), dp(24)).apply { marginStart = dp(20); marginEnd = dp(14) })

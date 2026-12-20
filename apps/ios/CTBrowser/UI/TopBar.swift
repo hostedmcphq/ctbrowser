@@ -99,7 +99,7 @@ final class TopBar: UIView, UITextFieldDelegate {
         tabsBox.translatesAutoresizingMaskIntoConstraints = false
         tabsButton.addSubview(tabsBox)
 
-        capsule.layer.cornerRadius = 20
+        capsule.layer.cornerRadius = 12
         connection.contentMode = .scaleAspectFit
         connection.preferredSymbolConfiguration = UIImage.SymbolConfiguration(pointSize: 14, weight: .regular)
         hostLabel.lineBreakMode = .byTruncatingHead
@@ -367,7 +367,7 @@ final class TopBar: UIView, UITextFieldDelegate {
         connection.isHidden = true
         connectionButton.isHidden = true
         badge.isHidden = true
-        capsule.layer.borderWidth = 2
+        capsule.layer.borderWidth = 1
         capsule.backgroundColor = Theme.color(.editField, incognito: isIncognito)
         setCapsuleVisible(true)
         capsuleLeading.isActive = false

@@ -184,8 +184,8 @@ class SiteButton(context: Context, private var palette: Palette) : FrameLayout(c
 }
 
 /**
- * The omnibox (DESIGN.md §5): a 40 dp capsule. At rest: the site button and the host.
- * Editing: white field with an accent ring, the full address selected, inline host completion
+ * The omnibox (DESIGN.md §5): a 40 dp field, radius 12. At rest: the site button and the host.
+ * Editing: white field with a thin accent ring, the full address selected, inline host completion
  * shown as selected text (docs/09 §4.2).
  */
 @SuppressLint("ViewConstructor")
@@ -260,7 +260,7 @@ class OmniboxView(context: Context, private var palette: Palette) : FrameLayout(
         private set
 
     init {
-        // Resting capsule.
+        // At rest.
         resting.orientation = LinearLayout.HORIZONTAL
         resting.gravity = Gravity.CENTER_VERTICAL
         site.whenTapped { listener?.onSite() }
@@ -313,8 +313,8 @@ class OmniboxView(context: Context, private var palette: Palette) : FrameLayout(
 
     fun apply(p: Palette) {
         palette = p
-        resting.background = ripple(p, rounded(p.field, dpf(20f)), rounded(Color.WHITE, dpf(20f)))
-        editing.background = rounded(p.editField, dpf(20f), dp(2), p.accent)
+        resting.background = ripple(p, rounded(p.field, dpf(12f)), rounded(Color.WHITE, dpf(12f)))
+        editing.background = rounded(p.editField, dpf(12f), dp(1), p.accent)
         label.style(16f, p.inkMuted)
         field.style(16f, p.ink)
         field.setHintTextColor(p.inkMuted)

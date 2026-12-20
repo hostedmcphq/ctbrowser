@@ -169,7 +169,7 @@ final class NewTabView: UIView {
         lockup.spacing = 10
         lockup.translatesAutoresizingMaskIntoConstraints = false
         brandRow.addSubview(lockup)
-        searchBox.layer.cornerRadius = 28
+        searchBox.layer.cornerRadius = 16
         searchBox.accessibilityLabel = L("search_or_type_a_web_address")
         searchBox.isAccessibilityElement = true
         searchBox.addAction(UIAction { [weak self] _ in self?.onSearch?() }, for: .touchUpInside)

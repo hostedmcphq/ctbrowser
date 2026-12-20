@@ -245,9 +245,9 @@ dialog.sheet.reading { width: min(640px, calc(100vw - 48px)); }
 .ntp { max-width: 760px; margin: 0 auto; padding: 22vh 24px 48px; display: flex; flex-direction: column; gap: 32px; }
 .ntp-capsule {
   display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 20px; box-sizing: border-box;
-  border-radius: var(--radius-pill); background: var(--field); color: var(--accent); cursor: text;
+  border-radius: 16px; background: var(--field); color: var(--accent); cursor: text;
 }
-.ntp-capsule:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ntp-capsule:focus-within { outline: 1px solid var(--accent); outline-offset: 0; }
 .ntp-field { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: 16px var(--font); color: var(--ink); }
 .ntp-field::placeholder { color: var(--ink-muted); }
 /* Voice search, at the capsule's end: second to typing, so muted. */
