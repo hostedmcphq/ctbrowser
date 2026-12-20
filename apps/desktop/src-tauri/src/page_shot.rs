@@ -339,11 +339,12 @@ fn pass<S: Sheet>(shot: &Shot, waits: &mut u32) -> Result<Option<Picture>, Strin
                 from == 0.0
             ))?;
             match answer[0].as_str() {
+                Some("soon") => shot.pause(20)?,
                 Some("wait") if *waits > 0 => {
                     *waits -= 1;
                     shot.pause(100)?;
                 }
-                Some("moved") => return Ok(None),
+                Some("moved" | "longer") => return Ok(None),
                 Some("") | None => return Err("another page".into()),
                 _ => break answer[1].as_f64().unwrap_or(y),
             }

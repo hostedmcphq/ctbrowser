@@ -139,9 +139,9 @@ final class PageShot {
         }
     }
 
-    /// What `script` answers in the page; scripts of the page cannot reach this world.
+    /// What `script` answers in the page, in the page's own world: it follows what the page asks the network for.
     private func ask(_ s: Shot, _ script: String) async throws -> String {
-        let answer = try await s.web.callAsyncJavaScript("return \(script)", contentWorld: .defaultClient) as? String
+        let answer = try await s.web.callAsyncJavaScript("return \(script)", contentWorld: .page) as? String
         try check(s)
         guard let answer else { throw Ended() }
         return answer
@@ -171,9 +171,12 @@ final class PageShot {
         bitmap.interpolationQuality = .high
         let picture = WKSnapshotConfiguration()
         picture.rect = view
-        let end = cut ? CGFloat(height) / scale : length
+        var end = cut ? CGFloat(height) / scale : length
         var from: CGFloat = 0
         while true {
+            // The page may be shorter by now.
+            let now = { max(scroll.contentSize.height, view.height) }
+            if !cut { end = min(end, now()) }
             let last = from + view.height >= end
             // The last screenful ends where the page does.
             let y = last && !cut ? end - view.height : from
@@ -183,12 +186,18 @@ final class PageShot {
             var answer = "wait"
             while true {
                 answer = try await ask(s, "\(still)(\(from == 0), \(last && !cut), false)")
+                if answer == "soon" {
+                    try await pause(s, 20)
+                    continue
+                }
                 guard answer == "wait", s.waits > 0 else { break }
                 s.waits -= 1
                 try await pause(s, 100)
             }
             if answer.isEmpty { throw Ended() } // another page
-            if answer == "moved" { return nil }
+            if answer == "moved" || answer == "longer" { return nil }
+            // Scrolled past the end: this is the last screenful, and further up.
+            if !cut, scroll.contentOffset.y + inset.top + view.height > now() + 1 { continue }
             let image = try await s.web.takeSnapshot(configuration: picture)
             try check(s)
             guard let part = image.cgImage else { throw Ended() }
@@ -199,7 +208,7 @@ final class PageShot {
             from += view.height - Self.overlap
         }
         // The page got shorter while it was taken: nothing is below its end.
-        let whole = cut ? height : min(height, max(1, Int(max(scroll.contentSize.height, view.height) * scale)))
+        let whole = cut ? height : min(height, max(1, Int(min(end, max(scroll.contentSize.height, view.height)) * scale)))
         guard let image = bitmap.makeImage(),
               let shown = whole == height ? image : image.cropping(to: CGRect(x: 0, y: 0, width: width, height: whole))
         else { throw Ended() }
@@ -244,7 +253,7 @@ final class PageShot {
         guard s.tab.web === s.web, !ready.isEmpty else { return uncover() }
         let back = "const here = Symbol.for('ct.capture') in window; \(still)(false, false, true); \(ready)(0, true); return here"
         Task {
-            let same = (try? await s.web.callAsyncJavaScript(back, contentWorld: .defaultClient)) as? Bool ?? false
+            let same = (try? await s.web.callAsyncJavaScript(back, contentWorld: .page)) as? Bool ?? false
             // One after the other: a scroll of the view on top of the page's own adds the two up.
             try? await Task.sleep(for: .milliseconds(80))
             if same, s.tab.web === s.web {

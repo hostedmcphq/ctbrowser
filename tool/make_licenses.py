@@ -18,7 +18,10 @@ Rust crates come from `cargo metadata` for the Android target: normal dependenci
 not proc-macros or build scripts (they do not end up in libct_core.so). Licence files are read
 from each crate's source; a crate that ships none gets the standard text of its licence.
 Android libraries come from Gradle's prodRelease runtime classpath; an unknown group stops the
-script so a new dependency's licence is looked at by a person. Identical texts are stored once.
+script so a new dependency's licence is looked at by a person.
+
+A component names its `texts`, a text its `paragraphs`, each by its place in that list: the licences
+share most of their paragraphs, and each is stored once (docs/09 §8.4).
 """
 import hashlib
 import json
@@ -69,6 +72,18 @@ class Texts:
         key = hashlib.sha256(text.encode()).hexdigest()[:12]
         self.by_id[key] = text
         return key
+
+
+def paragraphs(text: str) -> list[str]:
+    """A licence file wraps at 80 columns; in the app it reads better without. Rules of `=` or `-` under
+    headings go."""
+    out = []
+    for part in re.split(r"\n[ \t]*\n", text.strip()):
+        lines = [" ".join(line.split()) for line in part.split("\n")]
+        lines = [line for line in lines if line.strip("=-")]
+        if lines:
+            out.append(" ".join(lines))
+    return out
 
 
 def rust(texts: Texts, target: str = "aarch64-linux-android", bundled_sqlite: bool = True,
@@ -301,14 +316,21 @@ def main():
         core = rust(texts, crate=ROOT / "apps" / "desktop" / "src-tauri", targets=DESKTOP_TARGETS)
     else:
         core = rust(texts, "aarch64-apple-ios", bundled_sqlite=False) if ios else rust(texts)
+    groups = platform + [
+        {"id": "rust", "components": core},
+        {"id": "web", "components": web},
+        {"id": "design", "components": design},
+    ]
+    order = sorted(texts.by_id)
+    for group in groups:
+        for component in group["components"]:
+            component["texts"] = [order.index(key) for key in component["texts"]]
+    parts: dict[str, int] = {}
     data = {
-        "groups": platform + [
-            {"id": "rust", "components": core},
-            {"id": "web", "components": web},
-            {"id": "design", "components": design},
-        ],
+        "groups": groups,
         "lists": lists(),
-        "texts": dict(sorted(texts.by_id.items())),
+        "texts": [[parts.setdefault(part, len(parts)) for part in paragraphs(texts.by_id[key])] for key in order],
+        "paragraphs": list(parts),
     }
     body = json.dumps(data, ensure_ascii=False, separators=(",", ":"), sort_keys=False) + "\n"
     if desktop:

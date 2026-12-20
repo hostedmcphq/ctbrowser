@@ -63,10 +63,11 @@ private struct Palette {
     }
 }
 
-/// Atkinson Hyperlegible Next, the app's face (DESIGN.md §4), made from the file as the app does.
+/// Atkinson Hyperlegible Next, the app's face (DESIGN.md §4), made from the file as the app does. The file has
+/// only the letters of the widget's words (tool/make_widget_font.py).
 // Read-only after the first use, as in the app's Theme.
 nonisolated(unsafe) private let atkinson: CGFont? = {
-    guard let url = Bundle.main.url(forResource: "atkinson_regular", withExtension: "ttf"),
+    guard let url = Bundle.main.url(forResource: "atkinson_widget", withExtension: "ttf"),
           let provider = CGDataProvider(url: url as CFURL) else { return nil }
     return CGFont(provider)
 }()

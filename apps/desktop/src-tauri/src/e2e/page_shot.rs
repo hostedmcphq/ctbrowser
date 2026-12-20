@@ -30,18 +30,22 @@ pub const HTML: &str = r#"<!doctype html><title>Shot page</title>
 <div class=late></div><div style="height:1800px"></div><div id=band></div><div style="height:50px"></div><div id=foot></div>
 <div id=box><div id=held></div></div>
 <script>new IntersectionObserver(l=>l.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')})).observe(document.querySelector('.late'))
-const get=i=>document.getElementById(i),part=()=>{const d=document.createElement('div');d.style.height='100px';return d};let tops=0,once=false
+const get=i=>document.getElementById(i),part=()=>{const d=document.createElement('div');d.style.height='100px';return d},pair=location.search=='?pair';let tops=0,deep=false,once=false
+if(location.search=='?swap')document.querySelector('.late').style.pointerEvents='none'
+if(pair)for(let n=0;n<27;n++){const d=part();d.style.height='50px';document.querySelector('.late').previousElementSibling.append(d)}
 if(location.search=='?header'){const d=part();d.id='lead';d.style.height='40px';document.body.prepend(d);get('ruler').style.top='40px';get('box').style.top='1240px'}
 onscroll=()=>{
   if(location.search=='?header'){const up=scrollY>0;get('lead').style.display=up?'none':'';get('ruler').style.top=up?'0px':'40px';get('box').style.top=up?'1200px':'1240px';return}
-  if(scrollY<1)tops++;
+  if(scrollY<1&&deep)tops++;deep||=scrollY>1500;
   if(once)return;
   if(location.search=='?shift'&&tops&&scrollY>1500){once=true;get('ruler').style.top='100px';get('box').style.top='1300px';document.body.prepend(part())}
+  if((location.search=='?swap'||pair)&&tops&&scrollY>1500){once=true;get('ruler').style.cssText='top:100px;height:3900px'+(pair?';background-size:100% 4000px':'');get('box').style.top='1300px';document.querySelector('.late').nextElementSibling.style.height='1700px';document.body.prepend(part())}
   if(location.search=='?grow'&&tops&&scrollY>1500){once=true;document.body.insertBefore(part(),get('band'))}
-  if(location.search=='?slow'){once=true;const i=new Image(100,100);i.style.cssText='position:absolute;left:60px;top:300px';i.src='/shot-slow.svg';document.body.append(i)}
+  if(location.search=='?more'&&scrollY+innerHeight>3990){once=true;fetch('/page.html?shot-part').then(()=>{const d=part();d.style.height='1000px';document.body.insertBefore(d,get('band'))})}
+  if(location.search.startsWith('?slow')){once=true;const i=new Image(100,100);i.style.cssText='position:absolute;left:60px;top:3000px';i.src='/shot-slow.svg';const k=part();k.style.cssText='position:absolute;left:60px;top:3100px;width:100px;height:100px;background-image:url(/shot-back.svg)';document.body.append(i,k)}
 }</script>"#;
 
-/// Comes 2.5 s after it is asked for (fixture.rs).
+/// Comes 2 s after it is asked for, as a background 3 s (fixture.rs).
 pub const SLOW: &[u8] = b"<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><rect width='100' height='100' fill='#0cc'/></svg>";
 
 /// Place and styles of the page, and what the scripts left in it.
@@ -153,7 +157,7 @@ fn look(app: &AppHandle, id: u32, jpeg: &[u8]) -> Result<Value, String> {
               const grey = column(20); let from = 0;
               while (from < h && grey[from * 4 + 1] >= 128) from++;
               let off = 0;
-              for (let y = from; y < h; y++) if (Math.abs(255 * (y - from) / (h - from) - grey[y * 4 + 1]) > 3) off++;
+              for (let y = from; y < h; y++) if (Math.abs(255 * (y - from) / (Math.max(h, 4000 * px) - from) - grey[y * 4 + 1]) > 3) off++;
               window.__seen = JSON.stringify({{ width: i.naturalWidth, height: h, sharp: px / devicePixelRatio, css: h / px, from: from / px, off,
                 top: band(200, 255, 0, 0), sticky: band(200, 0, 0, 255), box: band(200, 255, 255, 0), late: band(200, 0, 204, 0),
                 band: band(200, 255, 136, 0), bottom: band(200, 255, 0, 255), image: band(110, 0, 204, 204) }});
@@ -247,17 +251,42 @@ pub fn run(app: &AppHandle, base: &str) -> bool {
 
     let shift = load(app, a, url("?shift"))
         && shot("shift", &|s| {
-            tall(s, 4100.0)
+            tall(s, 4000.0)
+                && s["from"].as_f64().is_some_and(|y| y <= 1.0)
+                && is(s, "top", 0.0, 40.0)
+                && is(s, "late", 2000.0, 2100.0)
+                && is(s, "bottom", 3970.0, 4000.0)
+        });
+    let swap = load(app, a, url("?swap"))
+        && shot("swap", &|s| {
+            tall(s, 4000.0)
                 && (s["from"].as_f64().unwrap_or(0.0) - 100.0).abs() <= 1.0
                 && is(s, "top", 0.0, 40.0)
                 && is(s, "late", 2100.0, 2200.0)
-                && is(s, "bottom", 4070.0, 4100.0)
+                && is(s, "band", 3900.0, 3950.0)
+                && is(s, "bottom", 3970.0, 4000.0)
+        });
+    let pair = load(app, a, url("?pair"))
+        && shot("pair", &|s| {
+            tall(s, 3900.0)
+                && s["from"].as_f64().is_some_and(|y| y <= 1.0)
+                && is(s, "top", 0.0, 40.0)
+                && is(s, "late", 2000.0, 2100.0)
+                && is(s, "band", 3800.0, 3850.0)
+                && is(s, "bottom", 3870.0, 3900.0)
         });
     let grow = load(app, a, url("?grow"))
         && shot("grow", &|s| {
             (s["css"].as_f64().unwrap_or(0.0) - 4100.0).abs() <= 2.0
                 && is(s, "band", 4000.0, 4050.0)
                 && is(s, "bottom", 4070.0, 4100.0)
+        });
+    // It asks for its next part only once its end is in view.
+    let more = load(app, a, url("?more"))
+        && shot("more", &|s| {
+            (s["css"].as_f64().unwrap_or(0.0) - 5000.0).abs() <= 2.0
+                && is(s, "band", 4900.0, 4950.0)
+                && is(s, "bottom", 4970.0, 5000.0)
         });
     let header = load(app, a, url("?header"))
         && shot("header", &|s| {
@@ -270,7 +299,7 @@ pub fn run(app: &AppHandle, base: &str) -> bool {
                 && is(s, "band", 3940.0, 3990.0)
                 && is(s, "bottom", 4010.0, 4040.0)
         });
-    let slow = load(app, a, url("?slow")) && shot("slow", &|s| is(s, "image", 300.0, 400.0));
+    let slow = load(app, a, url("?slow")) && shot("slow", &|s| is(s, "image", 3000.0, 3200.0));
 
     page_shot::MAX_PIXELS.store(600_000, Ordering::SeqCst);
     let cut = load(app, a, url(""))
@@ -305,7 +334,10 @@ pub fn run(app: &AppHandle, base: &str) -> bool {
         && same
         && zoomed
         && shift
+        && swap
+        && pair
         && grow
+        && more
         && header
         && slow
         && cut
@@ -313,7 +345,7 @@ pub fn run(app: &AppHandle, base: &str) -> bool {
         && incognito;
     report(
         json!({"check": "pageshot", "pass": pass, "blank": blank, "loaded": loaded, "on": on,
-        "plain": plain, "same": same, "zoomed": zoomed, "shift": shift, "grow": grow, "header": header, "slow": slow, "cut": cut, "flash": flash,
+        "plain": plain, "same": same, "zoomed": zoomed, "shift": shift, "swap": swap, "pair": pair, "grow": grow, "more": more, "header": header, "slow": slow, "cut": cut, "flash": flash,
         "incognito": incognito, "before": before, "after": after, "seen": seen}),
     );
     pass
@@ -324,13 +356,15 @@ pub fn run(app: &AppHandle, base: &str) -> bool {
 pub fn stop(app: &AppHandle, base: &str) -> bool {
     let mut a = reset(app);
     clear();
-    let url = format!("{base}/shot.html");
+    // At work for 2 s at least, most of them at a screenful further down.
+    let url = |n: u64| format!("{base}/shot.html?slow{n}");
     let mut wrong = Vec::new();
-    let loaded = load(app, a, url.clone());
-    tab_eval(app, a, "scrollTo({ top: 900, behavior: 'instant' })");
-    let before = tab_eval(app, a, STATE);
+    let mut loaded = true;
     let gone = || poll(|| !page_shot::running());
     for ms in [50, 400, 1500, 3000] {
+        loaded &= load(app, a, url(ms));
+        tab_eval(app, a, "scrollTo({ top: 900, behavior: 'instant' })");
+        let before = tab_eval(app, a, STATE);
         let began = start(app);
         std::thread::sleep(Duration::from_millis(ms));
         let working = page_shot::running();
@@ -341,7 +375,7 @@ pub fn stop(app: &AppHandle, base: &str) -> bool {
         let ended = gone();
         let quiet = poll(|| note(app) == "|");
         let after = tab_eval(app, a, STATE);
-        if !(began && ended && quiet && after == before) || (ms < 1000 && !working) {
+        if !(began && ended && quiet && after == before) || (ms < 2000 && !working) {
             wrong.push(json!([
                 "cancel",
                 ms,
@@ -361,7 +395,7 @@ pub fn stop(app: &AppHandle, base: &str) -> bool {
     }
     let failed = said(&tr("x_could_not_be_saved"), "");
     for ms in [50, 800] {
-        for way in ["close", "leave", "behind"] {
+        for (n, way) in (ms..).zip(["close", "leave", "behind"]) {
             let other = open(app, format!("{base}/page.html"));
             poll(|| tab(app, other).is_some_and(|t| !t.loading));
             on_main(app, move |x| x.state::<Tabs>().activate(x, a));
@@ -397,10 +431,10 @@ pub fn stop(app: &AppHandle, base: &str) -> bool {
             clear();
             // Before the other one closes: a window without a tab closes too.
             if way == "close" {
-                a = open(app, url.clone());
+                a = open(app, url(n));
                 poll(|| tab(app, a).is_some_and(|t| !t.loading && t.title == "Shot page"));
             } else {
-                load(app, a, url.clone());
+                load(app, a, url(n));
             }
             let _ = on_main(app, move |x| x.state::<Tabs>().close(x, other));
         }

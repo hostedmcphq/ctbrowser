@@ -1,0 +1,728 @@
+Kullandığınız bir filtre listesi %1$@ sayfalarını engelliyor. Yalnızca siteye güveniyorsanız açın.
+Hakkında
+CTBrowser hakkında
+Erişilebilirlik
+Reklam engelleme
+Reklam engelleme başlatılamadı
+Bu site için reklam engelleme kapalı
+Bu sitede reklam engelleme kapalı
+Reklam engelleme açık
+Reklam engelleme başlıyor
+Reklam engelleme ayarları
+Ekle
+Profil ekle
+Betik ekle
+Sekmeleri yeni gruba ekle
+Gruba ekle
+Ana ekrana ekle
+Sekmeyi yeni gruba ekle
+Okuma listesine ekle
+%1$@ grubuna ekle
+Ana ekrana eklendi
+Filtrelerime eklendi
+Okuma listesine eklendi
+Adres
+Adres çubuğu
+Adres %1$@. Düzenlemek için iki kez dokunun
+Reklamlar
+Reklamlara izin verildi
+Reklamlar ve diğerleri
+Reklamlar ve izleyiciler; uBlock Origin, EasyList ve AdGuard’ın açık kaynak listeleriyle engellenir. İki seçim var, ikisi de daha sonra Ayarlar’dan değiştirilebilir.
+reklam ve izleyici engellendi
+Bu sayfada engellenen reklamlar ve izleyiciler
+Bu hafta engellenen reklamlar ve izleyiciler
+Bu sayfada %1$@ reklam ve izleyici engellendi
+
+
+Bu sayfada %1$@ reklam veya izleyici engellendi
+
+
+Bu hafta %1$@ reklam ve izleyici engellendi
+
+
+Bu hafta %1$@ reklam veya izleyici engellendi
+
+
+Tek bir dildeki sitelerde reklamlar
+Reklamlar, izleyiciler, çerez bildirimleri ve uygulama banner’ları. Daha az bellek kullanır.
+Tümü
+Tüm siteler
+Tüm zamanlar
+İzin ver
+Sesle aramak için Ayarlar’da CTBrowser’a Mikrofon ve Konuşma Tanıma izni verin.
+İzin verildi
+İzin verildi (varsayılan)
+Zaten yer işaretlerinde
+Sosyal medya araçlarını, pop-up’ları, bülten ve sohbet kutularını da gizler. Sayfalar biraz daha sık bozulur.
+Ayrıca sosyal medya araçları, pop-up’lar, bülten ve sohbet kutuları. Sayfalar biraz daha sık bozulur.
+Her zaman
+Her zaman güvenli bağlantı kullan
+Siteleri önce https:// ile açar ve bunu desteklemeyen bir siteden önce sizi uyarır
+Analiz, izleme pikselleri ve bağlantı izleme
+Android System WebView
+APK
+Görünüm
+Açacağınız sonraki sayfadan itibaren geçerli
+Arşivler
+İndirmeden önce sor
+Önce dosya adını ve boyutunu gösterir, böylece yeniden adlandırabilir veya iptal edebilirsiniz. Gizli modda her zaman sorar.
+Sor (varsayılan)
+Sitelerden verilerimi satmamalarını veya paylaşmamalarını iste
+Ses
+Otomatik
+Otomatik, bu cihazın belleğine göre
+Geri
+Sayfaya dön
+Banner’lar, video reklamlar ve reklam komut dosyaları
+Listeler inene kadar temel engelleme
+başka bir siteye ait
+Engelle
+Reklamları ve izleyicileri engelle
+Bu sitede reklamları engelle
+%1$@ alan adını engelle
+Öğeyi engelle
+Bağlantıyı engelle
+WebRTC'yi engelle
+IP adresinizi sitelerden gizler. Tarayıcıda görüntülü aramalar çalışmaz.
+Engellendi
+Engellendi (varsayılan)
+Engellenenler
+Engellenen: %1$@ · Diğer siteler: %2$@
+Engelleme düzeyi
+Yer işareti
+Yer işareti kaldırıldı
+Bu sayfaya yer işareti koy
+Yer işaretlerine eklendi
+Yer işaretleri
+İçindeki yer işaretleri ve klasörler de silinir.
+Yer işaretleri dışa aktarılamadı
+Yer işaretleri dışa aktarıldı
+Yer işaretleri, açık sekmeler ve ayarlar kalır. Gizli sekmeler temizlenecek bir şey tutmaz.
+Altta
+Altta, başparmağınızın ulaşabileceği yerde
+Tarama verileri temizlendi
+Önbellek depolaması
+Önbelleğe alınan resimler ve dosyalar
+Sayfalar yeniden ağdan yüklenir
+Kamera
+Kamera, mikrofon ve konum her site için sorulur.
+%1$@ bulunamıyor
+İptal
+%1$@ indirmesini iptal et
+İptal edildi
+Bu sayfa için sertifika ayrıntıları mevcut değil.
+Sertifika geçerli değil
+Değiştirilen siteler
+Adreste yazım hatası olup olmadığını kontrol edin. Adres doğruysa ağınız siteyi engelliyor olabilir.
+Bağlantınızı kontrol edip tekrar deneyin.
+Tarama verilerini temizle
+Çerezleri temizle ve tekrar dene
+Verileri temizle
+Çıkışta verileri temizle
+Menüde Çıkış'a dokunduğunuzda ve CTBrowser kapatıldıktan sonra her açıldığında
+CTBrowser kapatıldıktan sonra yeniden açıldığında temizlenir
+Bu zaman aralığında ziyaret ettiğiniz sayfalar
+Aramayı temizle
+Metni temizle
+Temizleniyor…
+Sitenin çerezlerini temizlemek bu sorunu çözebilir.
+Kapat
+Tümünü kapat
+Tüm gizli sekmeleri kapat
+Tüm sekmeleri kapat
+Sayfada bul’u kapat
+Grubu kapat
+%ld gizli sekmenin tümü kapatılsın mı?
+
+
+%ld gizli sekme kapatılsın mı?
+
+
+Basitleştirilmiş görünümü kapat
+Sekmeyi kapat
+%ld sekmenin tümü kapatılsın mı?
+
+
+%ld sekme kapatılsın mı?
+
+
+%1$@ kapat
+Daraltıldı
+Mavi
+Kahverengi
+Yeşil
+Mor
+Gül
+Camgöbeği
+Wi-Fi’a veya mobil veriye bağlanın. Tekrar çevrimiçi olduğunuzda sayfa kendiliğinden yeniden yüklenir.
+Bağlantı güvenli değil
+Bağlantı güvenli
+Bağlantı güvenli. Site bilgileri
+İzin pop-up’ları ve “uygulamada aç” çubukları
+Siteye devam et
+Yine de %1$@ sitesine devam et
+Çerez bildirimleri ve uygulama banner’ları
+Çerezler
+Çerezler ve site verileri
+Son gizli sekmeyi kapattığınızda çerezler ve site verileri silinir.
+Bu zaman aralığında kullandığınız sitelerdeki oturumlarınızı kapatır
+%ld çerez
+
+
+%ld çerez
+
+
+Kopyalandı
+Tümünü kopyala
+Resmi kopyala
+Bağlantıyı kopyala
+Bağlantı adresini kopyala
+Bağlantı metnini kopyala
+Okuma listesine eklenemedi
+doğrulanamadı
+Profil değiştirilemedi. Tekrar deneyin
+Temizlenemedi: %1$@
+Listeler indirilemedi. Bağlantınızı kontrol edin.
+Dosya okunamadı
+Geçmiş kaldırılamadı: %1$@
+%1$@ yeniden adlandırılamadı
+Kısayol kaydedilemedi. Tekrar deneyin
+Yer işareti kaydedilemedi
+Oluştur
+CTBrowser’ın %1$@ kullanmasına izin verilmiyor. Android ayarlarından açın.
+, geçerli sekme
+Özel adres
+Özel
+https://dns.example/dns-query
+Özel Güvenli DNS adresi
+Özel kullanıcı aracısı
+Koyu
+Siteler için koyu mod
+CTBrowser koyu temadayken, koyu stili olmayan sayfaları koyulaştırır
+Veri tasarrufu
+Resimler yüklenmez ve videolar kendiliğinden başlamaz. Filtre listeleri yalnızca siz istediğinizde güncellenir. Bir sitenin resimlerini görmek için site ayarlarından izin verin.
+Veritabanları
+Sil
+Tüm çerezleri sil
+Tüm site verilerini sil
+%1$@ verileri silinsin mi?
+Dosyayı sil
+%1$@ öğesini sil
+Profili sil
+Bu profilin oturumları, sekmeleri, geçmişi, yer işaretleri ve indirme listesi bu cihazdan silinir. İndirilen dosyalar kalır.
+Bu sitenin telefonunuzda depoladığı çerezler ve veriler silinir. Sitedeki oturumunuz kapanabilir.
+%1$@ için tüm geçmiş silinsin mi?
+“%1$@” silinsin mi?
+“%1$@” silindi
+%1$@ silindi
+Bir çerezi silmek bu sitedeki oturumunuzu kapatabilir.
+Masaüstü sitesi
+Varsayılan olarak masaüstü sitesi
+Cihaz
+Cihaz dili
+Paylaşılacak her şey bu: sürümler, ayarlar ve hatalar. Geçmiş veya yazdığınız bir şey yoktur; bir hatadaki adres yalnızca sitesini gösterir.
+CTBrowser tanılama bilgileri
+Belgeler
+İndir
+Dosya indirilsin mi?
+Resmi indir
+Bağlantıyı indir
+Sayfayı indir
+Doğrudan açık kaynak geliştiricilerinden indirilir ve birkaç günde bir güncellemeler kontrol edilir. Değişiklikler bu ekrandan çıktığınızda uygulanır.
+%1$@ indirildi
+%1$@ indirildi. Sayfa çok uzun olduğu için sonu eksik
+%1$@ indiriliyor
+İndiriliyor, %1$@
+İndirilenler
+İndirmeler için İndirilenler klasörüne erişim gerekir
+Sonraki güncellemeyle indirilir
+Düzenle
+Adresi düzenle
+Açmadan önce düzenle
+Yer işaretini düzenle
+Klasörü düzenle
+Betiği düzenle
+Öğe engellendi
+Tahmin: bazı istekler iPhone'da görünmez
+Çıkış
+Genişletildi
+Yer işaretlerini dışa aktar
+Başarısız
+Geri bildirim
+Dosya adı
+Gizli modda indirilen dosyalar İndirilenler klasörüne kaydedilir ve gizli sekmeleri kapattıktan sonra da orada kalır.
+Bir sayfanın oluşturduğu 50 MB’den büyük dosyalar kaydedilemez
+%1$ld MB üzeri dosyalar
+İndirdiğiniz dosyalar burada görünür. İndirilenler klasörüne kaydedilirler.
+İndirdiğiniz dosyalar, cihazınızın Download klasöründe
+İndirdiğiniz dosyalar, Dosyalar uygulamasında
+Filtre listesi yazarları
+Reklamları engelleyen kuralları yazanlar
+Filtre listeleri
+Sayfada bul
+Klasör
+Yakınlaştırmayı zorla
+Yakınlaştırmayı kapatan sitelerde yakınlaştırmanızı sağlar
+İleri
+Tam sayfa ekran görüntüsü
+Global Privacy Control
+Geri dön
+%1$@ sitesine git
+Grup kapatıldı
+Grup adı
+Dokunsal geri bildirim
+Düğmelere ve anahtarlara dokunduğunuzda hafif titreşim
+geçersiz bir tarih içeriyor
+süresi doldu
+Veri tasarrufu tarafından bekletiliyor
+Boş reklam alanlarını gizle
+Kaydırırken araç çubuğunu gizle
+Geri getirmek için yukarı kaydırın
+Geçmiş
+Geçmiş, çerezler ve önbelleğe alınan dosyalar
+Geçmiş okunamadı: %1$@
+Ana sayfa
+Ana sayfa
+http:// veya https:// ile başlayan bir web adresi girin
+Kural nasıl yazılır
+Resim
+Resim kopyalandı
+Resimler
+Yer işaretlerini içe aktar
+.user.js dosyasını içe aktar
+%ld yer işareti içe aktarıldı
+
+
+%ld yer işareti içe aktarıldı
+
+
+Gizli modda yanıtınız kaydedilmez.
+Gizli mod için daha yeni bir Android System WebView gerekir
+Gizli sekme
+Gizli sekmeler
+Gizli sekmeler kilitli
+%ld gizli sekme
+
+
+%ld gizli sekme
+
+
+Gizli sekmeler asla yeniden açılmaz
+1–64 karakter uzunluğunda bir ad girin
+HTTP veya HTTPS adresi girin
+güvenilir bir yetkiliden değil
+henüz geçerli değil
+Veren
+Verildiği kişi
+Sayfa çok fazla bellek kullanmış olabilir.
+%1$ld öğe
+
+
+%1$ld öğe
+
+
+JavaScript
+Siteler komut dosyası çalıştırabilir. Çoğu sitenin çalışması için gereklidir.
+az önce
+Diğer listeler fazla ileri gittiğinde sayfaların çalışmasını sağlar
+Dil
+Mobil veriden tasarruf sağlar. Boyutu bilinmeyen dosyalar hemen başlar.
+Büyük dosyalar kablosuz ağı bekler
+Daha büyük
+Daha büyük metin
+Son 24 saat
+Son 7 gün
+Son bir saat
+Son güncelleme başarısız oldu: %1$@
+Lisans: %1$@
+Android kitaplıkları
+Yazı tipi ve simgeler
+Çekirdek kitaplıkları (Rust)
+Web sayfaları için komut dosyaları
+Açık
+%1$@. satır bir kural değil: %2$@
+Bağlantı kopyalandı
+Kopyaladığınız bağlantı
+Diğer uygulamalardaki bağlantılar burada reklamsız açılır
+CTBrowser bu listeleri yazarlarından indirir ve birkaç günde bir güncellemeleri kontrol eder. Her liste kendi lisansını korur. Görmek için bir listeye dokunun.
+Dinleniyor…
+Eklediğiniz listeler
+Reklam engelleme yükleniyor…
+Yerel depolama
+Konum
+Önce bu telefonda bir ekran kilidi ayarlayın
+Çıkarken gizli sekmeleri kilitle
+Parmak iziniz, yüzünüz veya ekran kilidinizle yeniden açın
+CTBrowser’ı varsayılan tarayıcınız yapın
+Kötü amaçlı yazılım ve kimlik avı
+Profilleri yönet
+Okundu olarak işaretle
+Okunmadı olarak işaretle
+Eşleşme %1$ld / %2$ld
+Bu sayfadaki eşleşme: %1$@
+Maksimum
+Menü
+Mikrofon
+Daha fazla
+%1$@ için diğer seçenekler
+Diğer seçenekler
+%1$@ için diğer seçenekler
+Taşı
+Filtrelerim
+Kendi kurallarınız, listelerden önce denetlenir
+Her satıra bir kural, uBlock Origin ve AdGuard'daki gibi yazılır. Kural olmayan satırlar burada kalır ama bir şey yapmaz.
+Filtrelerim en fazla %1$@ satır alır
+Betiklerim
+Seçtiğiniz siteler için kendi betikleriniz
+Ad
+Bu grubu adlandırın
+Asla
+Yeni klasör
+Yeni Gizli sekme
+Yeni sekme
+Yeni sekme grubu
+Grupta yeni sekme
+Yeni sekme sayfası
+Yeni sekmeler sitelerden bilgisayar düzenini ister
+Sonraki eşleşme
+Sonraki sekme
+Bu sayfada reklam engellenmedi
+Bu bağlantıyı açabilecek uygulama yok
+Bu telefondaki hiçbir uygulama dosya kaydedemiyor
+Bu telefondaki hiçbir uygulama dosya açamıyor
+Bu telefondaki hiçbir uygulama dosya seçemiyor
+Bu telefondaki hiçbir uygulama %1$@ dosyasını açamıyor
+Bu sitenin çerezi yok.
+Eşleşen indirme yok
+Bu dosyada yeni yer işareti yok
+Eşleşen sayfa yok.
+Henüz betik yok. Bir tane ekleyin veya bir .user.js dosyasını içe aktarın.
+Eşleşen sekme yok
+Yok
+Şimdi değil
+Güvenli değil. Site bilgileri
+Bu hafta henüz hiçbir şey engellenmedi
+Bu site burada hiçbir şey depolamıyor.
+Bu sayfada hiçbir şey engellenmedi.
+Kapalı
+Çevrimdışı kopya
+Tamam
+Açık, reklamları ve izleyicileri engelliyor
+Mobil veri kullanırken
+Yalnızca Wi-Fi'de
+Yalnızca Wi-Fi'de (varsayılan)
+Yalnızca Güvenli DNS kullan
+Çözümleyiciye ulaşılamazsa sayfalar ağınızın DNS’ini kullanmak yerine yüklenmez
+Aç
+Yine de aç
+Resmi yeni sekmede aç
+Gizli sekmede aç
+Yeni gizli sekmede aç
+Yeni sekmede aç
+Grupta yeni sekmede aç
+Adres aç
+Ayarlar'ı aç
+Açık kaynak
+Açık kaynak lisansları
+CTBrowser’ın yapıldığı yazılımlar
+Açık sekmeler
+%1$@ sitesini aç
+Grupta açıldı
+Yeni gizli sekmede açıldı
+Yeni sekmede açıldı
+Diğer
+Diğer rahatsız ediciler
+Bağlanılan diğer siteler
+Diğerleri açtığınızda yeniden yüklenir. Yeniden başlatmadan sonra geçerli olur
+%1$ld MB üzeri
+Sayfa bulunamadı
+Sayfalar
+Sonrası için kaydedilen sayfalar
+İlk sayfadan itibaren reklamsız sayfalar
+Yer işareti koyduğunuz sayfalar burada görünür. Herhangi bir sayfanın menüsündeki yıldıza dokunun.
+Sonrası için kaydettiğiniz sayfalar burada görünür. Menüden Okuma listesine ekle’yi veya bir bağlantıda Sonra oku’yu kullanın.
+Burada görüntülediğiniz sayfalar geçmişe kaydedilmez. Siteler, ağınız ve indirmeler yine de yaptıklarınızı görebilir.
+Ziyaret ettiğiniz sayfalar burada görünür. Gizli sekmeler asla kaydedilmez.
+Şifre
+Yapıştır ve git
+Okumayı duraklat
+Duraklatıldı, ağ bekleniyor
+İzinler
+Kamerayı bir QR koduna doğrultun
+Pop-up reklam engellendi
+Pop-up’lar ve yönlendirmeler
+Kapalı: Siteler yalnızca siz dokunduğunuzda yeni pencere açar
+Önceki eşleşme
+Önceki sekme
+Yazdır
+Gizlilik
+Gizlilik ve güvenlik
+Gizlilik raporu
+En fazla %1$ld profiliniz olabilir.
+Ana profil
+Profil adı
+Profil: %1$@
+Profiller
+Her profilin kendi oturumları, sekmeleri, geçmişi ve yer işaretleri vardır. Ayarlar ve reklam engelleme ortaktır.
+Korumalı içerik
+Ücretli video ve müzikler bunu kullanır. Bunları lisanslayan hizmet bu cihazı tanımlayabilir.
+CTBrowser’ı değerlendir
+Google Play’de düşüncelerinizi başkalarıyla paylaşın
+Okunmuş
+Sesli oku
+Sonra oku
+Okuma listesi
+Listeler okunuyor…
+Okuma hızı
+Son sekmeler
+Bölgesel
+Yeniden yükle
+Sayfayı yeniden yükle
+Gruptan kaldır
+Geçmişten kaldır
+Listeden kaldır
+“%1$@” geçmişten kaldırılsın mı?
+“%1$@” kısayolu kaldırılsın mı?
+Yeniden adlandır
+Kapatılan sekmeyi yeniden aç
+Başlangıçta sekmeleri yeniden aç
+%1$ld istek
+
+
+%1$ld istek
+
+
+Listelenmeyen istekler: %1$@
+Sıfırla
+Tüm siteleri sıfırla
+Reklamlar her yerde yeniden engellenir ve her site yukarıdaki ayarları izler.
+Tüm siteler sıfırlansın mı?
+Siteyi sıfırla
+Reklamlar burada yeniden engellenir ve her izin varsayılanı izler.
+%1$@ sıfırlansın mı?
+Kural: %1$@
+Cihazla aynı
+Kaydet
+Kaydedildi
+Kaydediliyor…
+QR kodu tara
+Bu @match geçerli bir kalıp değil. https://example.com/* gibi bir biçim kullanın.
+Betik silindi
+Betiğin sitelerini bilmesi için bir @match veya @include satırı ekleyin.
+Bu betik 1 MB'tan büyük.
+Betik, @match satırlarındaki sitelerde yalnızca normal sekmelerde çalışır, Gizli sekmelerde asla çalışmaz. Yalnızca güvendiğiniz kodu ekleyin: bu sayfaları okuyabilir ve değiştirebilir.
+Ara
+Sesle ara
+İndirilenlerde ara
+Arama motoru
+Geçmişte ara
+Resmi %1$@ ile ara
+Bir kez başka bir motorla aramak için kelimelerinizden önce g (Google), ddg (DuckDuckGo), b (Bing) veya w (Wikipedia) ve bir boşluk yazın.
+Arama yapın veya web adresi yazın
+Arama önerileri
+Web’de ara
+CTBrowser arama
+Ana ekranınızdan web’de arayın veya bir adres yazın
+Sekmelerinizde arayın
+Güvenli DNS
+Adres https:// ile başlamalıdır
+Güvenli DNS bu siteyi bulamadı. Tekrar deneyin veya Ayarlar’dan Güvenli DNS’i değiştirin.
+Siteleri şifreli bir bağlantıyla arar, böylece ağınız nereye gittiğinizi göremez veya değiştiremez
+Diğer sekmeleri gör
+Sekmeleri seç
+“Do Not Track” (İzleme) isteği gönder
+Adres çubuğundan, yer işaretlerinden ve geçmişten açtığınız sayfalarla gönderilir. Çoğu site bunu yok sayar.
+Yazdıklarınızı arama motorunuza gönderir. Gizli modda asla.
+Service worker'lar
+Oturum depolaması
+Ayarlar
+Metin boyutu, yakınlaştırma, dokunsal geri bildirim
+Tema, dil, adres çubuğu
+Dosyalarınız, önce sor, büyük dosyalar için Wi-Fi
+Verileri temizle, güvenli bağlantılar, Secure DNS
+Ana sayfa, sekmeleri yeniden açma, masaüstü sitesi
+Paylaş
+Tanılama bilgilerini paylaş
+Yardım istediğinizde sürümler ve hata günlüğü
+Resmi paylaş
+Bağlantıyı paylaş
+Bu kısayol zaten eklendi
+Göster
+Basitleştirilmiş görünümü göster
+Sekmeleri göster
+İlk 2 MB gösteriliyor
+Oturum aç
+Bu siteye bağlantınız gizli değil. Şifre şifrelenmeden gönderilir.
+Basitleştirilmiş görünüm
+Değişiklikler sayfa yeniden yüklendiğinde geçerli olur; bu ekrandan çıktığınızda sayfa yeniden yüklenir.
+Site düzeltmeleri
+Site ayarları
+Her site için JavaScript, pop-up’lar, çerezler, ses, kamera ve konum
+Her site için JavaScript, pop-up’lar, kamera, mikrofon ve reklamlar
+Site depolaması
+Buradan veya adresin yanındaki kilitten değiştirdiğiniz siteler burada görünür.
+Buradan veya adresin yanındaki kalkandan değiştirdiğiniz siteler burada görünür.
+Sık ziyaret ettiğiniz siteler burada görünecek.
+Boyut bilinmiyor
+Daha küçük
+Daha küçük metin
+Sosyal medya araçları, pop-up’lar, bültenler, sohbet kutuları
+Ses
+Siteler ses çalabilir
+Kaynak
+Bu sayfanın kaynağı kullanılamıyor.
+Standart
+Gezinmeye başla
+İlk indirmeye kadar kısa bir başlangıç listesi en büyük reklam ağlarını engeller. Bu listedeki her alan adı, The EasyList authors tarafından hazırlanan EasyList veya EasyPrivacy ile de engellenir (GPLv3 veya CC BY-SA 3.0).
+Yüklemeyi durdur
+Seçmeyi bırak
+Kontrolleri görmek için kenardan kaydırın
+Profil değiştir
+Geç
+Gizli sekmeleriniz kapanacak.
+Sekme kapatıldı
+Sekme grubu %1$@
+Sekmeler
+Sekmeler ve gezinme
+%ld sekme yer işaretlerine eklendi
+
+
+%ld sekme yer işaretlerine eklendi
+
+
+%ld sekme kapatıldı
+
+
+%ld sekme kapatıldı
+
+
+%ld sekme
+
+
+%ld sekme
+
+
+Bellekte tutulan sekmeler
+Kapattığınız sekmeler, uygulamayı kapatana kadar burada görünür.
+Tam sayfa ekran görüntüsü alınıyor…
+Engellenecek sayfa bölümüne dokunun
+Açmak için dokunun
+Metin kopyalandı
+Metin boyutu
+Web sayfalarındaki metnin boyutu
+%1$@ sertifikası %2$@. Biri bu siteye gönderdiklerinizi, örneğin şifreleri veya kart numaralarını okumaya çalışıyor olabilir.
+İndirme başlatılamadı
+Resim yüklenemedi
+Site meşgul veya çalışmıyor olabilir. Birazdan tekrar deneyin.
+Site çalışmıyor olabilir veya ağınız siteyi engelliyor olabilir.
+Sitenin sunucusu bir hata bildirdi. Birazdan tekrar deneyin.
+Tema
+Üçüncü taraf çerezleri
+Bu sitede üçüncü taraf çerezler engellenir.
+Sayfa içindeki diğer sitelerin, örneğin yerleştirilmiş videoların veya oturum açma düğmelerinin, sizi hatırlamasını sağlar
+Bu dosya yer işareti olarak okunamadı
+Bu klasör boş.
+Site bunu gönderir. Komut dosyaları sayfa yüklendikten sonra onu değiştirebilir.
+Bu tür bağlantılar indirilemez
+Bu sayfa
+Bu sayfa basitleştirilmiş görünümde gösterilemiyor
+Bu sayfa yazdırılamadı
+Bu sayfa yüklenmedi
+Bu sayfa başka sitelere bağlanmadı.
+Bu sayfa filtreleriniz tarafından engellendi
+Bu sayfa çalışmayı durdurdu
+Bu sayfa başka bir uygulamayı açmak istiyor
+Bu site
+Bu site şifreleme kullanmıyor. Ağınızdaki diğer kişiler gönderdiklerinizi görebilir ve değiştirebilir. Şifre veya kart bilgisi girmeyin.
+Bu site güvenli bağlantıyı desteklemiyor
+Bu hafta
+Zaman aralığı
+Bugün
+En fazla 32 kısayol ekleyebilirsiniz
+Araç çubuğu düğmesi
+Üstte
+İzleyiciler
+%1$@ gündemi
+Trend aramalar
+Adres çubuğu boşken ülkenizdeki popüler aramalar. ctbrowser.com'a yalnızca ülke kodunuz gönderilir
+Tekrar dene
+Sayfa bozuk görünüyorsa kapatın. Sitenin tamamı için geçerlidir.
+Sayfa bozuk görünüyorsa kapatın.
+Güvenli DNS’i aç
+Özel…
+Varsayılan
+Geri al
+Grubu çöz
+Bilinmeyen hata
+Kilidi aç
+Gizli sekmelerin kilidini aç
+Okunmamış
+Listeleri şimdi güncelle
+Listeler güncelleniyor…
+Adresi kullan
+Kullanıcı aracısı
+Bu kullanıcı aracısı kullanılamaz
+Kullanıcı adı
+Geçerlilik bitişi
+Sürüm
+Sürüm %1$@
+Sürüm %1$@. Lisans: %2$@
+Videolar
+Görüntüle
+Sayfa kaynağını göster
+Bu telefonda sesli arama kullanılamıyor
+Başlamayı bekliyor
+Bu siteye gönderdikleriniz, örneğin şifreler veya kart numaraları, yolda şifrelenir.
+Satırları kaydır
+%1$@ izinli
+%1$@ oturum açmanızı istiyor
+%1$@ engellendi
+En büyük reklam ağları için %1$@ yerleşik kural.
+%1$@ indirilemedi
+%1$@ açılamadı
+%1$@ kaydedilemedi
+%1$@ gün önce
+%1$@ https kullanmıyor. Ağınızdaki diğer kişiler gönderdiklerinizi veya aldıklarınızı görebilir ve değiştirebilir.
+%1$@ kablosuz ağda indirilecek
+%1$@ sa önce
+%1$@ bu adreste bir sayfa sunmuyor.
+%1$@ bir sorun yaşıyor
+%1$@ dk önce
+%1$@ / %2$@
+%1$ld/%2$ld
+%1$@ açık; uBlock Origin, EasyList, AdGuard ve diğerlerinden
+%1$@ açık, %2$@ güncellenmedi
+%%%1$ld
+%1$@ sizi çok fazla kez yönlendirdi
+%1$@ bağlantıyı reddetti
+%1$@, %2$@ izleme
+%1$@ kural
+%2$@ listeden %1$@ kural. Güncellendi: %3$@.
+%1$@ kural, güncellendi: %2$@
+%ld seçildi
+
+
+%ld seçildi
+
+
+%1$@ bu sayfa yerine bir hata gönderdi.
+%1$@ çok geç yanıt verdi
+%1$@, okunmadı
+%2$@ alanın %1$@ kadarı kullanılıyor
+%1$@ korumalı içerik oynatmak istiyor
+%1$@, %2$@ kullanmak istiyor
+%1$@, %3$@ listeden %2$@ tanesi açık
+Dün
+dün
+Bunu daha sonra Site ayarları’ndan değiştirebilirsiniz.
+Bazı listeleri kendiniz değiştirdiniz, bu yüzden hiçbir düzey geçerli değil. Sıfırlamak için birini seçin.
+Sitenin sertifikası kontrolü geçemediği hâlde devam etmeyi seçtiniz. Burada şifre veya kart bilgisi girmeyin.
+Gizli moddasınız
+Çevrimdışısınız
+kameranızı
+kameranızı ve mikrofonunuzu
+Bağlantınız gizli değil
+Ana ekran uygulamanız kısayol ekleyemiyor
+Listeleriniz
+konumunuzu
+mikrofonunuzu

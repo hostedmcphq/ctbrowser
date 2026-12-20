@@ -15,13 +15,15 @@ interface Component {
   version: string;
   license: string;
   url: string;
-  texts: string[];
+  texts: number[];
 }
 
 interface Licences {
   groups: { id: string; components: Component[] }[];
   lists: { title: string; url: string; license: string }[];
-  texts: Record<string, string>;
+  /** Each text as its paragraphs, which the texts share. */
+  texts: number[][];
+  paragraphs: string[];
 }
 
 /** The licences, read once (a module of the chrome's own, which its CSP lets it import). */
@@ -72,7 +74,7 @@ async function licencesPage(host: HTMLElement): Promise<void> {
           row({
             title: c.name,
             subtitle: c.version ? t("version_x_licence_y", c.version, c.license) : t("licence_x", c.license),
-            onClick: () => void show(c.name, c.texts.map((id) => data.texts[id]).join("\n\n")),
+            onClick: () => void show(c.name, c.texts.flatMap((i) => data.texts[i].map((part) => data.paragraphs[part])).join("\n\n")),
           }),
         ),
       ),

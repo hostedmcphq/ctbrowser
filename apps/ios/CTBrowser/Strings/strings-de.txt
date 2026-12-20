@@ -1,0 +1,728 @@
+Eine von Ihnen verwendete Filterliste blockiert Seiten auf %1$@. Öffnen Sie sie nur, wenn Sie der Website vertrauen.
+Über
+Über CTBrowser
+Bedienungshilfen
+Werbeblocker
+Werbeblocker konnte nicht starten
+Werbeblocker ist für diese Website aus
+Werbeblocker ist auf dieser Website aus
+Werbeblocker ist an
+Werbeblocker startet
+Werbeblocker-Einstellungen
+Hinzufügen
+Profil hinzufügen
+Skript hinzufügen
+Tabs zu neuer Gruppe hinzufügen
+Zu Gruppe hinzufügen
+Zum Startbildschirm hinzufügen
+Tab zu neuer Gruppe hinzufügen
+Zur Leseliste hinzufügen
+Zu %1$@ hinzufügen
+Zum Startbildschirm hinzugefügt
+Zu „Meine Filter“ hinzugefügt
+Zur Leseliste hinzugefügt
+Adresse
+Adressleiste
+Adresse %1$@. Zum Bearbeiten doppelt tippen
+Werbung
+Werbung erlaubt
+Werbung und Sonstiges
+Werbung und Tracker werden mit Open-Source-Listen von uBlock Origin, EasyList und AdGuard blockiert. Zwei Auswahlmöglichkeiten, beide später in den Einstellungen änderbar.
+Werbung und Tracker blockiert
+Auf dieser Seite blockierte Werbung und Tracker
+Diese Woche blockierte Werbung und Tracker
+%1$@ Werbungen und Tracker auf dieser Seite blockiert
+
+
+%1$@ Werbung oder Tracker auf dieser Seite blockiert
+
+
+%1$@ Werbungen und Tracker diese Woche blockiert
+
+
+%1$@ Werbung oder Tracker diese Woche blockiert
+
+
+Werbung auf Websites in einer Sprache
+Werbung, Tracker, Cookie-Hinweise und App-Banner. Braucht weniger Speicher.
+Alle
+Alle Websites
+Gesamte Zeit
+Zulassen
+Erlauben Sie CTBrowser in den Einstellungen Mikrofon und Spracherkennung, um per Sprache zu suchen.
+Erlaubt
+Erlaubt (Standard)
+Bereits als Lesezeichen gespeichert
+Blendet auch Social-Media-Widgets, Pop-ups, Newsletter- und Chatfenster aus. Seiten funktionieren etwas öfter nicht richtig.
+Auch Social-Media-Widgets, Pop-ups, Newsletter- und Chatfenster. Seiten funktionieren etwas öfter nicht richtig.
+Immer
+Immer sichere Verbindungen verwenden
+Öffnet Websites zuerst mit https:// und warnt Sie vor einer, die das nicht unterstützt
+Analysedienste, Tracking-Pixel und Link-Tracking
+Android System WebView
+APK
+Darstellung
+Gilt ab der nächsten Seite, die Sie öffnen
+Archive
+Vor dem Herunterladen fragen
+Zeigt zuerst Dateiname und Größe, damit Sie umbenennen oder abbrechen können. Im Inkognitomodus wird immer gefragt.
+Fragen (Standard)
+Websites bitten, meine Daten nicht zu verkaufen oder weiterzugeben
+Audio
+Automatisch
+Automatisch, nach dem Speicher dieses Geräts
+Zurück
+Zurück zur Seite
+Banner, Videowerbung und Werbeskripte
+Grundschutz, bis die Listen heruntergeladen sind
+gehört zu einer anderen Website
+Blockieren
+Werbung und Tracker blockieren
+Werbung auf dieser Website blockieren
+Domain %1$@ blockieren
+Element blockieren
+Link blockieren
+WebRTC blockieren
+Verbirgt Ihre IP-Adresse vor Websites. Videoanrufe im Browser funktionieren dann nicht.
+Blockiert
+Blockiert (Standard)
+Blockiert
+Blockiert: %1$@ · Andere Websites: %2$@
+Blockierstufe
+Lesezeichen
+Lesezeichen entfernt
+Lesezeichen für diese Seite
+Lesezeichen gesetzt
+Lesezeichen
+Lesezeichen und Ordner darin werden ebenfalls gelöscht.
+Lesezeichen konnten nicht exportiert werden
+Lesezeichen exportiert
+Lesezeichen, offene Tabs und Einstellungen bleiben. Inkognito-Tabs speichern nichts, was zu löschen wäre.
+Unten
+Unten, in Daumenreichweite
+Browserdaten gelöscht
+Cache-Speicher
+Bilder und Dateien im Cache
+Seiten werden wieder aus dem Netz geladen
+Kamera
+Kamera, Mikrofon und Standort werden für jede Website erfragt.
+%1$@ wurde nicht gefunden
+Abbrechen
+Download von %1$@ abbrechen
+Abgebrochen
+Für diese Seite sind keine Zertifikatdetails verfügbar.
+Zertifikat ungültig
+Geänderte Websites
+Prüfen Sie die Adresse auf Tippfehler. Wenn sie stimmt, blockiert Ihr Netzwerk die Website möglicherweise.
+Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.
+Browserdaten löschen
+Cookies löschen und erneut versuchen
+Daten löschen
+Daten beim Beenden löschen
+Wenn Sie im Menü auf Beenden tippen und jedes Mal, wenn CTBrowser nach dem Schließen wieder geöffnet wird
+Wird gelöscht, wenn CTBrowser nach dem Schließen wieder geöffnet wird
+Seiten, die Sie in diesem Zeitraum besucht haben
+Suche löschen
+Text löschen
+Wird gelöscht…
+Das Löschen der Cookies dieser Website kann das Problem beheben.
+Schließen
+Alle schließen
+Alle Inkognito-Tabs schließen
+Alle Tabs schließen
+Suche auf Seite schließen
+Gruppe schließen
+Alle %ld Inkognito-Tabs schließen?
+
+
+1 Inkognito-Tab schließen?
+
+
+Vereinfachte Ansicht schließen
+Tab schließen
+Alle %ld Tabs schließen?
+
+
+1 Tab schließen?
+
+
+%1$@ schließen
+Eingeklappt
+Blau
+Braun
+Grün
+Lila
+Rosé
+Petrol
+Verbinden Sie sich mit WLAN oder mobilen Daten. Die Seite wird automatisch neu geladen, sobald Sie wieder online sind.
+Verbindung ist nicht sicher
+Verbindung ist sicher
+Verbindung ist sicher. Website-Informationen
+Einwilligungs-Pop-ups und „In App öffnen“-Leisten
+Weiter zur Website
+Trotzdem weiter zu %1$@
+Cookie-Hinweise und App-Banner
+Cookies
+Cookies und Websitedaten
+Cookies und Websitedaten werden gelöscht, wenn Sie den letzten Inkognito-Tab schließen.
+Meldet Sie bei den Websites ab, die Sie in diesem Zeitraum genutzt haben
+%ld Cookies
+
+
+1 Cookie
+
+
+Kopiert
+Alles kopieren
+Bild kopieren
+Link kopieren
+Linkadresse kopieren
+Linktext kopieren
+Konnte nicht zur Leseliste hinzugefügt werden
+konnte nicht überprüft werden
+Das Profil konnte nicht geändert werden. Versuch es noch einmal
+Löschen nicht möglich: %1$@
+Die Listen konnten nicht heruntergeladen werden. Prüfen Sie Ihre Verbindung.
+Die Datei konnte nicht gelesen werden
+Verlauf konnte nicht entfernt werden: %1$@
+%1$@ konnte nicht umbenannt werden
+Verknüpfung konnte nicht gespeichert werden. Versuche es erneut
+Das Lesezeichen konnte nicht gespeichert werden
+Erstellen
+CTBrowser darf %1$@ nicht verwenden. Schalten Sie es in den Android-Einstellungen ein.
+, aktueller Tab
+Eigene Adresse
+Benutzerdefiniert
+https://dns.example/dns-query
+Eigene Adresse für sicheres DNS
+Eigener User-Agent
+Dunkel
+Dunkelmodus für Websites
+Dunkelt Seiten ohne eigenes dunkles Design ab, solange CTBrowser dunkel ist
+Datensparmodus
+Bilder werden nicht geladen und Videos starten nicht von selbst. Filterlisten werden nur aktualisiert, wenn Sie es verlangen. Um die Bilder einer Website zu sehen, erlauben Sie sie in deren Website-Einstellungen.
+Datenbanken
+Löschen
+Alle Cookies löschen
+Alle Websitedaten löschen
+Daten für %1$@ löschen?
+Datei löschen
+%1$@ löschen
+Profil löschen
+Anmeldungen, Tabs, Verlauf, Lesezeichen und Downloadliste dieses Profils werden von diesem Gerät gelöscht. Heruntergeladene Dateien bleiben erhalten.
+Cookies und Daten, die diese Website auf Ihrem Smartphone gespeichert hat, werden gelöscht. Sie werden dort möglicherweise abgemeldet.
+Gesamten Verlauf für %1$@ löschen?
+„%1$@“ löschen?
+„%1$@“ gelöscht
+%1$@ gelöscht
+Wenn Sie ein Cookie löschen, werden Sie auf dieser Website möglicherweise abgemeldet.
+Desktopversion
+Standardmäßig Desktopversion
+Gerät
+Gerätesprache
+Das ist alles, was geteilt wird: Versionen, Einstellungen und Fehler. Es enthält keinen Verlauf und nichts, was Sie eingegeben haben, und eine Adresse in einem Fehler zeigt nur ihre Website.
+CTBrowser-Diagnose
+Dokumente
+Herunterladen
+Datei herunterladen?
+Bild herunterladen
+Link herunterladen
+Seite herunterladen
+Direkt von ihren Open-Source-Betreuern heruntergeladen und alle paar Tage auf Updates geprüft. Änderungen gelten, wenn Sie diesen Bildschirm verlassen.
+%1$@ heruntergeladen
+%1$@ heruntergeladen. Die Seite ist sehr lang, daher fehlt ihr Ende
+%1$@ wird heruntergeladen
+Wird heruntergeladen, %1$@
+Downloads
+Downloads brauchen Zugriff auf den Ordner „Downloads“
+Wird mit der nächsten Aktualisierung heruntergeladen
+Bearbeiten
+Adresse bearbeiten
+Vor dem Öffnen bearbeiten
+Lesezeichen bearbeiten
+Ordner bearbeiten
+Skript bearbeiten
+Element blockiert
+Schätzung: Einige Anfragen sind auf dem iPhone nicht sichtbar
+Beenden
+Ausgeklappt
+Lesezeichen exportieren
+Fehlgeschlagen
+Feedback
+Dateiname
+Im Inkognitomodus heruntergeladene Dateien werden im Ordner „Downloads“ gespeichert und bleiben dort, auch wenn Sie die Inkognito-Tabs schließen.
+Von einer Seite erstellte Dateien über 50 MB können nicht gespeichert werden
+Dateien über %1$ld MB
+Heruntergeladene Dateien erscheinen hier. Sie werden im Ordner „Downloads“ gespeichert.
+Heruntergeladene Dateien, im Ordner „Download“ Ihres Geräts
+Heruntergeladene Dateien, in der App „Dateien“
+Autoren der Filterlisten
+Wer die Regeln schreibt, die Werbung blockieren
+Filterlisten
+Auf Seite suchen
+Ordner
+Zoom erzwingen
+Ermöglicht das Zoomen auf Websites, die Zoom ausschalten
+Vorwärts
+Screenshot der ganzen Seite
+Global Privacy Control
+Zurück
+%1$@ öffnen
+Gruppe geschlossen
+Gruppenname
+Haptisches Feedback
+Leichtes Vibrieren beim Tippen auf Schaltflächen und Schalter
+hat ein ungültiges Datum
+ist abgelaufen
+Vom Datensparmodus zurückgehalten
+Leere Werbeflächen ausblenden
+Symbolleiste beim Scrollen ausblenden
+Nach oben scrollen, um sie wieder einzublenden
+Verlauf
+Verlauf, Cookies und zwischengespeicherte Dateien
+Verlauf konnte nicht gelesen werden: %1$@
+Startseite
+Startseite
+Geben Sie eine Webadresse ein, die mit http:// oder https:// beginnt
+So schreiben Sie Regeln
+Bild
+Bild kopiert
+Bilder
+Lesezeichen importieren
+.user.js-Datei importieren
+%ld Lesezeichen importiert
+
+
+1 Lesezeichen importiert
+
+
+Im Inkognitomodus wird Ihre Antwort nicht gespeichert.
+Der Inkognitomodus braucht ein neueres Android System WebView
+Inkognito-Tab
+Inkognito-Tabs
+Inkognito-Tabs sind gesperrt
+%ld Inkognito-Tabs
+
+
+%ld Inkognito-Tab
+
+
+Inkognito-Tabs werden nie wieder geöffnet
+Gib einen Namen mit 1–64 Zeichen ein
+Gib eine HTTP- oder HTTPS-Adresse ein
+stammt nicht von einer vertrauenswürdigen Stelle
+ist noch nicht gültig
+Ausgestellt von
+Ausgestellt für
+Sie hat möglicherweise zu viel Speicher verbraucht.
+%1$ld Einträge
+
+
+%1$ld Eintrag
+
+
+JavaScript
+Websites können Skripte ausführen. Die meisten Websites brauchen das.
+gerade eben
+Hält Seiten funktionsfähig, wenn andere Listen zu weit gehen
+Sprache
+Spart mobile Daten. Dateien unbekannter Größe starten sofort.
+Große Dateien warten auf WLAN
+Größer
+Größerer Text
+Letzte 24 Stunden
+Letzte 7 Tage
+Letzte Stunde
+Letzte Aktualisierung fehlgeschlagen: %1$@
+Lizenz: %1$@
+Android-Bibliotheken
+Schrift und Symbole
+Core-Bibliotheken (Rust)
+Skripte für Webseiten
+Hell
+Zeile %1$@ ist keine Regel: %2$@
+Link kopiert
+Kopierter Link
+Links aus anderen Apps öffnen sich hier, ohne Werbung
+CTBrowser lädt diese Listen von ihren Autoren herunter und prüft sie alle paar Tage auf Updates. Jede Liste behält ihre eigene Lizenz. Tippen Sie auf eine Liste, um sie anzusehen.
+Hört zu…
+Von Ihnen hinzugefügte Listen
+Werbeblocker wird geladen…
+Lokaler Speicher
+Standort
+Richten Sie zuerst eine Displaysperre auf diesem Smartphone ein
+Inkognito-Tabs beim Verlassen sperren
+Öffnen Sie sie wieder mit Fingerabdruck, Gesicht oder Displaysperre
+CTBrowser als Standardbrowser festlegen
+Malware und Phishing
+Profile verwalten
+Als gelesen markieren
+Als ungelesen markieren
+Treffer %1$ld von %2$ld
+Treffer auf dieser Seite: %1$@
+Maximal
+Menü
+Mikrofon
+Mehr
+Mehr für %1$@
+Weitere Optionen
+Weitere Optionen für %1$@
+Verschieben nach
+Meine Filter
+Eigene Regeln, vor den Listen geprüft
+Eine Regel pro Zeile, geschrieben wie in uBlock Origin und AdGuard. Zeilen, die keine Regeln sind, bleiben hier, wirken aber nicht.
+Meine Filter fassen höchstens %1$@ Zeilen
+Meine Skripte
+Eigene Skripte für Websites Ihrer Wahl
+Name
+Gruppe benennen
+Nie
+Neuer Ordner
+Neuer Inkognito-Tab
+Neuer Tab
+Neue Tabgruppe
+Neuer Tab in Gruppe
+Neuer-Tab-Seite
+Neue Tabs fordern bei Websites die Computeransicht an
+Nächster Treffer
+Nächster Tab
+Auf dieser Seite wurde keine Werbung blockiert
+Keine App kann diesen Link öffnen
+Keine App auf diesem Smartphone kann Dateien speichern
+Keine App auf diesem Smartphone kann Dateien öffnen
+Keine App auf diesem Smartphone kann Dateien auswählen
+Keine App auf diesem Smartphone kann %1$@ öffnen
+Diese Website hat keine Cookies.
+Keine passenden Downloads
+Keine neuen Lesezeichen in dieser Datei
+Keine passenden Seiten.
+Noch keine Skripte. Fügen Sie eines hinzu oder importieren Sie eine .user.js-Datei.
+Keine passenden Tabs
+Keine
+Nicht jetzt
+Nicht sicher. Website-Informationen
+Diese Woche noch nichts blockiert
+Diese Website speichert hier nichts.
+Auf dieser Seite wurde nichts blockiert.
+Aus
+Offlinekopie
+OK
+An, blockiert Werbung und Tracker
+Bei mobilen Daten
+Nur über WLAN
+Nur über WLAN (Standard)
+Nur sicheres DNS verwenden
+Ist der Resolver nicht erreichbar, laden Seiten nicht, statt das DNS Ihres Netzwerks zu verwenden
+Öffnen
+Trotzdem öffnen
+Bild in neuem Tab öffnen
+In Inkognito-Tab öffnen
+In neuem Inkognito-Tab öffnen
+In neuem Tab öffnen
+In neuem Tab in Gruppe öffnen
+Adresse öffnen
+Einstellungen öffnen
+Open Source
+Open-Source-Lizenzen
+Die Software, mit der CTBrowser gebaut ist
+Offene Tabs
+%1$@ öffnen
+In der Gruppe geöffnet
+In neuem Inkognito-Tab geöffnet
+In neuem Tab geöffnet
+Sonstige
+Weitere Störungen
+Kontaktierte andere Websites
+Andere werden beim Öffnen neu geladen. Gilt nach einem Neustart
+Über %1$ld MB
+Seite nicht gefunden
+Seiten
+Für später gespeicherte Seiten
+Seiten ohne Werbung, von der ersten an
+Seiten mit Lesezeichen erscheinen hier. Tippen Sie im Menü einer Seite auf den Stern.
+Für später gespeicherte Seiten erscheinen hier. Nutzen Sie „Zur Leseliste hinzufügen“ im Menü oder „Später lesen“ bei einem Link.
+Seiten, die Sie hier aufrufen, werden nicht im Verlauf gespeichert. Websites, Ihr Netzwerk und Downloads können trotzdem sehen, was Sie tun.
+Besuchte Seiten erscheinen hier. Inkognito-Tabs werden nie gespeichert.
+Passwort
+Einfügen und öffnen
+Vorlesen pausieren
+Pausiert, wartet auf Netzwerk
+Berechtigungen
+Richten Sie die Kamera auf einen QR-Code
+Pop-up-Werbung blockiert
+Pop-ups und Weiterleitungen
+Aus: Websites öffnen neue Fenster nur, wenn Sie tippen
+Vorheriger Treffer
+Vorheriger Tab
+Drucken
+Datenschutz
+Datenschutz und Sicherheit
+Datenschutzbericht
+Du kannst bis zu %1$ld Profile haben.
+Hauptprofil
+Profilname
+Profil: %1$@
+Profile
+Jedes Profil hat eigene Anmeldungen, Tabs, einen eigenen Verlauf und eigene Lesezeichen. Einstellungen und Werbeblocker gelten für alle.
+Geschützte Inhalte
+Kostenpflichtige Videos und Musik nutzen das. Der Dienst, der sie lizenziert, kann dieses Gerät erkennen.
+CTBrowser bewerten
+Sagen Sie anderen bei Google Play, was Sie denken
+Gelesen
+Vorlesen
+Später lesen
+Leseliste
+Listen werden gelesen…
+Lesegeschwindigkeit
+Zuletzt geöffnete Tabs
+Regional
+Neu laden
+Seite neu laden
+Aus Gruppe entfernen
+Aus Verlauf entfernen
+Aus Liste entfernen
+„%1$@“ aus dem Verlauf entfernen?
+Verknüpfung „%1$@“ entfernen?
+Umbenennen
+Geschlossenen Tab wieder öffnen
+Tabs beim Start wieder öffnen
+%1$ld Anfragen
+
+
+%1$ld Anfrage
+
+
+Nicht aufgeführte Anfragen: %1$@
+Zurücksetzen
+Alle Websites zurücksetzen
+Werbung wird wieder überall blockiert und jede Website folgt den Einstellungen oben.
+Alle Websites zurücksetzen?
+Website zurücksetzen
+Werbung wird hier wieder blockiert und jede Berechtigung folgt dem Standard.
+%1$@ zurücksetzen?
+Regeln: %1$@
+Wie Gerät
+Speichern
+Gespeichert
+Wird gespeichert…
+QR-Code scannen
+Diese @match-Zeile ist kein gültiges Muster. Verwenden Sie eine Form wie https://example.com/*.
+Skript gelöscht
+Fügen Sie eine @match- oder @include-Zeile hinzu, damit das Skript seine Websites kennt.
+Dieses Skript ist größer als 1 MB.
+Ein Skript läuft auf den Websites aus seinen @match-Zeilen, nur in normalen Tabs, nie im Inkognito-Modus. Fügen Sie nur Code hinzu, dem Sie vertrauen: Er kann diese Seiten lesen und ändern.
+Suchen
+Sprachsuche
+Downloads durchsuchen
+Suchmaschine
+Verlauf durchsuchen
+Bild mit %1$@ suchen
+Einmal mit einer anderen Suchmaschine suchen: Geben Sie g (Google), ddg (DuckDuckGo), b (Bing) oder w (Wikipedia) und ein Leerzeichen vor Ihren Suchbegriffen ein.
+Suchbegriff oder Webadresse eingeben
+Suchvorschläge
+Im Web suchen
+CTBrowser-Suche
+Im Web suchen oder eine Adresse eingeben, direkt vom Startbildschirm
+Tabs durchsuchen
+Sicheres DNS
+Die Adresse muss mit https:// beginnen
+Sicheres DNS konnte diese Website nicht finden. Versuchen Sie es erneut oder ändern Sie sicheres DNS in den Einstellungen.
+Ruft Websites über eine verschlüsselte Verbindung auf, damit Ihr Netzwerk nicht sehen oder ändern kann, wohin Sie gehen
+Andere Tabs ansehen
+Tabs auswählen
+„Do Not Track“-Anfrage senden
+Wird mit Seiten gesendet, die Sie über die Adressleiste, Lesezeichen und den Verlauf öffnen. Viele Websites ignorieren sie.
+Sendet Ihre Eingaben an Ihre Suchmaschine. Nie im Inkognitomodus.
+Service Worker
+Sitzungsspeicher
+Einstellungen
+Textgröße, Zoom, haptisches Feedback
+Design, Sprache, Adressleiste
+Deine Dateien, erst fragen, WLAN für große Dateien
+Daten löschen, sichere Verbindungen, Secure DNS
+Startseite, Tabs wieder öffnen, Desktopwebsite
+Teilen
+Diagnosedaten teilen
+Versionen und Fehlerprotokoll, wenn Sie um Hilfe bitten
+Bild teilen
+Link teilen
+Diese Verknüpfung wurde bereits hinzugefügt
+Anzeigen
+Vereinfachte Ansicht anzeigen
+Tabs anzeigen
+Die ersten 2 MB werden angezeigt
+Anmelden
+Ihre Verbindung zu dieser Website ist nicht privat. Das Passwort wird unverschlüsselt gesendet.
+Vereinfachte Ansicht
+Änderungen gelten, wenn die Seite neu lädt; sie lädt neu, wenn Sie diesen Bildschirm verlassen.
+Website-Korrekturen
+Website-Einstellungen
+JavaScript, Pop-ups, Cookies, Ton, Kamera und Standort für jede Website
+JavaScript, Pop-ups, Kamera, Mikrofon und Werbung für jede Website
+Websitespeicher
+Websites, die Sie hier oder über das Schloss neben der Adresse ändern, erscheinen hier.
+Websites, die Sie hier oder über das Schild neben der Adresse ändern, erscheinen hier.
+Häufig besuchte Websites erscheinen hier.
+Größe unbekannt
+Kleiner
+Kleinerer Text
+Social-Media-Widgets, Pop-ups, Newsletter, Chatfenster
+Ton
+Websites können Töne abspielen
+Quelle
+Für diese Seite ist kein Quelltext verfügbar.
+Standard
+Lossurfen
+Bis zum ersten Download blockiert eine kurze Startliste die größten Werbenetzwerke. Jede ihrer Domains wird auch von EasyList oder EasyPrivacy blockiert, von The EasyList authors (GPLv3 oder CC BY-SA 3.0).
+Laden anhalten
+Auswahl beenden
+Vom Rand wischen, um die Steuerelemente zu sehen
+Profil wechseln
+Wechseln
+Deine Inkognito-Tabs werden geschlossen.
+Tab geschlossen
+Tabgruppe %1$@
+Tabs
+Tabs und Surfen
+%ld Tabs als Lesezeichen gespeichert
+
+
+%ld Tab als Lesezeichen gespeichert
+
+
+%ld Tabs geschlossen
+
+
+%ld Tab geschlossen
+
+
+%ld Tabs
+
+
+%ld Tab
+
+
+Im Speicher gehaltene Tabs
+Geschlossene Tabs erscheinen hier, bis Sie die App schließen.
+Screenshot der ganzen Seite wird erstellt…
+Tippen Sie auf den Teil der Seite, der blockiert werden soll
+Zum Öffnen tippen
+Text kopiert
+Textgröße
+Größe des Textes auf Webseiten
+Das Zertifikat von %1$@ %2$@. Möglicherweise versucht jemand, mitzulesen, was Sie an diese Website senden, etwa Passwörter oder Kartennummern.
+Der Download konnte nicht gestartet werden
+Das Bild konnte nicht geladen werden
+Die Website ist möglicherweise ausgelastet oder nicht erreichbar. Versuchen Sie es gleich noch einmal.
+Die Website ist möglicherweise nicht erreichbar, oder Ihr Netzwerk blockiert sie.
+Der Server der Website hat einen Fehler gemeldet. Versuchen Sie es gleich noch einmal.
+Design
+Drittanbieter-Cookies
+Drittanbieter-Cookies sind auf dieser Website blockiert.
+Andere Websites innerhalb einer Seite können sich an Sie erinnern, etwa eingebettete Videos oder Anmeldeschaltflächen
+Diese Datei konnte nicht als Lesezeichen gelesen werden
+Dieser Ordner ist leer.
+Das sendet die Website. Skripte können die Seite nach dem Laden ändern.
+Diese Art von Link kann nicht heruntergeladen werden
+Diese Seite
+Diese Seite kann nicht vereinfacht angezeigt werden
+Diese Seite konnte nicht gedruckt werden
+Diese Seite wurde nicht geladen
+Diese Seite hat keine anderen Websites kontaktiert.
+Diese Seite wird von Ihren Filtern blockiert
+Diese Seite funktioniert nicht mehr
+Diese Seite möchte eine andere App öffnen
+Diese Website
+Diese Website verwendet keine Verschlüsselung. Andere in Ihrem Netzwerk können sehen und ändern, was Sie senden. Geben Sie keine Passwörter oder Kartendaten ein.
+Diese Website unterstützt keine sichere Verbindung
+Diese Woche
+Zeitraum
+Heute
+Du kannst bis zu 32 Verknüpfungen hinzufügen
+Symbolleisten-Schaltfläche
+Oben
+Tracker
+Beliebt in %1$@
+Beliebte Suchanfragen
+Beliebte Suchanfragen in deinem Land, wenn die Adressleiste leer ist. Nur dein Ländercode geht an ctbrowser.com
+Erneut versuchen
+Ausschalten, wenn die Seite fehlerhaft aussieht. Gilt für die ganze Website.
+Ausschalten, wenn die Seite fehlerhaft aussieht.
+Sicheres DNS einschalten
+Eigener…
+Standard
+Rückgängig
+Gruppierung aufheben
+Unbekannter Fehler
+Entsperren
+Inkognito-Tabs entsperren
+Ungelesen
+Listen jetzt aktualisieren
+Listen werden aktualisiert…
+Adresse verwenden
+User-Agent
+Dieser User-Agent kann nicht verwendet werden
+Nutzername
+Gültig bis
+Version
+Version %1$@
+Version %1$@. Lizenz: %2$@
+Videos
+Ansehen
+Seitenquelltext anzeigen
+Die Sprachsuche ist auf diesem Smartphone nicht verfügbar
+Wartet auf Start
+Was Sie an diese Website senden, etwa Passwörter oder Kartennummern, wird unterwegs verschlüsselt.
+Zeilen umbrechen
+%1$@ erlaubt
+%1$@ bittet Sie, sich anzumelden
+%1$@ blockiert
+%1$@ integrierte Regeln für die größten Werbenetzwerke.
+%1$@ konnte nicht heruntergeladen werden
+%1$@ konnte nicht geöffnet werden
+%1$@ konnte nicht gespeichert werden
+vor %1$@ Tagen
+%1$@ verwendet kein https. Andere in Ihrem Netzwerk können sehen und ändern, was Sie senden oder empfangen.
+%1$@ wird über WLAN heruntergeladen
+vor %1$@ Std.
+%1$@ hat unter dieser Adresse keine Seite.
+%1$@ hat ein Problem
+vor %1$@ Min.
+%1$@ von %2$@
+%1$ld/%2$ld
+%1$@ an, von uBlock Origin, EasyList, AdGuard und anderen
+%1$@ an, %2$@ nicht aktualisiert
+%1$ld %%
+%1$@ hat Sie zu oft weitergeleitet
+%1$@ hat die Verbindung abgelehnt
+%1$@, davon %2$@ Tracking
+%1$@ Regeln
+%1$@ Regeln aus %2$@ Listen. Aktualisiert %3$@.
+%1$@ Regeln, aktualisiert %2$@
+%ld ausgewählt
+
+
+%ld ausgewählt
+
+
+%1$@ hat statt dieser Seite einen Fehler gesendet.
+%1$@ hat zu lange nicht geantwortet
+%1$@, ungelesen
+%1$@ von %2$@ belegt
+%1$@ möchte geschützte Inhalte abspielen
+%1$@ möchte %2$@ verwenden
+%1$@, %2$@ von %3$@ an
+Gestern
+gestern
+Sie können das später in den Website-Einstellungen ändern.
+Sie haben einzelne Listen geändert, daher gilt keine Stufe. Wählen Sie eine, um sie zurückzusetzen.
+Sie haben fortgefahren, obwohl das Zertifikat der Website die Prüfung nicht bestanden hat. Geben Sie hier keine Passwörter oder Kartendaten ein.
+Sie sind im Inkognitomodus
+Sie sind offline
+Ihre Kamera
+Ihre Kamera und Ihr Mikrofon
+Ihre Verbindung ist nicht privat
+Ihre Startbildschirm-App kann keine Verknüpfungen hinzufügen
+Ihre Listen
+Ihren Standort
+Ihr Mikrofon

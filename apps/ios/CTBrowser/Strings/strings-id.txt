@@ -1,0 +1,728 @@
+Daftar filter yang Anda pakai memblokir halaman di %1$@. Buka hanya bila Anda memercayai situs ini.
+Tentang
+Tentang CTBrowser
+Aksesibilitas
+Blokir iklan
+Blokir iklan tidak dapat dimulai
+Blokir iklan nonaktif untuk situs ini
+Blokir iklan nonaktif di situs ini
+Blokir iklan aktif
+Blokir iklan sedang dimulai
+Setelan blokir iklan
+Tambahkan
+Tambah profil
+Tambah skrip
+Tambahkan tab ke grup baru
+Tambahkan ke grup
+Tambahkan ke layar utama
+Tambahkan tab ke grup baru
+Tambahkan ke daftar bacaan
+Tambahkan ke %1$@
+Ditambahkan ke layar utama
+Ditambahkan ke Filter saya
+Ditambahkan ke daftar bacaan
+Alamat
+Kolom alamat
+Alamat %1$@. Ketuk dua kali untuk mengedit
+Iklan
+Iklan diizinkan
+Iklan dan lainnya
+Iklan dan pelacak diblokir dengan daftar open source dari uBlock Origin, EasyList, dan AdGuard. Dua pilihan, keduanya dapat diubah nanti di Setelan.
+iklan dan pelacak diblokir
+Iklan dan pelacak yang diblokir di halaman ini
+Iklan dan pelacak yang diblokir minggu ini
+%1$@ iklan dan pelacak diblokir di halaman ini
+
+
+
+
+
+%1$@ iklan dan pelacak diblokir minggu ini
+
+
+
+
+
+Iklan di situs berbahasa tertentu
+Iklan, pelacak, pemberitahuan cookie, dan banner aplikasi. Hemat memori.
+Semua
+Semua situs
+Sepanjang waktu
+Izinkan
+Untuk mencari dengan suara, izinkan Mikrofon dan Pengenalan Ucapan untuk CTBrowser di Pengaturan.
+Diizinkan
+Diizinkan (default)
+Sudah di bookmark
+Juga menyembunyikan widget sosial, pop-up, kotak newsletter dan chat. Halaman sedikit lebih sering rusak.
+Juga widget sosial, pop-up, kotak newsletter dan chat. Halaman sedikit lebih sering rusak.
+Selalu
+Selalu gunakan koneksi aman
+Membuka situs dengan https:// lebih dulu dan memberi peringatan sebelum membuka situs yang tidak mendukungnya
+Analitik, piksel pelacak, dan pelacakan tautan
+Android System WebView
+APK
+Tampilan
+Berlaku mulai halaman berikutnya yang Anda buka
+Arsip
+Tanya sebelum mendownload
+Menampilkan nama dan ukuran file lebih dulu, sehingga Anda bisa mengganti nama atau membatalkan. Tab samaran selalu bertanya.
+Tanya (default)
+Minta situs tidak menjual atau membagikan data saya
+Audio
+Otomatis
+Otomatis, sesuai memori perangkat ini
+Kembali
+Kembali ke halaman
+Banner, iklan video, dan skrip iklan
+Pemblokiran dasar sampai daftar selesai diunduh
+milik situs lain
+Blokir
+Blokir iklan dan pelacak
+Blokir iklan di situs ini
+Blokir domain %1$@
+Blokir elemen
+Blokir link
+Blokir WebRTC
+Menyembunyikan alamat IP Anda dari situs. Panggilan video di browser tidak akan bisa dipakai.
+Diblokir
+Diblokir (default)
+Diblokir
+Diblokir: %1$@ · Situs lain: %2$@
+Tingkat pemblokiran
+Bookmark
+Bookmark dihapus
+Bookmark halaman ini
+Di-bookmark
+Bookmark
+Bookmark dan folder di dalamnya juga akan dihapus.
+Bookmark tidak dapat diekspor
+Bookmark diekspor
+Bookmark, tab yang terbuka, dan setelan tetap ada. Tab samaran tidak menyimpan apa pun.
+Bawah
+Bawah, dalam jangkauan ibu jari
+Data penjelajahan dihapus
+Penyimpanan cache
+Gambar dan file cache
+Halaman dimuat lagi dari jaringan
+Kamera
+Kamera, mikrofon, dan lokasi ditanyakan untuk tiap situs.
+%1$@ tidak ditemukan
+Batal
+Batalkan download %1$@
+Dibatalkan
+Detail sertifikat tidak tersedia untuk halaman ini.
+Sertifikat tidak valid
+Situs yang diubah
+Periksa apakah ada salah ketik di alamat. Jika alamatnya benar, jaringan Anda mungkin memblokir situs ini.
+Periksa koneksi Anda, lalu coba lagi.
+Hapus data penjelajahan
+Hapus cookie dan coba lagi
+Hapus data
+Hapus data saat keluar
+Saat Anda mengetuk Keluar di menu, dan setiap kali CTBrowser dibuka lagi setelah ditutup
+Dihapus saat CTBrowser dibuka lagi setelah ditutup
+Halaman yang Anda kunjungi dalam rentang waktu ini
+Hapus pencarian
+Hapus teks
+Menghapus…
+Menghapus cookie situs ini bisa memperbaikinya.
+Tutup
+Tutup semua
+Tutup semua tab samaran
+Tutup semua tab
+Tutup cari di halaman
+Tutup grup
+Tutup %ld tab samaran?
+
+
+
+
+
+Tutup tampilan sederhana
+Tutup tab
+Tutup %ld tab?
+
+
+
+
+
+Tutup %1$@
+Tertutup
+Biru
+Cokelat
+Hijau
+Ungu
+Merah muda
+Hijau kebiruan
+Sambungkan ke Wi-Fi atau data seluler. Halaman akan dimuat ulang sendiri saat Anda kembali online.
+Koneksi tidak aman
+Koneksi aman
+Koneksi aman. Info situs
+Pop-up persetujuan dan bilah "buka di aplikasi"
+Lanjutkan ke situs
+Tetap lanjutkan ke %1$@
+Pemberitahuan cookie dan banner aplikasi
+Cookie
+Cookie dan data situs
+Cookie dan data situs dihapus saat Anda menutup tab samaran terakhir.
+Anda keluar dari situs yang dipakai dalam rentang waktu ini
+%ld cookie
+
+
+
+
+
+Disalin
+Salin semua
+Salin gambar
+Salin link
+Salin alamat link
+Salin teks link
+Tidak bisa menambahkan ke daftar bacaan
+tidak dapat diverifikasi
+Profil tidak dapat diubah. Coba lagi
+Tidak dapat menghapus: %1$@
+Daftar tidak dapat diunduh. Periksa koneksi Anda.
+File tidak dapat dibaca
+Histori tidak dapat dihapus: %1$@
+Nama %1$@ tidak bisa diganti
+Pintasan tidak dapat disimpan. Coba lagi
+Bookmark tidak dapat disimpan
+Buat
+CTBrowser tidak diizinkan menggunakan %1$@. Aktifkan di setelan Android.
+, tab saat ini
+Alamat kustom
+Kustom
+https://dns.example/dns-query
+Alamat DNS aman kustom
+User agent kustom
+Gelap
+Mode gelap untuk situs
+Menggelapkan halaman yang tidak punya gaya gelap saat CTBrowser gelap
+Hemat data
+Gambar tidak dimuat dan video tidak mulai sendiri. Daftar filter diperbarui hanya jika Anda memintanya. Untuk melihat gambar di sebuah situs, izinkan di setelan situs tersebut.
+Database
+Hapus
+Hapus semua cookie
+Hapus semua data situs
+Hapus data untuk %1$@?
+Hapus file
+Hapus %1$@
+Hapus profil
+Login, tab, histori, bookmark, dan daftar unduhannya akan dihapus dari perangkat ini. File yang sudah diunduh tetap ada.
+Cookie dan data yang disimpan situs ini di ponsel Anda dihapus. Anda mungkin akan keluar dari akun di situs ini.
+Hapus semua histori untuk %1$@?
+Hapus "%1$@"?
+"%1$@" dihapus
+%1$@ dihapus
+Menghapus cookie bisa membuat Anda keluar dari situs ini.
+Situs desktop
+Situs desktop secara default
+Perangkat
+Bahasa perangkat
+Inilah semua yang akan dibagikan: versi, setelan, dan galat. Tidak ada riwayat atau apa pun yang Anda ketik, dan alamat di dalam galat hanya menampilkan situsnya.
+Diagnostik CTBrowser
+Dokumen
+Download
+Download file?
+Download gambar
+Download link
+Download halaman
+Diunduh langsung dari pengelola open source-nya dan diperiksa pembaruannya setiap beberapa hari. Perubahan berlaku saat Anda keluar dari layar ini.
+%1$@ selesai didownload
+%1$@ selesai didownload. Halaman sangat panjang, jadi bagian akhirnya tidak ikut
+Mendownload %1$@
+Mendownload, %1$@
+Download
+Download memerlukan akses ke folder Download
+Diunduh pada pembaruan berikutnya
+Edit
+Edit alamat
+Edit sebelum membuka
+Edit bookmark
+Edit folder
+Edit skrip
+Elemen diblokir
+Perkiraan: sebagian request tidak terlihat di iPhone
+Keluar
+Terbuka
+Ekspor bookmark
+Gagal
+Masukan
+Nama file
+File yang didownload dalam mode samaran disimpan ke folder Download dan tetap ada setelah Anda menutup tab samaran.
+File di atas 50 MB yang dibuat oleh halaman tidak dapat disimpan
+File di atas %1$ld MB
+File yang Anda download muncul di sini. File disimpan di folder Download.
+File yang Anda download, di folder Download perangkat
+File yang Anda download, di app File
+Penulis daftar filter
+Siapa yang menulis aturan pemblokir iklan
+Daftar filter
+Cari di halaman
+Folder
+Paksa aktifkan zoom
+Memungkinkan zoom di situs yang mematikan zoom
+Maju
+Screenshot satu halaman penuh
+Global Privacy Control
+Kembali
+Buka %1$@
+Grup ditutup
+Nama grup
+Getaran sentuh
+Getaran ringan saat Anda menyentuh tombol dan saklar
+memiliki tanggal yang tidak valid
+sudah kedaluwarsa
+Ditahan oleh Hemat data
+Sembunyikan ruang iklan kosong
+Sembunyikan toolbar saat menggulir
+Gulir ke atas untuk memunculkannya lagi
+Histori
+Histori, cookie, dan file cache
+Histori tidak dapat dibaca: %1$@
+Beranda
+Beranda
+Masukkan alamat web yang diawali http:// atau https://
+Cara menulis aturan
+Gambar
+Gambar disalin
+Gambar
+Impor bookmark
+Impor file .user.js
+%ld bookmark diimpor
+
+
+
+
+
+Di tab samaran jawaban Anda tidak disimpan.
+Mode samaran memerlukan Android System WebView yang lebih baru
+Tab samaran
+Tab samaran
+Tab incognito terkunci
+%ld tab samaran
+
+
+
+
+
+Tab samaran tidak pernah dibuka lagi
+Masukkan nama dengan 1–64 karakter
+Masukkan alamat HTTP atau HTTPS yang valid
+tidak berasal dari otoritas tepercaya
+belum berlaku
+Diterbitkan oleh
+Diterbitkan untuk
+Halaman ini mungkin memakai terlalu banyak memori.
+%1$ld item
+
+
+
+
+
+JavaScript
+Situs dapat menjalankan skrip. Sebagian besar situs membutuhkannya.
+baru saja
+Menjaga halaman tetap berfungsi saat daftar lain terlalu ketat
+Bahasa
+Menghemat data seluler. File yang ukurannya tidak diketahui langsung dimulai.
+File besar menunggu Wi-Fi
+Lebih besar
+Teks lebih besar
+24 jam terakhir
+7 hari terakhir
+1 jam terakhir
+Pembaruan terakhir gagal: %1$@
+Lisensi: %1$@
+Library Android
+Font dan ikon
+Library inti (Rust)
+Skrip untuk halaman web
+Terang
+Baris %1$@ bukan aturan: %2$@
+Link disalin
+Link yang Anda salin
+Link dari aplikasi lain terbuka di sini, tanpa iklan
+CTBrowser mengunduh daftar ini dari penulisnya dan memeriksa pembaruannya setiap beberapa hari. Setiap daftar punya lisensinya sendiri. Ketuk daftar untuk melihatnya.
+Mendengarkan…
+Daftar yang Anda tambahkan
+Memuat blokir iklan…
+Penyimpanan lokal
+Lokasi
+Pasang kunci layar di ponsel ini dulu
+Kunci tab incognito saat Anda keluar
+Buka lagi dengan sidik jari, wajah, atau kunci layar
+Jadikan CTBrowser default
+Malware dan phishing
+Kelola profil
+Tandai sudah dibaca
+Tandai belum dibaca
+Hasil %1$ld dari %2$ld
+Cocok di halaman ini: %1$@
+Maksimal
+Menu
+Mikrofon
+Lainnya
+Opsi lainnya untuk %1$@
+Opsi lainnya
+Opsi lainnya untuk %1$@
+Pindahkan ke
+Filter saya
+Aturan Anda sendiri, dicek sebelum daftar
+Satu aturan per baris, ditulis seperti di uBlock Origin dan AdGuard. Baris yang bukan aturan tetap di sini, tetapi tidak dipakai.
+Filter saya paling banyak %1$@ baris
+Skrip saya
+Skrip Anda sendiri untuk situs yang Anda pilih
+Nama
+Beri nama grup ini
+Jangan
+Folder baru
+Tab samaran baru
+Tab baru
+Grup tab baru
+Tab baru di grup
+Halaman tab baru
+Tab baru meminta tata letak komputer dari situs
+Hasil berikutnya
+Tab berikutnya
+Tidak ada iklan yang diblokir di halaman ini
+Tidak ada aplikasi yang dapat membuka tautan ini
+Tidak ada aplikasi di ponsel ini yang dapat menyimpan file
+Tidak ada aplikasi di ponsel ini yang dapat membuka file
+Tidak ada aplikasi di ponsel ini yang dapat memilih file
+Tidak ada aplikasi di ponsel ini yang dapat membuka %1$@
+Situs ini tidak punya cookie.
+Tidak ada download yang cocok
+Tidak ada bookmark baru di file ini
+Tidak ada halaman yang cocok.
+Belum ada skrip. Tambahkan satu, atau impor file .user.js.
+Tidak ada tab yang cocok
+Tidak ada
+Nanti saja
+Tidak aman. Info situs
+Belum ada yang diblokir minggu ini
+Situs ini tidak menyimpan apa pun di sini.
+Tidak ada yang diblokir di halaman ini.
+Nonaktif
+Salinan offline
+OK
+Aktif, memblokir iklan dan pelacak
+Saat memakai data seluler
+Hanya di Wi-Fi
+Hanya di Wi-Fi (default)
+Hanya gunakan DNS aman
+Jika server DNS tidak dapat dijangkau, halaman tidak dimuat alih-alih memakai DNS jaringan Anda
+Buka
+Tetap buka
+Buka gambar di tab baru
+Buka di tab samaran
+Buka di tab samaran baru
+Buka di tab baru
+Buka di tab baru dalam grup
+Buka lokasi
+Buka Pengaturan
+Sumber terbuka
+Lisensi sumber terbuka
+Perangkat lunak yang dipakai CTBrowser
+Tab terbuka
+Buka %1$@
+Dibuka di grup
+Dibuka di tab samaran baru
+Dibuka di tab baru
+Lainnya
+Gangguan lain
+Situs lain yang dihubungi
+Tab lain dimuat ulang saat Anda membukanya. Berlaku setelah aplikasi dimulai ulang
+Di atas %1$ld MB
+Halaman tidak ditemukan
+Halaman
+Halaman yang disimpan untuk nanti
+Halaman tanpa iklan, sejak halaman pertama
+Halaman yang Anda bookmark muncul di sini. Ketuk bintang di menu halaman mana pun.
+Halaman yang Anda simpan untuk nanti muncul di sini. Pakai Tambahkan ke daftar bacaan di menu, atau Baca nanti pada tautan.
+Halaman yang Anda lihat di sini tidak akan disimpan di histori. Situs, jaringan Anda, dan download tetap dapat melihat aktivitas Anda.
+Halaman yang Anda kunjungi muncul di sini. Tab samaran tidak pernah disimpan.
+Sandi
+Tempel dan buka
+Jeda membaca
+Dijeda, menunggu jaringan
+Izin
+Arahkan kamera ke kode QR
+Iklan pop-up diblokir
+Pop-up dan pengalihan
+Nonaktif: situs membuka jendela baru hanya saat Anda mengetuk
+Hasil sebelumnya
+Tab sebelumnya
+Cetak
+Privasi
+Privasi dan keamanan
+Laporan privasi
+Anda dapat memiliki hingga %1$ld profil.
+Utama
+Nama profil
+Profil: %1$@
+Profil
+Setiap profil punya login, tab, histori, dan bookmark sendiri. Setelan dan pemblokiran iklan dipakai bersama.
+Konten terlindungi
+Dipakai video dan musik berbayar. Layanan yang melisensikannya dapat mengenali perangkat ini.
+Beri nilai CTBrowser
+Ceritakan pendapat Anda di Google Play
+Sudah dibaca
+Bacakan
+Baca nanti
+Daftar bacaan
+Membaca daftar…
+Kecepatan membaca
+Tab terbaru
+Regional
+Muat ulang
+Muat ulang halaman
+Keluarkan dari grup
+Hapus dari histori
+Hapus dari daftar
+Hapus “%1$@” dari histori?
+Hapus pintasan “%1$@”?
+Ganti nama
+Buka lagi tab yang ditutup
+Buka lagi tab saat mulai
+%1$ld request
+
+
+
+
+
+Request yang tidak ditampilkan: %1$@
+Reset
+Reset semua situs
+Iklan kembali diblokir di semua situs dan setiap situs mengikuti setelan di atas.
+Reset semua situs?
+Reset situs
+Iklan kembali diblokir di sini dan setiap izin mengikuti default.
+Reset %1$@?
+Aturan: %1$@
+Sama dengan perangkat
+Simpan
+Disimpan
+Menyimpan…
+Pindai kode QR
+Baris @match ini bukan pola yang valid. Gunakan bentuk seperti https://example.com/*.
+Skrip dihapus
+Tambahkan baris @match atau @include agar skrip tahu situsnya.
+Skrip ini lebih dari 1 MB.
+Skrip berjalan di situs pada baris @match-nya, hanya di tab biasa, tidak pernah di tab samaran. Tambahkan hanya kode yang Anda percaya: kode itu bisa membaca dan mengubah halaman tersebut.
+Penelusuran
+Telusuri dengan suara
+Cari download
+Mesin telusur
+Telusuri histori
+Telusuri gambar dengan %1$@
+Cari sekali dengan mesin lain: ketik g (Google), ddg (DuckDuckGo), b (Bing), atau w (Wikipedia) dan spasi sebelum kata pencarian.
+Telusuri atau ketik alamat web
+Saran penelusuran
+Telusuri web
+Pencarian CTBrowser
+Cari di web atau ketik alamat dari Layar utama
+Cari tab Anda
+DNS aman
+Alamat harus diawali https://
+DNS aman tidak dapat mencari situs ini. Coba lagi, atau ubah DNS aman di Setelan.
+Mencari alamat situs lewat koneksi terenkripsi, sehingga jaringan Anda tidak dapat melihat atau mengubah tujuan Anda
+Lihat tab lain
+Pilih tab
+Kirim permintaan "Jangan Lacak"
+Dikirim bersama halaman yang Anda buka dari kolom alamat, bookmark, dan histori. Banyak situs mengabaikannya.
+Mengirim yang Anda ketik ke mesin telusur. Tidak pernah dalam mode samaran.
+Service worker
+Penyimpanan sesi
+Setelan
+Ukuran teks, zoom, getaran sentuh
+Tema, bahasa, address bar
+File Anda, tanya dulu, Wi-Fi untuk file besar
+Hapus data, koneksi aman, Secure DNS
+Beranda, membuka lagi tab, situs desktop
+Bagikan
+Bagikan diagnostik
+Versi dan log galat, saat Anda meminta bantuan
+Bagikan gambar
+Bagikan link
+Pintasan ini sudah ditambahkan
+Lihat
+Tampilkan tampilan sederhana
+Tampilkan tab
+Menampilkan 2 MB pertama
+Masuk
+Koneksi Anda ke situs ini tidak pribadi. Sandi dikirim tanpa enkripsi.
+Tampilan sederhana
+Perubahan berlaku saat halaman dimuat ulang; halaman dimuat ulang saat Anda keluar dari layar ini.
+Perbaikan situs
+Setelan situs
+JavaScript, pop-up, cookie, suara, kamera, dan lokasi untuk tiap situs
+JavaScript, pop-up, kamera, mikrofon, dan iklan untuk tiap situs
+Penyimpanan situs
+Situs yang Anda ubah, dari sini atau dari ikon gembok di samping alamat, muncul di sini.
+Situs yang Anda ubah, di sini atau dari perisai di samping alamat, muncul di sini.
+Situs yang sering Anda kunjungi akan muncul di sini.
+Ukuran tidak diketahui
+Lebih kecil
+Teks lebih kecil
+Widget sosial, pop-up, newsletter, kotak chat
+Suara
+Situs dapat memutar suara
+Sumber
+Sumber tidak tersedia untuk halaman ini.
+Standar
+Mulai menjelajah
+Sebelum unduhan pertama, daftar awal yang pendek memblokir jaringan iklan terbesar. Setiap domainnya juga diblokir oleh EasyList atau EasyPrivacy, karya The EasyList authors (GPLv3 atau CC BY-SA 3.0).
+Berhenti memuat
+Selesai memilih
+Geser dari tepi untuk melihat kontrol
+Ganti profil
+Buka
+Tab samaran Anda akan ditutup.
+Tab ditutup
+Grup tab %1$@
+Tab
+Tab dan penjelajahan
+%ld tab di-bookmark
+
+
+
+
+
+%ld tab ditutup
+
+
+
+
+
+%ld tab
+
+
+
+
+
+Tab yang disimpan di memori
+Tab yang Anda tutup muncul di sini sampai Anda menutup aplikasi.
+Mengambil screenshot satu halaman penuh…
+Ketuk bagian halaman yang ingin diblokir
+Ketuk untuk membukanya
+Teks disalin
+Ukuran teks
+Ukuran teks di halaman web
+Sertifikat %1$@ %2$@. Seseorang mungkin mencoba membaca yang Anda kirim ke situs ini, seperti sandi atau nomor kartu.
+Download tidak dapat dimulai
+Gambar tidak dapat dimuat
+Situs mungkin sedang sibuk atau tidak aktif. Coba lagi sebentar lagi.
+Situs mungkin sedang tidak aktif, atau jaringan Anda memblokirnya.
+Server situs melaporkan kesalahan. Coba lagi sebentar lagi.
+Tema
+Cookie pihak ketiga
+Cookie pihak ketiga diblokir di situs ini.
+Situs lain di dalam halaman dapat mengingat Anda, seperti video sematan atau tombol masuk
+File ini tidak dapat dibaca sebagai bookmark
+Folder ini kosong.
+Inilah yang dikirim situs. Skrip bisa mengubah halaman setelah dimuat.
+Link jenis ini tidak dapat didownload
+Halaman ini
+Halaman ini tidak bisa ditampilkan dalam tampilan sederhana
+Halaman ini tidak dapat dicetak
+Halaman ini tidak termuat
+Halaman ini tidak menghubungi situs lain.
+Halaman ini diblokir oleh filter Anda
+Halaman ini berhenti berfungsi
+Halaman ini ingin membuka aplikasi lain
+Situs ini
+Situs ini tidak memakai enkripsi. Orang lain di jaringan Anda dapat melihat dan mengubah yang Anda kirim. Jangan masukkan sandi atau data kartu.
+Situs ini tidak mendukung koneksi aman
+Minggu ini
+Rentang waktu
+Hari ini
+Anda dapat menambahkan hingga 32 pintasan
+Tombol toolbar
+Atas
+Pelacak
+Trending di %1$@
+Penelusuran trending
+Penelusuran populer di negara Anda saat address bar kosong. Hanya kode negara Anda yang dikirim ke ctbrowser.com
+Coba lagi
+Nonaktifkan jika halaman terlihat rusak. Berlaku untuk seluruh situs.
+Nonaktifkan jika halaman terlihat rusak.
+Aktifkan DNS aman
+Kustom…
+Bawaan
+Urungkan
+Pisahkan grup
+Error tidak diketahui
+Buka kunci
+Buka kunci tab incognito
+Belum dibaca
+Perbarui daftar sekarang
+Memperbarui daftar…
+Gunakan alamat
+User agent
+User agent ini tidak bisa dipakai
+Nama pengguna
+Berlaku hingga
+Versi
+Versi %1$@
+Versi %1$@. Lisensi: %2$@
+Video
+Lihat
+Lihat sumber halaman
+Penelusuran suara tidak tersedia di ponsel ini
+Menunggu dimulai
+Yang Anda kirim ke situs ini, seperti sandi atau nomor kartu, dienkripsi di perjalanan.
+Bungkus baris
+%1$@ diizinkan
+%1$@ meminta Anda masuk
+%1$@ diblokir
+%1$@ aturan bawaan untuk jaringan iklan terbesar.
+%1$@ tidak dapat didownload
+%1$@ tidak bisa dibuka
+%1$@ tidak dapat disimpan
+%1$@ hari lalu
+%1$@ tidak memakai https. Orang lain di jaringan Anda bisa melihat dan mengubah apa yang Anda kirim ke atau terima dari situs ini.
+%1$@ akan didownload saat tersambung Wi-Fi
+%1$@ jam lalu
+%1$@ tidak punya halaman di alamat ini.
+%1$@ sedang bermasalah
+%1$@ mnt lalu
+%1$@ dari %2$@
+%1$ld/%2$ld
+%1$@ aktif, dari uBlock Origin, EasyList, AdGuard, dan lainnya
+%1$@ aktif, %2$@ gagal diperbarui
+%1$ld%%
+%1$@ terlalu sering mengalihkan Anda
+%1$@ menolak sambungan
+%1$@, %2$@ pelacakan
+%1$@ aturan
+%1$@ aturan dari %2$@ daftar. Diperbarui %3$@.
+%1$@ aturan, diperbarui %2$@
+%ld dipilih
+
+
+
+
+
+%1$@ mengirim pesan kesalahan, bukan halaman ini.
+%1$@ terlalu lama merespons
+%1$@, belum dibaca
+%1$@ terpakai dari %2$@
+%1$@ ingin memutar konten terlindungi
+%1$@ ingin menggunakan %2$@
+%1$@, %2$@ dari %3$@ aktif
+Kemarin
+kemarin
+Anda dapat mengubahnya nanti di Setelan situs.
+Anda mengubah daftar satu per satu, jadi tidak ada tingkat yang berlaku. Pilih salah satu untuk mengaturnya ulang.
+Anda memilih melanjutkan meskipun sertifikat situs gagal diperiksa. Jangan masukkan sandi atau data kartu di sini.
+Anda dalam mode samaran
+Anda sedang offline
+kamera Anda
+kamera dan mikrofon Anda
+Koneksi Anda tidak pribadi
+Aplikasi layar utama Anda tidak dapat menambahkan pintasan
+Daftar Anda
+lokasi Anda
+mikrofon Anda

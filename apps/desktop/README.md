@@ -6,7 +6,7 @@ OS in `src-tauri/src/engine/`. Plan and status: `docs/superpowers/plans/2026-12-
 screens and languages: `docs/superpowers/plans/2026-12-09-desktop-screens.md` (docs/09 §11.6).
 
 ```
-npm ci && npm run build                    # the chrome UI (ui/dist, ui/fonts)
+npm ci && npm run build                    # the chrome UI (ui/dist, ui/fonts) and what the app carries of it (build/ui)
 cd src-tauri && cargo run                  # the app
 tool/check.sh desktop                      # tsc, fmt, clippy, unit tests (from the repo root)
 CT_DESKTOP_CHECK=<mode> cargo run --features e2e   # end-to-end checks, see src/e2e/mod.rs

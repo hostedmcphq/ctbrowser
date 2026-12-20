@@ -10,6 +10,7 @@
 # CT_E2E_ARCH=x86_64 builds for Intel and runs under Rosetta (the universal app's other half).
 set -uo pipefail
 cd "$(dirname "$0")/../apps/desktop/src-tauri"
+(cd .. && npm run build --silent) || exit 1   # build/ui, which the binary carries
 run=()
 if [ "${CT_E2E_ARCH:-}" = x86_64 ]; then
   cargo build -q --features e2e --target x86_64-apple-darwin || exit 1

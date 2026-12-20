@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "identifier": "com.ctbrowser",
   "build": {
-    "frontendDist": "../ui",
+    "frontendDist": "../build/ui",
     "beforeBuildCommand": "npm run build",
     "beforeDevCommand": "npm run build"
   },

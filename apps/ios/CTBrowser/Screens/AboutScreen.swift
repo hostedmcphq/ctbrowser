@@ -66,12 +66,13 @@ enum Licences {
     }
 
     static var groups: [Group] {
-        let texts = data["texts"] as? [String: String] ?? [:]
+        let paragraphs = data["paragraphs"] as? [String] ?? []
+        let texts = (data["texts"] as? [[Int]] ?? []).map { $0.map { paragraphs[$0] }.joined(separator: "\n\n") }
         return (data["groups"] as? [[String: Any]] ?? []).map { g in
             Group(id: g["id"] as? String ?? "", parts: (g["components"] as? [[String: Any]] ?? []).map { c in
                 Part(name: c["name"] as? String ?? "", version: c["version"] as? String ?? "",
                      license: c["license"] as? String ?? "", url: c["url"] as? String ?? "",
-                     texts: (c["texts"] as? [String] ?? []).compactMap { texts[$0] }.map(reflow))
+                     texts: (c["texts"] as? [Int] ?? []).map { texts[$0] })
             })
         }
     }
@@ -80,18 +81,6 @@ enum Licences {
         (data["lists"] as? [[String: Any]] ?? []).map {
             ($0["title"] as? String ?? "", $0["url"] as? String ?? "", $0["license"] as? String ?? "")
         }
-    }
-
-    /// Hard-wrapped licence text as paragraphs that fit the screen; indented lines stay as they are.
-    static func reflow(_ text: String) -> String {
-        text.trimmingCharacters(in: .whitespacesAndNewlines)
-            .components(separatedBy: "\n\n")
-            .map { para in
-                let lines = para.components(separatedBy: "\n")
-                if lines.contains(where: { $0.hasPrefix(" ") || $0.hasPrefix("\t") }) { return para }
-                return lines.map { $0.trimmingCharacters(in: .whitespaces) }.joined(separator: " ")
-            }
-            .joined(separator: "\n\n")
     }
 }
 

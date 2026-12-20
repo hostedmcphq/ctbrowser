@@ -1,0 +1,728 @@
+Một danh sách bộ lọc bạn dùng chặn các trang trên %1$@. Chỉ mở nếu bạn tin tưởng trang web này.
+Giới thiệu
+Giới thiệu về CTBrowser
+Hỗ trợ tiếp cận
+Chặn quảng cáo
+Không khởi động được trình chặn quảng cáo
+Chặn quảng cáo đang tắt cho trang web này
+Chặn quảng cáo đang tắt trên trang web này
+Chặn quảng cáo đang bật
+Trình chặn quảng cáo đang khởi động
+Cài đặt chặn quảng cáo
+Thêm
+Thêm hồ sơ
+Thêm tập lệnh
+Thêm thẻ vào nhóm mới
+Thêm vào nhóm
+Thêm vào màn hình chính
+Thêm thẻ vào nhóm mới
+Thêm vào danh sách đọc
+Thêm vào %1$@
+Đã thêm vào màn hình chính
+Đã thêm vào Bộ lọc của tôi
+Đã thêm vào danh sách đọc
+Địa chỉ
+Thanh địa chỉ
+Địa chỉ %1$@. Nhấn đúp để chỉnh sửa
+Quảng cáo
+Cho phép quảng cáo
+Quảng cáo và khác
+Quảng cáo và trình theo dõi bị chặn bằng các danh sách mã nguồn mở của uBlock Origin, EasyList và AdGuard. Bạn có thể đổi cả hai lựa chọn sau trong Cài đặt.
+quảng cáo và trình theo dõi đã bị chặn
+quảng cáo và trình theo dõi đã chặn trên trang này
+quảng cáo và trình theo dõi đã chặn trong tuần này
+Đã chặn %1$@ quảng cáo và trình theo dõi trên trang này
+
+
+
+
+
+Đã chặn %1$@ quảng cáo và trình theo dõi trong tuần này
+
+
+
+
+
+Quảng cáo trên trang web của một ngôn ngữ
+Quảng cáo, trình theo dõi, thông báo cookie và biểu ngữ ứng dụng. Dùng ít bộ nhớ hơn.
+Tất cả
+Tất cả trang web
+Từ trước đến nay
+Cho phép
+Để tìm kiếm bằng giọng nói, hãy cho phép CTBrowser dùng Micrô và Nhận dạng giọng nói trong Cài đặt.
+Được phép
+Được phép (mặc định)
+Đã có trong dấu trang
+Ẩn cả tiện ích mạng xã hội, cửa sổ bật lên, hộp bản tin và hộp trò chuyện. Trang bị lỗi thường xuyên hơn một chút.
+Chặn cả tiện ích mạng xã hội, cửa sổ bật lên, hộp bản tin và hộp trò chuyện. Trang bị lỗi thường xuyên hơn một chút.
+Luôn luôn
+Luôn dùng kết nối an toàn
+Mở trang web bằng https:// trước và cảnh báo trước khi vào trang không hỗ trợ
+Phân tích, pixel theo dõi và theo dõi liên kết
+Android System WebView
+APK
+Giao diện
+Áp dụng từ trang tiếp theo bạn mở
+Tệp nén
+Hỏi trước khi tải xuống
+Hiện tên và kích thước tệp trước để bạn có thể đổi tên hoặc hủy. Chế độ ẩn danh luôn hỏi.
+Hỏi (mặc định)
+Yêu cầu trang web không bán hoặc chia sẻ dữ liệu của tôi
+Âm thanh
+Tự động
+Tự động, theo bộ nhớ của thiết bị này
+Quay lại
+Quay lại trang
+Biểu ngữ, quảng cáo video và tập lệnh quảng cáo
+Chặn cơ bản cho đến khi tải xong danh sách
+thuộc về một trang web khác
+Chặn
+Chặn quảng cáo và trình theo dõi
+Chặn quảng cáo trên trang web này
+Chặn tên miền %1$@
+Chặn phần tử
+Chặn liên kết
+Chặn WebRTC
+Ẩn địa chỉ IP của bạn khỏi trang web. Cuộc gọi video trong trình duyệt sẽ không hoạt động.
+Bị chặn
+Bị chặn (mặc định)
+Đã chặn
+Đã chặn: %1$@ · Trang web khác: %2$@
+Mức chặn
+Đánh dấu trang
+Đã xóa dấu trang
+Đánh dấu trang này
+Đã thêm dấu trang
+Dấu trang
+Dấu trang và thư mục bên trong cũng sẽ bị xóa.
+Không xuất được dấu trang
+Đã xuất dấu trang
+Dấu trang, thẻ đang mở và cài đặt vẫn được giữ. Thẻ ẩn danh không có dữ liệu để xóa.
+Dưới cùng
+Dưới cùng, vừa tầm ngón cái
+Đã xóa dữ liệu duyệt web
+Bộ nhớ đệm
+Hình ảnh và tệp được lưu vào bộ nhớ đệm
+Các trang sẽ tải lại từ mạng
+Máy ảnh
+Máy ảnh, micrô và vị trí luôn hỏi theo từng trang web.
+Không tìm thấy %1$@
+Hủy
+Hủy tải xuống %1$@
+Đã hủy
+Không có thông tin chi tiết về chứng chỉ cho trang này.
+Chứng chỉ không hợp lệ
+Trang web đã thay đổi
+Hãy kiểm tra xem địa chỉ có lỗi chính tả không. Nếu địa chỉ đúng, có thể mạng của bạn đang chặn trang web này.
+Hãy kiểm tra kết nối rồi thử lại.
+Xóa dữ liệu duyệt web
+Xóa cookie và thử lại
+Xóa dữ liệu
+Xóa dữ liệu khi thoát
+Khi bạn nhấn Thoát trong menu và mỗi lần CTBrowser mở lại sau khi đóng
+Được xóa khi CTBrowser mở lại sau khi đóng
+Các trang bạn đã truy cập trong phạm vi thời gian này
+Xóa tìm kiếm
+Xóa văn bản
+Đang xóa…
+Xóa cookie của trang web có thể khắc phục vấn đề này.
+Đóng
+Đóng tất cả
+Đóng tất cả thẻ ẩn danh
+Đóng tất cả thẻ
+Đóng tìm trong trang
+Đóng nhóm
+Đóng cả %ld thẻ ẩn danh?
+
+
+
+
+
+Đóng chế độ xem đơn giản
+Đóng thẻ
+Đóng cả %ld thẻ?
+
+
+
+
+
+Đóng %1$@
+Đã thu gọn
+Xanh lam
+Nâu
+Xanh lục
+Tím
+Hồng
+Xanh mòng két
+Hãy kết nối Wi-Fi hoặc dữ liệu di động. Trang sẽ tự tải lại khi bạn có mạng trở lại.
+Kết nối không an toàn
+Kết nối an toàn
+Kết nối an toàn. Thông tin trang web
+Cửa sổ bật lên xin đồng ý và thanh "Mở trong ứng dụng"
+Tiếp tục đến trang web
+Vẫn tiếp tục đến %1$@
+Thông báo cookie và biểu ngữ ứng dụng
+Cookie
+Cookie và dữ liệu trang web
+Cookie và dữ liệu trang web bị xóa khi bạn đóng thẻ ẩn danh cuối cùng.
+Đăng xuất bạn khỏi các trang web đã dùng trong phạm vi thời gian này
+%ld cookie
+
+
+
+
+
+Đã sao chép
+Sao chép tất cả
+Sao chép hình ảnh
+Sao chép đường liên kết
+Sao chép địa chỉ liên kết
+Sao chép văn bản liên kết
+Không thêm được vào danh sách đọc
+không xác minh được
+Không thể thay đổi hồ sơ. Hãy thử lại
+Không xóa được: %1$@
+Không tải được danh sách. Hãy kiểm tra kết nối.
+Không thể đọc tệp
+Không thể xóa lịch sử: %1$@
+Không thể đổi tên %1$@
+Không thể lưu lối tắt. Hãy thử lại
+Không lưu được dấu trang
+Tạo
+CTBrowser không có quyền dùng %1$@. Hãy bật quyền này trong cài đặt Android.
+, thẻ hiện tại
+Địa chỉ tùy chỉnh
+Tùy chỉnh
+https://dns.example/dns-query
+Địa chỉ DNS bảo mật tùy chỉnh
+Tác nhân người dùng tùy chỉnh
+Tối
+Chế độ tối cho trang web
+Làm tối các trang không có giao diện tối khi CTBrowser ở chế độ tối
+Tiết kiệm dữ liệu
+Hình ảnh không tải và video không tự phát. Danh sách bộ lọc chỉ cập nhật khi bạn yêu cầu. Để xem hình ảnh của một trang web, hãy cho phép trong cài đặt của trang đó.
+Cơ sở dữ liệu
+Xóa
+Xóa tất cả cookie
+Xóa tất cả dữ liệu trang web
+Xóa dữ liệu của %1$@?
+Xóa tệp
+Xóa %1$@
+Xóa hồ sơ
+Thông tin đăng nhập, thẻ, lịch sử, dấu trang và danh sách tải xuống của hồ sơ này sẽ bị xóa khỏi thiết bị. Các tệp đã tải xuống vẫn được giữ lại.
+Cookie và dữ liệu mà trang web này lưu trên điện thoại sẽ bị xóa. Bạn có thể bị đăng xuất khỏi trang web.
+Xóa toàn bộ lịch sử của %1$@?
+Xóa %1$@?
+Đã xóa %1$@
+Đã xóa %1$@
+Xóa cookie có thể khiến bạn bị đăng xuất khỏi trang web này.
+Trang web cho máy tính
+Mặc định dùng trang web cho máy tính
+Thiết bị
+Ngôn ngữ của thiết bị
+Chỉ chia sẻ phiên bản, cài đặt và lỗi. Không bao gồm lịch sử hay nội dung bạn nhập; địa chỉ trong lỗi chỉ hiện tên trang web.
+Thông tin chẩn đoán CTBrowser
+Tài liệu
+Tải xuống
+Tải tệp xuống?
+Tải hình ảnh xuống
+Tải xuống đường liên kết
+Tải trang xuống
+Tải trực tiếp từ tác giả mã nguồn mở và kiểm tra bản cập nhật vài ngày một lần. Thay đổi được áp dụng khi bạn đóng màn hình này.
+Đã tải xuống %1$@
+Đã tải xuống %1$@. Trang rất dài nên thiếu phần cuối
+Đang tải xuống %1$@
+Đang tải xuống, %1$@
+Tệp đã tải xuống
+Cần quyền truy cập thư mục Downloads để tải xuống
+Sẽ tải xuống trong lần cập nhật tới
+Chỉnh sửa
+Chỉnh sửa địa chỉ
+Chỉnh sửa trước khi mở
+Chỉnh sửa dấu trang
+Chỉnh sửa thư mục
+Sửa tập lệnh
+Đã chặn phần tử
+Ước tính: một số yêu cầu không hiển thị trên iPhone
+Thoát
+Đã mở rộng
+Xuất dấu trang
+Thất bại
+Phản hồi
+Tên tệp
+Tệp tải xuống ở chế độ ẩn danh được lưu vào thư mục Downloads và vẫn còn sau khi bạn đóng thẻ ẩn danh.
+Không lưu được tệp trên 50 MB do trang tạo ra
+Tệp trên %1$ld MB
+Tệp bạn tải xuống sẽ xuất hiện ở đây. Tệp được lưu vào thư mục Downloads.
+Tệp bạn đã tải xuống (thư mục Download của thiết bị)
+Tệp bạn đã tải xuống, trong ứng dụng Tệp
+Tác giả danh sách bộ lọc
+Những người viết quy tắc chặn quảng cáo
+Danh sách bộ lọc
+Tìm trong trang
+Thư mục
+Buộc bật thu phóng
+Cho phép thu phóng cả trên trang web chặn tính năng này
+Tiến
+Chụp toàn bộ trang
+Global Privacy Control
+Quay lại
+Đi tới %1$@
+Đã đóng nhóm
+Tên nhóm
+Phản hồi xúc giác
+Rung nhẹ khi bạn chạm vào nút và công tắc
+có ngày không hợp lệ
+đã hết hạn
+Bị Tiết kiệm dữ liệu giữ lại
+Ẩn khoảng trống quảng cáo
+Ẩn thanh công cụ khi cuộn
+Cuộn lên để hiện lại
+Lịch sử
+Lịch sử, cookie và tệp được lưu vào bộ nhớ đệm
+Không đọc được lịch sử: %1$@
+Trang chủ
+Trang chủ
+Hãy nhập địa chỉ web bắt đầu bằng http:// hoặc https://
+Cách viết quy tắc
+Hình ảnh
+Đã sao chép hình ảnh
+Hình ảnh
+Nhập dấu trang
+Nhập tệp .user.js
+Đã nhập %ld dấu trang
+
+
+
+
+
+Ở chế độ ẩn danh, câu trả lời của bạn không được lưu.
+Chế độ ẩn danh cần phiên bản Android System WebView mới hơn
+Thẻ ẩn danh
+Thẻ ẩn danh
+Thẻ ẩn danh đang bị khóa
+%ld thẻ ẩn danh
+
+
+
+
+
+Thẻ ẩn danh không bao giờ được mở lại
+Nhập tên gồm 1–64 ký tự
+Nhập địa chỉ HTTP hoặc HTTPS
+không đến từ tổ chức đáng tin cậy
+chưa có hiệu lực
+Cấp bởi
+Cấp cho
+Có thể trang đã dùng quá nhiều bộ nhớ.
+%1$ld mục
+
+
+
+
+
+JavaScript
+Cho phép trang web chạy tập lệnh. Hầu hết trang web cần tính năng này.
+vừa xong
+Giữ cho trang hoạt động khi danh sách khác chặn quá nhiều
+Ngôn ngữ
+Tiết kiệm dữ liệu di động. Tệp không rõ kích thước sẽ tải ngay.
+Tệp lớn chờ Wi-Fi
+Lớn hơn
+Chữ lớn hơn
+24 giờ qua
+7 ngày qua
+1 giờ qua
+Lần cập nhật gần nhất thất bại: %1$@
+Giấy phép: %1$@
+Thư viện Android
+Phông chữ và biểu tượng
+Thư viện lõi (Rust)
+Tập lệnh trong trang web
+Sáng
+Dòng %1$@ không phải quy tắc: %2$@
+Đã sao chép đường liên kết
+Đường liên kết bạn đã sao chép
+Đường liên kết từ ứng dụng khác sẽ mở ở đây, không có quảng cáo
+CTBrowser tải các danh sách này từ tác giả và kiểm tra bản cập nhật vài ngày một lần. Mỗi danh sách có giấy phép riêng; nhấn vào danh sách để xem.
+Đang nghe…
+Danh sách bạn đã thêm
+Đang tải trình chặn quảng cáo…
+Bộ nhớ cục bộ
+Vị trí
+Hãy thiết lập phương thức khóa màn hình trên điện thoại này trước
+Khóa thẻ ẩn danh khi bạn rời ứng dụng
+Mở lại bằng vân tay, khuôn mặt hoặc phương thức khóa màn hình
+Đặt CTBrowser làm trình duyệt mặc định
+Phần mềm độc hại và lừa đảo
+Quản lý hồ sơ
+Đánh dấu là đã đọc
+Đánh dấu là chưa đọc
+Kết quả %1$ld/%2$ld
+Khớp trên trang này: %1$@
+Tối đa
+Trình đơn
+Micrô
+Khác
+Thêm cho %1$@
+Tùy chọn khác
+Tùy chọn khác cho %1$@
+Di chuyển đến
+Bộ lọc của tôi
+Quy tắc của riêng bạn, được kiểm tra trước các danh sách
+Mỗi dòng một quy tắc, viết như trong uBlock Origin và AdGuard. Các dòng không phải quy tắc vẫn ở đây nhưng không có tác dụng.
+Bộ lọc của tôi tối đa %1$@ dòng
+Tập lệnh của tôi
+Tập lệnh riêng của bạn cho các trang bạn chọn
+Tên
+Đặt tên cho nhóm này
+Không bao giờ
+Thư mục mới
+Thẻ ẩn danh mới
+Thẻ mới
+Nhóm thẻ mới
+Thẻ mới trong nhóm
+Trang thẻ mới
+Thẻ mới yêu cầu trang web hiển thị bố cục cho máy tính
+Kết quả tiếp theo
+Thẻ tiếp theo
+Chưa chặn quảng cáo nào trên trang này
+Không có ứng dụng nào mở được đường liên kết này
+Không có ứng dụng nào trên điện thoại này lưu được tệp
+Không có ứng dụng nào trên điện thoại này mở được tệp
+Không có ứng dụng nào trên điện thoại này chọn được tệp
+Không có ứng dụng nào trên điện thoại này mở được %1$@
+Trang web này không có cookie.
+Không có tệp nào khớp
+Tệp này không có dấu trang mới
+Không có trang nào khớp.
+Chưa có tập lệnh nào. Hãy thêm một tập lệnh hoặc nhập tệp .user.js.
+Không có thẻ nào khớp
+Không có
+Để sau
+Không an toàn. Thông tin trang web
+Tuần này chưa chặn mục nào
+Trang web này không lưu gì ở đây.
+Không có gì bị chặn trên trang này.
+Tắt
+Bản sao ngoại tuyến
+OK
+Bật, đang chặn quảng cáo và trình theo dõi
+Khi dùng dữ liệu di động
+Chỉ khi dùng Wi-Fi
+Chỉ khi dùng Wi-Fi (mặc định)
+Chỉ dùng DNS bảo mật
+Khi không kết nối được với trình phân giải, trang sẽ không tải thay vì dùng DNS của mạng
+Mở
+Vẫn mở
+Mở hình ảnh trong thẻ mới
+Mở trong thẻ ẩn danh
+Mở trong thẻ ẩn danh mới
+Mở trong thẻ mới
+Mở trong thẻ mới thuộc nhóm
+Mở địa chỉ
+Mở Cài đặt
+Mã nguồn mở
+Giấy phép nguồn mở
+Phần mềm dùng để xây dựng CTBrowser
+Thẻ đang mở
+Mở %1$@
+Đã mở trong nhóm
+Đã mở trong thẻ ẩn danh mới
+Đã mở trong thẻ mới
+Khác
+Phiền toái khác
+Các trang web khác đã kết nối
+Các thẻ khác sẽ tải lại khi bạn mở. Có hiệu lực sau khi khởi động lại
+Trên %1$ld MB
+Không tìm thấy trang
+Trang
+Các trang đã lưu để đọc sau
+Trang không có quảng cáo ngay từ trang đầu tiên
+Các trang bạn đánh dấu sẽ xuất hiện ở đây. Nhấn vào biểu tượng ngôi sao trong trình đơn của trang.
+Các trang bạn lưu để đọc sau sẽ xuất hiện ở đây. Dùng "Thêm vào danh sách đọc" trong trình đơn hoặc "Đọc sau" trên đường liên kết.
+Các trang bạn xem ở đây sẽ không lưu vào lịch sử. Trang web, mạng và tệp tải xuống vẫn có thể thấy hoạt động của bạn.
+Các trang bạn truy cập sẽ xuất hiện ở đây. Thẻ ẩn danh không được lưu.
+Mật khẩu
+Dán và truy cập
+Tạm dừng đọc
+Đã tạm dừng, đang chờ mạng
+Quyền
+Hướng máy ảnh vào mã QR
+Đã chặn quảng cáo bật lên
+Cửa sổ bật lên và lệnh chuyển hướng
+Khi tắt, trang web chỉ mở được cửa sổ mới khi bạn nhấn
+Kết quả trước
+Thẻ trước
+In
+Quyền riêng tư
+Quyền riêng tư và bảo mật
+Báo cáo quyền riêng tư
+Bạn có thể có tối đa %1$ld hồ sơ.
+Chính
+Tên hồ sơ
+Hồ sơ: %1$@
+Hồ sơ
+Mỗi hồ sơ có thông tin đăng nhập, thẻ, lịch sử và dấu trang riêng. Cài đặt và tính năng chặn quảng cáo được dùng chung.
+Nội dung được bảo vệ
+Dùng cho video và nhạc trả phí. Dịch vụ cấp giấy phép có thể nhận dạng thiết bị này.
+Đánh giá CTBrowser
+Cho chúng tôi biết suy nghĩ của bạn trên Google Play
+Đã đọc
+Đọc to
+Đọc sau
+Danh sách đọc
+Đang đọc danh sách…
+Tốc độ đọc
+Thẻ gần đây
+Khu vực
+Tải lại
+Tải lại trang
+Xóa khỏi nhóm
+Xóa khỏi lịch sử
+Xóa khỏi danh sách
+Xóa “%1$@” khỏi lịch sử?
+Xóa lối tắt “%1$@”?
+Đổi tên
+Mở lại thẻ đã đóng
+Mở lại thẻ khi khởi động
+%1$ld yêu cầu
+
+
+
+
+
+Yêu cầu không được liệt kê: %1$@
+Đặt lại
+Đặt lại tất cả trang web
+Quảng cáo sẽ lại bị chặn ở mọi nơi và mỗi trang web tuân theo cài đặt ở trên.
+Đặt lại tất cả trang web?
+Đặt lại trang web
+Quảng cáo sẽ lại bị chặn ở đây và mỗi quyền tuân theo mặc định.
+Đặt lại %1$@?
+Quy tắc: %1$@
+Giống thiết bị
+Lưu
+Đã lưu
+Đang lưu…
+Quét mã QR
+Dòng @match này không phải mẫu hợp lệ. Hãy dùng dạng như https://example.com/*.
+Đã xóa tập lệnh
+Hãy thêm dòng @match hoặc @include để tập lệnh biết trang của nó.
+Tập lệnh này lớn hơn 1 MB.
+Tập lệnh chạy trên các trang trong dòng @match của nó, chỉ trong thẻ thường, không bao giờ trong thẻ ẩn danh. Chỉ thêm mã bạn tin tưởng: mã có thể đọc và thay đổi các trang đó.
+Tìm kiếm
+Tìm kiếm bằng giọng nói
+Tìm tệp đã tải xuống
+Công cụ tìm kiếm
+Tìm trong lịch sử
+Tìm hình ảnh bằng %1$@
+Để tìm kiếm bằng công cụ khác một lần, hãy nhập g (Google), ddg (DuckDuckGo), b (Bing) hoặc w (Wikipedia) và một dấu cách trước từ khóa.
+Tìm kiếm hoặc nhập địa chỉ web
+Đề xuất tìm kiếm
+Tìm kiếm trên web
+Tìm kiếm CTBrowser
+Tìm kiếm trên web hoặc nhập địa chỉ từ màn hình chính
+Tìm trong các thẻ
+DNS bảo mật
+Địa chỉ phải bắt đầu bằng https://
+DNS bảo mật không tìm được trang web này. Hãy thử lại hoặc thay đổi DNS bảo mật trong Cài đặt.
+Tra cứu trang web qua kết nối được mã hóa để mạng không thể xem hoặc thay đổi nơi bạn truy cập
+Xem các thẻ khác
+Chọn thẻ
+Gửi yêu cầu "Không theo dõi"
+Được gửi cùng các trang bạn mở từ thanh địa chỉ, dấu trang và lịch sử. Nhiều trang web bỏ qua yêu cầu này.
+Gửi nội dung bạn nhập đến công cụ tìm kiếm. Không gửi ở chế độ ẩn danh.
+Service worker
+Bộ nhớ phiên
+Cài đặt
+Cỡ chữ, thu phóng, phản hồi xúc giác
+Chủ đề, ngôn ngữ, thanh địa chỉ
+Tệp của bạn, hỏi trước, Wi-Fi cho tệp lớn
+Xóa dữ liệu, kết nối an toàn, Secure DNS
+Trang chủ, mở lại thẻ, trang web cho máy tính
+Chia sẻ
+Chia sẻ thông tin chẩn đoán
+Phiên bản và nhật ký lỗi khi bạn cần trợ giúp
+Chia sẻ hình ảnh
+Chia sẻ đường liên kết
+Lối tắt này đã được thêm
+Hiện
+Hiện chế độ xem đơn giản
+Hiện các thẻ
+Đang hiện 2 MB đầu tiên
+Đăng nhập
+Kết nối của bạn với trang web này không riêng tư. Mật khẩu được gửi đi mà không mã hóa.
+Chế độ xem đơn giản
+Thay đổi có hiệu lực khi trang tải lại; trang sẽ tải lại khi bạn đóng màn hình này.
+Sửa lỗi trang web
+Cài đặt trang web
+JavaScript, cửa sổ bật lên, cookie, âm thanh, máy ảnh và vị trí theo từng trang web
+JavaScript, cửa sổ bật lên, máy ảnh, micrô và quảng cáo theo từng trang web
+Bộ nhớ trang web
+Các trang web bạn thay đổi ở đây hoặc từ biểu tượng ổ khóa cạnh địa chỉ sẽ xuất hiện ở đây.
+Các trang web bạn thay đổi ở đây hoặc từ biểu tượng khiên cạnh địa chỉ sẽ xuất hiện ở đây.
+Các trang web bạn thường truy cập sẽ xuất hiện ở đây.
+Không rõ kích thước
+Nhỏ hơn
+Chữ nhỏ hơn
+Tiện ích mạng xã hội, cửa sổ bật lên, bản tin, hộp trò chuyện
+Âm thanh
+Cho phép trang web phát âm thanh
+Nguồn
+Không có nguồn cho trang này.
+Tiêu chuẩn
+Bắt đầu duyệt web
+Trước lần tải xuống đầu tiên, một danh sách khởi đầu ngắn chặn các mạng quảng cáo lớn. Mọi tên miền trong đó cũng bị chặn bởi EasyList hoặc EasyPrivacy của The EasyList authors (GPLv3 hoặc CC BY-SA 3.0).
+Dừng tải
+Ngừng chọn
+Vuốt từ cạnh màn hình để xem các nút điều khiển
+Chuyển hồ sơ
+Chuyển
+Các thẻ ẩn danh của bạn sẽ đóng.
+Đã đóng thẻ
+Nhóm thẻ %1$@
+Thẻ
+Thẻ và duyệt web
+Đã đánh dấu %ld thẻ
+
+
+
+
+
+Đã đóng %ld thẻ
+
+
+
+
+
+%ld thẻ
+
+
+
+
+
+Số thẻ giữ trong bộ nhớ
+Thẻ bạn đóng sẽ xuất hiện ở đây cho đến khi bạn đóng ứng dụng.
+Đang chụp toàn bộ trang…
+Chạm vào phần trang muốn chặn
+Nhấn để mở
+Đã sao chép văn bản
+Cỡ chữ
+Cỡ chữ trên trang web
+Chứng chỉ của %1$@ %2$@. Có thể ai đó đang cố đọc thông tin bạn gửi cho trang web này, như mật khẩu hoặc số thẻ.
+Không bắt đầu tải xuống được
+Không tải được hình ảnh
+Có thể trang web đang quá tải hoặc ngừng hoạt động. Hãy thử lại sau giây lát.
+Có thể trang web đang ngừng hoạt động hoặc mạng của bạn đang chặn trang này.
+Máy chủ của trang web đã báo lỗi. Hãy thử lại sau giây lát.
+Giao diện
+Cookie của bên thứ ba
+Cookie của bên thứ ba bị chặn trên trang web này.
+Cho phép các trang web khác bên trong trang, như video nhúng hoặc nút đăng nhập, ghi nhớ bạn
+Không đọc được tệp này dưới dạng dấu trang
+Thư mục này trống.
+Đây là nội dung trang web gửi. Tập lệnh có thể thay đổi trang sau khi tải.
+Không thể tải xuống loại đường liên kết này
+Trang này
+Không thể đơn giản hóa trang này
+Không in được trang này
+Không tải được trang này
+Trang này không kết nối với trang web khác.
+Trang này bị bộ lọc của bạn chặn
+Trang này đã ngừng hoạt động
+Trang này muốn mở một ứng dụng khác
+Trang web này
+Trang web này không dùng mã hóa. Người khác trên cùng mạng có thể xem hoặc thay đổi thông tin bạn gửi. Đừng nhập mật khẩu hoặc thông tin thẻ.
+Trang web này không hỗ trợ kết nối an toàn
+tuần này
+Phạm vi thời gian
+Hôm nay
+Bạn có thể thêm tối đa 32 lối tắt
+Nút trên thanh công cụ
+Trên cùng
+Trình theo dõi
+Thịnh hành tại %1$@
+Tìm kiếm thịnh hành
+Các tìm kiếm phổ biến ở quốc gia của bạn khi thanh địa chỉ trống. Chỉ mã quốc gia của bạn được gửi đến ctbrowser.com
+Thử lại
+Tắt nếu trang bị hiển thị sai. Áp dụng cho toàn bộ trang web.
+Tắt nếu trang bị hiển thị sai.
+Bật DNS bảo mật
+Tùy chỉnh…
+Mặc định
+Hoàn tác
+Bỏ nhóm
+Lỗi không xác định
+Mở khóa
+Mở khóa thẻ ẩn danh
+Chưa đọc
+Cập nhật danh sách ngay
+Đang cập nhật danh sách…
+Dùng địa chỉ này
+Tác nhân người dùng
+Không thể dùng tác nhân người dùng này
+Tên người dùng
+Có hiệu lực đến
+Phiên bản
+Phiên bản %1$@
+Phiên bản %1$@. Giấy phép: %2$@
+Video
+Xem
+Xem nguồn trang
+Tìm kiếm bằng giọng nói không có trên điện thoại này
+Đang chờ bắt đầu
+Thông tin bạn gửi cho trang web này, như mật khẩu hoặc số thẻ, được mã hóa trên đường truyền.
+Ngắt dòng
+Cho phép %1$@
+%1$@ yêu cầu bạn đăng nhập
+Đã chặn %1$@
+%1$@ quy tắc tích hợp cho các mạng quảng cáo lớn.
+Không tải xuống được %1$@
+Không mở được %1$@
+Không lưu được %1$@
+%1$@ ngày trước
+%1$@ không dùng https. Người khác trên cùng mạng có thể xem hoặc thay đổi nội dung bạn xem và gửi.
+%1$@ sẽ tải xuống khi có Wi-Fi
+%1$@ giờ trước
+%1$@ không có trang nào ở địa chỉ này.
+%1$@ đang gặp sự cố
+%1$@ phút trước
+%1$@/%2$@
+%1$ld/%2$ld
+%1$@ đang bật, từ uBlock Origin, EasyList, AdGuard và các nguồn khác
+%1$@ đang bật, %2$@ chưa cập nhật
+%1$ld%%
+%1$@ đã chuyển hướng bạn quá nhiều lần
+%1$@ đã từ chối kết nối
+%1$@, %2$@ theo dõi
+%1$@ quy tắc
+%1$@ quy tắc từ %2$@ danh sách. Cập nhật %3$@.
+%1$@ quy tắc, cập nhật %2$@
+Đã chọn %ld
+
+
+
+
+
+%1$@ đã gửi lỗi thay vì trang này.
+%1$@ phản hồi quá lâu
+%1$@, chưa đọc
+Đã dùng %1$@ trong %2$@
+%1$@ muốn phát nội dung được bảo vệ
+%1$@ muốn dùng %2$@
+%1$@, %2$@/%3$@ đang bật
+Hôm qua
+hôm qua
+Bạn có thể thay đổi điều này sau trong Cài đặt trang web.
+Bạn đã thay đổi từng danh sách nên không mức nào được áp dụng. Chọn một mức để đặt lại.
+Bạn đã chọn tiếp tục dù chứng chỉ của trang web không vượt qua bước kiểm tra. Đừng nhập mật khẩu hoặc thông tin thẻ ở đây.
+Bạn đang ở chế độ ẩn danh
+Bạn đang ngoại tuyến
+máy ảnh của bạn
+máy ảnh và micrô của bạn
+Kết nối của bạn không riêng tư
+Màn hình chính của bạn không thêm được lối tắt
+Danh sách của bạn
+vị trí của bạn
+micrô của bạn

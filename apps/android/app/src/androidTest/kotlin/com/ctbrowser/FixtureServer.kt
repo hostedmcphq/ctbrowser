@@ -44,10 +44,13 @@ class FixtureServer(
                         val hit = routes(path)
                         val head = if (hit == null) "HTTP/1.1 404 Not Found\r\n" else "HTTP/1.1 ${statusOf(path)} Fixture\r\nContent-Type: ${hit.first}\r\n"
                         val body = hit?.second ?: ByteArray(0)
-                        c.getOutputStream().apply {
-                            write((head + "Content-Length: ${body.size}\r\nConnection: close\r\n\r\n").toByteArray())
-                            write(body)
-                            flush()
+                        // A page that was left does not wait for its answer.
+                        runCatching {
+                            c.getOutputStream().apply {
+                                write((head + "Content-Length: ${body.size}\r\nConnection: close\r\n\r\n").toByteArray())
+                                write(body)
+                                flush()
+                            }
                         }
                     }
                 }

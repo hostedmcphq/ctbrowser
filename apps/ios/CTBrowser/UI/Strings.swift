@@ -1,18 +1,36 @@
 import Foundation
 
-/// Text of `key` from Localizable.xcstrings, made from Android's strings.xml by
-/// tool/make_ios_strings.py, with `args` in its placeholders.
+/// The app's text, made from Android's strings.xml by tool/make_ios_strings.py: the names once, and a file
+/// for each language with their text at the same lines.
+enum Words {
+    static let app = table(Bundle.main.preferredLocalizations.first ?? "en")
+
+    static func table(_ language: String) -> [String: String] {
+        var words: [String: String] = [:]
+        for (key, text) in zip(lines("keys"), lines(language)) where !text.isEmpty {
+            words[key] = text.contains("\\") ? text.replacingOccurrences(of: "\\n", with: "\n") : text
+        }
+        return words
+    }
+
+    private static func lines(_ name: String) -> [String] {
+        let url = Bundle.main.url(forResource: "strings-\(name)", withExtension: "txt")
+        let text = url.flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? ""
+        return text.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
+    }
+}
+
+/// Text of `key` in the app's language, with `args` in its placeholders.
 func L(_ key: String, _ args: CVarArg...) -> String {
-    let format = Bundle.main.localizedString(forKey: key, value: key, table: nil)
+    let format = Words.app[key] ?? key
     return args.isEmpty ? format : String(format: format, arguments: args)
 }
 
 /// A plural text: `key.<category>` for the count's CLDR category in the app's language, `key`
 /// for other or a form the language does not have. `count` fills the placeholder unless `args` are given.
 func LP(_ key: String, _ count: Int, _ args: CVarArg...) -> String {
-    let other = Bundle.main.localizedString(forKey: key, value: key, table: nil)
     let category = pluralCategory(count, language: Bundle.main.preferredLocalizations.first ?? "en")
-    let format = category == "other" ? other : Bundle.main.localizedString(forKey: key + "." + category, value: other, table: nil)
+    let format = Words.app[key + "." + category] ?? L(key)
     return String(format: format, arguments: args.isEmpty ? [count] : args)
 }
 

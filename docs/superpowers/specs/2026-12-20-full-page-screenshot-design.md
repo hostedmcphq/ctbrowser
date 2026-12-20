@@ -2,7 +2,8 @@
 
 Status: approved by the owner on 20 December 2026 ("tangkapan layar dulu"), from the outline in chat.
 Changed the same day while it was built: WebKit's PDF, picked in the outline for iOS and macOS, spoils
-pages with CSS masks, so WebKit takes and joins screenfuls like Android (see Approaches).
+pages with CSS masks, so WebKit takes and joins screenfuls like Android (see Approaches). Made faster the
+same day, after the owner saw 5 to 10 seconds on the phone (see Waiting).
 
 ## Why
 
@@ -29,8 +30,8 @@ or of the browser's own screens.
    tab page, on the browser's own pages and while the page loads.
 2. It is off in incognito tabs, on every platform: Android already blocks pictures of them.
 3. The page is scrolled once from top to bottom, so that what loads on scrolling is there, and goes back
-   to where it was. This pass ends after 5 seconds, and images still on their way then get 1.5 seconds
-   more: a feed without an end gives what it had loaded by then.
+   to where it was. This pass ends after 5 seconds at the latest: a feed without an end gives what it had
+   loaded by then. Images still on their way are waited for where they are (see Waiting).
 4. The picture is made and saved. A notice says "Downloaded x" with **Open**, as for every download;
    sharing is in the viewer it opens and in Downloads.
 5. The file is named after the page's title, or its domain, and ends in `.jpg`.
@@ -59,21 +60,46 @@ stay empty: the scroll pass asks for nothing the page could not ask for itself.
 The page is scrolled a screenful at a time and each is drawn into its place in one bitmap:
 
 - **Android WebView:** on Android 10 and later the phone's GPU draws it (`HardwareRenderer` into an
-  `ImageReader`), which gives exactly what the screen shows, videos and WebGL included, in about 9 ms a
-  screenful. Before Android 10 it is `WebView.draw` on a bitmap.
+  `ImageReader` that the processor can read), which gives exactly what the screen shows, videos and WebGL
+  included. Another thread copies it into the picture while the page goes on to the next screenful.
+  Before Android 10 it is `WebView.draw` on a bitmap.
 - **WebKit (iOS, macOS):** `takeSnapshot` of what is in view.
 - **WebKitGTK:** `snapshot` with `SnapshotRegion::Visible`, into a `GdkPixbuf`: a cairo image ends at
   32,767 px.
 
 `capture_still.js` in the core runs before each screenful. What is `fixed` at the top shows on the first
 one only, what is `fixed` at the bottom on the last one only, and what is `sticky` stays at its own place
-in the page; all of it comes back afterwards. It waits for images in view. A page whose content moves
-meanwhile, or whose end moves down by less than two screenfuls, is taken again, at most twice. A page
-that still shifts then does so on every scroll, like one whose header gets smaller: what shifted is moved
-back with the margin of `<html>`, so the picture has no seam.
+in the page; all of it comes back afterwards.
+
+It remembers where a few things at the lower end of a screenful are, for the next one begins there. Where
+two of them moved by as much, or one did and the page got longer by as much, the page shifted: it is moved
+back at once with the margin of `<html>`, and the picture has no seam. Where only one moved, the picture is
+begun again, at most twice; after that the page does so on every scroll, like one whose header gets smaller,
+and it is moved back too. When the end of the page turns out to be further down by less than two
+screenfuls, the picture goes on to there, at most three times (WebKit begins again, for its picture has a
+fixed size). When the page gets shorter, the picture ends where the page ends by then.
 
 **WebView2** takes the whole page at once: `Page.captureScreenshot` of the DevTools protocol with
 `captureBeyondViewport`, the same call path as **Download page**.
+
+## Waiting
+
+Every wait ends as soon as what it is for is there. Fixed pauses made the first version slow: 6.2 of 12
+seconds for the scroll pass on a loaded phone, and 0.35 s a screenful.
+
+- **Scroll pass** (`capture.js`): at each place 50 ms, and up to 0.15 s while the page adds to itself or
+  an image in view still has only its placeholder (`data-src`). Images that load only once they are near
+  begin to load there, all at the same time. At the end of the page until its length stays the same for
+  0.4 s, and up to 1.5 s while the page's own requests (`fetch`, `XMLHttpRequest`, each for 1 s at most) or
+  an image without a size are on their way: that is how the next part of many pages comes. Both functions
+  are the page's own again afterwards. On iOS and macOS the scripts run in the page's world for this.
+- **Before each screenful** (`capture_still.js`): until the page has heard of the scroll, and images and CSS
+  backgrounds in view are loaded and decoded, for a loaded one that is not decoded yet is left out of what
+  the engine draws. Those of the next screenful are decoded ahead. An image is given up 3 s after it was asked
+  for, or 1.5 s after it was first seen here, unless another one came in the last 1.5 s. Once one was given up
+  and none came since, others first seen later get 0.3 s: with the data saver holding images, nothing comes.
+  Decoding gets 0.5 s.
+- **Android** goes on as soon as WebView says that the page is drawn (`postVisualStateCallback`).
 
 ## Limits
 
@@ -100,8 +126,9 @@ back with the margin of `<html>`, so the picture has no seam.
 - **Each platform, on a page of its own:** a bar at the top, one at the bottom, a sticky one, one that
   scrolls along in a box, a part made on scrolling, a colour band near the end and a ruler down the side.
   The picture has the page's height and each of them once at its place; the page is back at its scroll
-  position, zoom and styles. The same for a page that shifts, one that grows, one whose header
-  gets smaller and one with a late image.
+  position, zoom and styles. The same for a page that shifts, with one or with several things to tell it by,
+  one that grows, one that asks for its next part only at its end, one whose header gets smaller and one with
+  a late image and a late background.
 - The row is off in incognito and on the new tab page; a page closed halfway gives the failure notice and
   leaves no file; a page over the limit is cut and the notice says so.
 - Android tests run on the Redmi with the dev flavor, desktop ones in hidden windows.

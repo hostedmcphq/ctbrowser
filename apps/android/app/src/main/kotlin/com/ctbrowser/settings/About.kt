@@ -99,13 +99,12 @@ object About {
     fun licences(context: Context): JSONObject = cached
         ?: JSONObject(context.assets.open("licenses.json").bufferedReader().use { it.readText() }).also { cached = it }
 
-    /**
-     * Licence files wrap at 80 columns; on a phone they read better as paragraphs. Rules of `=`
-     * or `-` under headings go.
-     */
-    fun reflow(text: String): String = text.trim().split(Regex("\n[ \t]*\n")).joinToString("\n\n") { para ->
-        para.lines().map { it.trim() }.filter { it.isNotEmpty() && !it.all { c -> c == '=' || c == '-' } }.joinToString(" ")
-    }.trim()
+    /** The licence text number [index]: its paragraphs, which the texts share. */
+    fun licenceText(data: JSONObject, index: Int): String {
+        val parts = data.getJSONArray("texts").getJSONArray(index)
+        val all = data.getJSONArray("paragraphs")
+        return (0 until parts.length()).joinToString("\n\n") { all.getString(parts.getInt(it)) }
+    }
 }
 
 /** A row of text only: title, a line under it, a value at the end (the licence lists). */
@@ -161,9 +160,8 @@ class LicenceScreen(private val browser: BrowserActivity, private val group: Int
         browser.graph.core.executor.run({
             val data = About.licences(browser)
             val c = data.getJSONArray("groups").getJSONObject(group).getJSONArray("components").getJSONObject(index)
-            val texts = data.getJSONObject("texts")
             val ids = c.getJSONArray("texts")
-            c to (0 until ids.length()).map { About.reflow(texts.getString(ids.getString(it))) }
+            c to (0 until ids.length()).map { About.licenceText(data, ids.getInt(it)) }
         }) { r ->
             val (c, texts) = r.getOrNull() ?: return@run
             titleView.text = c.getString("name")

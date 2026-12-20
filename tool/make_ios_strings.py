@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""Android strings.xml → apps/ios/CTBrowser/Localizable.xcstrings, the search widget's few words →
+"""Android strings.xml → apps/ios/CTBrowser/Strings/strings-*.txt, the search widget's few words →
 apps/ios/CTBrowserWidget/Localizable.xcstrings, and the permission prompts →
 apps/ios/CTBrowser/InfoPlist.xcstrings, in the 13 languages of tool/locales.json.
 
 One source for the app's text on both platforms (docs/decisions/2026-12-05-minggu25-26-ios-layar-data.md §2).
+The app's text is a line per key: the names once in strings-keys.txt, and their text at the same line of each
+language's file, empty where it has none. A catalog becomes a table with every name in it for each of the 13
+languages, which made the zipped app 155 KB larger (docs/09 §8.4). `L` and `LP` read them (UI/Strings.swift).
 Placeholders become Apple's: %1$s → %1$@, %d → %ld. A plural becomes `name` (other) plus
 `name.<category>` for each other CLDR category of the language, picked by `LP` in Swift; a key
 that English lacks (`tabs_count.few`) gets English's other form. `--check` fails when a catalog is
@@ -17,7 +20,7 @@ import xml.etree.ElementTree as ET
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RES = ROOT / "apps/android/app/src/main/res"
-OUT = ROOT / "apps/ios/CTBrowser/Localizable.xcstrings"
+OUT = ROOT / "apps/ios/CTBrowser/Strings"
 # The search widget's own catalog: only the words it shows (§3.11 of the weeks 25-26 part C spec).
 WIDGET_OUT = ROOT / "apps/ios/CTBrowserWidget/Localizable.xcstrings"
 WIDGET_KEYS = {"search", "search_or_type_a_web_address", "search_by_voice", "scan_qr_code", "new_incognito_tab",
@@ -71,6 +74,19 @@ def build(langs: dict[str, dict[str, str]], keys: set[str] | None = None) -> str
                       ensure_ascii=False, indent=2, sort_keys=True) + "\n"
 
 
+def lines(langs: dict[str, dict[str, str]]) -> list[tuple[pathlib.Path, str]]:
+    en = langs["en"]
+    keys = [k for k in sorted(set().union(*langs.values())) if k in en or k.rsplit(".", 1)[0] in en]
+    for lang, table in langs.items():
+        bad = [k for k in keys if "\\" in table.get(k, "")]
+        if bad:
+            sys.exit(f"{lang}: {bad[0]} has a backslash, which stands for a new line in strings-{lang}.txt")
+    out = [(OUT / "strings-keys.txt", "\n".join(keys) + "\n")]
+    for lang, table in langs.items():
+        out.append((OUT / f"strings-{lang}.txt", "\n".join(table.get(k, "").replace("\n", "\\n") for k in keys) + "\n"))
+    return out
+
+
 def app_text() -> dict[str, dict[str, str]]:
     langs = {}
     for lang, folder in LANGS.items():
@@ -94,7 +110,7 @@ if __name__ == "__main__":
     check_complete(extra, "apps/ios/strings/*/strings.xml")
     check_complete(info, "apps/ios/strings/*/infoplist.xml")
     langs = app_text()
-    outputs = [(OUT, build(langs)), (WIDGET_OUT, build(langs, WIDGET_KEYS)), (INFO_OUT, build(info))]
+    outputs = [*lines(langs), (WIDGET_OUT, build(langs, WIDGET_KEYS)), (INFO_OUT, build(info))]
     if "--check" in sys.argv:
         for out, new in outputs:
             if not out.exists() or out.read_text() != new:
@@ -102,5 +118,6 @@ if __name__ == "__main__":
         print("ios strings ok")
     else:
         for out, new in outputs:
+            out.parent.mkdir(exist_ok=True)
             out.write_text(new)
-            print(f"wrote {out.relative_to(ROOT)}: {new.count('stringUnit')} entries")
+            print(f"wrote {out.relative_to(ROOT)}")

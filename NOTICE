@@ -27,6 +27,7 @@ rust/assets/psl.txt
 
 apps/android/app/src/main/assets/js/readability/
   Readability.js by Arc90 Inc and Mozilla. Apache License 2.0 (LICENSE.md in that folder).
+  Version 0.6.0 with its comments taken out but for the licence; the code is the same.
   https://github.com/mozilla/readability
 
 Atkinson Hyperlegible Next fonts (apps/android/app/src/main/res/font/, web/ctbrowser/fonts/)

@@ -126,8 +126,6 @@ targets:
     sources:
       - path: CTBrowserWidget
         excludes: [Info.plist]
-      - path: ../android/app/src/main/res/font/atkinson_regular.ttf
-        buildPhase: resources
     dependencies:
       - sdk: WidgetKit.framework
       - sdk: SwiftUI.framework

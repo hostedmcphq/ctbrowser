@@ -1,0 +1,728 @@
+Uma lista de filtros que você usa bloqueia páginas de %1$@. Abra só se confiar no site.
+Sobre
+Sobre o CTBrowser
+Acessibilidade
+Bloqueio de anúncios
+Não foi possível iniciar o bloqueio de anúncios
+O bloqueio de anúncios está desativado neste site
+O bloqueio de anúncios está desativado neste site
+O bloqueio de anúncios está ativado
+Iniciando o bloqueio de anúncios
+Configurações do bloqueio de anúncios
+Adicionar
+Adicionar perfil
+Adicionar script
+Adicionar guias a um novo grupo
+Adicionar ao grupo
+Adicionar à tela inicial
+Adicionar guia a um novo grupo
+Adicionar à lista de leitura
+Adicionar a %1$@
+Adicionado à tela inicial
+Adicionado a Meus filtros
+Adicionado à lista de leitura
+Endereço
+Barra de endereço
+Endereço %1$@. Toque duas vezes para editar
+Anúncios
+Anúncios permitidos
+Anúncios e outros
+Anúncios e rastreadores são bloqueados com listas de código aberto do uBlock Origin, EasyList e AdGuard. Duas escolhas, ambas podem ser mudadas depois nas Configurações.
+anúncios e rastreadores bloqueados
+Anúncios e rastreadores bloqueados nesta página
+Anúncios e rastreadores bloqueados nesta semana
+%1$@ anúncios e rastreadores bloqueados nesta página
+
+%1$@ anúncios e rastreadores bloqueados nesta página
+%1$@ anúncio ou rastreador bloqueado nesta página
+
+
+%1$@ anúncios e rastreadores bloqueados nesta semana
+
+%1$@ anúncios e rastreadores bloqueados nesta semana
+%1$@ anúncio ou rastreador bloqueado nesta semana
+
+
+Anúncios em sites de um idioma
+Anúncios, rastreadores, avisos de cookies e banners de apps. Usa menos memória.
+Tudo
+Todos os sites
+Todo o período
+Permitir
+Para pesquisar por voz, permita Microfone e Reconhecimento de Fala para o CTBrowser nos Ajustes.
+Permitido
+Permitido (padrão)
+Já está nos favoritos
+Também oculta widgets sociais, pop-ups, caixas de newsletter e de chat. As páginas quebram um pouco mais.
+Também widgets sociais, pop-ups, caixas de newsletter e de chat. As páginas quebram um pouco mais.
+Sempre
+Sempre usar conexões seguras
+Abre os sites com https:// primeiro e avisa você antes de um que não aceite
+Análises, pixels de rastreamento e rastreamento de links
+Android System WebView
+APK
+Aparência
+Vale a partir da próxima página que você abrir
+Arquivos compactados
+Perguntar antes de baixar
+Mostra primeiro o nome e o tamanho do arquivo, para você renomear ou cancelar. O modo anônimo sempre pergunta.
+Perguntar (padrão)
+Pedir aos sites que não vendam nem compartilhem meus dados
+Áudio
+Automático
+Automático, pela memória deste dispositivo
+Voltar
+Voltar à página
+Banners, anúncios em vídeo e scripts de anúncio
+Bloqueio básico até as listas serem baixadas
+pertence a outro site
+Bloquear
+Bloquear anúncios e rastreadores
+Bloquear anúncios neste site
+Bloquear domínio %1$@
+Bloquear elemento
+Bloquear link
+Bloquear WebRTC
+Oculta seu endereço IP dos sites. Chamadas de vídeo no navegador não vão funcionar.
+Bloqueado
+Bloqueado (padrão)
+Bloqueados
+Bloqueados: %1$@ · Outros sites: %2$@
+Nível de bloqueio
+Favorito
+Favorito removido
+Salvar esta página nos favoritos
+Salvo nos favoritos
+Favoritos
+Os favoritos e pastas dentro dela também são excluídos.
+Não foi possível exportar os favoritos
+Favoritos exportados
+Favoritos, guias abertas e configurações continuam. Guias anônimas não guardam nada para limpar.
+Embaixo
+Embaixo, ao alcance do polegar
+Dados de navegação limpos
+Armazenamento em cache
+Imagens e arquivos em cache
+As páginas são carregadas da rede novamente
+Câmera
+A câmera, o microfone e a localização são pedidos para cada site.
+Não foi possível encontrar %1$@
+Cancelar
+Cancelar o download de %1$@
+Cancelado
+Os detalhes do certificado não estão disponíveis para esta página.
+Certificado inválido
+Sites alterados
+Verifique se há erro de digitação no endereço. Se ele estiver certo, sua rede pode estar bloqueando o site.
+Verifique sua conexão e tente de novo.
+Limpar dados de navegação
+Limpar cookies e tentar de novo
+Limpar dados
+Limpar dados ao sair
+Quando você toca em Sair no menu e sempre que o CTBrowser abre depois de ser fechado
+Apagado quando o CTBrowser abre de novo depois de ser fechado
+Páginas que você visitou neste intervalo de tempo
+Limpar pesquisa
+Limpar texto
+Limpando…
+Limpar os cookies do site pode resolver isso.
+Fechar
+Fechar tudo
+Fechar todas as guias anônimas
+Fechar todas as guias
+Fechar localizar na página
+Fechar grupo
+Fechar as %ld guias anônimas?
+
+Fechar as %ld guias anônimas?
+Fechar %ld guia anônima?
+
+
+Fechar visualização simplificada
+Fechar guia
+Fechar as %ld guias?
+
+Fechar as %ld guias?
+Fechar %ld guia?
+
+
+Fechar %1$@
+Recolhido
+Azul
+Marrom
+Verde
+Roxo
+Rosa
+Azul-petróleo
+Conecte-se ao Wi-Fi ou aos dados móveis. A página carrega de novo sozinha quando você voltar a ficar on-line.
+A conexão não é segura
+A conexão é segura
+A conexão é segura. Informações do site
+Pop-ups de consentimento e barras "abrir no app"
+Continuar para o site
+Continuar para %1$@ mesmo assim
+Avisos de cookies e banners de apps
+Cookies
+Cookies e dados de sites
+Cookies e dados de sites são excluídos quando você fecha a última guia anônima.
+Desconecta você dos sites que usou neste intervalo de tempo
+%ld cookies
+
+%ld cookies
+%ld cookie
+
+
+Copiado
+Copiar tudo
+Copiar imagem
+Copiar link
+Copiar endereço do link
+Copiar texto do link
+Não foi possível adicionar à lista de leitura
+não pôde ser verificado
+Não foi possível alterar o perfil. Tente novamente
+Não foi possível limpar: %1$@
+Não foi possível baixar as listas. Verifique sua conexão.
+Não foi possível ler o arquivo
+Não foi possível remover o histórico: %1$@
+Não foi possível renomear %1$@
+Não foi possível salvar o atalho. Tente novamente
+Não foi possível salvar o favorito
+Criar
+O CTBrowser não tem permissão para usar %1$@. Ative nas configurações do Android.
+, guia atual
+Endereço personalizado
+Personalizado
+https://dns.example/dns-query
+Endereço personalizado de DNS seguro
+Agente do usuário personalizado
+Escuro
+Modo escuro para sites
+Escurece páginas sem estilo escuro enquanto o CTBrowser está escuro
+Economia de dados
+As imagens não carregam e os vídeos não começam sozinhos. As listas de filtros só são atualizadas quando você pede. Para ver as imagens de um site, permita-as nas configurações dele.
+Bancos de dados
+Excluir
+Excluir todos os cookies
+Excluir todos os dados do site
+Excluir os dados de %1$@?
+Excluir arquivo
+Excluir %1$@
+Excluir perfil
+Os logins, as guias, o histórico, os favoritos e a lista de downloads dele serão excluídos deste dispositivo. Os arquivos baixados são mantidos.
+Os cookies e dados que este site guardou no seu smartphone são excluídos. Talvez você saia da sua conta nele.
+Excluir todo o histórico de %1$@?
+Excluir "%1$@"?
+"%1$@" excluído
+%1$@ excluído
+Excluir um cookie pode desconectar você deste site.
+Versão para computador
+Versão para computador por padrão
+Dispositivo
+Idioma do dispositivo
+Isto é tudo o que será compartilhado: versões, configurações e erros. Não tem histórico nem nada que você digitou, e um endereço dentro de um erro mostra só o site.
+Diagnóstico do CTBrowser
+Documentos
+Baixar
+Baixar arquivo?
+Baixar imagem
+Baixar link
+Baixar página
+Baixadas direto dos responsáveis de código aberto e verificadas a cada poucos dias. As mudanças valem quando você sai desta tela.
+%1$@ baixado
+%1$@ baixado. A página é muito longa, por isso falta o final
+Baixando %1$@
+Baixando, %1$@
+Downloads
+Os downloads precisam de acesso à pasta Downloads
+Será baixada na próxima atualização
+Editar
+Editar endereço
+Editar antes de abrir
+Editar favorito
+Editar pasta
+Editar script
+Elemento bloqueado
+Estimativa: algumas solicitações não aparecem no iPhone
+Sair
+Expandido
+Exportar favoritos
+Falhou
+Feedback
+Nome do arquivo
+Os arquivos baixados no modo anônimo são salvos na pasta Downloads e continuam lá depois que você fecha as guias anônimas.
+Arquivos com mais de 50 MB criados por uma página não podem ser salvos
+Arquivos com mais de %1$ld MB
+Os arquivos que você baixa aparecem aqui. Eles ficam salvos na pasta Downloads.
+Arquivos baixados, na pasta Download do seu dispositivo
+Arquivos baixados, no app Arquivos
+Autores das listas de filtros
+Quem escreve as regras que bloqueiam anúncios
+Listas de filtros
+Localizar na página
+Pasta
+Forçar o zoom
+Permite aumentar o zoom em sites que o desativam
+Avançar
+Captura da página inteira
+Global Privacy Control
+Voltar
+Ir para %1$@
+Grupo fechado
+Nome do grupo
+Resposta tátil
+Uma vibração leve ao tocar em botões e interruptores
+tem uma data inválida
+expirou
+Retidas pela Economia de dados
+Ocultar espaços de anúncio vazios
+Ocultar a barra de ferramentas ao rolar
+Role para cima para mostrá-la de novo
+Histórico
+Histórico, cookies e arquivos em cache
+Não foi possível ler o histórico: %1$@
+Início
+Página inicial
+Digite um endereço da Web que comece com http:// ou https://
+Como escrever regras
+Imagem
+Imagem copiada
+Imagens
+Importar favoritos
+Importar arquivo .user.js
+%ld favoritos importados
+
+%ld favoritos importados
+%ld favorito importado
+
+
+No modo anônimo, sua resposta não é salva.
+O modo anônimo precisa de um Android System WebView mais recente
+Guia anônima
+Guias anônimas
+As guias anônimas estão bloqueadas
+%ld guias anônimas
+
+%ld guias anônimas
+%ld guia anônima
+
+
+Guias anônimas nunca são reabertas
+Digite um nome de 1 a 64 caracteres
+Digite um endereço HTTP ou HTTPS
+não é de uma autoridade confiável
+ainda não é válido
+Emitido por
+Emitido para
+Ela pode ter usado memória demais.
+%1$ld itens
+
+%1$ld itens
+%1$ld item
+
+
+JavaScript
+Os sites podem executar scripts. A maioria precisa disso para funcionar.
+agora mesmo
+Mantém as páginas funcionando quando outras listas exageram
+Idioma
+Economiza dados móveis. Arquivos de tamanho desconhecido começam na hora.
+Arquivos grandes esperam o Wi-Fi
+Maior
+Texto maior
+Últimas 24 horas
+Últimos 7 dias
+Última hora
+A última atualização falhou: %1$@
+Licença: %1$@
+Bibliotecas Android
+Fonte e ícones
+Bibliotecas do núcleo (Rust)
+Scripts para páginas da Web
+Claro
+A linha %1$@ não é uma regra: %2$@
+Link copiado
+Link que você copiou
+Links de outros apps abrem aqui, sem anúncios
+O CTBrowser baixa estas listas dos autores e procura atualizações a cada poucos dias. Cada lista mantém sua própria licença. Toque em uma lista para vê-la.
+Ouvindo…
+Listas que você adicionou
+Carregando o bloqueio de anúncios…
+Armazenamento local
+Localização
+Configure primeiro um bloqueio de tela neste smartphone
+Bloquear guias anônimas ao sair
+Abra de novo com sua digital, seu rosto ou o bloqueio de tela
+Tornar o CTBrowser seu navegador padrão
+Malware e phishing
+Gerenciar perfis
+Marcar como lida
+Marcar como não lida
+Resultado %1$ld de %2$ld
+Correspondências nesta página: %1$@
+Máximo
+Menu
+Microfone
+Mais
+Mais para %1$@
+Mais opções
+Mais opções para %1$@
+Mover para
+Meus filtros
+Suas próprias regras, verificadas antes das listas
+Uma regra por linha, escrita como no uBlock Origin e no AdGuard. Linhas que não são regras ficam aqui, mas não fazem nada.
+Meus filtros aceitam no máximo %1$@ linhas
+Meus scripts
+Seus próprios scripts para os sites que você escolher
+Nome
+Dar nome ao grupo
+Nunca
+Nova pasta
+Nova guia anônima
+Nova guia
+Novo grupo de guias
+Nova guia no grupo
+Página Nova guia
+Novas guias pedem aos sites o layout para computador
+Próximo resultado
+Próxima guia
+Nenhum anúncio bloqueado nesta página
+Nenhum app pode abrir este link
+Nenhum app neste smartphone pode salvar arquivos
+Nenhum app neste smartphone pode abrir arquivos
+Nenhum app neste smartphone pode escolher arquivos
+Nenhum app neste smartphone pode abrir %1$@
+Este site não tem cookies.
+Nenhum download encontrado
+Nenhum favorito novo neste arquivo
+Nenhuma página corresponde.
+Ainda não há scripts. Adicione um ou importe um arquivo .user.js.
+Nenhuma guia corresponde
+Nenhum
+Agora não
+Não seguro. Informações do site
+Nada bloqueado nesta semana
+Este site não guarda nada aqui.
+Nada foi bloqueado nesta página.
+Desativado
+Cópia off-line
+OK
+Ativado, bloqueando anúncios e rastreadores
+Com dados móveis
+Só no Wi-Fi
+Só no Wi-Fi (padrão)
+Usar só o DNS seguro
+Se o resolvedor não responder, as páginas não carregam em vez de usar o DNS da sua rede
+Abrir
+Abrir mesmo assim
+Abrir imagem em nova guia
+Abrir em guia anônima
+Abrir em nova guia anônima
+Abrir em nova guia
+Abrir em nova guia no grupo
+Abrir endereço
+Abrir Ajustes
+Código aberto
+Licenças de código aberto
+O software usado para criar o CTBrowser
+Abas abertas
+Abrir %1$@
+Aberto no grupo
+Aberto em nova guia anônima
+Aberto em nova guia
+Outros
+Outros incômodos
+Outros sites contatados
+As outras recarregam quando você as abre. Vale depois de reiniciar
+Mais de %1$ld MB
+Página não encontrada
+Páginas
+Páginas salvas para depois
+Páginas sem anúncios, desde a primeira
+As páginas que você salvar nos favoritos aparecem aqui. Toque na estrela no menu de qualquer página.
+As páginas que você salva para depois aparecem aqui. Use Adicionar à lista de leitura no menu ou Ler depois em um link.
+As páginas vistas aqui não ficam salvas no histórico. Os sites, sua rede e os downloads ainda podem ver o que você faz.
+As páginas que você visita aparecem aqui. Guias anônimas nunca são salvas.
+Senha
+Colar e acessar
+Pausar leitura
+Pausado, aguardando a rede
+Permissões
+Aponte a câmera para um código QR
+Anúncio pop-up bloqueado
+Pop-ups e redirecionamentos
+Desativado: os sites só abrem novas janelas quando você toca
+Resultado anterior
+Guia anterior
+Imprimir
+Privacidade
+Privacidade e segurança
+Relatório de privacidade
+Você pode ter até %1$ld perfis.
+Principal
+Nome do perfil
+Perfil: %1$@
+Perfis
+Cada perfil tem seus próprios logins, guias, histórico e favoritos. As configurações e o bloqueio de anúncios são compartilhados.
+Conteúdo protegido
+Vídeos e músicas pagos usam isso. O serviço que os licencia pode identificar este dispositivo.
+Avaliar o CTBrowser
+Conte aos outros o que você acha no Google Play
+Lidas
+Ler em voz alta
+Ler depois
+Lista de leitura
+Lendo listas…
+Velocidade de leitura
+Guias recentes
+Regional
+Recarregar
+Recarregar página
+Remover do grupo
+Remover do histórico
+Remover da lista
+Remover “%1$@” do histórico?
+Remover o atalho “%1$@”?
+Renomear
+Reabrir guia fechada
+Reabrir guias ao iniciar
+%1$ld solicitações
+
+%1$ld solicitações
+%1$ld solicitação
+
+
+Solicitações não listadas: %1$@
+Redefinir
+Redefinir todos os sites
+Os anúncios voltam a ser bloqueados em todo lugar e cada site segue as configurações acima.
+Redefinir todos os sites?
+Redefinir site
+Os anúncios voltam a ser bloqueados aqui e cada permissão segue o padrão.
+Redefinir %1$@?
+Regras: %1$@
+Igual ao dispositivo
+Salvar
+Salvo
+Salvando…
+Ler código QR
+Esta linha @match não é um padrão válido. Use uma forma como https://example.com/*.
+Script excluído
+Adicione uma linha @match ou @include para o script saber em quais sites rodar.
+Este script tem mais de 1 MB.
+Um script roda nos sites das suas linhas @match, só em guias normais, nunca em guias anônimas. Adicione só código em que você confia: ele pode ler e alterar essas páginas.
+Pesquisar
+Pesquisa por voz
+Pesquisar downloads
+Mecanismo de pesquisa
+Pesquisar no histórico
+Pesquisar imagem com %1$@
+Para pesquisar uma vez com outro mecanismo, digite g (Google), ddg (DuckDuckGo), b (Bing) ou w (Wikipédia) e um espaço antes das palavras.
+Pesquise ou digite um endereço da Web
+Sugestões de pesquisa
+Pesquisar na Web
+Pesquisa do CTBrowser
+Pesquise na Web ou digite um endereço pela tela inicial
+Pesquisar nas suas guias
+DNS seguro
+O endereço precisa começar com https://
+O DNS seguro não conseguiu encontrar este site. Tente de novo ou mude o DNS seguro nas Configurações.
+Procura os sites por uma conexão criptografada para que sua rede não veja nem altere aonde você vai
+Ver outras guias
+Selecionar guias
+Enviar pedido de "Não rastrear"
+Enviado com as páginas que você abre pela barra de endereço, favoritos e histórico. Muitos sites ignoram.
+Envia o que você digita para o seu mecanismo de pesquisa. Nunca no modo anônimo.
+Service workers
+Armazenamento da sessão
+Configurações
+Tamanho do texto, zoom, resposta tátil
+Tema, idioma, barra de endereço
+Seus arquivos, perguntar antes, Wi-Fi para arquivos grandes
+Limpar dados, conexões seguras, Secure DNS
+Página inicial, reabrir abas, site para computador
+Compartilhar
+Compartilhar diagnóstico
+Versões e registro de erros, para quando você pedir ajuda
+Compartilhar imagem
+Compartilhar link
+Este atalho já foi adicionado
+Mostrar
+Mostrar visualização simplificada
+Mostrar guias
+Mostrando os primeiros 2 MB
+Fazer login
+Sua conexão com este site não é particular. A senha é enviada sem criptografia.
+Visualização simplificada
+As mudanças valem quando a página carrega de novo; ela recarrega quando você sai desta tela.
+Correções de sites
+Configurações de sites
+JavaScript, pop-ups, cookies, som, câmera e localização de cada site
+JavaScript, pop-ups, câmera, microfone e anúncios de cada site
+Armazenamento do site
+Os sites que você altera, aqui ou pelo cadeado ao lado do endereço, aparecem aqui.
+Os sites que você altera, aqui ou pelo escudo ao lado do endereço, aparecem aqui.
+Os sites que você visita com frequência aparecerão aqui.
+Tamanho desconhecido
+Menor
+Texto menor
+Widgets sociais, pop-ups, newsletters, caixas de chat
+Som
+Os sites podem tocar sons
+Fonte
+O código-fonte não está disponível para esta página.
+Padrão
+Começar a navegar
+Até o primeiro download, uma lista inicial curta bloqueia as maiores redes de anúncios. Cada um dos domínios dela também é bloqueado pela EasyList ou EasyPrivacy, de The EasyList authors (GPLv3 ou CC BY-SA 3.0).
+Parar carregamento
+Parar de selecionar
+Deslize da borda para ver os controles
+Trocar de perfil
+Ir
+Suas guias anônimas serão fechadas.
+Guia fechada
+Grupo de guias %1$@
+Guias
+Abas e navegação
+%ld guias salvas nos favoritos
+
+%ld guias salvas nos favoritos
+%ld guia salva nos favoritos
+
+
+%ld guias fechadas
+
+%ld guias fechadas
+%ld guia fechada
+
+
+%ld guias
+
+%ld guias
+%ld guia
+
+
+Guias mantidas na memória
+As guias que você fecha aparecem aqui até você fechar o app.
+Capturando a página inteira…
+Toque na parte da página que quer bloquear
+Toque para abrir
+Texto copiado
+Tamanho do texto
+Tamanho do texto nas páginas da Web
+O certificado de %1$@ %2$@. Alguém pode estar tentando ler o que você envia a este site, como senhas ou números de cartão.
+Não foi possível iniciar o download
+Não foi possível carregar a imagem
+O site pode estar ocupado ou fora do ar. Tente de novo daqui a pouco.
+O site pode estar fora do ar, ou sua rede pode estar bloqueando o acesso a ele.
+O servidor do site informou um erro. Tente de novo daqui a pouco.
+Tema
+Cookies de terceiros
+Cookies de terceiros estão bloqueados neste site.
+Permite que outros sites dentro de uma página lembrem de você, como vídeos incorporados ou botões de login
+Não foi possível ler este arquivo como favoritos
+Esta pasta está vazia.
+Isto é o que o site envia. Scripts podem mudar a página depois que ela carrega.
+Este tipo de link não pode ser baixado
+Esta página
+Esta página não pode ser mostrada na visualização simplificada
+Não foi possível imprimir esta página
+Esta página não carregou
+Esta página não contatou outros sites.
+Esta página está bloqueada pelos seus filtros
+Esta página parou de funcionar
+Esta página quer abrir outro app
+Este site
+Este site não usa criptografia. Outras pessoas na sua rede podem ver e alterar o que você envia. Não digite senhas nem dados de cartão.
+Este site não aceita uma conexão segura
+Nesta semana
+Intervalo de tempo
+Hoje
+Você pode adicionar até 32 atalhos
+Botão da barra de ferramentas
+Em cima
+Rastreadores
+Em alta em %1$@
+Pesquisas em alta
+Pesquisas populares no seu país quando a barra de endereço está vazia. Só o código do seu país vai para ctbrowser.com
+Tentar de novo
+Desative se a página parecer quebrada. Vale para o site todo.
+Desative se a página parecer quebrada.
+Ativar DNS seguro
+Personalizado…
+Padrão
+Desfazer
+Desagrupar
+Erro desconhecido
+Desbloquear
+Desbloquear guias anônimas
+Não lidas
+Atualizar listas agora
+Atualizando listas…
+Usar endereço
+Agente do usuário
+Não é possível usar este agente do usuário
+Nome de usuário
+Válido até
+Versão
+Versão %1$@
+Versão %1$@. Licença: %2$@
+Vídeos
+Ver
+Ver código-fonte
+A pesquisa por voz não está disponível neste smartphone
+Aguardando para começar
+O que você envia a este site, como senhas ou números de cartão, é criptografado no caminho.
+Quebrar linhas
+%1$@ permitido
+%1$@ pede que você faça login
+%1$@ bloqueado
+%1$@ regras integradas para as maiores redes de anúncios.
+Não foi possível baixar %1$@
+Não foi possível abrir %1$@
+Não foi possível salvar %1$@
+há %1$@ dias
+%1$@ não usa https. Outras pessoas na sua rede podem ver e alterar o que você envia ou recebe dele.
+%1$@ será baixado no Wi-Fi
+há %1$@ h
+%1$@ não tem uma página neste endereço.
+%1$@ está com um problema
+há %1$@ min
+%1$@ de %2$@
+%1$ld/%2$ld
+%1$@ ativadas, do uBlock Origin, EasyList, AdGuard e outros
+%1$@ ativadas, %2$@ não atualizadas
+%1$ld%%
+%1$@ redirecionou você muitas vezes
+%1$@ recusou a conexão
+%1$@, %2$@ de rastreamento
+%1$@ regras
+%1$@ regras de %2$@ listas. Atualizadas %3$@.
+%1$@ regras, atualizadas %2$@
+%ld selecionadas
+
+%ld selecionadas
+%ld selecionada
+
+
+%1$@ enviou um erro em vez desta página.
+%1$@ demorou demais para responder
+%1$@, não lida
+%1$@ usados de %2$@
+%1$@ quer reproduzir conteúdo protegido
+%1$@ quer usar %2$@
+%1$@, %2$@ de %3$@ ativadas
+Ontem
+ontem
+Você pode mudar isso depois nas Configurações de sites.
+Você mudou listas separadas, então nenhum nível se aplica. Escolha um para redefini-las.
+Você escolheu continuar mesmo com o certificado do site reprovado na verificação. Não digite senhas nem dados de cartão aqui.
+Você está no modo anônimo
+Você está off-line
+sua câmera
+sua câmera e seu microfone
+Sua conexão não é particular
+Sua tela inicial não pode adicionar atalhos
+Suas listas
+sua localização
+seu microfone

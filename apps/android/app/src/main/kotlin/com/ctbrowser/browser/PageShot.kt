@@ -11,6 +11,7 @@ import android.graphics.PixelFormat
 import android.graphics.RenderNode
 import android.graphics.drawable.ColorDrawable
 import android.hardware.HardwareBuffer
+import android.media.Image
 import android.media.ImageReader
 import android.os.Build
 import android.os.Handler
@@ -24,6 +25,8 @@ import com.ctbrowser.ui.EASE_OUT
 import com.ctbrowser.ui.Theme
 import com.ctbrowser.ui.t
 import org.json.JSONObject
+import java.util.concurrent.FutureTask
+import kotlin.concurrent.thread
 
 /**
  * Menu › Full-page screenshot (docs/superpowers/specs/2026-12-20-full-page-screenshot-design.md).
@@ -42,6 +45,8 @@ class PageShot(private val activity: BrowserActivity) {
         val bars = web.isVerticalScrollBarEnabled to web.isHorizontalScrollBarEnabled
         var bitmap: Bitmap? = null
         val camera = Camera(web)
+        /** The screenful on its way into the picture. */
+        var copying: FutureTask<Unit>? = null
         var scale = 1f
         /** How far down the page the picture goes, in its pixels on the screen. */
         var end = 0
@@ -76,7 +81,7 @@ class PageShot(private val activity: BrowserActivity) {
         val s = Shot(tab, web, cover, done, failed)
         shot = s
         step(s) {
-            cover.setImageBitmap(s.camera.take())
+            cover.setImageBitmap(s.camera.take()().copy(Bitmap.Config.ARGB_8888, false))
             activity.coverPage(cover)
             flash(cover)
             web.isVerticalScrollBarEnabled = false
@@ -137,7 +142,7 @@ class PageShot(private val activity: BrowserActivity) {
     private fun settle(s: Shot) {
         s.web.evaluateJavascript("$ready($SCROLL_MS, false)") { answer ->
             step(s) {
-                if (answer == "\"\"") main.postDelayed({ step(s) { settle(s) } }, 100)
+                if (answer == "\"\"") main.postDelayed({ step(s) { settle(s) } }, 50)
                 else {
                     check(answer.startsWith("\"")) { "the page gave no answer" }
                     s.web.zoomBy(0.02f) // the whole width, where the page is zoomed in
@@ -150,7 +155,7 @@ class PageShot(private val activity: BrowserActivity) {
     /** From the top of the page: its size may be another one further down. */
     private fun begin(s: Shot) {
         s.web.scrollTo(0, 0)
-        main.postDelayed({ step(s) { measure(s) } }, TILE_MS)
+        drawn(s) { drawn(s) { measure(s) } }
     }
 
     private fun measure(s: Shot) {
@@ -163,9 +168,13 @@ class PageShot(private val activity: BrowserActivity) {
             val plan = answer as JSONObject
             s.scale = plan.getDouble("scale").toFloat()
             s.cut = plan.getBoolean("cut")
+            s.copying?.get()
             s.bitmap?.recycle()
-            s.bitmap = Bitmap.createBitmap(plan.getInt("width"), plan.getInt("height"), Bitmap.Config.ARGB_8888)
-            s.end = if (s.cut) (s.bitmap!!.height / s.scale).toInt() else height
+            val tall = plan.getInt("height")
+            s.end = if (s.cut) (tall / s.scale).toInt() else height
+            // With room for a page that gets longer meanwhile. What stays empty of it takes no memory.
+            val more = if (s.cut) 0 else (2 * s.height * s.scale).toInt()
+            s.bitmap = Bitmap.createBitmap(plan.getInt("width"), minOf(tall + more, MAX_SIDE), Bitmap.Config.ARGB_8888)
             tile(s, 0)
         }
     }
@@ -174,33 +183,51 @@ class PageShot(private val activity: BrowserActivity) {
         activity.graph.core.async(method, args, { it }) { r -> step(s) { then(r.getOrThrow()) } }
 
     private fun tile(s: Shot, from: Int) {
+        // The page may be shorter by now. A WebView scrolled past its end says it is there, and shows less.
+        if (!s.cut) s.end = minOf(s.end, maxOf(s.web.scrollRange, s.height))
         val last = from + s.height >= s.end
         // The last screenful ends where the page does.
         val y = if (last && !s.cut) s.end - s.height else from
         s.web.scrollTo(0, y)
         // After what the page itself does about the scroll: a bar that now stands still, the next rows of a list.
-        main.postDelayed({ step(s) { still(s, "${from == 0}, ${last && !s.cut}") { if (last) finish(s) else tile(s, from + s.height - OVERLAP) } } }, TILE_MS)
+        drawn(s) { drawn(s) { still(s, from, last) } }
     }
 
     /** Draws what is in view, once its images are there or the time for such waits is used up. */
-    private fun still(s: Shot, place: String, then: () -> Unit) {
-        s.web.evaluateJavascript("$still($place, false)") { answer ->
+    private fun still(s: Shot, from: Int, last: Boolean) {
+        s.web.evaluateJavascript("$still(${from == 0}, ${last && !s.cut}, false)") { answer ->
             step(s) {
                 check(answer != "\"\"") { "another page" }
                 when {
-                    answer == "\"wait\"" && s.waits-- > 0 -> main.postDelayed({ step(s) { still(s, place, then) } }, 100)
+                    answer == "\"wait\"" && s.waits-- > 0 -> main.postDelayed({ step(s) { still(s, from, last) } }, 100)
+                    answer == "\"soon\"" -> drawn(s) { still(s, from, last) }
                     answer == "\"moved\"" -> begin(s)
-                    else -> drawn(s) { draw(s); then() }
+                    answer == "\"longer\"" -> drawn(s) {
+                        val end = s.web.scrollRange
+                        if (end <= s.end || end * s.scale > s.bitmap!!.height) return@drawn begin(s)
+                        s.end = end
+                        tile(s, from)
+                    }
+                    // Shorter since it was scrolled here, so this is the last screenful.
+                    !last && !s.cut && from + s.height >= s.web.scrollRange -> tile(s, from)
+                    else -> drawn(s) {
+                        draw(s)
+                        if (last) finish(s) else tile(s, from + s.height - OVERLAP)
+                    }
                 }
             }
         }
     }
 
-    /** What is in view, to its place in the picture. */
+    /** What is in view, to its place in the picture, while the page goes on to the next. */
     private fun draw(s: Shot) {
+        s.copying?.get()
         val view = s.camera.take()
-        Canvas(s.bitmap!!).apply { scale(s.scale, s.scale) }.drawBitmap(view, 0f, s.web.scrollY.toFloat(), Paint(Paint.FILTER_BITMAP_FLAG))
-        view.recycle()
+        val picture = s.bitmap!!
+        val top = s.web.scrollY.toFloat()
+        val copying = FutureTask<Unit> { Canvas(picture).apply { scale(s.scale, s.scale) }.drawBitmap(view(), 0f, top, Paint(Paint.FILTER_BITMAP_FLAG)) }
+        s.copying = copying
+        thread { copying.run() }
     }
 
     /** [then], once what the page has now is ready to draw. */
@@ -214,10 +241,10 @@ class PageShot(private val activity: BrowserActivity) {
     }
 
     private fun finish(s: Shot) {
-        val whole = s.bitmap!!
-        // The page got shorter while it was taken: nothing is below its end.
-        val height = if (s.cut) whole.height else (s.web.scrollRange * s.scale).toInt().coerceIn(1, whole.height)
-        val bitmap = if (height == whole.height) whole else Bitmap.createBitmap(whole, 0, 0, whole.width, height).also { whole.recycle() }
+        s.copying?.get()
+        val bitmap = s.bitmap!!
+        // Nothing is below the end of the page, which got shorter if it is further up than it was.
+        if (!s.cut) bitmap.reconfigure(bitmap.width, (minOf(s.web.scrollRange, s.end) * s.scale).toInt().coerceIn(1, bitmap.height), Bitmap.Config.ARGB_8888)
         s.bitmap = null
         restore(s)
         s.done(bitmap, s.cut)
@@ -233,6 +260,7 @@ class PageShot(private val activity: BrowserActivity) {
     /** The page as it was: styles, zoom, place; its still picture goes once it is drawn again. */
     private fun restore(s: Shot) {
         s.over = true
+        runCatching { s.copying?.get() }
         s.bitmap?.recycle()
         s.bitmap = null
         s.camera.close()
@@ -263,7 +291,6 @@ class PageShot(private val activity: BrowserActivity) {
 
     companion object {
         private const val SCROLL_MS = 5000
-        private const val TILE_MS = 80L
         private const val LONGEST_MS = 40_000L
         /** Pixels two screenfuls share, so that a scaled picture has no seam between them. */
         private const val OVERLAP = 4
@@ -279,9 +306,18 @@ class PageShot(private val activity: BrowserActivity) {
  */
 private class Camera(private val web: WebView) {
     private val gpu = if (Build.VERSION.SDK_INT >= 29) runCatching { Gpu(web.width, web.height) }.getOrNull() else null
+    private val view by lazy { Bitmap.createBitmap(web.width, web.height, Bitmap.Config.ARGB_8888) }
 
-    fun take(): Bitmap = (if (Build.VERSION.SDK_INT >= 29) gpu?.take(::draw) else null)
-        ?: Bitmap.createBitmap(web.width, web.height, Bitmap.Config.ARGB_8888).also { draw(Canvas(it)) }
+    /** Takes it now, and gives it when asked, on any thread; it holds until the next one is taken. */
+    fun take(): () -> Bitmap {
+        if (Build.VERSION.SDK_INT >= 29 && gpu != null) {
+            val image = gpu.take(::draw)
+            if (image != null) return { gpu.read(image) }
+        }
+        view.eraseColor(Color.TRANSPARENT)
+        draw(Canvas(view))
+        return { view }
+    }
 
     private fun draw(canvas: Canvas) {
         canvas.translate(-web.scrollX.toFloat(), -web.scrollY.toFloat())
@@ -294,22 +330,30 @@ private class Camera(private val web: WebView) {
 
     @RequiresApi(29)
     private class Gpu(width: Int, height: Int) {
-        private val images = ImageReader.newInstance(width, height, PixelFormat.RGBA_8888, 2, HardwareBuffer.USAGE_GPU_COLOR_OUTPUT or HardwareBuffer.USAGE_GPU_SAMPLED_IMAGE)
+        private val images = ImageReader.newInstance(width, height, PixelFormat.RGBA_8888, 2, HardwareBuffer.USAGE_GPU_COLOR_OUTPUT or HardwareBuffer.USAGE_CPU_READ_OFTEN)
         private val node = RenderNode("page").apply { setPosition(0, 0, width, height) }
         private val renderer = HardwareRenderer().also {
             it.setSurface(images.surface)
             it.setContentRoot(node)
         }
 
+        private var view: Bitmap? = null
+
         /** Null when the GPU gave nothing. */
-        fun take(draw: (Canvas) -> Unit): Bitmap? = runCatching {
+        fun take(draw: (Canvas) -> Unit): Image? = runCatching {
             draw(node.beginRecording())
             node.endRecording()
             renderer.createRenderRequest().setWaitForPresent(true).syncAndDraw()
-            images.acquireLatestImage()?.use { image ->
-                image.hardwareBuffer?.use { Bitmap.wrapHardwareBuffer(it, null)?.copy(Bitmap.Config.ARGB_8888, false) }
-            }
+            images.acquireLatestImage()
         }.getOrNull()
+
+        /** Its rows can be longer than the view is wide. */
+        fun read(image: Image): Bitmap = image.use {
+            val rows = it.planes[0]
+            val to = view ?: Bitmap.createBitmap(rows.rowStride / rows.pixelStride, it.height, Bitmap.Config.ARGB_8888).also { new -> view = new }
+            to.copyPixelsFromBuffer(rows.buffer)
+            to
+        }
 
         fun close() {
             renderer.destroy()

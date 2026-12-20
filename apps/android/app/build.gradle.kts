@@ -107,7 +107,8 @@ android {
         // .so stored uncompressed and loaded from the APK, not extracted on install: Play's download
         // is the same 2.64 MB either way, the installed app is smaller (docs/09 §8.4).
         jniLibs { useLegacyPackaging = false }
-        resources.excludes += listOf("META-INF/*.version", "kotlin/**", "DebugProbesKt.bin")
+        // AndroidX's copies of Apache 2.0: About has the text (licenses.json).
+        resources.excludes += listOf("META-INF/*.version", "META-INF/androidx/**/LICENSE.txt", "kotlin/**", "DebugProbesKt.bin")
     }
 }
 

@@ -10,7 +10,8 @@
     "noImplicitReturns": true,
     "rootDir": "src",
     "outDir": "dist",
-    "sourceMap": false
+    "sourceMap": false,
+    "removeComments": true
   },
   "include": ["src"]
 }

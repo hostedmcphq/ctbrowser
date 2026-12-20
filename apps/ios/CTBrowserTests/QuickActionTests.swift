@@ -65,9 +65,23 @@ final class QuickActionTests: XCTestCase {
         XCTAssertEqual(bundle.bundleIdentifier, (Bundle.main.bundleIdentifier ?? "") + ".widget")
         // Its own words, in both languages.
         let id = try XCTUnwrap(bundle.path(forResource: "id", ofType: "lproj").flatMap(Bundle.init(path:)))
-        let appId = try XCTUnwrap(Bundle.main.path(forResource: "id", ofType: "lproj").flatMap(Bundle.init(path:)))
-        XCTAssertEqual(id.localizedString(forKey: "search", value: nil, table: nil), appId.localizedString(forKey: "search", value: nil, table: nil))
+        XCTAssertEqual(id.localizedString(forKey: "search", value: nil, table: nil), Words.table("id")["search"])
         XCTAssertNotEqual(id.localizedString(forKey: "search", value: nil, table: nil), "search")
         XCTAssertEqual(bundle.localizedString(forKey: "search_widget", value: nil, table: nil), "CTBrowser search")
+        // Its font has each letter of them that the app's font has.
+        func letters(_ url: URL?) throws -> CharacterSet {
+            let provider = try XCTUnwrap(url.flatMap { CGDataProvider(url: $0 as CFURL) })
+            return CTFontCopyCharacterSet(CTFontCreateWithGraphicsFont(try XCTUnwrap(CGFont(provider)), 16, nil, nil)) as CharacterSet
+        }
+        let app = try letters(Bundle.main.url(forResource: "atkinson_regular", withExtension: "ttf"))
+        let own = try letters(bundle.url(forResource: "atkinson_widget", withExtension: "ttf"))
+        for language in ["en", "id", "es-419", "pt-BR", "de", "fr", "tr", "vi"] {
+            let words = Words.table(language)
+            for key in ["search", "search_or_type_a_web_address"] {
+                for c in try XCTUnwrap(words[key]).unicodeScalars where app.contains(c) {
+                    XCTAssertTrue(own.contains(c), "\(language) \(key): \(c)")
+                }
+            }
+        }
     }
 }

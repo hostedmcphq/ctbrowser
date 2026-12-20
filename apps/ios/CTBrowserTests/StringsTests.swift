@@ -1,7 +1,7 @@
 import XCTest
 @testable import CTBrowser
 
-/// Text comes from Android's strings.xml through Localizable.xcstrings (tool/make_ios_strings.py).
+/// Text comes from Android's strings.xml (tool/make_ios_strings.py).
 final class StringsTests: XCTestCase {
     /// The 13 languages of the store listing (tool/locales.json, docs/06 §11).
     private let languages = ["en", "id", "es-419", "pt-BR", "de", "fr", "ru", "tr", "ja", "ko", "hi", "vi", "ar"]
@@ -11,9 +11,9 @@ final class StringsTests: XCTestCase {
         return try XCTUnwrap(Bundle(path: path))
     }
 
-    func testEnglishAndIndonesian() throws {
+    func testEnglishAndIndonesian() {
         XCTAssertEqual(L("ad_blocking"), "Ad blocking")
-        XCTAssertEqual(try bundle("id").localizedString(forKey: "ad_blocking", value: nil, table: nil), "Blokir iklan")
+        XCTAssertEqual(Words.table("id")["ad_blocking"], "Blokir iklan")
     }
 
     func testFormatsAndPlurals() {
@@ -31,14 +31,29 @@ final class StringsTests: XCTestCase {
     func testEveryLanguageIsTranslated() throws {
         for language in languages where language != "en" {
             let b = try bundle(language)
+            let words = Words.table(language)
             for key in ["ad_blocking", "scan_qr_code"] {
-                let text = b.localizedString(forKey: key, value: "?", table: nil)
-                XCTAssertNotEqual(text, "?", "\(language) \(key)")
+                let text = try XCTUnwrap(words[key], "\(language) \(key)")
                 XCTAssertNotEqual(text, L(key), "\(language) \(key)")
             }
             let prompt = b.localizedString(forKey: "NSCameraUsageDescription", value: "?", table: "InfoPlist")
             XCTAssertNotEqual(prompt, "?", "\(language) InfoPlist")
         }
+    }
+
+    /// Each file has its text at the lines of the names, to the last one.
+    func testTheLinesOfEachLanguageMatchTheNames() {
+        let en = Words.table("en").filter { !$0.key.contains(".") }
+        XCTAssertGreaterThan(en.count, 600)
+        for language in languages {
+            let words = Words.table(language)
+            XCTAssertEqual(Set(en.keys).subtracting(words.keys), [], language)
+            for (key, text) in en {
+                XCTAssertEqual(words[key]?.components(separatedBy: "%").count, text.components(separatedBy: "%").count, "\(language) \(key)")
+            }
+        }
+        XCTAssertFalse(en.values.contains { $0.contains("\\") })
+        XCTAssertEqual(L("no such name"), "no such name")
     }
 
     /// CLDR plural categories for whole numbers, the ones tool/locales.json lists per language.
@@ -63,10 +78,9 @@ final class StringsTests: XCTestCase {
 
     /// Russian and Arabic keep their extra forms in the catalog.
     func testPluralFormsInTheCatalog() throws {
-        let ru = try bundle("ru").localizedString(forKey: "tabs_count.few", value: "?", table: nil)
+        let ru = try XCTUnwrap(Words.table("ru")["tabs_count.few"])
         XCTAssertEqual(String(format: ru, 3), "3 вкладки")
-        let ar = try bundle("ar").localizedString(forKey: "tabs_count.two", value: "?", table: nil)
-        XCTAssertEqual(ar, "علامتا تبويب")
+        XCTAssertEqual(Words.table("ar")["tabs_count.two"], "علامتا تبويب")
     }
 
     /// Spain's Spanish and Portugal's Portuguese get the listing's Latin American and Brazilian text.

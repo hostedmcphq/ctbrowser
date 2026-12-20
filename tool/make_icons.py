@@ -115,21 +115,27 @@ def ios() -> None:
     print(f"wrote {IOS_ICON.relative_to(ROOT)}")
 
 
-def small_png(img: Image.Image, path: Path) -> None:
-    """A tile-less mark as a palette PNG: a few flat colours and their soft edges, with alpha."""
+def small(img: Image.Image, path: Path) -> None:
+    """A tile-less mark in a palette: a few flat colours and their soft edges, with alpha."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    img.quantize(colors=64, method=Image.Quantize.FASTOCTREE).save(path, optimize=True)
+    img = img.quantize(colors=64, method=Image.Quantize.FASTOCTREE)
+    webp(img, path) if path.suffix == ".webp" else img.save(path, optimize=True)
+
+
+def webp(img: Image.Image, path: Path) -> None:
+    """Android's pictures: the pixels of a PNG in about half the bytes."""
+    img.convert("RGBA").save(path, lossless=True, quality=100, method=6, exact=True)
 
 
 def splash() -> None:
     """The mark without a tile on the theme's paper (owner, 7 December 2026: the white tile on the
     splash looked bad): the C in `ink` (navy light, light grey dark), the keyhole saffron in both."""
     for folder, c in (("drawable-xxxhdpi", NAVY), ("drawable-night-xxxhdpi", INK_DARK)):
-        small_png(mark(SPLASH_PX, "none", c=c, span=SPLASH_SPAN), RES / folder / "ic_splash.png")
+        small(mark(SPLASH_PX, "none", c=c, span=SPLASH_SPAN), RES / folder / "ic_splash.webp")
     # iOS: 3x, the C edge to edge with a pixel of room for its soft edge.
     px = IOS_LAUNCH_PT * 3
-    small_png(mark(px, "none", c=NAVY, span=0.98), IOS_LAUNCH / "launch-mark.png")
-    small_png(mark(px, "none", c=INK_DARK, span=0.98), IOS_LAUNCH / "launch-mark-dark.png")
+    small(mark(px, "none", c=NAVY, span=0.98), IOS_LAUNCH / "launch-mark.png")
+    small(mark(px, "none", c=INK_DARK, span=0.98), IOS_LAUNCH / "launch-mark-dark.png")
 
     def image(name: str, dark: bool) -> dict:
         entry = {"filename": name, "idiom": "universal", "scale": "3x"}
@@ -141,13 +147,13 @@ def splash() -> None:
         "images": [image("launch-mark.png", False), image("launch-mark-dark.png", True)],
         "info": {"author": "xcode", "version": 1},
     }, indent=2) + "\n")
-    print(f"wrote ic_splash.png (light, night) and {IOS_LAUNCH.relative_to(ROOT)}")
+    print(f"wrote ic_splash.webp (light, night) and {IOS_LAUNCH.relative_to(ROOT)}")
 
 
 def check() -> int:
     """The C fills half the launcher tile (§4.1): the navy pixels' bounding box, its larger side
     (the C's diameter; the opening cuts its width), is 0.47 to 0.53 of the 192 px round icon."""
-    img = Image.open(RES / "mipmap-xxxhdpi/ic_launcher_round.png").convert("RGBA")
+    img = Image.open(RES / "mipmap-xxxhdpi/ic_launcher_round.webp").convert("RGBA")
     px = img.load()
     xs, ys = [], []
     for y in range(img.height):
@@ -173,8 +179,8 @@ def main() -> None:
         return splash()
     for folder, px in {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}.items():
         out = RES / f"mipmap-{folder}"
-        mark(px, "legacy").save(out / "ic_launcher.png", optimize=True)
-        mark(px, "round").save(out / "ic_launcher_round.png", optimize=True)
+        webp(mark(px, "legacy"), out / "ic_launcher.webp")
+        webp(mark(px, "round"), out / "ic_launcher_round.webp")
     store = RES.parent / "ic_launcher-playstore.png"
     mark(512, "square").convert("RGB").save(store, optimize=True)
     print(f"wrote mipmaps and {store.relative_to(RES.parents[5])}")

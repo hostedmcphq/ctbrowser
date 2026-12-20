@@ -1,0 +1,728 @@
+Une de vos listes de filtres bloque les pages de %1$@. Ne l’ouvrez que si vous faites confiance au site.
+À propos
+À propos de CTBrowser
+Accessibilité
+Blocage des pubs
+Le blocage des pubs n’a pas pu démarrer
+Le blocage des pubs est désactivé pour ce site
+Le blocage des pubs est désactivé sur ce site
+Le blocage des pubs est activé
+Démarrage du blocage des pubs
+Paramètres du blocage des pubs
+Ajouter
+Ajouter un profil
+Ajouter un script
+Ajouter les onglets à un nouveau groupe
+Ajouter au groupe
+Ajouter à l’écran d’accueil
+Ajouter l’onglet à un nouveau groupe
+Ajouter à la liste de lecture
+Ajouter à %1$@
+Ajouté à l’écran d’accueil
+Ajouté à Mes filtres
+Ajouté à la liste de lecture
+Adresse
+Barre d’adresse
+Adresse %1$@. Appuyez deux fois pour modifier
+Pubs
+Pubs autorisées
+Pubs et autres
+Les pubs et les traqueurs sont bloqués grâce aux listes open source de uBlock Origin, EasyList et AdGuard. Deux choix, modifiables plus tard dans les Paramètres.
+pubs et traqueurs bloqués
+Pubs et traqueurs bloqués sur cette page
+Pubs et traqueurs bloqués cette semaine
+%1$@ pubs et traqueurs bloqués sur cette page
+
+%1$@ pubs et traqueurs bloqués sur cette page
+%1$@ pub ou traqueur bloqué sur cette page
+
+
+%1$@ pubs et traqueurs bloqués cette semaine
+
+%1$@ pubs et traqueurs bloqués cette semaine
+%1$@ pub ou traqueur bloqué cette semaine
+
+
+Pubs des sites dans une langue
+Pubs, traqueurs, bandeaux cookies et bannières d’app. Utilise moins de mémoire.
+Tout
+Tous les sites
+Toutes les périodes
+Autoriser
+Pour la recherche vocale, autorisez le micro et la reconnaissance vocale pour CTBrowser dans Réglages.
+Autorisé
+Autorisé (par défaut)
+Déjà dans les favoris
+Masque aussi les widgets sociaux, pop-ups, fenêtres de newsletter et de chat. Les pages s’affichent mal un peu plus souvent.
+Aussi les widgets sociaux, pop-ups, fenêtres de newsletter et de chat. Les pages s’affichent mal un peu plus souvent.
+Toujours
+Toujours utiliser des connexions sécurisées
+Ouvre d’abord les sites en https:// et vous avertit avant un site qui ne le prend pas en charge
+Statistiques, pixels espions et suivi des liens
+Android System WebView
+APK
+Apparence
+S’applique à partir de la prochaine page ouverte
+Archives
+Demander avant de télécharger
+Affiche d’abord le nom et la taille du fichier, pour le renommer ou annuler. La navigation privée demande toujours.
+Demander (par défaut)
+Demander aux sites de ne pas vendre ni partager mes données
+Audio
+Automatique
+Automatique, selon la mémoire de cet appareil
+Retour
+Retour à la page
+Bannières, pubs vidéo et scripts publicitaires
+Blocage de base jusqu’au téléchargement des listes
+appartient à un autre site
+Bloquer
+Bloquer les pubs et les traqueurs
+Bloquer les pubs sur ce site
+Bloquer le domaine %1$@
+Bloquer un élément
+Bloquer le lien
+Bloquer WebRTC
+Masque votre adresse IP aux sites. Les appels vidéo dans le navigateur ne fonctionneront pas.
+Bloqué
+Bloqué (par défaut)
+Bloqués
+Bloqués : %1$@ · Autres sites : %2$@
+Niveau de blocage
+Favori
+Favori supprimé
+Ajouter cette page aux favoris
+Ajouté aux favoris
+Favoris
+Les favoris et dossiers qu’il contient sont aussi supprimés.
+Impossible d’exporter les favoris
+Favoris exportés
+Les favoris, onglets ouverts et paramètres restent. Les onglets de navigation privée ne gardent rien à effacer.
+En bas
+En bas, à portée du pouce
+Données de navigation effacées
+Stockage du cache
+Images et fichiers en cache
+Les pages se rechargent depuis le réseau
+Caméra
+La caméra, le micro et la position sont demandés pour chaque site.
+Impossible de trouver %1$@
+Annuler
+Annuler le téléchargement de %1$@
+Annulé
+Les détails du certificat ne sont pas disponibles pour cette page.
+Certificat non valide
+Sites modifiés
+Vérifiez que l’adresse ne contient pas de faute de frappe. Si elle est correcte, votre réseau bloque peut-être le site.
+Vérifiez votre connexion, puis réessayez.
+Effacer les données de navigation
+Effacer les cookies et réessayer
+Effacer les données
+Effacer les données en quittant
+Quand vous appuyez sur Quitter dans le menu, et à chaque ouverture de CTBrowser après sa fermeture
+Effacé quand CTBrowser s'ouvre à nouveau après sa fermeture
+Pages visitées pendant cette période
+Effacer la recherche
+Effacer le texte
+Effacement…
+Effacer les cookies du site peut résoudre le problème.
+Fermer
+Tout fermer
+Fermer tous les onglets de navigation privée
+Fermer tous les onglets
+Fermer la recherche dans la page
+Fermer le groupe
+Fermer les %ld onglets de navigation privée ?
+
+Fermer les %ld onglets de navigation privée ?
+Fermer %ld onglet de navigation privée ?
+
+
+Fermer la vue simplifiée
+Fermer l’onglet
+Fermer les %ld onglets ?
+
+Fermer les %ld onglets ?
+Fermer %ld onglet ?
+
+
+Fermer %1$@
+Réduit
+Bleu
+Marron
+Vert
+Violet
+Rose
+Bleu canard
+Connectez-vous au Wi-Fi ou aux données mobiles. La page se rechargera d’elle-même dès que vous serez de nouveau en ligne.
+Connexion non sécurisée
+Connexion sécurisée
+Connexion sécurisée. Informations sur le site
+Pop-ups de consentement et barres « Ouvrir dans l’app »
+Continuer vers le site
+Continuer vers %1$@ quand même
+Bandeaux cookies et bannières d’app
+Cookies
+Cookies et données de sites
+Les cookies et données de sites sont supprimés quand vous fermez le dernier onglet de navigation privée.
+Vous déconnecte des sites utilisés pendant cette période
+%ld cookies
+
+%ld cookies
+%ld cookie
+
+
+Copié
+Tout copier
+Copier l’image
+Copier le lien
+Copier l’adresse du lien
+Copier le texte du lien
+Impossible d’ajouter à la liste de lecture
+n’a pas pu être vérifié
+Impossible de modifier le profil. Réessayez
+Effacement impossible : %1$@
+Impossible de télécharger les listes. Vérifiez votre connexion.
+Impossible de lire le fichier
+Impossible de supprimer l’historique : %1$@
+Impossible de renommer %1$@
+Impossible d’enregistrer le raccourci. Réessayez
+Impossible d’enregistrer le favori
+Créer
+CTBrowser n’est pas autorisé à utiliser %1$@. Activez-le dans les paramètres Android.
+, onglet actuel
+Adresse personnalisée
+Personnalisé
+https://dns.example/dns-query
+Adresse DNS sécurisé personnalisée
+Agent utilisateur personnalisé
+Sombre
+Mode sombre pour les sites
+Assombrit les pages sans style sombre tant que CTBrowser est en mode sombre
+Économiseur de données
+Les images ne se chargent pas et les vidéos ne démarrent pas toutes seules. Les listes de filtres ne sont mises à jour qu’à votre demande. Pour voir les images d’un site, autorisez-les dans ses paramètres.
+Bases de données
+Supprimer
+Supprimer tous les cookies
+Supprimer toutes les données du site
+Supprimer les données de %1$@ ?
+Supprimer le fichier
+Supprimer %1$@
+Supprimer le profil
+Ses connexions, onglets, historique, favoris et liste de téléchargements seront supprimés de cet appareil. Les fichiers téléchargés sont conservés.
+Les cookies et données que ce site a stockés sur votre téléphone sont supprimés. Vous risquez d’être déconnecté du site.
+Supprimer tout l’historique de %1$@ ?
+Supprimer « %1$@ » ?
+« %1$@ » supprimé
+%1$@ supprimé
+Supprimer un cookie peut vous déconnecter de ce site.
+Version pour ordinateur
+Version pour ordinateur par défaut
+Appareil
+Langue de l’appareil
+Voici tout ce qui sera partagé : versions, paramètres et erreurs. Aucun historique ni rien de ce que vous avez saisi, et une adresse dans une erreur ne montre que son site.
+Diagnostics CTBrowser
+Documents
+Télécharger
+Télécharger le fichier ?
+Télécharger l’image
+Télécharger le lien
+Télécharger la page
+Téléchargées directement auprès de leurs auteurs open source et vérifiées tous les quelques jours. Les modifications s’appliquent quand vous quittez cet écran.
+%1$@ téléchargé
+%1$@ téléchargé. La page est très longue, il en manque la fin
+Téléchargement de %1$@
+Téléchargement, %1$@
+Téléchargements
+Les téléchargements ont besoin d’accéder au dossier Téléchargements
+Téléchargée à la prochaine mise à jour
+Modifier
+Modifier l’adresse
+Modifier avant d’ouvrir
+Modifier le favori
+Modifier le dossier
+Modifier le script
+Élément bloqué
+Estimation : certaines requêtes ne sont pas visibles sur iPhone
+Quitter
+Développé
+Exporter les favoris
+Échec
+Commentaires
+Nom du fichier
+Les fichiers téléchargés en navigation privée sont enregistrés dans le dossier Téléchargements et y restent après la fermeture des onglets de navigation privée.
+Les fichiers de plus de 50 Mo créés par une page ne peuvent pas être enregistrés
+Fichiers de plus de %1$ld Mo
+Les fichiers que vous téléchargez s’affichent ici. Ils sont enregistrés dans le dossier Téléchargements.
+Fichiers téléchargés, dans le dossier Download de votre appareil
+Fichiers téléchargés, dans l’app Fichiers
+Auteurs des listes de filtres
+Qui écrit les règles qui bloquent les pubs
+Listes de filtres
+Rechercher dans la page
+Dossier
+Forcer le zoom
+Permet de zoomer sur les sites qui désactivent le zoom
+Suivant
+Capture de la page entière
+Global Privacy Control
+Retour
+Aller sur %1$@
+Groupe fermé
+Nom du groupe
+Retour haptique
+Une légère vibration quand vous touchez les boutons et interrupteurs
+a une date non valide
+a expiré
+Retenues par l’Économiseur de données
+Masquer les espaces pub vides
+Masquer la barre d'outils pendant le défilement
+Faites défiler vers le haut pour la réafficher
+Historique
+Historique, cookies et fichiers en cache
+Impossible de lire l’historique : %1$@
+Accueil
+Page d’accueil
+Saisissez une adresse Web qui commence par http:// ou https://
+Comment écrire des règles
+Image
+Image copiée
+Images
+Importer des favoris
+Importer un fichier .user.js
+%ld favoris importés
+
+%ld favoris importés
+%ld favori importé
+
+
+En navigation privée, votre réponse n’est pas enregistrée.
+La navigation privée nécessite une version plus récente d’Android System WebView
+Onglet de navigation privée
+Onglets de navigation privée
+Les onglets de navigation privée sont verrouillés
+%ld onglets de navigation privée
+
+%ld onglets de navigation privée
+%ld onglet de navigation privée
+
+
+Les onglets de navigation privée ne se rouvrent jamais
+Saisissez un nom de 1 à 64 caractères
+Saisissez une adresse HTTP ou HTTPS
+ne vient pas d’une autorité de confiance
+n’est pas encore valide
+Délivré par
+Délivré à
+Elle a peut-être utilisé trop de mémoire.
+%1$ld éléments
+
+%1$ld éléments
+%1$ld élément
+
+
+JavaScript
+Les sites peuvent exécuter des scripts. La plupart en ont besoin pour fonctionner.
+à l’instant
+Garde les pages fonctionnelles quand d’autres listes vont trop loin
+Langue
+Économise les données mobiles. Les fichiers de taille inconnue démarrent tout de suite.
+Les gros fichiers attendent le Wi-Fi
+Plus grand
+Texte plus grand
+Dernières 24 heures
+7 derniers jours
+Dernière heure
+Échec de la dernière mise à jour : %1$@
+Licence : %1$@
+Bibliothèques Android
+Police et icônes
+Bibliothèques du cœur (Rust)
+Scripts pour les pages Web
+Clair
+La ligne %1$@ n'est pas une règle : %2$@
+Lien copié
+Lien copié
+Les liens des autres apps s’ouvrent ici, sans pub
+CTBrowser télécharge ces listes auprès de leurs auteurs et vérifie les mises à jour tous les quelques jours. Chaque liste garde sa propre licence. Appuyez sur une liste pour la voir.
+Écoute…
+Listes que vous avez ajoutées
+Chargement du blocage des pubs…
+Stockage local
+Position
+Configurez d’abord un verrouillage de l’écran sur ce téléphone
+Verrouiller la navigation privée en quittant
+Rouvrez les onglets avec votre empreinte, votre visage ou le verrouillage de l’écran
+Faire de CTBrowser votre navigateur par défaut
+Logiciels malveillants et hameçonnage
+Gérer les profils
+Marquer comme lu
+Marquer comme non lu
+Résultat %1$ld sur %2$ld
+Correspondances sur cette page : %1$@
+Maximum
+Menu
+Micro
+Plus
+Plus pour %1$@
+Plus d’options
+Plus d’options pour %1$@
+Déplacer vers
+Mes filtres
+Vos propres règles, vérifiées avant les listes
+Une règle par ligne, écrite comme dans uBlock Origin et AdGuard. Les lignes qui ne sont pas des règles restent ici mais ne font rien.
+Mes filtres acceptent au plus %1$@ lignes
+Mes scripts
+Vos propres scripts pour les sites de votre choix
+Nom
+Nommer ce groupe
+Jamais
+Nouveau dossier
+Nouvel onglet de navigation privée
+Nouvel onglet
+Nouveau groupe d’onglets
+Nouvel onglet dans le groupe
+Page Nouvel onglet
+Les nouveaux onglets demandent aux sites leur mise en page pour ordinateur
+Résultat suivant
+Onglet suivant
+Aucune pub bloquée sur cette page
+Aucune app ne peut ouvrir ce lien
+Aucune app de ce téléphone ne peut enregistrer de fichiers
+Aucune app de ce téléphone ne peut ouvrir de fichiers
+Aucune app de ce téléphone ne peut choisir de fichiers
+Aucune app de ce téléphone ne peut ouvrir %1$@
+Ce site n'a aucun cookie.
+Aucun téléchargement ne correspond
+Aucun nouveau favori dans ce fichier
+Aucune page ne correspond.
+Aucun script pour l'instant. Ajoutez-en un ou importez un fichier .user.js.
+Aucun onglet ne correspond
+Aucun
+Pas maintenant
+Non sécurisé. Informations sur le site
+Rien de bloqué cette semaine
+Ce site ne stocke rien ici.
+Rien n'a été bloqué sur cette page.
+Désactivé
+Copie hors connexion
+OK
+Activé, bloque les pubs et les traqueurs
+Avec les données mobiles
+Wi-Fi uniquement
+Wi-Fi uniquement (par défaut)
+Utiliser uniquement le DNS sécurisé
+Si le résolveur est injoignable, les pages ne se chargent pas au lieu d’utiliser le DNS de votre réseau
+Ouvrir
+Ouvrir quand même
+Ouvrir l’image dans un nouvel onglet
+Ouvrir en navigation privée
+Ouvrir dans un nouvel onglet de navigation privée
+Ouvrir dans un nouvel onglet
+Ouvrir dans un nouvel onglet du groupe
+Ouvrir une adresse
+Ouvrir Réglages
+Open source
+Licences open source
+Les logiciels avec lesquels CTBrowser est conçu
+Onglets ouverts
+Ouvrir %1$@
+Ouvert dans le groupe
+Ouvert dans un nouvel onglet de navigation privée
+Ouvert dans un nouvel onglet
+Autres
+Autres nuisances
+Autres sites contactés
+Les autres s’actualisent quand vous les ouvrez. S’applique après un redémarrage
+Plus de %1$ld Mo
+Page introuvable
+Pages
+Pages enregistrées pour plus tard
+Des pages sans pub, dès la première
+Les pages que vous ajoutez aux favoris s’affichent ici. Appuyez sur l’étoile dans le menu de n’importe quelle page.
+Les pages enregistrées pour plus tard s’affichent ici. Utilisez Ajouter à la liste de lecture dans le menu, ou Lire plus tard sur un lien.
+Les pages consultées ici ne sont pas enregistrées dans l’historique. Les sites, votre réseau et les téléchargements peuvent toujours voir ce que vous faites.
+Les pages que vous visitez s’affichent ici. Les onglets de navigation privée ne sont jamais enregistrés.
+Mot de passe
+Coller et ouvrir
+Mettre la lecture en pause
+En pause, en attente du réseau
+Autorisations
+Pointez la caméra vers un code QR
+Pub pop-up bloquée
+Pop-ups et redirections
+Désactivé : les sites n’ouvrent de nouvelles fenêtres que si vous appuyez
+Résultat précédent
+Onglet précédent
+Imprimer
+Confidentialité
+Confidentialité et sécurité
+Rapport de confidentialité
+Vous pouvez avoir jusqu'à %1$ld profils.
+Principal
+Nom du profil
+Profil : %1$@
+Profils
+Chaque profil a ses propres connexions, onglets, historique et favoris. Les paramètres et le blocage des pubs sont partagés.
+Contenu protégé
+Les vidéos et la musique payantes l’utilisent. Le service qui les distribue peut identifier cet appareil.
+Noter CTBrowser
+Dites aux autres ce que vous en pensez sur Google Play
+Lues
+Lire à voix haute
+Lire plus tard
+Liste de lecture
+Lecture des listes…
+Vitesse de lecture
+Onglets récents
+Régional
+Actualiser
+Actualiser la page
+Retirer du groupe
+Retirer de l’historique
+Retirer de la liste
+Retirer « %1$@ » de l’historique ?
+Supprimer le raccourci « %1$@ » ?
+Renommer
+Rouvrir l’onglet fermé
+Rouvrir les onglets au démarrage
+%1$ld requêtes
+
+%1$ld requêtes
+%1$ld requête
+
+
+Requêtes non listées : %1$@
+Réinitialiser
+Réinitialiser tous les sites
+Les pubs sont de nouveau bloquées partout et chaque site suit les paramètres ci-dessus.
+Réinitialiser tous les sites ?
+Réinitialiser le site
+Les pubs sont de nouveau bloquées ici et chaque autorisation suit la valeur par défaut.
+Réinitialiser %1$@ ?
+Règles : %1$@
+Comme l’appareil
+Enregistrer
+Enregistré
+Enregistrement…
+Scanner un code QR
+Cette ligne @match n’est pas un motif valide. Utilisez une forme comme https://example.com/*.
+Script supprimé
+Ajoutez une ligne @match ou @include pour indiquer au script ses sites.
+Ce script dépasse 1 Mo.
+Un script s'exécute sur les sites de ses lignes @match, dans les onglets normaux uniquement, jamais en navigation privée. N'ajoutez que du code de confiance : il peut lire et modifier ces pages.
+Rechercher
+Recherche vocale
+Rechercher dans les téléchargements
+Moteur de recherche
+Rechercher dans l’historique
+Rechercher l’image avec %1$@
+Pour chercher une fois avec un autre moteur, tapez g (Google), ddg (DuckDuckGo), b (Bing) ou w (Wikipédia) et une espace avant vos mots.
+Rechercher ou saisir une adresse Web
+Suggestions de recherche
+Rechercher sur le Web
+Recherche CTBrowser
+Recherchez sur le Web ou saisissez une adresse depuis l’écran d’accueil
+Rechercher dans vos onglets
+DNS sécurisé
+L’adresse doit commencer par https://
+Le DNS sécurisé n’a pas pu trouver ce site. Réessayez ou modifiez le DNS sécurisé dans les Paramètres.
+Recherche les sites via une connexion chiffrée, pour que votre réseau ne puisse ni voir ni modifier où vous allez
+Voir les autres onglets
+Sélectionner des onglets
+Envoyer une demande « Do Not Track »
+Envoyée avec les pages ouvertes depuis la barre d’adresse, les favoris et l’historique. Beaucoup de sites l’ignorent.
+Envoie ce que vous saisissez à votre moteur de recherche. Jamais en navigation privée.
+Service workers
+Stockage de session
+Paramètres
+Taille du texte, zoom, retour haptique
+Thème, langue, barre d'adresse
+Vos fichiers, demander d'abord, Wi-Fi pour les gros fichiers
+Effacer les données, connexions sécurisées, Secure DNS
+Page d'accueil, rouvrir les onglets, site pour ordinateur
+Partager
+Partager les diagnostics
+Versions et journal d’erreurs, pour quand vous demandez de l’aide
+Partager l’image
+Partager le lien
+Ce raccourci a déjà été ajouté
+Afficher
+Afficher la vue simplifiée
+Afficher les onglets
+Affichage des 2 premiers Mo
+Se connecter
+Votre connexion à ce site n’est pas privée. Le mot de passe est envoyé sans chiffrement.
+Vue simplifiée
+Les modifications s’appliquent au prochain chargement de la page ; elle s’actualise quand vous quittez cet écran.
+Correctifs de sites
+Paramètres des sites
+JavaScript, pop-ups, cookies, son, caméra et position pour chaque site
+JavaScript, pop-ups, caméra, micro et pubs pour chaque site
+Stockage du site
+Les sites que vous modifiez, ici ou via le cadenas à côté de l’adresse, s’affichent ici.
+Les sites que vous modifiez, ici ou via le bouclier à côté de l’adresse, s’affichent ici.
+Les sites que vous visitez souvent s’afficheront ici.
+Taille inconnue
+Plus petit
+Texte plus petit
+Widgets sociaux, pop-ups, newsletters, fenêtres de chat
+Son
+Les sites peuvent émettre du son
+Source
+Le code source n'est pas disponible pour cette page.
+Standard
+Commencer à naviguer
+Jusqu’au premier téléchargement, une courte liste de départ bloque les plus grandes régies publicitaires. Chacun de ses domaines est aussi bloqué par EasyList ou EasyPrivacy, par The EasyList authors (GPLv3 ou CC BY-SA 3.0).
+Arrêter le chargement
+Arrêter la sélection
+Balayez depuis le bord pour voir les commandes
+Changer de profil
+Afficher
+Vos onglets de navigation privée seront fermés.
+Onglet fermé
+Groupe d’onglets %1$@
+Onglets
+Onglets et navigation
+%ld onglets ajoutés aux favoris
+
+%ld onglets ajoutés aux favoris
+%ld onglet ajouté aux favoris
+
+
+%ld onglets fermés
+
+%ld onglets fermés
+%ld onglet fermé
+
+
+%ld onglets
+
+%ld onglets
+%ld onglet
+
+
+Onglets gardés en mémoire
+Les onglets fermés s’affichent ici jusqu’à la fermeture de l’app.
+Capture de la page entière en cours…
+Touchez la partie de la page à bloquer
+Appuyez pour l’ouvrir
+Texte copié
+Taille du texte
+Taille du texte sur les pages Web
+Le certificat de %1$@ %2$@. Quelqu’un essaie peut-être de lire ce que vous envoyez à ce site, comme des mots de passe ou des numéros de carte.
+Le téléchargement n’a pas pu démarrer
+Impossible de charger l’image
+Le site est peut-être surchargé ou indisponible. Réessayez dans un instant.
+Le site est peut-être indisponible, ou votre réseau le bloque.
+Le serveur du site a signalé une erreur. Réessayez dans un instant.
+Thème
+Cookies tiers
+Les cookies tiers sont bloqués sur ce site.
+Permet à d’autres sites dans une page de se souvenir de vous, comme des vidéos intégrées ou des boutons de connexion
+Impossible de lire ce fichier comme des favoris
+Ce dossier est vide.
+Voici ce que le site envoie. Les scripts peuvent modifier la page après son chargement.
+Ce type de lien ne peut pas être téléchargé
+Cette page
+Cette page ne peut pas s’afficher en vue simplifiée
+Impossible d’imprimer cette page
+Cette page ne s’est pas chargée
+Cette page n'a contacté aucun autre site.
+Cette page est bloquée par vos filtres
+Cette page a cessé de fonctionner
+Cette page veut ouvrir une autre app
+Ce site
+Ce site n’utilise pas de chiffrement. D’autres personnes sur votre réseau peuvent voir et modifier ce que vous envoyez. Ne saisissez pas de mots de passe ni de données de carte.
+Ce site ne prend pas en charge les connexions sécurisées
+Cette semaine
+Période
+Aujourd’hui
+Vous pouvez ajouter jusqu’à 32 raccourcis
+Bouton de la barre d’outils
+En haut
+Traqueurs
+Tendances : %1$@
+Recherches tendances
+Recherches populaires dans votre pays quand la barre d'adresse est vide. Seul le code de votre pays est envoyé à ctbrowser.com
+Réessayer
+Désactivez si la page s’affiche mal. S’applique à tout le site.
+Désactivez si la page s’affiche mal.
+Activer le DNS sécurisé
+Personnalisé…
+Par défaut
+Annuler
+Dissocier
+Erreur inconnue
+Déverrouiller
+Déverrouiller la navigation privée
+Non lues
+Mettre à jour les listes
+Mise à jour des listes…
+Utiliser l’adresse
+Agent utilisateur
+Impossible d'utiliser cet agent utilisateur
+Nom d’utilisateur
+Valide jusqu’au
+Version
+Version %1$@
+Version %1$@. Licence : %2$@
+Vidéos
+Afficher
+Afficher le code source
+La recherche vocale n’est pas disponible sur ce téléphone
+En attente de démarrage
+Ce que vous envoyez à ce site, comme des mots de passe ou des numéros de carte, est chiffré en chemin.
+Renvoyer à la ligne
+%1$@ autorisé
+%1$@ vous demande de vous connecter
+%1$@ bloqué
+%1$@ règles intégrées pour les plus grandes régies publicitaires.
+Impossible de télécharger %1$@
+Impossible d’ouvrir %1$@
+Impossible d’enregistrer %1$@
+il y a %1$@ jours
+%1$@ n’utilise pas https. D’autres personnes sur votre réseau peuvent voir et modifier ce que vous lui envoyez ou recevez.
+%1$@ sera téléchargé en Wi-Fi
+il y a %1$@ h
+%1$@ n’a pas de page à cette adresse.
+%1$@ rencontre un problème
+il y a %1$@ min
+%1$@ sur %2$@
+%1$ld/%2$ld
+%1$@ activées, de uBlock Origin, EasyList, AdGuard et d’autres
+%1$@ activées, %2$@ non mises à jour
+%1$ld %%
+%1$@ vous a redirigé trop de fois
+%1$@ a refusé la connexion
+%1$@, dont %2$@ de suivi
+%1$@ règles
+%1$@ règles de %2$@ listes. Mises à jour %3$@.
+%1$@ règles, mises à jour %2$@
+%ld sélectionnés
+
+%ld sélectionnés
+%ld sélectionné
+
+
+%1$@ a envoyé une erreur au lieu de cette page.
+%1$@ a mis trop de temps à répondre
+%1$@, non lu
+%1$@ utilisés sur %2$@
+%1$@ veut lire du contenu protégé
+%1$@ veut utiliser %2$@
+%1$@, %2$@ sur %3$@ activées
+Hier
+hier
+Vous pourrez modifier ce choix dans les Paramètres des sites.
+Vous avez modifié des listes une par une, aucun niveau ne s’applique. Choisissez-en un pour les réinitialiser.
+Vous avez choisi de continuer alors que le certificat du site n’a pas passé la vérification. Ne saisissez pas de mots de passe ni de données de carte ici.
+Vous êtes en navigation privée
+Vous êtes hors connexion
+votre caméra
+votre caméra et votre micro
+Votre connexion n’est pas privée
+Votre écran d’accueil ne peut pas ajouter de raccourcis
+Vos listes
+votre position
+votre micro

@@ -29,12 +29,16 @@ final class PageShotTests: XCTestCase {
     <div id=box><div id=held></div></div>
     <script>new IntersectionObserver(function(l){l.forEach(function(e){if(e.isIntersecting)e.target.classList.add('in')})}).observe(document.querySelector('.late'))
     if(location.search=='?header'){var h=document.createElement('div');h.id='lead';h.style.height='40px';document.body.prepend(h);document.getElementById('ruler').style.top='40px';document.getElementById('box').style.top='1240px'}
-    var tops=0,once=false;onscroll=function(){
+    if(location.search=='?swap')document.querySelector('.late').style.pointerEvents='none';
+    if(location.search=='?pair')for(var n=0;n<27;n++){var c=document.createElement('div');c.style.height='50px';document.querySelector('.late').previousElementSibling.append(c)}
+    var tops=0,deep=false,once=false;onscroll=function(){
       if(location.search=='?header'){var up=scrollY>0;document.getElementById('lead').style.display=up?'none':'';document.getElementById('ruler').style.top=up?'0px':'40px';document.getElementById('box').style.top=up?'1200px':'1240px'}
-      if(scrollY<1)tops++;
+      if(scrollY<1&&deep)tops++;deep=deep||scrollY>1500;
       if(location.search=='?shift'&&tops&&scrollY>1500&&!once){once=true;document.getElementById('ruler').style.top='100px';document.getElementById('box').style.top='1300px';var d=document.createElement('div');d.style.height='100px';document.body.prepend(d)}
+      if((location.search=='?swap'||location.search=='?pair')&&tops&&scrollY>1500&&!once){once=true;var r=document.getElementById('ruler');r.style.top='100px';r.style.height='3900px';if(location.search=='?pair')r.style.backgroundSize='100% 4000px';document.getElementById('box').style.top='1300px';document.querySelector('.late').nextElementSibling.style.height='1700px';var w=document.createElement('div');w.style.height='100px';document.body.prepend(w)}
       if(location.search=='?grow'&&tops&&scrollY>1500&&!once){once=true;var g=document.createElement('div');g.style.height='100px';document.body.insertBefore(g,document.getElementById('band'))}
-      if(location.search=='?slow'&&!once){once=true;var i=new Image(100,100);i.style.cssText='position:absolute;left:60px;top:300px';i.src='/slow.svg';document.body.append(i)}
+      if(location.search=='?more'&&!once&&scrollY+innerHeight>3990){once=true;fetch('/part').then(function(){var g=document.createElement('div');g.style.height='1000px';document.body.insertBefore(g,document.getElementById('band'))})}
+      if(location.search=='?slow'&&!once){once=true;var i=new Image(100,100);i.style.cssText='position:absolute;left:60px;top:3000px';i.src='/slow.svg';var k=document.createElement('div');k.style.cssText='position:absolute;left:60px;top:3100px;width:100px;height:100px;background-image:url(/back.svg)';document.body.append(i,k)}
     }</script>
     """
 
@@ -43,9 +47,13 @@ final class PageShotTests: XCTestCase {
         try Harness.useList("! nothing\n")
         let image = "<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><rect width='100' height='100' fill='#0cc'/></svg>"
         var slow = LocalServer.Response.text(image, type: "image/svg+xml")
-        slow.delay = 2.5
+        slow.delay = 2
+        var back = slow
+        back.delay = 3
+        var part = LocalServer.Response.text("", type: "text/plain")
+        part.delay = 0.7
         let page = LocalServer.Response.text(Self.page, type: "text/html; charset=utf-8")
-        server = try LocalServer(routes: ["/": page, "/?shift": page, "/?grow": page, "/?header": page, "/?slow": page, "/slow.svg": slow])
+        server = try LocalServer(routes: ["/": page, "/?shift": page, "/?swap": page, "/?pair": page, "/?grow": page, "/?header": page, "/?slow": page, "/?more": page, "/slow.svg": slow, "/back.svg": back, "/part": part])
         base = "http://localhost:\(server.port)/"
         clear()
     }
@@ -99,7 +107,7 @@ final class PageShotTests: XCTestCase {
           ['head', 'foot', 'bar', 'held'].map((i) => document.getElementById(i).getAttribute('style')),
           Object.getOwnPropertySymbols(window).filter((k) => /^ct\\.(shot|capture)/.test(k.description)).length])
         """
-        return try await XCTUnwrap(tab.web).callAsyncJavaScript(js, contentWorld: .defaultClient) as? String ?? ""
+        return try await XCTUnwrap(tab.web).callAsyncJavaScript(js, contentWorld: .page) as? String ?? ""
     }
 
     // MARK: Reading the picture
@@ -147,7 +155,7 @@ final class PageShotTests: XCTestCase {
         let vc = try screen()
         let tab = try await open(vc)
         let web = try XCTUnwrap(tab.web)
-        _ = try await web.callAsyncJavaScript("scrollTo({top: 900, behavior: 'instant'})", contentWorld: .defaultClient)
+        _ = try await web.callAsyncJavaScript("scrollTo({top: 900, behavior: 'instant'})", contentWorld: .page)
         try await waitUntil(5) { web.scrollView.contentOffset.y > 800 }
         let before = try await state(tab)
         vc.saveShot(tab)
@@ -176,18 +184,27 @@ final class PageShotTests: XCTestCase {
         XCTAssertEqual(scroll.contentOffset.y, 1500, accuracy: 2)
     }
 
-    func testAPageThatShiftsMeanwhileIsTakenAgain() async throws {
+    /// The picture goes on as the page was: what came in is above what was drawn already.
+    func testAPageThatShiftsMeanwhileHasNoSeam() async throws { try await shifted("?shift", from: 0, high: 4000) }
+
+    /// Two things side by side or one below the other moved as far: so did the page.
+    func testAPageThatShiftsInItselfHasNoSeam() async throws { try await shifted("?pair", from: 0, high: 3900) }
+
+    /// One thing moved and the page is not longer, which may be anything: from the top again.
+    func testAPageWhereOneThingMovedIsTakenAgain() async throws { try await shifted("?swap", from: 100, high: 4000) }
+
+    private func shifted(_ query: String, from: CGFloat, high: CGFloat) async throws {
         let vc = try screen()
-        let tab = try await open(vc, "?shift")
+        let tab = try await open(vc, query)
         vc.saveShot(tab)
         let picture = try await taken(vc)
         let px = CGFloat(picture.width) / (tab.web?.bounds.width ?? 1)
-        XCTAssertEqual(CGFloat(picture.height) / px, 4100, accuracy: 2)
+        XCTAssertEqual(CGFloat(picture.height) / px, high, accuracy: 2)
         let ruler = colours(picture, Int(20 * px))
         let start = ruler.firstIndex { $0.g < 128 } ?? 0
-        XCTAssertEqual(CGFloat(start) / px, 100, accuracy: 1, "the new part at the top")
+        XCTAssertEqual(CGFloat(start) / px, from, accuracy: 1, "where the page begins")
         let grey = ruler.dropFirst(start).map(\.g)
-        let off = grey.indices.filter { abs(255 * CGFloat($0) / CGFloat(grey.count) - CGFloat(grey[$0])) > 3 }
+        let off = grey.indices.filter { abs(255 * CGFloat($0) / px / (4000 - from) - CGFloat(grey[$0])) > 3 }
         XCTAssertTrue(off.isEmpty, "\(off.count) rows from elsewhere")
         let rows = colours(picture, Int(200 * px))
         XCTAssertEqual(CGFloat(rows.filter { near($0, (255, 0, 0)) }.count) / px, 40, accuracy: 2, "the top bar, once")
@@ -206,6 +223,19 @@ final class PageShotTests: XCTestCase {
         XCTAssertEqual(CGFloat(band.first ?? 0) / px, 4000, accuracy: 5, "the band further down")
         XCTAssertEqual(CGFloat(band.count) / px, 50, accuracy: 5, "the band, once")
         XCTAssertEqual(CGFloat(rows.filter { near($0, (255, 0, 255)) }.count) / px, 30, accuracy: 2, "the bottom bar, once")
+    }
+
+    /// The page asks for its next part only once its end is in view.
+    func testThePartThatComesAtTheEndIsWaitedFor() async throws {
+        let vc = try screen()
+        let tab = try await open(vc, "?more")
+        _ = try await XCTUnwrap(tab.web).callAsyncJavaScript("window.own = [fetch, XMLHttpRequest.prototype.send]", contentWorld: .page)
+        vc.saveShot(tab)
+        let picture = try await taken(vc)
+        let px = CGFloat(picture.width) / (tab.web?.bounds.width ?? 1)
+        XCTAssertEqual(CGFloat(picture.height) / px, 5000, accuracy: 2)
+        let fetch = try await XCTUnwrap(tab.web).callAsyncJavaScript("return own[0] === fetch && own[1] === XMLHttpRequest.prototype.send", contentWorld: .page) as? Bool
+        XCTAssertEqual(fetch, true, "the page's own again")
     }
 
     /// A part of 40 px at the top that is there only while the page is at its top: what is below shifts on every scroll.
@@ -228,7 +258,7 @@ final class PageShotTests: XCTestCase {
         }
         let after = try await state(tab)
         XCTAssertTrue(after.hasSuffix(",0]"), after)
-        let style = try await XCTUnwrap(tab.web).callAsyncJavaScript("return document.documentElement.getAttribute('style')", contentWorld: .defaultClient)
+        let style = try await XCTUnwrap(tab.web).callAsyncJavaScript("return document.documentElement.getAttribute('style')", contentWorld: .page)
         XCTAssertTrue(style is NSNull || style == nil, "the page's own edge")
     }
 
@@ -238,7 +268,8 @@ final class PageShotTests: XCTestCase {
         vc.saveShot(tab)
         let picture = try await taken(vc)
         let px = CGFloat(picture.width) / (tab.web?.bounds.width ?? 1)
-        XCTAssertTrue(near(colours(picture, Int(110 * px))[Int(350 * px)], (0, 204, 204)), "the image")
+        XCTAssertTrue(near(colours(picture, Int(110 * px))[Int(3050 * px)], (0, 204, 204)), "the image")
+        XCTAssertTrue(near(colours(picture, Int(110 * px))[Int(3150 * px)], (0, 204, 204)), "the background")
     }
 
     func testAPageTooLongIsCutAndTheNoticeSaysSo() async throws {
@@ -259,7 +290,7 @@ final class PageShotTests: XCTestCase {
     /// The other tests see that it is in no picture.
     func testTheStillPictureFlashesOnceAsItStarts() async throws {
         let vc = try screen()
-        let tab = try await open(vc)
+        let tab = try await open(vc, "?slow")
         vc.saveShot(tab)
         let over = { tab.web?.superview?.subviews.last { $0 is UIImageView } }
         try await waitUntil(2) { over()?.subviews.first?.backgroundColor == .white }
@@ -271,9 +302,9 @@ final class PageShotTests: XCTestCase {
 
     func testCancelLeavesNoFileAndThePageAsItWas() async throws {
         let vc = try screen()
-        let tab = try await open(vc)
-        let before = try await state(tab)
         for ms in [50, 300, 900, 1400] {
+            let tab = try await open(vc, "?slow") // at work for 2 s at least, most of them at a screenful further down
+            let before = try await state(tab)
             vc.saveShot(tab)
             try await Task.sleep(for: .milliseconds(ms))
             XCTAssertTrue(vc.pageShot.running, "\(ms) ms: still at work")
@@ -293,13 +324,13 @@ final class PageShotTests: XCTestCase {
         let vc = try screen()
         for ms in [50, 300, 900, 1400] {
             for way in ["close", "leave", "screen"] {
-                let tab = try await open(vc)
+                let tab = try await open(vc, "?slow")
                 vc.saveShot(tab)
                 try await Task.sleep(for: .milliseconds(ms))
                 XCTAssertTrue(vc.pageShot.running, "\(way), \(ms) ms: still at work")
                 switch way {
                 case "close": vc.browser.close(tab)
-                case "leave": tab.web?.load(URLRequest(url: URL(string: base + "?slow")!))
+                case "leave": tab.web?.load(URLRequest(url: URL(string: base + "?grow")!))
                 default: vc.show(.settings)
                 }
                 try await waitUntil(5) { vc.snackText == L("x_could_not_be_saved", "Shot page.jpg") }

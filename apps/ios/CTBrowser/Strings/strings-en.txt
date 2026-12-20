@@ -1,0 +1,728 @@
+A filter list you use blocks pages on %1$@. Open it only if you trust the site.
+About
+About CTBrowser
+Accessibility
+Ad blocking
+Ad blocking could not start
+Ad blocking is off for this site
+Ad blocking is off on this site
+Ad blocking is on
+Ad blocking is starting
+Ad blocking settings
+Add
+Add profile
+Add script
+Add tabs to new group
+Add to group
+Add to Home screen
+Add tab to new group
+Add to reading list
+Add to %1$@
+Added to Home screen
+Added to My filters
+Added to reading list
+Address
+Address bar
+Address %1$@. Double tap to edit
+Ads
+Ads allowed
+Ads and other
+Ads and trackers are blocked with open source lists from uBlock Origin, EasyList and AdGuard. Two choices, both can be changed later in Settings.
+ads and trackers blocked
+Ads and trackers blocked on this page
+Ads and trackers blocked this week
+%1$@ ads and trackers blocked on this page
+
+
+%1$@ ad or tracker blocked on this page
+
+
+%1$@ ads and trackers blocked this week
+
+
+%1$@ ad or tracker blocked this week
+
+
+Ads on sites in one language
+Ads, trackers, cookie notices and app banners. Uses less memory.
+All
+All sites
+All time
+Allow
+To search by voice, allow Microphone and Speech Recognition for CTBrowser in Settings.
+Allowed
+Allowed (default)
+Already bookmarked
+Also hides social widgets, pop-ups, newsletter and chat boxes. Pages break a little more often.
+Also social widgets, pop-ups, newsletter and chat boxes. Pages break a little more often.
+Always
+Always use secure connections
+Opens sites with https:// first and warns you before one that doesn't support it
+Analytics, tracking pixels and link tracking
+Android System WebView
+APK
+Appearance
+Applies from the next page you open
+Archives
+Ask before downloading
+Shows the file name and size first, so you can rename or cancel. Incognito always asks.
+Ask (default)
+Ask sites not to sell or share my data
+Audio
+Automatic
+Automatic, from this device's memory
+Back
+Back to the page
+Banners, video ads and ad scripts
+Basic blocking until the lists download
+belongs to a different site
+Block
+Block ads and trackers
+Block ads on this site
+Block domain %1$@
+Block element
+Block link
+Block WebRTC
+Hides your IP address from sites. Video calls in the browser will not work.
+Blocked
+Blocked (default)
+Blocked
+Blocked: %1$@ · Other sites: %2$@
+Blocking level
+Bookmark
+Bookmark removed
+Bookmark this page
+Bookmarked
+Bookmarks
+Bookmarks and folders inside it are deleted too.
+Bookmarks could not be exported
+Bookmarks exported
+Bookmarks, open tabs and settings stay. Incognito tabs keep nothing to clear.
+Bottom
+Bottom, within thumb reach
+Browsing data cleared
+Cache storage
+Cached images and files
+Pages load from the network again
+Camera
+Camera, microphone and location are asked for each site.
+Can't find %1$@
+Cancel
+Cancel download of %1$@
+Cancelled
+Certificate details are not available for this page.
+Certificate not valid
+Changed sites
+Check the address for a typo. If it's right, your network may be blocking the site.
+Check your connection and try again.
+Clear browsing data
+Clear cookies and try again
+Clear data
+Clear data on exit
+When you tap Exit in the menu, and each time CTBrowser opens after being closed
+Cleared when CTBrowser opens again after being closed
+Pages you visited in this time range
+Clear search
+Clear text
+Clearing…
+Clearing the site's cookies can fix this.
+Close
+Close all
+Close all incognito tabs
+Close all tabs
+Close find in page
+Close group
+Close all %ld incognito tabs?
+
+
+Close 1 incognito tab?
+
+
+Close simplified view
+Close tab
+Close all %ld tabs?
+
+
+Close 1 tab?
+
+
+Close %1$@
+Collapsed
+Blue
+Brown
+Green
+Purple
+Rose
+Teal
+Connect to Wi-Fi or mobile data. The page loads again by itself when you're back online.
+Connection is not secure
+Connection is secure
+Connection is secure. Site information
+Consent pop-ups and "open in app" bars
+Continue to site
+Continue to %1$@ anyway
+Cookie notices and app banners
+Cookies
+Cookies and site data
+Cookies and site data are deleted when you close the last incognito tab.
+Signs you out of the sites you used in this time range
+%ld cookies
+
+
+1 cookie
+
+
+Copied
+Copy all
+Copy image
+Copy link
+Copy link address
+Copy link text
+Couldn't add to reading list
+could not be verified
+Could not change the profile. Try again
+Could not clear: %1$@
+Could not download the lists. Check your connection.
+Could not read the file
+Could not remove history: %1$@
+%1$@ could not be renamed
+Could not save the shortcut. Try again
+Could not save the bookmark
+Create
+CTBrowser is not allowed to use %1$@. Turn it on in Android settings.
+, current tab
+Custom address
+Custom
+https://dns.example/dns-query
+Custom Secure DNS address
+Custom user agent
+Dark
+Dark mode for sites
+Darkens pages that have no dark style while CTBrowser is dark
+Data saver
+Images do not load and videos do not start on their own. Filter lists update only when you ask. To see the images of a site, allow them in its site settings.
+Databases
+Delete
+Delete all cookies
+Delete all site data
+Delete data for %1$@?
+Delete file
+Delete %1$@
+Delete profile
+Its logins, tabs, history, bookmarks and downloads list will be deleted from this device. Downloaded files stay.
+Cookies and data this site stored on your phone are deleted. You may be signed out of it.
+Delete all history for %1$@?
+Delete "%1$@"?
+Deleted "%1$@"
+Deleted %1$@
+Deleting a cookie can sign you out of this site.
+Desktop site
+Desktop site by default
+Device
+Device language
+This is everything that will be shared: versions, settings and errors. It has no history or anything you typed, and an address inside an error shows only its site.
+CTBrowser diagnostics
+Documents
+Download
+Download file?
+Download image
+Download link
+Download page
+Downloaded straight from their open source maintainers and checked for updates every few days. Changes apply when you leave this screen.
+Downloaded %1$@
+Downloaded %1$@. The page is very long, so its end is missing
+Downloading %1$@
+Downloading, %1$@
+Downloads
+Downloads need access to the Downloads folder
+Downloads with the next update
+Edit
+Edit address
+Edit before opening
+Edit bookmark
+Edit folder
+Edit script
+Element blocked
+Estimate: some requests aren't visible on iPhone
+Exit
+Expanded
+Export bookmarks
+Failed
+Feedback
+File name
+Files downloaded in incognito are saved to the Downloads folder and stay there after you close incognito tabs.
+Files over 50 MB made by a page can't be saved
+Files over %1$ld MB
+Files you download show up here. They are saved in the Downloads folder.
+Files you downloaded, in your device's Download folder
+Files you downloaded, in the Files app
+Filter list authors
+Who writes the rules that block ads
+Filter lists
+Find in page
+Folder
+Force enable zoom
+Lets you zoom in on sites that turn zoom off
+Forward
+Full-page screenshot
+Global Privacy Control
+Go back
+Go to %1$@
+Group closed
+Group name
+Haptic feedback
+A light tap when you touch buttons and switches
+has an invalid date
+has expired
+Held back by Data saver
+Hide empty ad spaces
+Hide the toolbar when scrolling
+Scroll up to bring it back
+History
+History, cookies and cached files
+History could not be read: %1$@
+Home
+Homepage
+Enter a web address that starts with http:// or https://
+How to write rules
+Image
+Image copied
+Images
+Import bookmarks
+Import .user.js file
+Imported %ld bookmarks
+
+
+Imported 1 bookmark
+
+
+In incognito your answer is not saved.
+Incognito needs a newer Android System WebView
+Incognito tab
+Incognito tabs
+Incognito tabs are locked
+%ld incognito tabs
+
+
+%ld incognito tab
+
+
+Incognito tabs never reopen
+Enter a name of 1–64 characters
+Enter a valid HTTP or HTTPS address
+is not from a trusted authority
+is not valid yet
+Issued by
+Issued to
+It may have used too much memory.
+%1$ld items
+
+
+%1$ld item
+
+
+JavaScript
+Sites can run scripts. Most sites need this to work.
+just now
+Keeps pages working when other lists go too far
+Language
+Saves mobile data. Files of unknown size start at once.
+Large files wait for Wi-Fi
+Larger
+Larger text
+Last 24 hours
+Last 7 days
+Last hour
+Last update failed: %1$@
+Licence: %1$@
+Android libraries
+Font and icons
+Core libraries (Rust)
+Scripts for web pages
+Light
+Line %1$@ is not a rule: %2$@
+Link copied
+Link you copied
+Links from other apps open here, without ads
+CTBrowser downloads these lists from their authors and checks them for updates every few days. Each list keeps its own licence. Tap a list to see it.
+Listening…
+Lists you added
+Loading ad blocking…
+Local storage
+Location
+Set a screen lock on this phone first
+Lock incognito tabs when you leave
+Open them again with your fingerprint, face or screen lock
+Make CTBrowser your default
+Malware and phishing
+Manage profiles
+Mark as read
+Mark as unread
+Match %1$ld of %2$ld
+Matches on this page: %1$@
+Maximum
+Menu
+Microphone
+More
+More for %1$@
+More options
+More options for %1$@
+Move to
+My filters
+Your own rules, checked before the lists
+One rule per line, written as in uBlock Origin and AdGuard. Lines that are not rules stay here but do nothing.
+My filters take at most %1$@ lines
+My scripts
+Your own scripts for the sites you choose
+Name
+Name this group
+Never
+New folder
+New incognito tab
+New tab
+New tab group
+New tab in group
+New tab page
+New tabs ask sites for their computer layout
+Next match
+Next tab
+No ads blocked on this page
+No app can open this link
+No app on this phone can save files
+No app on this phone can open files
+No app on this phone can pick files
+No app on this phone can open %1$@
+This site has no cookies.
+No downloads match
+No new bookmarks in this file
+No pages match.
+No scripts yet. Add one, or import a .user.js file.
+No tabs match
+None
+Not now
+Not secure. Site information
+Nothing blocked yet this week
+This site stores nothing here.
+Nothing was blocked on this page.
+Off
+Offline copy
+OK
+On, blocking ads and trackers
+On mobile data
+Only on Wi-Fi
+Only on Wi-Fi (default)
+Only use Secure DNS
+If the resolver cannot be reached, pages do not load instead of using your network's DNS
+Open
+Open anyway
+Open image in new tab
+Open in incognito tab
+Open in new incognito tab
+Open in new tab
+Open in new tab in group
+Open location
+Open Settings
+Open source
+Open source licences
+The software CTBrowser is built with
+Open tabs
+Open %1$@
+Opened in the group
+Opened in a new incognito tab
+Opened in a new tab
+Other
+Other annoyances
+Other sites contacted
+Others reload when you open them. Applies after a restart
+Over %1$ld MB
+Page not found
+Pages
+Pages saved for later
+Pages without ads, from the first one
+Pages you bookmark show up here. Tap the star in the menu of any page.
+Pages you save for later show up here. Use Add to reading list in the menu, or Read later on a link.
+Pages you view here won't be saved in history. Sites, your network, and downloads can still see what you do.
+Pages you visit show up here. Incognito tabs are never saved.
+Password
+Paste and go
+Pause reading
+Paused, waiting for the network
+Permissions
+Point the camera at a QR code
+Pop-up ad blocked
+Pop-ups and redirects
+Off: sites open new windows only when you tap
+Previous match
+Previous tab
+Print
+Privacy
+Privacy and security
+Privacy report
+You can have up to %1$ld profiles.
+Main
+Profile name
+Profile: %1$@
+Profiles
+Each profile keeps its own logins, tabs, history and bookmarks. Settings and ad blocking are shared.
+Protected content
+Paid video and music use it. The service that licenses them can identify this device.
+Rate CTBrowser
+Tell others what you think on Google Play
+Read
+Read aloud
+Read later
+Reading list
+Reading lists…
+Reading speed
+Recent tabs
+Regional
+Reload
+Reload page
+Remove from group
+Remove from history
+Remove from list
+Remove “%1$@” from history?
+Remove “%1$@” shortcut?
+Rename
+Reopen closed tab
+Reopen tabs on start
+%1$ld requests
+
+
+%1$ld request
+
+
+Requests not listed: %1$@
+Reset
+Reset all sites
+Ads are blocked everywhere again and every site follows the settings above.
+Reset all sites?
+Reset site
+Ads are blocked here again and every permission follows the default.
+Reset %1$@?
+Rules: %1$@
+Same as device
+Save
+Saved
+Saving…
+Scan QR code
+This @match is not a valid pattern. Use a form like https://example.com/*.
+Script deleted
+Add a @match or @include line so the script knows its sites.
+This script is over 1 MB.
+A script runs on the sites in its @match lines, in normal tabs only, never in incognito. Add only code you trust: it can read and change those pages.
+Search
+Search by voice
+Search downloads
+Search engine
+Search history
+Search image with %1$@
+Search once with another engine: type g (Google), ddg (DuckDuckGo), b (Bing) or w (Wikipedia) and a space before your words.
+Search or type a web address
+Search suggestions
+Search the web
+CTBrowser search
+Search the web or type an address from your Home screen
+Search your tabs
+Secure DNS
+The address must start with https://
+Secure DNS couldn't look up this site. Try again, or change Secure DNS in Settings.
+Looks up sites over an encrypted connection, so your network cannot see or change where you go
+See other tabs
+Select tabs
+Send a "Do Not Track" request
+Sent with pages you open from the address bar, bookmarks and history. Many sites ignore it.
+Sends what you type to your search engine. Never in incognito.
+Service workers
+Session storage
+Settings
+Text size, zoom, haptic feedback
+Theme, language, address bar
+Your files, asking first, Wi-Fi for large files
+Clear data, secure connections, Secure DNS
+Homepage, reopening tabs, desktop site
+Share
+Share diagnostics
+Versions and the error log, for when you ask for help
+Share image
+Share link
+This shortcut has already been added
+Show
+Show simplified view
+Show tabs
+Showing the first 2 MB
+Sign in
+Your connection to this site is not private. The password is sent unencrypted.
+Simplified view
+Changes apply when the page loads again; it reloads when you leave this screen.
+Site fixes
+Site settings
+JavaScript, pop-ups, cookies, sound, camera and location for each site
+JavaScript, pop-ups, camera, microphone and ads for each site
+Site storage
+Sites you change, from here or from the lock next to the address, show up here.
+Sites you change, here or from the shield next to the address, show up here.
+Sites you visit often will show up here.
+Size unknown
+Smaller
+Smaller text
+Social widgets, pop-ups, newsletters, chat boxes
+Sound
+Sites can play sound
+Source
+Source isn't available for this page.
+Standard
+Start browsing
+Until the first download, a short starter list blocks the largest ad networks. Each of its domains is also blocked by EasyList or EasyPrivacy, by The EasyList authors (GPLv3 or CC BY-SA 3.0).
+Stop loading
+Stop selecting
+Swipe from the edge to see controls
+Switch profile
+Switch
+Your incognito tabs will close.
+Tab closed
+Tab group %1$@
+Tabs
+Tabs and browsing
+%ld tabs bookmarked
+
+
+%ld tab bookmarked
+
+
+%ld tabs closed
+
+
+%ld tab closed
+
+
+%ld tabs
+
+
+%ld tab
+
+
+Tabs kept in memory
+Tabs you close show up here until you close the app.
+Taking a full-page screenshot…
+Tap the part of the page to block
+Tap to open it
+Text copied
+Text size
+Size of text on web pages
+The certificate of %1$@ %2$@. Someone may be trying to read what you send to this site, such as passwords or card numbers.
+The download could not start
+The image could not be loaded
+The site may be busy or down. Try again in a moment.
+The site may be down, or your network may be blocking it.
+The site's server reported an error. Try again in a moment.
+Theme
+Third-party cookies
+Third-party cookies are blocked on this site.
+Lets other sites inside a page remember you, such as embedded videos or sign-in buttons
+This file could not be read as bookmarks
+This folder is empty.
+This is what the site sends. Scripts can change the page after it loads.
+This kind of link can't be downloaded
+This page
+This page can't be shown in simplified view
+This page could not be printed
+This page did not load
+This page didn't contact other sites.
+This page is blocked by your filters
+This page stopped working
+This page wants to open another app
+This site
+This site does not use encryption. Others on your network can see and change what you send. Do not enter passwords or card details.
+This site doesn't support a secure connection
+This week
+Time range
+Today
+You can add up to 32 shortcuts
+Toolbar button
+Top
+Trackers
+Trending in %1$@
+Trending searches
+Popular searches in your country when the address bar is empty. Only your country code goes to ctbrowser.com
+Try again
+Turn off if the page looks broken. Applies to the whole site.
+Turn off if the page looks broken.
+Turn on Secure DNS
+Custom…
+Default
+Undo
+Ungroup
+Unknown error
+Unlock
+Unlock incognito tabs
+Unread
+Update lists now
+Updating lists…
+Use address
+User agent
+This user agent cannot be used
+User name
+Valid until
+Version
+Version %1$@
+Version %1$@. Licence: %2$@
+Videos
+View
+View page source
+Voice search is not available on this phone
+Waiting to start
+What you send to this site, such as passwords or card numbers, is encrypted on the way.
+Wrap lines
+%1$@ allowed
+%1$@ asks you to sign in
+%1$@ blocked
+%1$@ built-in rules for the largest ad networks.
+%1$@ could not be downloaded
+%1$@ couldn't be opened
+%1$@ could not be saved
+%1$@ days ago
+%1$@ doesn't use https. Others on your network can see and change what you send to or receive from it.
+%1$@ will download on Wi-Fi
+%1$@ h ago
+%1$@ has no page at this address.
+%1$@ is having a problem
+%1$@ min ago
+%1$@ of %2$@
+%1$ld/%2$ld
+%1$@ on, from uBlock Origin, EasyList, AdGuard and others
+%1$@ on, %2$@ did not update
+%1$ld%%
+%1$@ redirected you too many times
+%1$@ refused to connect
+%1$@, %2$@ tracking
+%1$@ rules
+%1$@ rules from %2$@ lists. Updated %3$@.
+%1$@ rules, updated %2$@
+%ld selected
+
+
+%ld selected
+
+
+%1$@ sent an error instead of this page.
+%1$@ took too long to respond
+%1$@, unread
+%1$@ used of %2$@
+%1$@ wants to play protected content
+%1$@ wants to use %2$@
+%1$@, %2$@ of %3$@ on
+Yesterday
+yesterday
+You can change this later in Site settings.
+You changed single lists, so neither level applies. Pick one to reset them.
+You chose to continue although the site's certificate failed the check. Do not enter passwords or card details here.
+You're incognito
+You're offline
+your camera
+your camera and microphone
+Your connection is not private
+Your Home screen app can't add shortcuts
+Your lists
+your location
+your microphone

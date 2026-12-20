@@ -59,23 +59,34 @@ class PageShotTest {
         <div id=box><div id=held></div></div>
         <script>new IntersectionObserver(function(l){l.forEach(function(e){if(e.isIntersecting)e.target.classList.add('in')})}).observe(document.querySelector('.late'))
         // ?shift: once the page was scrolled through, a part of 100 px comes in above what was passed.
+        // ?swap: the same, and the page gets shorter by as much further down. ?pair: that, where many things are.
         // ?grow: then one of 100 px comes in further down than what is in view.
+        // ?more: once its end is in view it asks for a part of 1,000 px, which takes 0.7 s.
         // ?header: a part of 40 px at the top is there only while the page is at its top.
-        // ?slow: an image comes in at the first scroll, and 2.5 s later what is in it.
+        // ?slow: an image comes in at 3,000 at the first scroll, and 2 s later what is in it: so long it is at work.
+        // Below it a background, which takes a little longer.
         if(location.search=='?header'){var h=document.createElement('div');h.id='lead';h.style.height='40px';document.body.prepend(h);document.getElementById('ruler').style.top='40px';document.getElementById('box').style.top='1240px'}
-        var tops=0,once=false;onscroll=function(){
+        if(location.search=='?swap')document.querySelector('.late').style.pointerEvents='none';
+        if(location.search=='?pair')for(var n=0;n<27;n++){var c=document.createElement('div');c.style.height='50px';document.querySelector('.late').previousElementSibling.append(c)}
+        var tops=0,deep=false,once=false;onscroll=function(){
           if(location.search=='?header'){var up=scrollY>0;document.getElementById('lead').style.display=up?'none':'';document.getElementById('ruler').style.top=up?'0px':'40px';document.getElementById('box').style.top=up?'1200px':'1240px'}
-          if(scrollY<1)tops++;
+          if(scrollY<1&&deep)tops++;deep=deep||scrollY>1500;
           if(location.search=='?shift'&&tops&&scrollY>1500&&!once){once=true;document.getElementById('ruler').style.top='100px';document.getElementById('box').style.top='1300px';var d=document.createElement('div');d.style.height='100px';document.body.prepend(d)}
+          if((location.search=='?swap'||location.search=='?pair')&&tops&&scrollY>1500&&!once){once=true;var r=document.getElementById('ruler');r.style.top='100px';r.style.height='3900px';if(location.search=='?pair')r.style.backgroundSize='100% 4000px';document.getElementById('box').style.top='1300px';document.querySelector('.late').nextElementSibling.style.height='1700px';var w=document.createElement('div');w.style.height='100px';document.body.prepend(w)}
           if(location.search=='?grow'&&tops&&scrollY>1500&&!once){once=true;var g=document.createElement('div');g.style.height='100px';document.body.insertBefore(g,document.getElementById('band'))}
-          if(location.search=='?slow'&&!once){once=true;var i=new Image(100,100);i.style.cssText='position:absolute;left:60px;top:300px';i.src='/slow';document.body.append(i)}
+          if(location.search=='?more'&&!once&&scrollY+innerHeight>3990){once=true;fetch('/part').then(function(){var g=document.createElement('div');g.style.height='1000px';document.body.insertBefore(g,document.getElementById('band'))})}
+          if(location.search.startsWith('?slow')&&!once){once=true;var i=new Image(100,100);i.style.cssText='position:absolute;left:60px;top:3000px';i.src='/slow';var k=document.createElement('div');k.style.cssText='position:absolute;left:60px;top:3100px;width:100px;height:100px;background-image:url(/back)';document.body.append(i,k)}
         }</script>"""
 
     private val server = FixtureServer { path ->
         when (path) {
             "/" -> "text/html; charset=utf-8" to page.toByteArray()
-            "/slow" -> {
-                Thread.sleep(2500)
+            "/part" -> {
+                Thread.sleep(700)
+                "text/plain" to ByteArray(0)
+            }
+            "/slow", "/back" -> {
+                Thread.sleep(if (path == "/slow") 2000 else 3000)
                 "image/svg+xml" to "<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><rect width='100' height='100' fill='#0cc'/></svg>".toByteArray()
             }
             else -> null
@@ -166,23 +177,36 @@ class PageShotTest {
         }
     }
 
+    /** The picture goes on as the page was: what came in is above what was drawn already. */
     @Test
-    fun aPageThatShiftsMeanwhileIsTakenAgain() {
+    fun aPageThatShiftsMeanwhileHasNoSeam() = shifted("?shift", from = 0f, high = 4000f)
+
+    /** Two things side by side or one below the other moved as far: so did the page. */
+    @Test
+    fun aPageThatShiftsInItselfHasNoSeam() = shifted("?pair", from = 0f, high = 3900f)
+
+    /** One thing moved and the page is not longer, which may be anything: from the top again. */
+    @Test
+    fun aPageWhereOneThingMovedIsTakenAgain() = shifted("?swap", from = 100f, high = 4000f)
+
+    private fun shifted(query: String, from: Float, high: Float) {
         ActivityScenario.launch(BrowserActivity::class.java).use { s ->
-            open(s, "?shift")
+            open(s, query)
             s.onActivity { a -> a.saveShot(a.graph.tabs.active!!) }
             waitFor(s, "the notice") { a -> find(a) { it is TextView && it.text.toString() == a.getString(R.string.downloaded_x, "$title.jpg") } != null }
             val picture = picture()
             val px = picture.width / pageWidth(s)
-            assertEquals("the height", 4100f, picture.height / px, 2f)
+            assertEquals("the height", high, picture.height / px, 2f)
             val ruler = colours(picture, (20 * px).toInt())
             val start = ruler.indexOfFirst { Color.green(it) < 128 }
-            assertEquals("the new part at the top", 100f, start / px, 1f)
+            assertEquals("where the page begins", from, start / px, 1f)
             val grey = ruler.drop(start)
-            for (y in grey.indices) assertEquals("row $y is from elsewhere", 255f * y / grey.size, Color.green(grey[y]).toFloat(), 3f)
+            for (y in grey.indices) assertEquals("row $y is from elsewhere", 255f * y / px / (4000f - from), Color.green(grey[y]).toFloat(), 3f)
             val rows = colours(picture, (200 * px).toInt())
             assertEquals("the top bar, once", 40f, rows.count { it == Color.RED } / px, 1.5f)
             assertEquals("the bottom bar, once", 30f, rows.count { it == Color.MAGENTA } / px, 1.5f)
+            waitFor(s, "the page in view") { !it.pageShot.running }
+            assertEquals("the page's own edge", "null", js(s, "document.documentElement.getAttribute('style')"))
         }
     }
 
@@ -200,6 +224,20 @@ class PageShotTest {
             assertEquals("the band further down", 4000f, band.first() / px, 5f)
             assertEquals("the band, once", 50f, band.size / px, 5f)
             assertEquals("the bottom bar, once", 30f, rows.count { it == Color.MAGENTA } / px, 1.5f)
+        }
+    }
+
+    /** The page asks for its next part only once its end is in view. */
+    @Test
+    fun thePartThatComesAtTheEndIsWaitedFor() {
+        ActivityScenario.launch(BrowserActivity::class.java).use { s ->
+            open(s, "?more")
+            js(s, "window.own=[fetch,XMLHttpRequest.prototype.send],0")
+            s.onActivity { a -> a.saveShot(a.graph.tabs.active!!) }
+            waitFor(s, "the notice") { a -> find(a) { it is TextView && it.text.toString() == a.getString(R.string.downloaded_x, "$title.jpg") } != null }
+            val picture = picture()
+            assertEquals("the height", 5000f, picture.height / (picture.width / pageWidth(s)), 2f)
+            assertEquals("the page's own again", "true", js(s, "own[0] === fetch && own[1] === XMLHttpRequest.prototype.send"))
         }
     }
 
@@ -231,7 +269,7 @@ class PageShotTest {
     @Test
     fun anotherPageHalfwayLeavesNoFileAndIsNotScrolled() {
         ActivityScenario.launch(BrowserActivity::class.java).use { s ->
-            open(s)
+            open(s, "?slow")
             js(s, "scrollTo({top:900,behavior:'instant'})")
             waitFor(s, "the place") { it.graph.tabs.active!!.web!!.scrollY > 0 }
             SystemClock.sleep(400) // the toolbar rests
@@ -256,7 +294,8 @@ class PageShotTest {
             waitFor(s, "the page in view") { !it.pageShot.running }
             val picture = picture()
             val px = picture.width / pageWidth(s)
-            assertTrue("the image", near(picture.getPixel((110 * px).toInt(), (350 * px).toInt()), Color.rgb(0, 204, 204)))
+            assertTrue("the image", near(picture.getPixel((110 * px).toInt(), (3050 * px).toInt()), Color.rgb(0, 204, 204)))
+            assertTrue("the background", near(picture.getPixel((110 * px).toInt(), (3150 * px).toInt()), Color.rgb(0, 204, 204)))
             assertEquals("the page as it was", before, state(s))
         }
     }
@@ -284,13 +323,14 @@ class PageShotTest {
     @Test
     fun theStillPictureFlashesOnceAsItStarts() {
         ActivityScenario.launch(BrowserActivity::class.java).use { s ->
-            open(s)
-            s.onActivity { a -> a.saveShot(a.graph.tabs.active!!) }
-            val seen = List(12) {
+            open(s, "?slow")
+            val alpha = { a: BrowserActivity -> (find(a) { it is ImageView && it.foreground is ColorDrawable }?.foreground as? ColorDrawable)?.alpha ?: -1 }
+            val seen = mutableListOf<Int>()
+            // At once, and then on: a busy phone can be late for the next look.
+            s.onActivity { a -> a.saveShot(a.graph.tabs.active!!); seen += alpha(a) }
+            repeat(12) {
                 SystemClock.sleep(50)
-                var alpha = -1
-                s.onActivity { a -> alpha = (find(a) { it is ImageView && it.foreground is ColorDrawable }?.foreground as? ColorDrawable)?.alpha ?: -1 }
-                alpha
+                s.onActivity { a -> seen += alpha(a) }
             }
             assertTrue("$seen", seen.max() > 60)
             assertEquals("$seen", 0, seen.last())
@@ -302,9 +342,10 @@ class PageShotTest {
     @Test
     fun cancelAndBackLeaveNoFileAndThePageAsItWas() {
         ActivityScenario.launch(BrowserActivity::class.java).use { s ->
-            open(s)
-            val before = state(s)
-            for (way in listOf<(BrowserActivity) -> Unit>({ a -> find(a) { it is TextView && it.text.toString() == a.getString(R.string.cancel) }!!.performClick() }, { it.back() })) {
+            val ways = listOf<(BrowserActivity) -> Unit>({ a -> find(a) { it is TextView && it.text.toString() == a.getString(R.string.cancel) }!!.performClick() }, { it.back() })
+            for ((i, way) in ways.withIndex()) {
+                open(s, "?slow$i")
+                val before = state(s)
                 s.onActivity { a -> a.saveShot(a.graph.tabs.active!!) }
                 SystemClock.sleep(700)
                 s.onActivity { a -> assertTrue(a.pageShot.running); way(a) }
@@ -321,9 +362,9 @@ class PageShotTest {
     @Test
     fun aTabClosedHalfwayLeavesNoFileAndSaysSo() {
         ActivityScenario.launch(BrowserActivity::class.java).use { s ->
-            for (after in listOf(200L, 600L, 900L, 1000L, 1100L)) {
+            for (after in listOf(200L, 500L, 800L, 1200L, 1600L)) {
                 s.onActivity { it.openInNewTab(server.base) }
-                open(s)
+                open(s, "?slow")
                 s.onActivity { a -> a.saveShot(a.graph.tabs.active!!) }
                 SystemClock.sleep(after)
                 s.onActivity { a ->

@@ -399,8 +399,14 @@ pub struct Plan { pub width: u32, pub height: u32, pub scale: f64, pub cut: bool
 pub struct Scripts { pub ready: &'static str, pub still: &'static str }              // ekspresi JavaScript, dipanggil dengan argumen di belakangnya
 pub fn plan(width: f64, height: f64, density: f64, max_pixels: f64, max_side: f64) -> Plan;   // halaman panjang mengecil dulu sampai setengah tajam, baru dipotong
 pub fn scripts() -> Scripts;
-// ready (ms, back): menggulir halaman sekali; '' selama berjalan, lalu ukuran halaman. back: kembali ke tempat semula
-// still (first, last, back): sebelum tiap layar; 'ready', 'wait' (gambar di layar belum datang), 'moved' (halaman bergeser atau memanjang: mulai lagi dari atas, paling banyak dua kali; sesudah itu skrip mengembalikan geserannya sendiri), '' (bukan halaman itu lagi)
+// ready (ms, back): menggulir halaman sekali; '' selama berjalan, lalu ukuran halaman. back: kembali ke tempat semula. Membungkus fetch dan XMLHttpRequest.send halaman selama itu, jadi di WebKit harus jalan di dunia halaman (.page)
+// still (first, last, back): sebelum tiap layar; jawabannya:
+//   'ready'   gambar layar ini
+//   'soon'    halaman belum tahu ia digulir, atau gambar di layar sedang didekode: tanya lagi sebentar lagi (±20 ms)
+//   'wait'    gambar atau latar CSS di layar belum datang: tanya lagi setelah ±100 ms
+//   'moved'   ada yang bergeser dan tidak pasti apa: mulai lagi dari atas, paling banyak dua kali. Geseran yang pasti dikembalikan skrip sendiri
+//   'longer'  di layar terakhir: ujung halaman pindah ke bawah, kurang dari dua layar. Teruskan sampai sana (atau mulai lagi), paling banyak tiga kali
+//   ''        bukan halaman itu lagi
 ```
 
 ## 7. Endpoint admin — tidak berlaku

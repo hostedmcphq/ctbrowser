@@ -164,7 +164,7 @@ Bentuk sejak minggu 13 (4 Desember 2026), setelah kode Flutter dihapus. Pohon in
 │   │   │                             # dan PageErrorView (PageError, PageProblem), TabSwitcherView, GroupSheet, GroupStrip,
 │   │   │                             # BarSwipe (usap bar), VoiceSheet
 │   │   ├── Assets.xcassets/          # AppIcon (terang, gelap, tinted) dari tool/make_icons.py --ios
-│   │   ├── Localizable.xcstrings     # 13 bahasa dari tool/make_ios_strings.py
+│   │   ├── Strings/                  # teks app: strings-keys.txt (nama) dan strings-<tag>.txt (satu baris per nama, 13 bahasa), dari tool/make_ios_strings.py
 │   │   ├── InfoPlist.xcstrings       # teks izin kamera, mikrofon, lokasi, simpan foto, pengenal suara, Face ID (13 bahasa, dari apps/ios/strings/*/infoplist.xml)
 │   │   └── licenses.json             # About › Open source licences, dari tool/make_licenses.py --ios
 │   ├── CTBrowserTests/               # XCTest di simulator dengan LocalServer (http, https dengan Fixtures/localhost.p12, Basic
@@ -190,7 +190,8 @@ Bentuk sejak minggu 13 (4 Desember 2026), setelah kode Flutter dihapus. Pohon in
     ├── make_licenses.py              # licenses.json Android (assets) dan iOS (--ios) untuk Settings → About
     ├── make_resources.mjs            # rust/assets/resources.json (ADR-18)
     ├── make_icons.py                 # ikon launcher Android, ikon app dan ikon widget iOS (--ios)
-    ├── make_ios_strings.py           # Localizable.xcstrings iOS (app dan widget) dan InfoPlist.xcstrings dari strings.xml Android + apps/ios/strings
+    ├── make_ios_strings.py           # iOS: Strings/strings-*.txt app, Localizable.xcstrings widget dan InfoPlist.xcstrings dari strings.xml Android + apps/ios/strings
+    ├── make_widget_font.py           # atkinson_widget.ttf: hanya huruf yang dipakai widget iOS (butuh fonttools)
     ├── bench/                        # extract_urls.py, ad_urls.tsv (korpus benchmark), phone.py (anggaran 09 §8 di ponsel, build dev)
     └── fixtures/                     # halaman HTML uji
 ```

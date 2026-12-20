@@ -1,0 +1,728 @@
+Una lista de filtros que usas bloquea las páginas de %1$@. Ábrela solo si confías en el sitio.
+Acerca de
+Acerca de CTBrowser
+Accesibilidad
+Bloqueo de anuncios
+No se pudo iniciar el bloqueo de anuncios
+El bloqueo de anuncios está desactivado en este sitio
+El bloqueo de anuncios está desactivado en este sitio
+El bloqueo de anuncios está activado
+Iniciando el bloqueo de anuncios
+Configuración del bloqueo de anuncios
+Agregar
+Añadir perfil
+Añadir script
+Agregar pestañas a un grupo nuevo
+Agregar al grupo
+Agregar a la pantalla principal
+Agregar pestaña a un grupo nuevo
+Agregar a la lista de lectura
+Agregar a %1$@
+Se agregó a la pantalla principal
+Añadido a Mis filtros
+Se agregó a la lista de lectura
+Dirección
+Barra de direcciones
+Dirección %1$@. Presiona dos veces para editar
+Anuncios
+Anuncios permitidos
+Anuncios y otros
+Los anuncios y rastreadores se bloquean con listas de código abierto de uBlock Origin, EasyList y AdGuard. Dos opciones, ambas se pueden cambiar luego en Configuración.
+anuncios y rastreadores bloqueados
+Anuncios y rastreadores bloqueados en esta página
+Anuncios y rastreadores bloqueados esta semana
+%1$@ anuncios y rastreadores bloqueados en esta página
+
+%1$@ anuncios y rastreadores bloqueados en esta página
+%1$@ anuncio o rastreador bloqueado en esta página
+
+
+%1$@ anuncios y rastreadores bloqueados esta semana
+
+%1$@ anuncios y rastreadores bloqueados esta semana
+%1$@ anuncio o rastreador bloqueado esta semana
+
+
+Anuncios en sitios de un idioma
+Anuncios, rastreadores, avisos de cookies y banners de apps. Usa menos memoria.
+Todo
+Todos los sitios
+Desde siempre
+Permitir
+Para buscar por voz, permite el acceso al Micrófono y al Reconocimiento de voz para CTBrowser en Configuración.
+Permitido
+Permitido (predeterminado)
+Ya está en favoritos
+También oculta widgets sociales, pop-ups, ventanas de boletines y de chat. Las páginas fallan un poco más seguido.
+También widgets sociales, pop-ups, ventanas de boletines y de chat. Las páginas fallan un poco más seguido.
+Siempre
+Usar siempre conexiones seguras
+Abre los sitios con https:// primero y te avisa antes de uno que no lo admite
+Analíticas, píxeles de seguimiento y rastreo de enlaces
+Android System WebView
+APK
+Apariencia
+Se aplica desde la próxima página que abras
+Archivos comprimidos
+Preguntar antes de descargar
+Muestra primero el nombre y el tamaño del archivo para que puedas renombrarlo o cancelar. En incógnito siempre pregunta.
+Preguntar (predeterminado)
+Pedir a los sitios que no vendan ni compartan mis datos
+Audio
+Automático
+Automático, según la memoria del dispositivo
+Atrás
+Volver a la página
+Banners, anuncios de video y scripts de anuncios
+Bloqueo básico hasta que se descarguen las listas
+pertenece a otro sitio
+Bloquear
+Bloquear anuncios y rastreadores
+Bloquear anuncios en este sitio
+Bloquear dominio %1$@
+Bloquear elemento
+Bloquear enlace
+Bloquear WebRTC
+Oculta tu dirección IP a los sitios. Las videollamadas en el navegador no funcionarán.
+Bloqueado
+Bloqueado (predeterminado)
+Bloqueados
+Bloqueados: %1$@ · Otros sitios: %2$@
+Nivel de bloqueo
+Favorito
+Favorito quitado
+Guardar esta página en favoritos
+Guardado en favoritos
+Favoritos
+También se borran los favoritos y carpetas que contiene.
+No se pudieron exportar los favoritos
+Favoritos exportados
+Los favoritos, las pestañas abiertas y la configuración se mantienen. Las pestañas de incógnito no guardan nada que borrar.
+Abajo
+Abajo, al alcance del pulgar
+Se borraron los datos de navegación
+Almacenamiento en caché
+Imágenes y archivos en caché
+Las páginas se vuelven a cargar desde la red
+Cámara
+La cámara, el micrófono y la ubicación se piden para cada sitio.
+No se encuentra %1$@
+Cancelar
+Cancelar la descarga de %1$@
+Cancelada
+Los detalles del certificado no están disponibles para esta página.
+Certificado no válido
+Sitios cambiados
+Revisa si la dirección tiene un error de escritura. Si es correcta, puede que tu red esté bloqueando el sitio.
+Revisa tu conexión y vuelve a intentarlo.
+Borrar datos de navegación
+Borrar cookies y volver a intentar
+Borrar datos
+Borrar datos al salir
+Al tocar Salir en el menú y cada vez que CTBrowser se abre después de cerrarse
+Se borra cuando CTBrowser se abre de nuevo después de cerrarse
+Páginas que visitaste en este intervalo de tiempo
+Borrar búsqueda
+Borrar texto
+Borrando…
+Borrar las cookies del sitio puede solucionarlo.
+Cerrar
+Cerrar todo
+Cerrar todas las pestañas de incógnito
+Cerrar todas las pestañas
+Cerrar la búsqueda en la página
+Cerrar grupo
+¿Cerrar las %ld pestañas de incógnito?
+
+¿Cerrar las %ld pestañas de incógnito?
+¿Cerrar %ld pestaña de incógnito?
+
+
+Cerrar vista simplificada
+Cerrar pestaña
+¿Cerrar las %ld pestañas?
+
+¿Cerrar las %ld pestañas?
+¿Cerrar %ld pestaña?
+
+
+Cerrar %1$@
+Contraído
+Azul
+Café
+Verde
+Morado
+Rosa
+Verde azulado
+Conéctate a Wi-Fi o a datos móviles. La página se volverá a cargar sola cuando vuelvas a tener conexión.
+La conexión no es segura
+La conexión es segura
+La conexión es segura. Información del sitio
+Pop-ups de consentimiento y barras de "abrir en la app"
+Continuar al sitio
+Continuar a %1$@ de todos modos
+Avisos de cookies y banners de apps
+Cookies
+Cookies y datos de sitios
+Las cookies y los datos de sitios se borran al cerrar la última pestaña de incógnito.
+Cierra tu sesión en los sitios que usaste en este intervalo de tiempo
+%ld cookies
+
+%ld cookies
+%ld cookie
+
+
+Copiado
+Copiar todo
+Copiar imagen
+Copiar enlace
+Copiar dirección del enlace
+Copiar texto del enlace
+No se pudo agregar a la lista de lectura
+no se pudo verificar
+No se pudo cambiar el perfil. Inténtalo de nuevo
+No se pudo borrar: %1$@
+No se pudieron descargar las listas. Revisa tu conexión.
+No se pudo leer el archivo
+No se pudo quitar el historial: %1$@
+No se pudo cambiar el nombre de %1$@
+No se pudo guardar el acceso directo. Inténtalo de nuevo
+No se pudo guardar el favorito
+Crear
+CTBrowser no tiene permiso para usar %1$@. Actívalo en la configuración de Android.
+, pestaña actual
+Dirección personalizada
+Personalizado
+https://dns.example/dns-query
+Dirección personalizada de DNS seguro
+Agente de usuario personalizado
+Oscuro
+Modo oscuro para sitios
+Oscurece las páginas sin estilo oscuro mientras CTBrowser está en modo oscuro
+Ahorro de datos
+Las imágenes no se cargan y los videos no empiezan solos. Las listas de filtros se actualizan solo cuando lo pides. Para ver las imágenes de un sitio, permítelas en su configuración.
+Bases de datos
+Borrar
+Borrar todas las cookies
+Borrar todos los datos del sitio
+¿Borrar los datos de %1$@?
+Borrar archivo
+Borrar %1$@
+Eliminar perfil
+Sus inicios de sesión, pestañas, historial, favoritos y lista de descargas se eliminarán de este dispositivo. Los archivos descargados se conservan.
+Se borran las cookies y los datos que este sitio guardó en tu teléfono. Es posible que se cierre tu sesión en él.
+¿Borrar todo el historial de %1$@?
+¿Borrar "%1$@"?
+Se borró "%1$@"
+Se borró %1$@
+Borrar una cookie puede cerrar tu sesión en este sitio.
+Sitio de escritorio
+Sitio de escritorio de forma predeterminada
+Dispositivo
+Idioma del dispositivo
+Esto es todo lo que se compartirá: versiones, configuración y errores. No incluye historial ni nada que hayas escrito, y una dirección dentro de un error solo muestra su sitio.
+Diagnóstico de CTBrowser
+Documentos
+Descargar
+¿Descargar archivo?
+Descargar imagen
+Descargar enlace
+Descargar página
+Se descargan directamente de sus responsables de código abierto y se revisan cada pocos días. Los cambios se aplican al salir de esta pantalla.
+Se descargó %1$@
+Se descargó %1$@. La página es muy larga, así que falta el final
+Descargando %1$@
+Descargando, %1$@
+Descargas
+Las descargas necesitan acceso a la carpeta Descargas
+Se descarga con la próxima actualización
+Editar
+Editar dirección
+Editar antes de abrir
+Editar favorito
+Editar carpeta
+Editar script
+Elemento bloqueado
+Estimación: algunas solicitudes no se ven en iPhone
+Salir
+Expandido
+Exportar favoritos
+Falló
+Comentarios
+Nombre del archivo
+Los archivos descargados en incógnito se guardan en la carpeta Descargas y se quedan ahí después de cerrar las pestañas de incógnito.
+No se pueden guardar archivos de más de 50 MB creados por una página
+Archivos de más de %1$ld MB
+Los archivos que descargues aparecen aquí. Se guardan en la carpeta Descargas.
+Archivos descargados, en la carpeta Download de tu dispositivo
+Archivos descargados, en la app Archivos
+Autores de las listas de filtros
+Quiénes escriben las reglas que bloquean anuncios
+Listas de filtros
+Buscar en la página
+Carpeta
+Forzar el zoom
+Te permite acercar en sitios que desactivan el zoom
+Adelante
+Captura de la página completa
+Global Privacy Control
+Volver
+Ir a %1$@
+Grupo cerrado
+Nombre del grupo
+Respuesta háptica
+Una vibración suave al tocar botones e interruptores
+tiene una fecha no válida
+venció
+Retenidas por Ahorro de datos
+Ocultar espacios de anuncios vacíos
+Ocultar la barra de herramientas al desplazarte
+Desplázate hacia arriba para que vuelva a aparecer
+Historial
+Historial, cookies y archivos en caché
+No se pudo leer el historial: %1$@
+Inicio
+Página principal
+Ingresa una dirección web que comience con http:// o https://
+Cómo escribir reglas
+Imagen
+Imagen copiada
+Imágenes
+Importar favoritos
+Importar archivo .user.js
+Se importaron %ld favoritos
+
+Se importaron %ld favoritos
+Se importó %ld favorito
+
+
+En incógnito, tu respuesta no se guarda.
+El modo incógnito necesita una versión más nueva de Android System WebView
+Pestaña de incógnito
+Pestañas de incógnito
+Las pestañas de incógnito están bloqueadas
+%ld pestañas de incógnito
+
+%ld pestañas de incógnito
+%ld pestaña de incógnito
+
+
+Las pestañas de incógnito nunca se vuelven a abrir
+Ingresa un nombre de 1 a 64 caracteres
+Ingresa una dirección HTTP o HTTPS
+no es de una entidad de confianza
+todavía no es válido
+Emitido por
+Emitido para
+Es posible que haya usado demasiada memoria.
+%1$ld elementos
+
+%1$ld elementos
+%1$ld elemento
+
+
+JavaScript
+Los sitios pueden ejecutar scripts. La mayoría lo necesita para funcionar.
+hace un momento
+Mantiene las páginas funcionando cuando otras listas se exceden
+Idioma
+Ahorra datos móviles. Los archivos de tamaño desconocido empiezan enseguida.
+Los archivos grandes esperan el Wi-Fi
+Más grande
+Texto más grande
+Últimas 24 horas
+Últimos 7 días
+Última hora
+Falló la última actualización: %1$@
+Licencia: %1$@
+Bibliotecas de Android
+Fuente e íconos
+Bibliotecas del núcleo (Rust)
+Scripts para páginas web
+Claro
+La línea %1$@ no es una regla: %2$@
+Enlace copiado
+Enlace que copiaste
+Los enlaces de otras apps se abren aquí, sin anuncios
+CTBrowser descarga estas listas de sus autores y busca actualizaciones cada pocos días. Cada lista conserva su propia licencia. Toca una lista para verla.
+Escuchando…
+Listas que agregaste
+Cargando el bloqueo de anuncios…
+Almacenamiento local
+Ubicación
+Primero configura un bloqueo de pantalla en este teléfono
+Bloquear pestañas de incógnito al salir
+Vuelve a abrirlas con tu huella, tu rostro o el bloqueo de pantalla
+Usar CTBrowser como navegador predeterminado
+Malware y phishing
+Gestionar perfiles
+Marcar como leída
+Marcar como no leída
+Resultado %1$ld de %2$ld
+Coincidencias en esta página: %1$@
+Máximo
+Menú
+Micrófono
+Más
+Más para %1$@
+Más opciones
+Más opciones para %1$@
+Mover a
+Mis filtros
+Tus propias reglas, revisadas antes que las listas
+Una regla por línea, escrita como en uBlock Origin y AdGuard. Las líneas que no son reglas se quedan aquí, pero no hacen nada.
+Mis filtros admiten como máximo %1$@ líneas
+Mis scripts
+Tus propios scripts para los sitios que elijas
+Nombre
+Asigna un nombre al grupo
+Nunca
+Carpeta nueva
+Nueva pestaña de incógnito
+Pestaña nueva
+Grupo de pestañas nuevo
+Pestaña nueva en el grupo
+Página de pestaña nueva
+Las pestañas nuevas piden a los sitios su diseño para computadora
+Resultado siguiente
+Pestaña siguiente
+No se bloquearon anuncios en esta página
+Ninguna app puede abrir este enlace
+Ninguna app de este teléfono puede guardar archivos
+Ninguna app de este teléfono puede abrir archivos
+Ninguna app de este teléfono puede elegir archivos
+Ninguna app de este teléfono puede abrir %1$@
+Este sitio no tiene cookies.
+No hay descargas que coincidan
+No hay favoritos nuevos en este archivo
+No hay páginas que coincidan.
+Aún no hay scripts. Añade uno o importa un archivo .user.js.
+No hay pestañas que coincidan
+Ninguno
+Ahora no
+No es seguro. Información del sitio
+Nada bloqueado esta semana
+Este sitio no guarda nada aquí.
+No se bloqueó nada en esta página.
+Desactivado
+Copia sin conexión
+Aceptar
+Activado, bloquea anuncios y rastreadores
+Con datos móviles
+Solo con Wi-Fi
+Solo con Wi-Fi (predeterminado)
+Usar solo DNS seguro
+Si no se puede acceder al resolvedor, las páginas no cargan en lugar de usar el DNS de tu red
+Abrir
+Abrir de todos modos
+Abrir imagen en una pestaña nueva
+Abrir en una pestaña de incógnito
+Abrir en una pestaña de incógnito nueva
+Abrir en una pestaña nueva
+Abrir en una pestaña nueva del grupo
+Abrir dirección
+Abrir Configuración
+Código abierto
+Licencias de código abierto
+El software con el que está hecho CTBrowser
+Pestañas abiertas
+Abrir %1$@
+Se abrió en el grupo
+Se abrió en una pestaña de incógnito nueva
+Se abrió en una pestaña nueva
+Otros
+Otras molestias
+Otros sitios contactados
+Las demás se vuelven a cargar al abrirlas. Se aplica después de reiniciar
+Más de %1$ld MB
+No se encontró la página
+Páginas
+Páginas guardadas para después
+Páginas sin anuncios, desde la primera
+Las páginas que guardes en favoritos aparecen aquí. Toca la estrella en el menú de cualquier página.
+Las páginas que guardes para después aparecen aquí. Usa Agregar a la lista de lectura en el menú o Leer después en un enlace.
+Las páginas que veas aquí no se guardarán en el historial. Los sitios, tu red y las descargas todavía pueden ver lo que haces.
+Las páginas que visitas aparecen aquí. Las pestañas de incógnito nunca se guardan.
+Contraseña
+Pegar e ir
+Pausar lectura
+En pausa, esperando la red
+Permisos
+Apunta la cámara a un código QR
+Anuncio emergente bloqueado
+Pop-ups y redireccionamientos
+Desactivado: los sitios abren ventanas nuevas solo cuando tocas
+Resultado anterior
+Pestaña anterior
+Imprimir
+Privacidad
+Privacidad y seguridad
+Informe de privacidad
+Puedes tener hasta %1$ld perfiles.
+Principal
+Nombre del perfil
+Perfil: %1$@
+Perfiles
+Cada perfil tiene sus propios inicios de sesión, pestañas, historial y favoritos. La configuración y el bloqueo de anuncios se comparten.
+Contenido protegido
+Lo usan los videos y la música de pago. El servicio que los licencia puede identificar este dispositivo.
+Calificar CTBrowser
+Cuéntales a otros qué te parece en Google Play
+Leídas
+Leer en voz alta
+Leer después
+Lista de lectura
+Leyendo listas…
+Velocidad de lectura
+Pestañas recientes
+Regional
+Volver a cargar
+Volver a cargar la página
+Quitar del grupo
+Quitar del historial
+Quitar de la lista
+¿Quitar «%1$@» del historial?
+¿Quitar el acceso directo «%1$@»?
+Cambiar nombre
+Volver a abrir pestaña cerrada
+Volver a abrir pestañas al iniciar
+%1$ld solicitudes
+
+%1$ld solicitudes
+%1$ld solicitud
+
+
+Solicitudes no listadas: %1$@
+Restablecer
+Restablecer todos los sitios
+Los anuncios se vuelven a bloquear en todas partes y cada sitio sigue la configuración de arriba.
+¿Restablecer todos los sitios?
+Restablecer sitio
+Los anuncios se vuelven a bloquear aquí y cada permiso sigue el valor predeterminado.
+¿Restablecer %1$@?
+Reglas: %1$@
+Igual que el dispositivo
+Guardar
+Guardado
+Guardando…
+Escanear código QR
+Esta línea @match no es un patrón válido. Usa una forma como https://example.com/*.
+Script eliminado
+Añade una línea @match o @include para que el script sepa en qué sitios funciona.
+Este script ocupa más de 1 MB.
+Un script se ejecuta en los sitios de sus líneas @match, solo en pestañas normales, nunca en incógnito. Añade solo código en el que confíes: puede leer y cambiar esas páginas.
+Buscar
+Búsqueda por voz
+Buscar descargas
+Motor de búsqueda
+Buscar en el historial
+Buscar imagen con %1$@
+Para buscar una vez con otro motor, escribe g (Google), ddg (DuckDuckGo), b (Bing) o w (Wikipedia) y un espacio antes de tus palabras.
+Busca o escribe una dirección web
+Sugerencias de búsqueda
+Buscar en la Web
+Búsqueda de CTBrowser
+Busca en la Web o escribe una dirección desde tu pantalla principal
+Buscar en tus pestañas
+DNS seguro
+La dirección debe comenzar con https://
+El DNS seguro no pudo encontrar este sitio. Vuelve a intentarlo o cambia el DNS seguro en Configuración.
+Busca los sitios con una conexión encriptada para que tu red no pueda ver ni cambiar adónde vas
+Ver otras pestañas
+Seleccionar pestañas
+Enviar solicitud de "No realizar seguimiento"
+Se envía con las páginas que abres desde la barra de direcciones, los favoritos y el historial. Muchos sitios la ignoran.
+Envía lo que escribes a tu motor de búsqueda. Nunca en incógnito.
+Service workers
+Almacenamiento de sesión
+Configuración
+Tamaño del texto, zoom, respuesta háptica
+Tema, idioma, barra de direcciones
+Tus archivos, preguntar antes, Wi-Fi para archivos grandes
+Borrar datos, conexiones seguras, Secure DNS
+Página de inicio, volver a abrir pestañas, sitio de escritorio
+Compartir
+Compartir diagnóstico
+Versiones y registro de errores, para cuando pidas ayuda
+Compartir imagen
+Compartir enlace
+Este acceso directo ya se agregó
+Mostrar
+Mostrar vista simplificada
+Mostrar pestañas
+Se muestran los primeros 2 MB
+Acceder
+Tu conexión con este sitio no es privada. La contraseña se envía sin encriptar.
+Vista simplificada
+Los cambios se aplican cuando la página vuelve a cargar; se vuelve a cargar al salir de esta pantalla.
+Correcciones de sitios
+Configuración de sitios
+JavaScript, pop-ups, cookies, sonido, cámara y ubicación de cada sitio
+JavaScript, pop-ups, cámara, micrófono y anuncios de cada sitio
+Almacenamiento del sitio
+Los sitios que cambies, desde aquí o desde el candado junto a la dirección, aparecen aquí.
+Los sitios que cambies, desde aquí o desde el escudo junto a la dirección, aparecen aquí.
+Aquí aparecerán los sitios que visitas seguido.
+Tamaño desconocido
+Más pequeño
+Texto más pequeño
+Widgets sociales, pop-ups, boletines, ventanas de chat
+Sonido
+Los sitios pueden reproducir sonido
+Fuente
+El código fuente no está disponible para esta página.
+Estándar
+Comenzar a navegar
+Hasta la primera descarga, una lista inicial corta bloquea las redes publicitarias más grandes. Cada uno de sus dominios también lo bloquea EasyList o EasyPrivacy, de The EasyList authors (GPLv3 o CC BY-SA 3.0).
+Detener carga
+Dejar de seleccionar
+Desliza desde el borde para ver los controles
+Cambiar de perfil
+Ir
+Se cerrarán tus pestañas de incógnito.
+Pestaña cerrada
+Grupo de pestañas %1$@
+Pestañas
+Pestañas y navegación
+Se guardaron %ld pestañas en favoritos
+
+Se guardaron %ld pestañas en favoritos
+Se guardó %ld pestaña en favoritos
+
+
+Se cerraron %ld pestañas
+
+Se cerraron %ld pestañas
+Se cerró %ld pestaña
+
+
+%ld pestañas
+
+%ld pestañas
+%ld pestaña
+
+
+Pestañas en memoria
+Las pestañas que cierres aparecen aquí hasta que cierres la app.
+Capturando la página completa…
+Toca la parte de la página que quieres bloquear
+Toca para abrirlo
+Texto copiado
+Tamaño del texto
+Tamaño del texto en las páginas web
+El certificado de %1$@ %2$@. Es posible que alguien intente leer lo que envías a este sitio, como contraseñas o números de tarjeta.
+No se pudo iniciar la descarga
+No se pudo cargar la imagen
+Es posible que el sitio esté ocupado o fuera de servicio. Vuelve a intentarlo en un momento.
+Es posible que el sitio esté fuera de servicio o que tu red lo esté bloqueando.
+El servidor del sitio informó un error. Vuelve a intentarlo en un momento.
+Tema
+Cookies de terceros
+Las cookies de terceros están bloqueadas en este sitio.
+Permite que otros sitios dentro de una página te recuerden, como videos insertados o botones de acceso
+No se pudo leer este archivo como favoritos
+Esta carpeta está vacía.
+Esto es lo que envía el sitio. Los scripts pueden cambiar la página después de cargarla.
+Este tipo de enlace no se puede descargar
+Esta página
+Esta página no se puede mostrar en vista simplificada
+No se pudo imprimir esta página
+Esta página no se cargó
+Esta página no contactó otros sitios.
+Tus filtros bloquean esta página
+Esta página dejó de funcionar
+Esta página quiere abrir otra app
+Este sitio
+Este sitio no usa encriptación. Otras personas en tu red pueden ver y cambiar lo que envías. No ingreses contraseñas ni datos de tarjeta.
+Este sitio no admite una conexión segura
+Esta semana
+Intervalo de tiempo
+Hoy
+Puedes agregar hasta 32 accesos directos
+Botón de la barra de herramientas
+Arriba
+Rastreadores
+Tendencias en %1$@
+Búsquedas en tendencia
+Búsquedas populares en tu país cuando la barra de direcciones está vacía. Solo se envía el código de tu país a ctbrowser.com
+Volver a intentar
+Desactívalo si la página se ve rota. Se aplica a todo el sitio.
+Desactívalo si la página se ve rota.
+Activar DNS seguro
+Personalizado…
+Predeterminado
+Deshacer
+Desagrupar
+Error desconocido
+Desbloquear
+Desbloquear pestañas de incógnito
+No leídas
+Actualizar listas ahora
+Actualizando listas…
+Usar dirección
+Agente de usuario
+No se puede usar este agente de usuario
+Nombre de usuario
+Válido hasta
+Versión
+Versión %1$@
+Versión %1$@. Licencia: %2$@
+Videos
+Ver
+Ver código fuente
+La búsqueda por voz no está disponible en este teléfono
+Esperando para iniciar
+Lo que envías a este sitio, como contraseñas o números de tarjeta, se encripta en el camino.
+Ajustar líneas
+%1$@ permitido
+%1$@ te pide que accedas
+%1$@ bloqueado
+%1$@ reglas integradas para las redes publicitarias más grandes.
+No se pudo descargar %1$@
+No se pudo abrir %1$@
+No se pudo guardar %1$@
+hace %1$@ días
+%1$@ no usa https. Otras personas en tu red pueden ver y cambiar lo que le envías o recibes.
+%1$@ se descargará con Wi-Fi
+hace %1$@ h
+%1$@ no tiene ninguna página en esta dirección.
+%1$@ tiene un problema
+hace %1$@ min
+%1$@ de %2$@
+%1$ld/%2$ld
+%1$@ activadas, de uBlock Origin, EasyList, AdGuard y otros
+%1$@ activadas, %2$@ sin actualizar
+%1$ld %%
+%1$@ te redireccionó demasiadas veces
+%1$@ rechazó la conexión
+%1$@, %2$@ de seguimiento
+%1$@ reglas
+%1$@ reglas de %2$@ listas. Actualizadas %3$@.
+%1$@ reglas, actualizadas %2$@
+%ld seleccionadas
+
+%ld seleccionadas
+%ld seleccionada
+
+
+%1$@ envió un error en lugar de esta página.
+%1$@ tardó demasiado en responder
+%1$@, no leída
+%1$@ usados de %2$@
+%1$@ quiere reproducir contenido protegido
+%1$@ quiere usar %2$@
+%1$@, %2$@ de %3$@ activadas
+Ayer
+ayer
+Puedes cambiarlo luego en Configuración de sitios.
+Cambiaste listas sueltas, así que no se aplica ningún nivel. Elige uno para restablecerlas.
+Elegiste continuar aunque el certificado del sitio no pasó la verificación. No ingreses contraseñas ni datos de tarjeta aquí.
+Estás en modo incógnito
+No tienes conexión
+tu cámara
+tu cámara y tu micrófono
+Tu conexión no es privada
+Tu pantalla principal no puede agregar accesos directos
+Tus listas
+tu ubicación
+tu micrófono

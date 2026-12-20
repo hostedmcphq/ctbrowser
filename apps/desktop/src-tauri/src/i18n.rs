@@ -1,6 +1,6 @@
 //! The app's text in 13 languages (docs/superpowers/plans/2026-12-09-desktop-screens.md, Task 1):
 //! `ui/i18n/<tag>.json`, made from Android's strings.xml by tool/make_desktop_strings.py, read from the
-//! app's own assets once the system's language is known. The native menus use it here; the chrome
+//! app's own assets (as ui/ship.mjs writes them) once the system's language is known. The native menus use it here; the chrome
 //! gets the same map through the `strings` command.
 use std::collections::HashMap;
 use std::sync::{Condvar, Mutex, RwLock};
@@ -157,15 +157,24 @@ pub fn switch(app: &AppHandle, tag: &str) -> Result<bool, String> {
 
 fn read(app: &AppHandle, tag: &str) -> Result<(), String> {
     let locale = pick(tag);
-    let path = format!("i18n/{locale}.json");
-    let asset = app
-        .asset_resolver()
-        .get(path.clone())
-        .ok_or_else(|| format!("no {path}"))?;
-    let map: HashMap<String, String> =
-        serde_json::from_slice(&asset.bytes).map_err(|e| format!("{path}: {e}"))?;
+    let list = |name: &str| -> Result<Vec<String>, String> {
+        let path = format!("i18n/{name}.json");
+        let asset = app
+            .asset_resolver()
+            .get(path.clone())
+            .ok_or_else(|| format!("no {path}"))?;
+        serde_json::from_slice(&asset.bytes).map_err(|e| format!("{path}: {e}"))
+    };
+    let map = named(list("keys")?, list(locale)?);
     *STRINGS.write().unwrap() = Some(Strings { locale, map });
     Ok(())
+}
+
+/// The texts of a language by their names: both lists are in the same order, with an empty text where the
+/// language has none.
+fn named(keys: Vec<String>, texts: Vec<String>) -> HashMap<String, String> {
+    let all = keys.into_iter().zip(texts);
+    all.filter(|(_, text)| !text.is_empty()).collect()
 }
 
 /// Tests read English straight from the generated file (no app to resolve assets).
@@ -303,6 +312,14 @@ mod tests {
     fn effective_language_prefers_the_setting() {
         assert_eq!(effective("de", "id-ID"), "de");
         assert_eq!(effective("", "id-ID"), "id-ID");
+    }
+
+    #[test]
+    fn texts_get_their_names_back_and_empty_ones_none() {
+        let list = |l: &[&str]| l.iter().map(|s| s.to_string()).collect();
+        let map = named(list(&["a", "a.few", "b"]), list(&["A", "", "B"]));
+        assert_eq!(map.len(), 2);
+        assert_eq!((map["a"].as_str(), map["b"].as_str()), ("A", "B"));
     }
 
     #[test]
