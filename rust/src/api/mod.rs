@@ -5,6 +5,7 @@
 
 pub mod adblock;
 pub mod bookmarks;
+pub mod capture;
 pub mod downloads;
 pub mod dto;
 pub mod filters;

@@ -11,8 +11,8 @@ use serde_json::{json, Value};
 
 use crate::api::dto::CtError;
 use crate::api::{
-    adblock, bookmarks, downloads, filters, history, init, omnibox, profiles, reader, scripts,
-    settings, sites,
+    adblock, bookmarks, capture, downloads, filters, history, init, omnibox, profiles, reader,
+    scripts, settings, sites,
 };
 
 /// Runs `method` with `args` (a JSON object). Never panics: a panic inside the core comes back
@@ -126,6 +126,8 @@ pub const METHODS: &[&str] = &[
     "downloads.renameDownload",
     "downloads.deleteDownload",
     "reader.speechChunks",
+    "capture.plan",
+    "capture.script",
     "scripts.list",
     "scripts.save",
     "scripts.setEnabled",
@@ -313,6 +315,15 @@ fn route(method: &str, a: &Value) -> Result<Value, CtError> {
         "downloads.deleteDownload" => out(downloads::delete_download(arg(a, "id")?)?),
 
         "reader.speechChunks" => out(reader::speech_chunks(arg(a, "html")?)?),
+
+        "capture.plan" => out(capture::plan(
+            arg(a, "width")?,
+            arg(a, "height")?,
+            arg(a, "density")?,
+            arg(a, "max_pixels")?,
+            arg(a, "max_side")?,
+        )),
+        "capture.script" => out(capture::script()),
         "scripts.list" => out(scripts::list()?),
         "scripts.save" => out(scripts::save(
             arg(a, "id")?,

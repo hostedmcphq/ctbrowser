@@ -2,6 +2,7 @@
 
 pub mod adblock;
 pub mod bookmarks;
+pub mod capture;
 pub mod downloads;
 pub mod filters;
 pub mod history;
