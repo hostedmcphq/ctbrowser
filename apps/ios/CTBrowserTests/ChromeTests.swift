@@ -103,7 +103,7 @@ final class ChromeTests: XCTestCase {
         XCTAssertTrue(palette?.options.contains(.displayAsPalette) ?? false)
         XCTAssertEqual(palette?.children.map(\.title), ["Back", "Forward", "Reload", "Bookmark this page", "Share"])
         let titles = elements.dropFirst().flatMap { ($0 as? UIMenu)?.children ?? [$0] }.map(\.title)
-        XCTAssertEqual(titles, ["New tab", "New incognito tab", "Bookmarks", "History", "Recent tabs", "Downloads", "Find in page", "View page source", "Add to reading list", "Simplified view", "Download page", "Print", "Desktop site", "Block element", "Ad blocking", "Settings"])
+        XCTAssertEqual(titles, ["New tab", "New incognito tab", "Bookmarks", "History", "Recent tabs", "Downloads", "Find in page", "View page source", "Add to reading list", "Simplified view", "Download page", "Full-page screenshot", "Print", "Desktop site", "Block element", "Ad blocking", "Settings"])
     }
 
     func testTypingOpensAddress() async throws {

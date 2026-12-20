@@ -79,6 +79,8 @@ final class BrowserViewController: UIViewController, ScreenHost {
     private let permissions = PermissionBroker()
     /// "Block element" (docs/decisions/2026-12-07-setelan-via.md §5.1).
     private(set) lazy var picker = ElementPicker(host: self)
+    /// Menu › Full-page screenshot.
+    private(set) lazy var pageShot = PageShot(browser: browser)
     private(set) lazy var pageActions: PageActions = {
         let actions = PageActions(browser: browser, snack: { [weak self] text, action, run in
             self?.showSnack(text, action: action, run: run)
@@ -309,6 +311,7 @@ final class BrowserViewController: UIViewController, ScreenHost {
         NotificationCenter.default.addObserver(forName: UIScene.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated {
                 guard let self else { return }
+                self.pageShot.interrupt()
                 self.saveSession()
                 self.incognitoLock.appDidEnterBackground(hasIncognito: !self.browser.store.tabs(incognito: true).isEmpty)
                 WebCache.trimIfNeeded()
@@ -535,6 +538,7 @@ final class BrowserViewController: UIViewController, ScreenHost {
         applyLock()
         let tabChanged = shownTab !== tab
         shownTab = tab
+        pageShot.pageChanged()
 
         if tab.web !== shownWeb {
             shownWeb?.removeFromSuperview()
@@ -739,6 +743,11 @@ final class BrowserViewController: UIViewController, ScreenHost {
 
     /// The browser takes keys while no field or page has them.
     override var canBecomeFirstResponder: Bool { true }
+
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        pageShot.interrupt()
+    }
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
@@ -1222,6 +1231,11 @@ final class BrowserViewController: UIViewController, ScreenHost {
             guard let self else { return }
             Task { await self.browser.downloads.savePage(tab) }
         })
+        // A picture of an incognito page would stay on the phone after its tabs are gone.
+        pageItems.append(UIAction(title: L("full_page_screenshot"), image: UIImage(systemName: "camera.viewfinder"),
+                                  attributes: page && !loading && tab.error == nil && !tab.incognito ? [] : .disabled) { [weak self] _ in
+            self?.saveShot(tab)
+        })
         pageItems.append(UIAction(title: L("print"), image: UIImage(systemName: "printer"),
                                   attributes: page ? [] : .disabled) { [weak self] _ in self?.printPage() })
         pageItems.append(desktop)
@@ -1232,6 +1246,19 @@ final class BrowserViewController: UIViewController, ScreenHost {
             UIAction(title: L("settings"), image: UIImage(systemName: "gearshape")) { [weak self] _ in self?.show(.settings) },
         ])
         return [row, tabs, UIMenu(title: "", options: .displayInline, children: pageItems), screens]
+    }
+
+    /// Menu › Full-page screenshot: the whole page as one picture in Downloads, named as the page is now.
+    func saveShot(_ tab: Tab) {
+        guard !pageShot.running, let web = tab.web, let url = web.url else { return }
+        let downloads = browser.downloads
+        let name = downloads.pageName(web, url, "jpg")
+        showSnack(L("taking_full_page_screenshot"), action: L("cancel"), for: PageShot.longest) { [weak self] in self?.pageShot.cancel() }
+        pageShot.start(tab, done: { picture in
+            Task { await downloads.saveShot(picture, of: url, as: name) }
+        }, failed: { [weak self] in
+            self?.showSnack(L("x_could_not_be_saved", name))
+        })
     }
 
     /// The menu star (docs/09 §2.5): saves the page at once with Edit, or edits the saved bookmark.
@@ -1752,11 +1779,15 @@ final class BrowserViewController: UIViewController, ScreenHost {
         view.setNeedsLayout()
     }
 
-    /// A message over the page for 4 s, with a button when `action` is given (Undo, Edit, View).
     /// The snack's text while it shows.
     var snackText: String? { snack.isHidden ? nil : snackLabel.text }
 
+    /// A message over the page, with a button when `action` is given (Undo, Edit, View).
     func showSnack(_ text: String, action: String? = nil, run: (() -> Void)? = nil) {
+        showSnack(text, action: action, for: 4, run: run)
+    }
+
+    private func showSnack(_ text: String, action: String?, for seconds: TimeInterval, run: (() -> Void)?) {
         let switcher = switcherView.flatMap { $0.isHidden ? nil : $0 }
         snackLabel.text = text
         snackButton.configuration?.title = action
@@ -1786,7 +1817,7 @@ final class BrowserViewController: UIViewController, ScreenHost {
         }
         snackToken += 1
         let token = snackToken
-        DispatchQueue.main.asyncAfter(deadline: .now() + 4) { [weak self] in
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds) { [weak self] in
             guard let self, self.snackToken == token else { return }
             self.hideSnack()
             self.undoStack = []

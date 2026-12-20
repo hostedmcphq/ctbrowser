@@ -363,16 +363,38 @@ final class DownloadManager: NSObject, WKDownloadDelegate {
     func savePage(_ tab: Tab) async -> DownloadItem? {
         guard let web = tab.web, let url = web.url, ["http", "https"].contains(url.scheme?.lowercased() ?? "") else { return nil }
         let profile = profile // another one may open while WebKit writes the page
-        let domain = Browser.domain(of: url.absoluteString)
-        let title = String((web.title ?? "").prefix(100))
-        let name = Self.unique(Self.clean(title, fallback: domain.isEmpty ? "page" : domain) + ".webarchive", taken: reserved)
+        let name = pageName(web, url, "webarchive")
         let data: Data? = await withCheckedContinuation { done in
             web.createWebArchiveData { result in done.resume(returning: try? result.get()) }
         }
+        return keep(data, as: name, type: Self.webArchiveType, of: url, incognito: tab.incognito, in: profile)
+    }
+
+    /// Menu › Full-page screenshot: the picture as a JPEG in Downloads.
+    @discardableResult
+    func saveShot(_ picture: PageShot.Picture, of url: URL, as name: String) async -> DownloadItem? {
+        let profile = profile
+        let image = picture.image
+        let data = await Task.detached(priority: .userInitiated) { UIImage(cgImage: image).jpegData(compressionQuality: 0.9) }.value
+        // The name was free when the picture was begun.
+        return keep(data, as: Self.unique(name, taken: reserved), type: "image/jpeg", of: url, incognito: false, in: profile,
+                    notice: picture.cut ? "downloaded_x_without_its_end" : "downloaded_x")
+    }
+
+    /// A page's file is named after its title, else its site.
+    func pageName(_ web: WKWebView, _ url: URL, _ type: String) -> String {
+        let domain = Browser.domain(of: url.absoluteString)
+        let title = String((web.title ?? "").prefix(100))
+        return Self.unique(Self.clean(title, fallback: domain.isEmpty ? "page" : domain) + "." + type, taken: reserved)
+    }
+
+    /// What was made of a page, into Downloads, with a snack either way.
+    private func keep(_ data: Data?, as name: String, type: String, of url: URL, incognito: Bool, in profile: String,
+                      notice: String = "downloaded_x") -> DownloadItem? {
         guard let data, !data.isEmpty, data.count <= Self.maxPageFile,
               let record = try? CtCore.call("downloads.createDownload", [
-                  "url": url.absoluteString, "file_name": name, "mime": Self.webArchiveType,
-                  "system_id": NSNull(), "incognito": tab.incognito, "profile": profile,
+                  "url": url.absoluteString, "file_name": name, "mime": type,
+                  "system_id": NSNull(), "incognito": incognito, "profile": profile,
               ]) as? [String: Any], let id = (record["id"] as? NSNumber)?.int64Value
         else {
             onSnack?(L("x_could_not_be_saved", name), nil, nil)
@@ -390,7 +412,7 @@ final class DownloadManager: NSObject, WKDownloadDelegate {
         update(id, of: profile, "Done", total: Int64(data.count), localName: name)
         changed()
         let item = all(of: profile).first { $0.id == id }
-        onSnack?(L("downloaded_x", name), L("open"), { [weak self] in
+        onSnack?(L(notice, name), L("open"), { [weak self] in
             if let item { self?.open(item) }
         })
         return item
