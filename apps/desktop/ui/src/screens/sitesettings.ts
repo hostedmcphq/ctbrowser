@@ -22,7 +22,7 @@ function flush(): void {
 }
 
 async function all(host: HTMLElement): Promise<void> {
-  const [s, sites] = await Promise.all([getSettings(), core<Site[]>("sites.listSiteSettings")]);
+  const [s, sites, held] = await Promise.all([getSettings(), core<Site[]>("sites.listSiteSettings"), call<boolean>("data_saver_holds")]);
   const images: [string, string][] = [
     ["always", t("always")],
     ["wifi", t("only_on_wi_fi")],
@@ -53,6 +53,8 @@ async function all(host: HTMLElement): Promise<void> {
       }),
       selectRow({
         title: t("images"),
+        // The data saver goes before this choice: said here, or "Always" would look broken.
+        subtitle: held && current !== "never" ? t("held_by_data_saver") : undefined,
         value: images.some(([id]) => id === current) ? current : "always",
         options: images,
         onChange: async (picked) => {

@@ -2,6 +2,8 @@
 //! thread with the core's data folder, `install` on each page webview before its first navigation.
 use std::path::Path;
 
+#[cfg(any(windows, test))]
+mod frame_scripts;
 #[cfg(target_os = "linux")]
 mod linux;
 #[cfg(target_os = "macos")]
@@ -56,8 +58,9 @@ pub trait Engine: Send + Sync {
     ) -> Result<(), String> {
         webview.navigate(url.clone()).map_err(|e| e.to_string())
     }
-    /// The privacy switches may have changed (Settings saved). Engines that read them at each
-    /// navigation do nothing; Windows sets its scripts once per tab and replaces them here.
+    /// The privacy switches or the data saver may have changed (Settings saved, another network).
+    /// Engines that read them at each navigation do nothing; Windows sets its scripts once per tab
+    /// and replaces them here.
     fn privacy_changed(&self, _webview: &tauri::Webview, _tab: u32) {}
     /// Shows the offline copy at `path` (offline.rs lets it load) in `webview`.
     fn open_file(&self, webview: &tauri::Webview, path: &Path) -> Result<(), String> {

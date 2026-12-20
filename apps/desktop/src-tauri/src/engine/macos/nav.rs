@@ -467,7 +467,10 @@ impl CtNavigation {
                     // load starts after the change: the navigation starts again, once (as iOS).
                     if again && get && kind != NavKind::BackForward {
                         cancel();
-                        web_view.loadRequest(&request);
+                        // Simplified view is no page of the address it has.
+                        if !crate::tabs::reader_again(self.ivars().tab, &url) {
+                            web_view.loadRequest(&request);
+                        }
                         return;
                     }
                     controller.removeAllUserScripts();

@@ -4,7 +4,8 @@ use serde_json::json;
 use tauri::{AppHandle, Manager};
 
 use super::{
-    chrome_eval, first, fixture, on_main, open, overlay_eval, poll, report, reset, seen, tab_eval,
+    chrome_eval, first, fixture, on_main, open, overlay_eval, poll, report, reset, screen_text,
+    seen, select_value, set_select, tab_eval,
 };
 use crate::tabs::Tabs;
 
@@ -25,6 +26,8 @@ pub fn run(app: &AppHandle, mode: &str, base: &str, log: &fixture::Log) -> Optio
         "source" => source(app, base, log),
         "sitepolicy" => sitepolicy(app, base),
         "sitemedia" => sitemedia(app, base),
+        "datasaver" => datasaver(app, base, log),
+        "savertaps" => savertaps(app, base, log),
         "httpsfirst" => httpsfirst(app, base),
         "privacysignals" => privacysignals(app, base),
         "privacyreport" => privacyreport(app, base, log),
@@ -1594,6 +1597,411 @@ fn sitemedia(app: &AppHandle, base: &str) -> bool {
         "quiet": quiet, "loud": loud, "restored": restored,
     }));
     pass
+}
+
+/// The data saver (docs/superpowers/specs/2026-12-19-data-saver-design.md). Off, a page asks for its
+/// image and its videos; on, for none of them, whoever starts them, until the person plays one,
+/// and then for that one alone. A site set to show images shows them; On metered networks follows
+/// the network. Simplified view holds the same back, its video never starts by itself, and it
+/// shows though the network changed since its page. Settings saves the choice, and Site settings
+/// says who holds the images.
+fn datasaver(app: &AppHandle, base: &str, log: &fixture::Log) -> bool {
+    use crate::i18n::tr;
+    use ct_core::api::{settings, sites};
+    use ct_core::domain::model::{PermissionState as State, SitePermission as Permission};
+    const OWN: &str = "String(window.__own)";
+    let a = reset(app);
+    let w = first(app);
+    let before = settings::get_settings().unwrap_or_default();
+    let save = |choice: &str| {
+        let ok = settings::get_settings()
+            .and_then(|mut s| {
+                s.images = "always".into();
+                s.data_saver = choice.into();
+                settings::save_settings(s)
+            })
+            .is_ok();
+        on_main(app, crate::settings_applied);
+        ok
+    };
+    let saved = || settings::get_settings().map_or(String::new(), |s| s.data_saver);
+    let here = format!("{base}/datasaver.html");
+    let go = |x: &str| navigate(app, a, format!("{here}?{x}")) && loaded(app, a, &format!("?{x}"));
+    // The image, then the three videos and the sound of page `x`: which of them were asked for.
+    let asked = |x: &str| {
+        [
+            "ok.png?p-",
+            "clip.mp4?v-",
+            "clip.mp4?w-",
+            "clip.mp4?s-",
+            "clip.mp4?n-",
+        ]
+        .map(|n| seen(log, &format!("{n}{x} ")) > 0)
+    };
+    // Long enough for a page to have asked for what it was going to ask for.
+    let settled = || std::thread::sleep(std::time::Duration::from_millis(1200));
+    crate::network_cost::set(Some(false));
+
+    let off = save("off")
+        && go("off")
+        && poll(|| asked("off") == [true; 5])
+        && poll(|| tab_eval(app, a, OWN) == "\"plays\"");
+    let on = save("always") && go("on") && poll(|| tab_eval(app, a, OWN) == "\"NotAllowedError\"");
+    settled();
+    let held = on && asked("on") == [false; 5];
+    // An eval counts as the person's own act, as a tap does.
+    tab_eval(
+        app,
+        a,
+        "document.getElementById('v').play().then(() => { window.__tap = 'plays'; }, (e) => { window.__tap = e.name; }); 1",
+    );
+    let tapped = held && poll(|| tab_eval(app, a, "String(window.__tap)") == "\"plays\"");
+    settled();
+    let alone = tapped && asked("on") == [false, true, false, false, false];
+
+    // Whether film `v` of page `x` was asked for, and whether video `v` plays.
+    let film = |x: &str, v: &str| seen(log, &format!("clip.mp4?{v}-{x} ")) > 0;
+    let start = |v: &str| {
+        tab_eval(app, a, format!("document.getElementById('{v}').play(); 1"));
+        let js = format!(
+            "(() => {{ const v = document.getElementById('{v}'); return !v.paused && v.currentTime > 0; }})()"
+        );
+        poll(|| tab_eval(app, a, &js) == "true")
+    };
+    // A page that arrives in pieces: WebKit starts on a video before any script runs.
+    let pieces = navigate(app, a, format!("{base}/datasaver-pieces.html?pieces"))
+        && loaded(app, a, "?pieces");
+    settled();
+    let pieces = pieces
+        && ["a", "b", "c"].iter().all(|v| !film("pieces", v))
+        && start("a")
+        && start("c")
+        && !film("pieces", "b");
+    // A player that fetches its film itself, and one that starts only once it has data.
+    let fed = navigate(app, a, format!("{base}/datasaver-fed.html?fed")) && loaded(app, a, "?fed");
+    settled();
+    let fed = fed
+        && !film("fed", "f")
+        && !film("fed", "l")
+        && tab_eval(app, a, "window.__opened + ' ' + window.__own") == "\"0 NotAllowedError\""
+        && start("f")
+        && !film("fed", "l")
+        && tab_eval(app, a, "String(window.__opened)") == "\"1\"";
+    tab_eval(
+        app,
+        a,
+        "window.__tapped = true; document.getElementById('l').load(); 1",
+    );
+    let waited = fed
+        && poll(|| {
+            tab_eval(
+                app,
+                a,
+                "!document.getElementById('l').paused && document.getElementById('l').currentTime > 0",
+            ) == "true"
+        });
+
+    let site = sites::set_site_permission(here.clone(), Permission::Images, State::Allow).is_ok()
+        && go("site")
+        && poll(|| asked("site")[0]);
+    settled();
+    let site = site && asked("site") == [true, false, false, false, false];
+    let _ = sites::reset_site_settings(here.clone());
+
+    crate::network_cost::set(Some(true));
+    let metered = save("mobile") && go("costs");
+    settled();
+    let metered = metered && asked("costs") == [false; 5];
+    crate::network_cost::set(Some(false));
+    let free = go("free") && poll(|| asked("free") == [true; 5]);
+
+    // Simplified view, its images held or not as the page's are.
+    let article = |x: &str| {
+        navigate(app, a, format!("{base}/datasaver-article.html?{x}"))
+            && loaded(app, a, &format!("?{x}"))
+            && poll(|| tab(app, a).is_some_and(|t| t.readerable))
+    };
+    let reads = || {
+        menu(app, "show-reader");
+        poll(|| tab(app, a).is_some_and(|t| t.reader && !t.loading))
+            && poll(|| {
+                tab_eval(
+                    app,
+                    a,
+                    "document.querySelector('main h1')?.textContent ?? ''",
+                ) == "\"Reader article\""
+            })
+    };
+    let video = "(() => { const v = document.querySelector('video'); return v ? [v.autoplay, v.preload, v.controls, v.currentSrc !== '' || v.src !== ''].join() : 'none'; })()";
+    let shows = "(() => { const i = document.querySelector('main img'); return i.complete ? i.naturalWidth : -1; })()";
+    let clips = |x: &str| seen(log, &format!("clip.mp4?v-{x} "));
+    let plain = save("off") && article("plain") && poll(|| clips("plain") > 0);
+    settled();
+    let on_the_page = clips("plain");
+    let reader = plain
+        && reads()
+        && tab_eval(app, a, video) == "\"false,none,true,true\""
+        && poll(|| tab_eval(app, a, shows) == "1");
+    settled();
+    let reader = reader && clips("plain") == on_the_page;
+    let reader_held = save("always") && article("held") && reads();
+    settled();
+    let reader_held = reader_held
+        && tab_eval(app, a, shows) == "0"
+        && clips("held") == 0
+        && seen(log, "ok.png?p-held ") == 0;
+    // The network starts to cost money between the page and its simplified view.
+    let moved = save("mobile") && article("moved");
+    crate::network_cost::set(Some(true));
+    let moved = moved && reads() && tab_eval(app, a, shows) == "0";
+    crate::network_cost::set(Some(false));
+
+    let open_screen =
+        |url: &'static str| on_main(app, move |x| x.state::<Tabs>().open_screen(x, w, url)).is_ok();
+    let name = tr("data_saver");
+    let picked = save("off")
+        && open_screen("ctbrowser://settings/tabs")
+        && poll(|| select_value(app, &name) == "off")
+        && set_select(app, &name, "always")
+        && poll(|| saved() == "always")
+        && poll(|| select_value(app, &name) == "always");
+    let says = |yes: bool| {
+        open_screen("ctbrowser://site-settings")
+            && poll(|| screen_text(app).contains(&tr("all_sites")))
+            && poll(|| screen_text(app).contains(&tr("held_by_data_saver")) == yes)
+    };
+    let told = picked && says(true);
+    let untold = save("off") && open_screen("ctbrowser://settings/tabs") && says(false);
+
+    let lists = !cfg!(target_os = "macos") || due_list(app, log, &save);
+
+    crate::network_cost::set(None);
+    let restored = settings::save_settings(before).is_ok();
+    on_main(app, crate::settings_applied);
+    let pass = off
+        && held
+        && alone
+        && pieces
+        && fed
+        && waited
+        && site
+        && metered
+        && free
+        && reader
+        && reader_held
+        && moved
+        && picked
+        && told
+        && untold
+        && lists
+        && restored;
+    report(json!({
+        "mode": "datasaver", "pass": pass, "off": off, "held": held, "alone": alone,
+        "pieces": pieces, "fed": fed, "waited": waited, "site": site,
+        "metered": metered, "free": free, "reader": reader, "reader_held": reader_held,
+        "moved": moved, "picked": picked, "told": told, "untold": untold, "lists": lists, "restored": restored,
+        "asked": { "off": asked("off"), "on": asked("on"), "site": asked("site"), "costs": asked("costs"), "free": asked("free") },
+    }));
+    pass
+}
+
+/// A filter list that is due waits while the saver holds, unless the person asks for it; one never
+/// fetched comes all the same. Only macOS surely has a sqlite3, which makes the list due.
+fn due_list(app: &AppHandle, log: &fixture::Log, save: &dyn Fn(&str) -> bool) -> bool {
+    let Ok(list) = ct_core::api::filters::add_custom_list("https://e2e.test/list.txt".into())
+    else {
+        return false;
+    };
+    let sql = |text: &str| {
+        let db = crate::core::dir().unwrap_or_default().join("ct.db");
+        std::process::Command::new("/usr/bin/sqlite3")
+            .args(["-cmd", ".timeout 5000"])
+            .arg(db)
+            .arg(format!("{text} WHERE id = '{}'", list.id))
+            .status()
+            .is_ok_and(|s| s.success())
+    };
+    let due = || sql("UPDATE filter_lists SET last_checked_at = 1");
+    let fetches = |force: bool| {
+        let before = seen(log, "/list.txt ");
+        let _ = crate::updater::run(app, force);
+        seen(log, "/list.txt ") - before
+    };
+    crate::network_cost::set(Some(true));
+    let held = save("mobile") && fetches(false) == 1 && due() && fetches(false) == 0;
+    let asked = held && fetches(true) == 1;
+    crate::network_cost::set(Some(false));
+    let free = asked && due() && fetches(false) == 1;
+    // As it was: the mode `filters` adds the list itself.
+    sql("DELETE FROM filter_lists") && free
+}
+
+/// The data saver under a real mouse: one click plays the film it is on, whoever takes the click,
+/// and until then nothing of it is fetched. An eval would count as the person's own act, so the
+/// pages tell the fixture how it went. Linux has no click here.
+fn savertaps(app: &AppHandle, base: &str, log: &fixture::Log) -> bool {
+    use ct_core::api::settings;
+    let a = reset(app);
+    let before = settings::get_settings().unwrap_or_default();
+    let on = settings::get_settings()
+        .and_then(|mut s| {
+            s.data_saver = "always".into();
+            settings::save_settings(s)
+        })
+        .is_ok();
+    on_main(app, crate::settings_applied);
+    let film = |x: &str| seen(log, &format!("clip.mp4?v-{x} ")) > 0;
+    let said = |what: &str, x: &str| poll(|| seen(log, &format!("/{what}?v-{x} ")) > 0);
+    // The film that nobody sees on page `x`.
+    let unseen = |x: &str| seen(log, &format!("?u-{x} ")) > 0;
+    let soon = |ms: u64| std::thread::sleep(std::time::Duration::from_millis(ms));
+    const FILM: (f64, f64) = (180.0, 140.0);
+    const BUTTON: (f64, f64) = (100.0, 320.0);
+    const NOTHING: (f64, f64) = (300.0, 400.0);
+    const BESIDE: (f64, f64) = (300.0, 120.0);
+    let clicks = !cfg!(target_os = "linux");
+    // In a hidden window WebKit now and then never shows the first picture of a film that starts
+    // some two seconds after its page, with the saver or without it. So the click comes early, and
+    // `page` gets three tries, each under its own name. What nobody asked for is wrong in any.
+    let held = std::cell::Cell::new(true);
+    let never = |wrong: bool| held.set(held.get() && !wrong);
+    let after = |page: &str, at: (f64, f64), comes: &dyn Fn(&str) -> bool| {
+        (1..=3).any(|n| {
+            let x = &format!("{page}.{n}");
+            let there = navigate(app, a, format!("{base}/datasaver-taps.html?{x}"))
+                && loaded(app, a, &format!("?{x}"));
+            soon(600);
+            never(film(x) || film(&format!("framed.{x}")));
+            let comes = there && (!clicks || (click(app, a, at) && comes(x)));
+            never(unseen(x));
+            comes
+        })
+    };
+    let plays = |page: &str, at: (f64, f64)| after(page, at, &|x| said("stays", x));
+    let plain = plays("plain", FILM);
+    let own = plays("own", FILM);
+    let cover = plays("cover", FILM);
+    let button = plays("button", BUTTON);
+    let frame = after("frame", BUTTON, &|x| said("stays", &format!("framed.{x}")));
+    let sound = after("sound", NOTHING, &|x| poll(|| film(x)));
+    let link = after("link", FILM, &|x| {
+        let left = loaded(app, a, "/page.html?left");
+        never(film(x));
+        left
+    });
+    let hidden = plays("hidden", FILM);
+    // One click brings the page what it waits for, the next plays it.
+    let waiting = after("waiting", BUTTON, &|x| {
+        let ready = said("ready", x);
+        never(seen(log, &format!("/plays?v-{x} ")) > 0);
+        ready && click(app, a, BUTTON) && said("stays", x)
+    });
+    let stack = plays("stack", FILM);
+    let slides = after("slides", BESIDE, &|x| {
+        soon(1500);
+        never(film(x));
+        true
+    });
+    let press = plays("press", NOTHING);
+    let measured = after("measured", NOTHING, &|x| said("ready", x));
+    let held = held.get();
+
+    let restored = settings::save_settings(before).is_ok();
+    on_main(app, crate::settings_applied);
+    let shown = plain && own && cover && button && frame && sound && link;
+    let kept = hidden && waiting && stack && slides && press && measured;
+    let pass = on && held && shown && kept && restored;
+    report(json!({
+        "mode": "savertaps", "pass": pass, "clicks": clicks, "held": held, "plain": plain, "own": own,
+        "cover": cover, "button": button, "frame": frame, "sound": sound, "link": link,
+        "hidden": hidden, "waiting": waiting, "stack": stack, "slides": slides, "press": press,
+        "measured": measured, "restored": restored,
+    }));
+    pass
+}
+
+/// A click of the mouse at `at` of tab `id`'s page (CSS px), through the engine's own input.
+#[cfg(target_os = "macos")]
+fn click(app: &AppHandle, id: u32, at: (f64, f64)) -> bool {
+    use objc2::rc::Retained;
+    use objc2::runtime::AnyObject;
+    use objc2::{class, msg_send};
+    use objc2_foundation::NSPoint;
+    const DOWN_UP: [usize; 2] = [1, 2]; // NSEventTypeLeftMouseDown, NSEventTypeLeftMouseUp
+    let (tx, rx) = std::sync::mpsc::channel();
+    on_main(app, move |a| {
+        let Some(view) = a.get_webview(&format!("tab-{id}")) else {
+            return;
+        };
+        let _ = view.with_webview(move |p| unsafe {
+            let web_view: &objc2_web_kit::WKWebView = &*p.inner().cast();
+            let Some(window) = web_view.window() else {
+                return;
+            };
+            let y = if web_view.isFlipped() {
+                at.1
+            } else {
+                web_view.frame().size.height - at.1
+            };
+            let place = web_view.convertPoint_toView(NSPoint::new(at.0, y), None);
+            let number: isize = window.windowNumber();
+            let time = objc2_foundation::NSProcessInfo::processInfo().systemUptime();
+            let events = DOWN_UP.map(|kind| -> Option<Retained<AnyObject>> {
+                msg_send![class!(NSEvent), mouseEventWithType: kind, location: place,
+                    modifierFlags: 0usize, timestamp: time, windowNumber: number,
+                    context: std::ptr::null::<AnyObject>(), eventNumber: 0isize,
+                    clickCount: 1isize, pressure: 1f32]
+            });
+            let [Some(down), Some(up)] = events else {
+                return;
+            };
+            let _: () = msg_send![web_view, mouseDown: &*down];
+            let _: () = msg_send![web_view, mouseUp: &*up];
+            let _ = tx.send(());
+        });
+    });
+    rx.recv_timeout(std::time::Duration::from_secs(5)).is_ok()
+}
+
+/// A click of the mouse at `at` of tab `id`'s page (CSS px), through DevTools' input.
+#[cfg(windows)]
+fn click(app: &AppHandle, id: u32, at: (f64, f64)) -> bool {
+    use webview2_com::CallDevToolsProtocolMethodCompletedHandler;
+    use windows_core::HSTRING;
+    let (tx, rx) = std::sync::mpsc::channel();
+    on_main(app, move |a| {
+        let Some(view) = a.get_webview(&format!("tab-{id}")) else {
+            return;
+        };
+        let _ = view.with_webview(move |p| unsafe {
+            let Ok(core) = p.controller().CoreWebView2() else {
+                return;
+            };
+            for kind in ["mousePressed", "mouseReleased"] {
+                let event =
+                    json!({"type": kind, "x": at.0, "y": at.1, "button": "left", "clickCount": 1});
+                let tx = tx.clone();
+                let done = CallDevToolsProtocolMethodCompletedHandler::create(Box::new(
+                    move |result, _| {
+                        let _ = tx.send(result.is_ok());
+                        Ok(())
+                    },
+                ));
+                let _ = core.CallDevToolsProtocolMethod(
+                    &HSTRING::from("Input.dispatchMouseEvent"),
+                    &HSTRING::from(event.to_string()),
+                    &done,
+                );
+            }
+        });
+    });
+    let answer = || rx.recv_timeout(std::time::Duration::from_secs(5)) == Ok(true);
+    answer() && answer()
+}
+
+#[cfg(target_os = "linux")]
+fn click(_: &AppHandle, _: u32, _: (f64, f64)) -> bool {
+    false
 }
 
 /// P3 Task 4: Always use secure connections. The fixture speaks no TLS, so with the setting on

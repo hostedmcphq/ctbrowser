@@ -1,6 +1,6 @@
 //! Do Not Track, Global Privacy Control and Block WebRTC (docs/09 §11.4; Android TabWebViews
 //! `privacyHeaders` and `applyPrefs`): two request headers on the loads the app starts, and
-//! document-start scripts in every frame.
+//! document-start scripts in every frame, the data saver's among them.
 use ct_core::domain::model::Settings;
 use tauri::Url;
 
@@ -36,7 +36,7 @@ pub fn load_headers(url: &Url) -> Vec<(&'static str, &'static str)> {
 }
 
 /// The document-start scripts the three switches ask for, for every frame of a page.
-pub fn scripts(s: &Settings) -> Vec<&'static str> {
+pub fn switches(s: &Settings) -> Vec<&'static str> {
     let mut out = Vec::new();
     if s.do_not_track {
         out.push(DO_NOT_TRACK_JS);
@@ -47,6 +47,22 @@ pub fn scripts(s: &Settings) -> Vec<&'static str> {
     if s.block_webrtc {
         out.push(NO_WEBRTC_JS);
     }
+    out
+}
+
+/// The script that makes videos wait for a tap, for every frame of a page while the data saver
+/// holds (`metered`: the network costs money).
+pub fn saver(s: &Settings, metered: bool) -> Option<&'static str> {
+    s.saves_data(metered)
+        .then(ct_core::api::settings::video_script)
+}
+
+/// Both: what the engines put into every frame of a page. Windows keeps the two apart, because
+/// only the data saver's follows the network.
+#[cfg_attr(windows, allow(dead_code))]
+pub fn scripts(s: &Settings, metered: bool) -> Vec<&'static str> {
+    let mut out = switches(s);
+    out.extend(saver(s, metered));
     out
 }
 
@@ -76,7 +92,23 @@ mod tests {
     }
 
     #[test]
+    fn videos_wait_while_the_data_saver_holds() {
+        let holds = |data_saver: &str, metered| {
+            let s = Settings {
+                data_saver: data_saver.into(),
+                ..with(false, false, false)
+            };
+            scripts(&s, metered) == [ct_core::api::settings::video_script()]
+        };
+        assert!(!holds("off", true));
+        assert!(!holds("mobile", false));
+        assert!(holds("mobile", true));
+        assert!(holds("always", false));
+    }
+
+    #[test]
     fn scripts_follow_their_switches() {
+        let scripts = |s: &Settings| scripts(s, true);
         assert!(scripts(&with(false, false, false)).is_empty());
         let webrtc = scripts(&with(false, false, true));
         assert_eq!(webrtc.len(), 1);

@@ -351,6 +351,7 @@ fn main() {
             commands::default_browser,
             commands::default_browser_set,
             commands::secure_dns_info,
+            commands::data_saver_holds,
             commands::tab_find,
             commands::closed_tabs,
             commands::closed_open,

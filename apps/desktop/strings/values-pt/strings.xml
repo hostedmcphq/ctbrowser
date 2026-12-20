@@ -43,4 +43,5 @@
     <string name="zoom_out">Diminuir zoom</string>
     <string name="zoom_reset_to_default">Redefinir para o padrão</string>
     <string name="zoom_window">Zoom</string>
+    <string name="on_metered_networks">Em conexões limitadas</string>
 </resources>

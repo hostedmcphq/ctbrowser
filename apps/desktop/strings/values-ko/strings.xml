@@ -43,4 +43,5 @@
     <string name="zoom_out">축소</string>
     <string name="zoom_reset_to_default">기본값으로 재설정</string>
     <string name="zoom_window">확대/축소</string>
+    <string name="on_metered_networks">데이터 통신 연결 시</string>
 </resources>

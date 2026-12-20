@@ -43,4 +43,5 @@
     <string name="zoom_out">Уменьшить</string>
     <string name="zoom_reset_to_default">Сбросить по умолчанию</string>
     <string name="zoom_window">Изменить масштаб</string>
+    <string name="on_metered_networks">При лимитном подключении</string>
 </resources>

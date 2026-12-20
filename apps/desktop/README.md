@@ -42,7 +42,10 @@ DuckDuckGo's suggestions and ctbrowser.com's trending), `toolbar`, `sitepanel`, 
 that grows over 4 s) and `bookmarksbar`, the P2 page modes `share`, `pagemenu`, `status`, `signin`,
 `permission`, `applinks`, `offline`, `reader`, `source` (in `src/e2e/page.rs`) and `pip`, the P3
 privacy modes `sitepolicy`, `sitemedia`, `httpsfirst`, `privacysignals`, `privacyreport`, `picker`
-(in `src/e2e/page.rs`), `sitesettings` and `safebrowsing`, the screens modes `shell` (the sidebar
+(in `src/e2e/page.rs`), `sitesettings` and `safebrowsing`, `datasaver` (what a page still asks the
+fixture for while the data saver holds, and the lists that wait with it) and `savertaps` (real mouse
+clicks on held videos: the browser's button, the page's own, a cover, a frame, a link), both in
+`src/e2e/page.rs`, the screens modes `shell` (the sidebar
 item each address selects, and the drawer in a 640 px window) and `settingsrows` (selects, Secure DNS, the default
 browser foot, settings search; settings it flips are put back), the P4 tabs and settings modes
 `undo`, `tabsearch`, `selection`, `groups`, `groupeditor`, `memory`, `appearance`, `home`, `pinch`,

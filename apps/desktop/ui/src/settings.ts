@@ -25,6 +25,8 @@ export interface Settings {
   download_ask: boolean;
   /** Files at least this many MB wait for Wi-Fi on an expensive network; 0 is off (P4 Task 17). */
   download_wifi_only_mb: number;
+  /** off | mobile (on a network that costs money) | always. */
+  data_saver: string;
   clear_on_exit: boolean;
   clear_on_exit_types: string;
   [field: string]: unknown;

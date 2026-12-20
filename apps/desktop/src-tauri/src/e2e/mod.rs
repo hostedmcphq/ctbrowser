@@ -136,6 +136,33 @@ fn overlay_eval(app: &AppHandle, n: u32, js: impl Into<String>) -> String {
     rx.recv_timeout(Duration::from_secs(5)).unwrap_or_default()
 }
 
+/// What the first window's screen says, as text.
+fn screen_text(app: &AppHandle) -> String {
+    let v = chrome_eval(app, "document.querySelector('ct-screen')?.innerText ?? ''");
+    serde_json::from_str::<String>(&v).unwrap_or(v)
+}
+
+/// Picks `value` in the dropdown of the screen's row titled `name`; false while there is none.
+fn set_select(app: &AppHandle, name: &str, value: &str) -> bool {
+    chrome_eval(
+        app,
+        format!(
+            "(() => {{ const r = [...document.querySelectorAll('ct-screen .select-row')].find(r => r.querySelector('.row-title')?.textContent === {name:?}); const s = r?.querySelector('select'); if (!s) return false; s.value = {value:?}; s.dispatchEvent(new Event('change')); return true; }})()"
+        ),
+    ) == "true"
+}
+
+/// What the dropdown of the screen's row titled `name` has picked.
+fn select_value(app: &AppHandle, name: &str) -> String {
+    let v = chrome_eval(
+        app,
+        format!(
+            "(() => {{ const r = [...document.querySelectorAll('ct-screen .select-row')].find(r => r.querySelector('.row-title')?.textContent === {name:?}); return r?.querySelector('select')?.value ?? null; }})()"
+        ),
+    );
+    serde_json::from_str::<String>(&v).unwrap_or(v)
+}
+
 fn open(app: &AppHandle, url: String) -> u32 {
     open_in(app, first(app), url)
 }

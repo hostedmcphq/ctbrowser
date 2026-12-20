@@ -1494,27 +1494,9 @@ fn sitesettings(app: &AppHandle, base: &str, log: &fixture::Log) -> bool {
         ) == "true"
     };
     // Site settings choices are the system's dropdowns (screens redesign, Task 4).
-    let set_select = |name: String, value: &str| {
-        chrome_eval(
-            app,
-            format!(
-                "(() => {{ const r = [...document.querySelectorAll('ct-screen .select-row')].find(r => r.querySelector('.row-title')?.textContent === {name:?}); const s = r?.querySelector('select'); if (!s) return false; s.value = {value:?}; s.dispatchEvent(new Event('change')); return true; }})()"
-            ),
-        ) == "true"
-    };
-    let select_value = |name: String| {
-        let v = chrome_eval(
-            app,
-            format!(
-                "(() => {{ const r = [...document.querySelectorAll('ct-screen .select-row')].find(r => r.querySelector('.row-title')?.textContent === {name:?}); return r?.querySelector('select')?.value ?? null; }})()"
-            ),
-        );
-        serde_json::from_str::<String>(&v).unwrap_or(v)
-    };
-    let screen = || {
-        let v = chrome_eval(app, "document.querySelector('ct-screen')?.innerText ?? ''");
-        serde_json::from_str::<String>(&v).unwrap_or(v)
-    };
+    let set_select = |name: String, value: &str| super::set_select(app, &name, value);
+    let select_value = |name: String| super::select_value(app, &name);
+    let screen = || super::screen_text(app);
     let script_on = || settings::get_settings().is_ok_and(|s| s.javascript);
     let open_screen = |url: &'static str| {
         on_main(app, move |x| x.state::<Tabs>().open_screen(x, w, url)).unwrap_or(0)

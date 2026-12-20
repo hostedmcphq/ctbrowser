@@ -92,6 +92,22 @@ function wifiWait(s: Settings): HTMLElement {
   });
 }
 
+/** Data saver (Tabs and browsing; docs/superpowers/specs/2026-12-19-data-saver-design.md): the core
+ * holds images, videos and list updates back, from the next page on. */
+function dataSaver(s: Settings): HTMLElement {
+  return selectRow({
+    title: t("data_saver"),
+    subtitle: t("data_saver_explained"),
+    value: ["mobile", "always"].includes(s.data_saver) ? s.data_saver : "off",
+    options: [
+      ["off", t("off")],
+      ["mobile", t("on_metered_networks")],
+      ["always", t("always")],
+    ],
+    onChange: (v) => void setSetting("data_saver", v),
+  });
+}
+
 /** Homepage (Tabs and browsing): blank is the new tab page; an address is saved on Enter or when
  * the field loses focus, only when it starts with http:// or https:// (homepage_check). */
 function homepage(s: Settings): HTMLElement {
@@ -345,6 +361,7 @@ export const GROUP_RENDERERS: Record<Group, (s: Settings) => Promise<HTMLElement
       }),
       homepage(s),
     ),
+    card(dataSaver(s)),
   ],
   downloads: async (s) => [
     card(

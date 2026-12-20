@@ -74,8 +74,9 @@ export function defaultLabel(permission: string, settings: Defaults): string {
   const p = PERMISSIONS.find((x) => x.name === permission);
   if (p?.asks) return t("ask_default");
   if (permission === "Images") {
-    if (settings.images === "never") return t("blocked_default");
-    return settings.images === "wifi" ? t("only_on_wi_fi_default") : t("allowed_default");
+    // As the core settles it (app/sites.rs `effective`): the data saver goes before this setting.
+    if (settings.images === "never" || settings.data_saver === "always") return t("blocked_default");
+    return settings.images === "wifi" || settings.data_saver === "mobile" ? t("only_on_wi_fi_default") : t("allowed_default");
   }
   const on = permission === "Javascript" ? settings.javascript !== false : permission === "Popups" ? settings.popups === true : settings.sound !== false;
   return on ? t("allowed_default") : t("blocked_default");

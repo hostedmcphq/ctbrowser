@@ -149,11 +149,12 @@ pub fn page_scripts(url: &str, post: Post, incognito: bool) -> Vec<String> {
 }
 
 /// Document-start scripts for every frame of a page (P3): what its site's settings need a script
-/// for, then the scripts of the privacy switches (privacy.rs).
-#[cfg_attr(windows, allow(dead_code))] // Windows sets its privacy scripts once per tab.
+/// for, then the scripts of the privacy switches and the data saver (privacy.rs).
+#[cfg_attr(windows, allow(dead_code))] // Windows keeps its privacy scripts per tab.
 pub fn frame_scripts_for(
     policy: &crate::site_policy::Policy,
     settings: &ct_core::domain::model::Settings,
+    metered: bool,
 ) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     // Linux and Windows mute the view; WebKit on macOS has no public way to.
@@ -161,18 +162,18 @@ pub fn frame_scripts_for(
         out.push(MUTE.into());
     }
     out.extend(
-        crate::privacy::scripts(settings)
+        crate::privacy::scripts(settings, metered)
             .into_iter()
             .map(String::from),
     );
     out
 }
 
-/// `frame_scripts_for` with the settings as saved.
+/// `frame_scripts_for` with the settings as saved, on the network as it is.
 #[cfg_attr(windows, allow(dead_code))]
 pub fn frame_scripts(policy: &crate::site_policy::Policy) -> Vec<String> {
     let settings = ct_core::api::settings::get_settings().unwrap_or_default();
-    frame_scripts_for(policy, &settings)
+    frame_scripts_for(policy, &settings, crate::network_cost::expensive())
 }
 
 /// `page_scripts` without the host script, for engines that set their scripts once per tab.
@@ -538,14 +539,14 @@ mod tests {
         let settings = ct_core::domain::model::Settings::default();
         // Linux and Windows mute the view itself; macOS has only the page script.
         assert_eq!(
-            frame_scripts_for(&quiet, &settings)
+            frame_scripts_for(&quiet, &settings, false)
                 .iter()
                 .any(|s| s == MUTE),
             cfg!(target_os = "macos")
         );
         let loud = crate::site_policy::Policy::default();
         assert!(
-            !frame_scripts_for(&loud, &settings)
+            !frame_scripts_for(&loud, &settings, false)
                 .iter()
                 .any(|s| s == MUTE)
         );
@@ -560,7 +561,7 @@ mod tests {
             ..Default::default()
         };
         assert!(
-            frame_scripts_for(&policy, &on)
+            frame_scripts_for(&policy, &on, false)
                 .iter()
                 .any(|s| s == crate::privacy::GPC_JS)
         );
@@ -568,7 +569,7 @@ mod tests {
             gpc: false,
             ..Default::default()
         };
-        assert!(frame_scripts_for(&policy, &off).is_empty());
+        assert!(frame_scripts_for(&policy, &off, true).is_empty());
     }
 
     #[test]

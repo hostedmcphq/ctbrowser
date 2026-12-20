@@ -235,6 +235,13 @@ pub fn incognito(id: u32) -> bool {
         .is_none_or(|a| tabs(a).tab(id).is_none_or(|t| t.incognito))
 }
 
+/// The network changed (Windows, any thread): the tabs take the data saver's script or drop it, so
+/// the next page finds it as it should be.
+#[cfg(windows)]
+pub fn network_changed() {
+    on_app(|a| tabs(a).privacy_changed(a));
+}
+
 /// Tab `id` finished `url` with error `status` (Windows, any thread): the empty page check.
 #[cfg(windows)]
 pub fn http_error(id: u32, url: String, status: u16) {
@@ -347,6 +354,24 @@ pub fn load(id: u32, url: String) {
     on_app(move |a| {
         let _ = tabs(a).navigate(a, id, &url);
     });
+}
+
+/// Whether the load tab `id` starts at `url` is its simplified view. Then its document loads again,
+/// in place of the one the engine dropped because the tab's rules changed just before it (new
+/// lists, a network that costs money now).
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))] // Only macOS starts a load again for them.
+pub fn reader_again(id: u32, url: &str) -> bool {
+    let its_own = APP.get().is_some_and(|a| {
+        let reading = &tabs(a).reading;
+        let reading = reading.lock().unwrap();
+        reading.get(&id).is_some_and(|r| r.loading && r.url == url)
+    });
+    if its_own {
+        on_app(move |a| {
+            let _ = tabs(a).reader_text(a, id, 0);
+        });
+    }
+    its_own
 }
 
 /// A `ct` message from tab `id`'s main frame (any thread). One worker answers them in order, off
@@ -2562,8 +2587,8 @@ impl Tabs {
         }
     }
 
-    /// The settings were saved: engines that hold the privacy scripts per tab take the new ones
-    /// (`Engine::privacy_changed`).
+    /// The settings were saved or the network changed: engines that hold the scripts for every
+    /// frame per tab take the new ones (`Engine::privacy_changed`).
     pub fn privacy_changed(&self, app: &AppHandle) {
         let ids: Vec<u32> = {
             let list = self.list.lock().unwrap();

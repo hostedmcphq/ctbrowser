@@ -92,6 +92,7 @@ fn main() {
             "default_browser",
             "default_browser_set",
             "secure_dns_info",
+            "data_saver_holds",
             "tab_find",
             "closed_tabs",
             "closed_open",

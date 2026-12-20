@@ -27,8 +27,8 @@ pub fn expensive() -> bool {
     os::expensive()
 }
 
-/// Starts watching the network where the system tells of changes (macOS); the others are asked
-/// each time.
+/// Starts watching the network where the system tells of changes (macOS, which keeps the answer;
+/// Windows, where the open tabs take or drop the data saver's script); Linux is asked each time.
 pub fn start() {
     os::start();
 }
@@ -99,9 +99,20 @@ mod os {
 
 #[cfg(windows)]
 mod os {
-    use windows::Networking::Connectivity::{NetworkCostType, NetworkInformation};
+    use windows::Networking::Connectivity::{
+        NetworkCostType, NetworkInformation, NetworkStatusChangedEventHandler,
+    };
 
-    pub fn start() {}
+    pub fn start() {
+        let changed = NetworkStatusChangedEventHandler::new(|_| {
+            crate::tabs::network_changed();
+            Ok(())
+        });
+        // The watch lives as long as the app.
+        if let Err(e) = NetworkInformation::NetworkStatusChanged(&changed) {
+            eprintln!("network: {e}");
+        }
+    }
 
     pub fn expensive() -> bool {
         let Ok(cost) = NetworkInformation::GetInternetConnectionProfile()

@@ -6,6 +6,7 @@
 //! `NavigationStarting` is the main frame's, so it gets `pagekit::decide`; frames get
 //! `pagekit::subframe_allowed`; the page's scripts are set once per tab, so a host's CSS and
 //! scriptlets come through fallback.js's `cosmetic` message, a little after the page starts.
+use std::collections::BTreeMap;
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
@@ -50,6 +51,7 @@ use webview2_com::{
 use windows_core::{BOOL, HSTRING, Interface, PCWSTR, PWSTR};
 
 use super::Engine;
+use super::frame_scripts::Held;
 use crate::pagekit::{self, Decision, NavKind, Post};
 use crate::problem::{self, Kind};
 
@@ -72,59 +74,63 @@ const _: () = {
 pub struct WinEngine;
 
 /// Tabs whose next navigation is the simplified view's document (`load_html`), which
-/// `pagekit::decide` would not know.
-static READER_NEXT: Mutex<std::collections::BTreeSet<u32>> =
-    Mutex::new(std::collections::BTreeSet::new());
+/// `pagekit::decide` would not know, with the address of the page it shows.
+static READER_NEXT: Mutex<BTreeMap<u32, String>> = Mutex::new(BTreeMap::new());
 
-/// The privacy scripts each tab holds (privacy.rs; they run in every frame): their source, the
-/// turn that set them, and the id WebView2 gave once they were added.
-static PRIVACY: Mutex<std::collections::BTreeMap<u32, (String, u64, Option<String>)>> =
-    Mutex::new(std::collections::BTreeMap::new());
-static PRIVACY_TURN: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+/// What asks for a script in every frame of a tab (WebView2 runs a document-created script in all
+/// of them). Each has a place of its own, so the network, which only the data saver follows, never
+/// takes the privacy scripts off a page that is loading.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum Asker {
+    Privacy,
+    Saver,
+}
 
-/// Puts the privacy scripts the settings ask for now on tab `id`'s `core`, in place of the ones
-/// it held. WebView2 runs a document-created script in every frame.
-unsafe fn set_privacy_scripts(core: &ICoreWebView2, id: u32) {
-    let source = ct_core::api::settings::get_settings()
-        .map(|s| crate::privacy::scripts(&s).join("\n;\n"))
-        .unwrap_or_default();
-    let turn = PRIVACY_TURN.fetch_add(1, Ordering::SeqCst) + 1;
-    let old = {
-        let mut all = PRIVACY.lock().unwrap();
-        if all.get(&id).is_some_and(|(held, _, _)| *held == source) {
-            return;
-        }
-        all.insert(id, (source.clone(), turn, None))
-            .and_then(|(_, _, script)| script)
-    };
-    if let Some(old) = old
-        && let Err(e) = unsafe { core.RemoveScriptToExecuteOnDocumentCreated(&HSTRING::from(old)) }
-    {
-        eprintln!("privacy scripts: {e}");
-    }
-    if source.is_empty() {
+static HELD: Mutex<BTreeMap<(u32, Asker), Held>> = Mutex::new(BTreeMap::new());
+
+/// Puts the scripts the settings ask for now, on the network as it is, on tab `id`'s `core`.
+unsafe fn set_frame_scripts(core: &ICoreWebView2, id: u32) {
+    // Unreadable settings change nothing: the switches may be on.
+    let Ok(settings) = ct_core::api::settings::get_settings() else {
         return;
+    };
+    let privacy = crate::privacy::switches(&settings).join("\n;\n");
+    let saver = crate::privacy::saver(&settings, crate::network_cost::expensive());
+    unsafe {
+        hold(core, (id, Asker::Privacy), &privacy);
+        hold(core, (id, Asker::Saver), saver.unwrap_or_default());
     }
+}
+
+unsafe fn hold(core: &ICoreWebView2, place: (u32, Asker), source: &str) {
+    let change = HELD.lock().unwrap().entry(place).or_default().want(source);
+    unsafe { remove(core, change.remove) };
+    let Some(turn) = change.add else { return };
     let later = core.clone();
     let done = AddScriptToExecuteOnDocumentCreatedCompletedHandler::create(Box::new(
         move |_, script: String| {
-            let mut all = PRIVACY.lock().unwrap();
-            match all.get_mut(&id) {
-                Some((_, held, slot)) if *held == turn => *slot = Some(script),
-                // The settings changed again, or the tab closed, before WebView2 answered.
-                _ => {
-                    let _ = unsafe {
-                        later.RemoveScriptToExecuteOnDocumentCreated(&HSTRING::from(script))
-                    };
-                }
-            }
+            let gone = match HELD.lock().unwrap().get_mut(&place) {
+                Some(held) => held.added(turn, script),
+                None => vec![script], // The tab closed.
+            };
+            unsafe { remove(&later, gone) };
             Ok(())
         },
     ));
     if let Err(e) =
         unsafe { core.AddScriptToExecuteOnDocumentCreated(&HSTRING::from(source), &done) }
     {
-        eprintln!("privacy scripts: {e}");
+        eprintln!("frame scripts: {e}");
+    }
+}
+
+unsafe fn remove(core: &ICoreWebView2, scripts: Vec<String>) {
+    for script in scripts {
+        if let Err(e) =
+            unsafe { core.RemoveScriptToExecuteOnDocumentCreated(&HSTRING::from(script)) }
+        {
+            eprintln!("frame scripts: {e}");
+        }
     }
 }
 
@@ -293,13 +299,13 @@ impl Engine for WinEngine {
     fn privacy_changed(&self, webview: &tauri::Webview, tab: u32) {
         let _ = webview.with_webview(move |platform| unsafe {
             if let Ok(core) = platform.controller().CoreWebView2() {
-                set_privacy_scripts(&core, tab);
+                set_frame_scripts(&core, tab);
             }
         });
     }
 
     fn forget(&self, tab: u32) {
-        PRIVACY.lock().unwrap().remove(&tab);
+        HELD.lock().unwrap().retain(|(id, _), _| *id != tab);
     }
 
     /// WebView2 takes a document without an address of its own (Readability's addresses are
@@ -308,14 +314,14 @@ impl Engine for WinEngine {
         &self,
         webview: &tauri::Webview,
         html: &str,
-        _base_url: &str,
+        base_url: &str,
     ) -> Result<(), String> {
         if let Some(id) = webview
             .label()
             .strip_prefix("tab-")
             .and_then(|n| n.parse::<u32>().ok())
         {
-            READER_NEXT.lock().unwrap().insert(id);
+            READER_NEXT.lock().unwrap().insert(id, base_url.to_string());
         }
         let html = html.to_string();
         webview
@@ -421,18 +427,27 @@ impl Engine for WinEngine {
                 if let Err(e) = core.AddScriptToExecuteOnDocumentCreated(&scripts, &done) {
                     eprintln!("scripts: {e}");
                 }
-                set_privacy_scripts(&core, id);
+                // A tab that slept comes back with a new view, which has none of them.
+                HELD.lock().unwrap().retain(|(tab, _), _| *tab != id);
+                set_frame_scripts(&core, id);
 
                 let sound = core.cast::<ICoreWebView2_8>().ok();
                 // Added after wry's, so this handler's cancel is the one that stands.
                 let nav = tab.clone();
                 let navigating =
-                    NavigationStartingEventHandler::create(Box::new(move |_, args| {
+                    NavigationStartingEventHandler::create(Box::new(move |view, args| {
                         let Some(args) = args else { return Ok(()) };
                         let mut uri = PWSTR::null();
                         args.Uri(&mut uri)?;
                         let url = take_pwstr(uri);
-                        if READER_NEXT.lock().unwrap().remove(&nav.id) {
+                        let reads = READER_NEXT.lock().unwrap().remove(&nav.id);
+                        if let Some(page) = reads {
+                            // Its images wait as the page's would if it loaded now.
+                            let images = crate::site_policy::for_url(&page).images;
+                            nav.images_held.store(!images, Ordering::Relaxed);
+                            if let Some(view) = &view {
+                                set_frame_scripts(view, nav.id);
+                            }
                             return Ok(());
                         }
                         // WebView2 does not say whether a form posts: every navigation counts as GET.
@@ -480,6 +495,11 @@ impl Engine for WinEngine {
                                         crate::tabs::load(nav.id, url);
                                         return Ok(());
                                     }
+                                }
+                                // The network may cost money since the last page (data saver):
+                                // nothing happens while the scripts stay the same.
+                                if let Some(view) = &view {
+                                    set_frame_scripts(view, nav.id);
                                 }
                                 nav.rules.store(rules, Ordering::Relaxed);
                                 *nav.main.lock().unwrap() = no_fragment(&url).to_string();

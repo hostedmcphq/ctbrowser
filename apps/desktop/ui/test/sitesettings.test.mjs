@@ -51,6 +51,11 @@ test("a_default_s_label_follows_the_setting_for_all_sites", () => {
   assert.equal(stateLabel("Images", "Default", settings), "allowed_default");
   assert.equal(stateLabel("Images", "Default", { ...settings, images: "wifi" }), "only_on_wi_fi_default");
   assert.equal(stateLabel("Images", "Default", { ...settings, images: "never" }), "blocked_default");
+  // The data saver goes before the images setting, as in the core (app/sites.rs `effective`).
+  assert.equal(stateLabel("Images", "Default", { ...settings, data_saver: "off" }), "allowed_default");
+  assert.equal(stateLabel("Images", "Default", { ...settings, data_saver: "mobile" }), "only_on_wi_fi_default");
+  assert.equal(stateLabel("Images", "Default", { ...settings, data_saver: "always" }), "blocked_default");
+  assert.equal(stateLabel("Images", "Default", { ...settings, images: "never", data_saver: "mobile" }), "blocked_default");
   assert.equal(stateLabel("Sound", "Allow", settings), "allowed");
   assert.equal(stateLabel("Sound", "Block", settings), "blocked");
 });

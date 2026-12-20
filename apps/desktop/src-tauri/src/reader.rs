@@ -34,9 +34,14 @@ pub fn readerable_script() -> String {
 }
 
 /// The article on the page as JSON text, or null when Readability finds none (Android's `parse`).
+/// Nothing plays or loads ahead by itself in it, and each film can be started without the page's
+/// script.
 pub fn script() -> String {
     format!(
-        "(function(){{var module;{READABILITY_JS}\ntry{{var a=new Readability(document.cloneNode(true)).parse();\
+        "(function(){{var module;{READABILITY_JS}\ntry{{var d=document.cloneNode(true);\
+         d.querySelectorAll('video,audio').forEach(function(m){{m.removeAttribute('autoplay');\
+         m.setAttribute('preload','none');m.setAttribute('controls','')}});\
+         var a=new Readability(d).parse();\
          return a&&a.content?JSON.stringify({{title:a.title||'',byline:a.byline||'',site:a.siteName||'',\
          content:a.content,lang:a.lang||'',dir:a.dir||''}}):null}}catch(e){{return null}}}})()"
     )

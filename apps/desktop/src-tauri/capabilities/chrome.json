@@ -54,6 +54,7 @@
     "allow-default-browser",
     "allow-default-browser-set",
     "allow-secure-dns-info",
+    "allow-data-saver-holds",
     "allow-tab-find",
     "allow-ct-call",
     "allow-boot",

@@ -43,4 +43,5 @@
     <string name="zoom_out">ज़ूम आउट करें</string>
     <string name="zoom_reset_to_default">डिफ़ॉल्ट पर रीसेट करें</string>
     <string name="zoom_window">ज़ूम करें</string>
+    <string name="on_metered_networks">मीटर वाले कनेक्शन पर</string>
 </resources>

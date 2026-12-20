@@ -43,4 +43,5 @@
     <string name="zoom_out">縮小</string>
     <string name="zoom_reset_to_default">デフォルトに戻す</string>
     <string name="zoom_window">拡大/縮小</string>
+    <string name="on_metered_networks">従量制課金接続時</string>
 </resources>

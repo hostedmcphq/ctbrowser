@@ -24,9 +24,11 @@ fn err(e: impl std::fmt::Debug) -> String {
     format!("{e:?}")
 }
 
-/// Every due list (every enabled one with `force`), then one engine rebuild if any changed.
+/// Every due list (every enabled one with `force`; with the data saver on, only those never
+/// fetched), then one engine rebuild if any changed.
 pub fn update(force: bool, get: Get) -> Result<Report, String> {
-    let plans = ct_core::api::filters::plan_update(force).map_err(err)?;
+    let plans =
+        ct_core::api::filters::plan_update(force, crate::network_cost::expensive()).map_err(err)?;
     let mut report = Report::default();
     for plan in &plans {
         match one(plan, get) {

@@ -762,6 +762,13 @@ pub async fn secure_dns_info() -> SecureDnsInfo {
     }
 }
 
+/// Whether the data saver holds images, videos and list updates back on the network as it is now
+/// (Site settings says so next to Images).
+#[tauri::command]
+pub async fn data_saver_holds() -> bool {
+    ct_core::api::settings::saves_data(crate::network_cost::expensive())
+}
+
 /// Settings' Make CTBrowser your default row.
 #[derive(serde::Serialize)]
 pub struct DefaultBrowser {
