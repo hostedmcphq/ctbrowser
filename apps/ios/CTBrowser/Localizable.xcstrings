@@ -15394,6 +15394,172 @@
         }
       }
     },
+    "data_saver": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "توفير البيانات"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datensparmodus"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data saver"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahorro de datos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Économiseur de données"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "डेटा सेवर"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hemat data"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "データセーバー"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "데이터 절약"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Economia de dados"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Экономия трафика"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veri tasarrufu"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiết kiệm dữ liệu"
+          }
+        }
+      }
+    },
+    "data_saver_explained": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا تُحمَّل الصور ولا تبدأ مقاطع الفيديو من تلقاء نفسها. لا تُحدَّث قوائم الفلاتر إلا عندما تطلب ذلك. لرؤية صور موقع ما، اسمح بها في إعدادات ذلك الموقع."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilder werden nicht geladen und Videos starten nicht von selbst. Filterlisten werden nur aktualisiert, wenn Sie es verlangen. Um die Bilder einer Website zu sehen, erlauben Sie sie in deren Website-Einstellungen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Images do not load and videos do not start on their own. Filter lists update only when you ask. To see the images of a site, allow them in its site settings."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las imágenes no se cargan y los videos no empiezan solos. Las listas de filtros se actualizan solo cuando lo pides. Para ver las imágenes de un sitio, permítelas en su configuración."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les images ne se chargent pas et les vidéos ne démarrent pas toutes seules. Les listes de filtres ne sont mises à jour qu’à votre demande. Pour voir les images d’un site, autorisez-les dans ses paramètres."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इमेज लोड नहीं होतीं और वीडियो अपने-आप शुरू नहीं होते। फ़िल्टर सूचियां सिर्फ़ आपके कहने पर अपडेट होती हैं। किसी साइट की इमेज देखने के लिए, उसकी साइट सेटिंग में अनुमति दें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gambar tidak dimuat dan video tidak mulai sendiri. Daftar filter diperbarui hanya jika Anda memintanya. Untuk melihat gambar di sebuah situs, izinkan di setelan situs tersebut."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画像は読み込まれず、動画は自動で始まりません。フィルタリストは指示したときだけ更新されます。サイトの画像を見るには、そのサイトの設定で許可してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이미지를 불러오지 않고 동영상이 저절로 시작되지 않습니다. 필터 목록은 직접 요청할 때만 업데이트됩니다. 특정 사이트의 이미지를 보려면 해당 사이트 설정에서 허용하세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As imagens não carregam e os vídeos não começam sozinhos. As listas de filtros só são atualizadas quando você pede. Para ver as imagens de um site, permita-as nas configurações dele."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изображения не загружаются, а видео не запускаются сами. Списки фильтров обновляются только по вашему запросу. Чтобы видеть изображения на сайте, разрешите их в настройках этого сайта."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resimler yüklenmez ve videolar kendiliğinden başlamaz. Filtre listeleri yalnızca siz istediğinizde güncellenir. Bir sitenin resimlerini görmek için site ayarlarından izin verin."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hình ảnh không tải và video không tự phát. Danh sách bộ lọc chỉ cập nhật khi bạn yêu cầu. Để xem hình ảnh của một trang web, hãy cho phép trong cài đặt của trang đó."
+          }
+        }
+      }
+    },
     "databases": {
       "extractionState": "manual",
       "localizations": {
@@ -21283,6 +21449,89 @@
           "stringUnit": {
             "state": "translated",
             "value": "đã hết hạn"
+          }
+        }
+      }
+    },
+    "held_by_data_saver": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "محجوبة بواسطة توفير البيانات"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vom Datensparmodus zurückgehalten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Held back by Data saver"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retenidas por Ahorro de datos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retenues par l’Économiseur de données"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "डेटा सेवर ने रोका है"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ditahan oleh Hemat data"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "データセーバーにより保留中"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "데이터 절약으로 보류됨"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retidas pela Economia de dados"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отключены экономией трафика"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veri tasarrufu tarafından bekletiliyor"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bị Tiết kiệm dữ liệu giữ lại"
           }
         }
       }
@@ -31548,6 +31797,89 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bật, đang chặn quảng cáo và trình theo dõi"
+          }
+        }
+      }
+    },
+    "on_mobile_data": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عند استخدام بيانات الجوّال"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bei mobilen Daten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On mobile data"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con datos móviles"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avec les données mobiles"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मोबाइल डेटा पर"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saat memakai data seluler"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "モバイルデータ使用時"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모바일 데이터 사용 시"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Com dados móveis"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "При мобильном интернете"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mobil veri kullanırken"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khi dùng dữ liệu di động"
           }
         }
       }

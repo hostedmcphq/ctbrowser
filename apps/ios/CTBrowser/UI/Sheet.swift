@@ -393,13 +393,14 @@ final class ChoiceSheet: Sheet {
     private let repick: Set<String>
     private let onPick: (String) -> Void
 
-    init(title: String, options: [(String, String)], selected: String, repick: Set<String> = [],
+    init(title: String, message: String? = nil, options: [(String, String)], selected: String, repick: Set<String> = [],
          lead: ((String) -> UIView)? = nil, onPick: @escaping (String) -> Void) {
         self.selected = selected
         self.repick = repick
         self.onPick = onPick
         super.init()
         heading(title)
+        if let message { self.message(message) }
         for (id, label) in options {
             let row = row(nil, label, lead: lead?(id), selected: id == selected, closes: false) { [weak self] in self?.pick(id) }
             Haptics.feel(.select, [row])

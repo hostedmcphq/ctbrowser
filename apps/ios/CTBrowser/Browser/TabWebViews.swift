@@ -44,8 +44,11 @@ final class TabWebViews: NSObject, WKNavigationDelegate, WKUIDelegate {
     private var imageList: WKContentRuleList?
     /// Done once the image list is in (tests wait for it).
     private(set) var imageListReady: Task<Void, Never>?
-    /// The network costs money (metered or Low Data Mode): "Only on Wi-Fi" holds images.
+    /// The network costs money (metered or Low Data Mode): "Only on Wi-Fi" and the data saver hold
+    /// things back on it.
     var expensive: () -> Bool = { NetworkCost.shared.expensive }
+    /// The data saver holds images and videos back now.
+    var savesData: Bool { DataSaver.holds(metered: expensive()) }
     private var tabs: [ObjectIdentifier: Tab] = [:]
     private var observers: [ObjectIdentifier: [NSKeyValueObservation]] = [:]
     /// Hosts opened through "Open anyway" while the app runs.
@@ -109,7 +112,7 @@ final class TabWebViews: NSObject, WKNavigationDelegate, WKUIDelegate {
         config.preferences.isFraudulentWebsiteWarningEnabled = true
         let controller = WKUserContentController()
         config.userContentController = controller
-        cosmetics.attach(controller)
+        cosmetics.attach(controller, metered: expensive())
         controller.add(ShieldHandler(tab: tab) { [weak self] in self?.delegate?.tabDidChange($0) },
                        contentWorld: .page, name: "ctRes")
         let web = PageWebView(frame: .zero, configuration: config)
@@ -290,6 +293,11 @@ final class TabWebViews: NSObject, WKNavigationDelegate, WKUIDelegate {
         return true
     }
 
+    /// The list that holds images back, where the site of `url` shows none now (the simplified view).
+    func heldImages(for url: URL) -> WKContentRuleList? {
+        imagesBlocked(for: url) ? imageList : nil
+    }
+
     /// No network images for the site of `url` now (docs/decisions/2026-12-07-setelan-via.md §5.5).
     private func imagesBlocked(for url: URL) -> Bool {
         guard Self.isWeb(url) else { return false }
@@ -424,7 +432,7 @@ final class TabWebViews: NSObject, WKNavigationDelegate, WKUIDelegate {
             webView.load(request)
             return
         }
-        cosmetics.prepare(webView.configuration.userContentController, for: url, incognito: tab.incognito)
+        cosmetics.prepare(webView.configuration.userContentController, for: url, incognito: tab.incognito, metered: expensive())
         tab.blockedPage = nil
         tab.error = nil
         provisional[ObjectIdentifier(webView)] = url

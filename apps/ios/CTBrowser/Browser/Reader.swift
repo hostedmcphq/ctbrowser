@@ -25,7 +25,10 @@ enum Reader {
         + "\ntry{return isProbablyReaderable(document)}catch(e){return false}"
 
     private static let parseJs = "var module;" + bundled("Readability")
-        + "\ntry{var a=new Readability(document.cloneNode(true)).parse();"
+        // Nothing plays or loads ahead by itself in the article, and each can be started without the page's script.
+        + "\ntry{var d=document.cloneNode(true);d.querySelectorAll('video,audio').forEach(function(m){"
+        + "m.removeAttribute('autoplay');m.setAttribute('preload','none');m.setAttribute('controls','')});"
+        + "var a=new Readability(d).parse();"
         + "return a&&a.content?{title:a.title||'',byline:a.byline||'',site:a.siteName||'',"
         + "content:a.content,lang:a.lang||'',dir:a.dir||''}:null}catch(e){return null}"
 

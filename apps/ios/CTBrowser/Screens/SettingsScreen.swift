@@ -85,6 +85,16 @@ final class SettingsScreen: ListScreen {
                  subtitle: on("adblock") ? L("on_blocking_ads_and_trackers") : L("off"), accent: true) { [weak self] in
             self?.host?.show(.adblock)
         })
+        // The core holds images, videos and list updates back (docs/superpowers/specs/2026-12-19-data-saver-design.md).
+        let saver = s["data_saver"] as? String ?? "off"
+        let saverChoices = [("off", L("off")), ("mobile", L("on_mobile_data")), ("always", L("always"))]
+        add(Tile(icon: "wifi.slash", title: L("data_saver"), subtitle: saverChoices.first { $0.0 == saver }?.1) { [weak self] in
+            self?.choose(L("data_saver"), message: L("data_saver_explained"), saverChoices, saver) { [weak self] picked in
+                AppSettings.set("data_saver", picked)
+                // The next images follow; open pages do not load again.
+                self?.host?.browser.webViews.refreshRules()
+            }
+        })
         add(Tile(icon: "person.crop.circle", title: L("profiles"), subtitle: Profiles.shared.active.label) { [weak self] in
             self?.host?.show(.profiles)
         })
@@ -249,9 +259,9 @@ final class SettingsScreen: ListScreen {
                  isOn: on("desktop_mode_default"), onSwitch: { AppSettings.set("desktop_mode_default", $0) }))
     }
 
-    private func choose(_ title: String, _ options: [(String, String)], _ current: String, repick: Set<String> = [],
-                        lead: ((String) -> UIView)? = nil, _ done: @escaping (String) -> Void) {
-        let sheet = ChoiceSheet(title: title, options: options, selected: current, repick: repick, lead: lead) { [weak self] id in
+    private func choose(_ title: String, message: String? = nil, _ options: [(String, String)], _ current: String,
+                        repick: Set<String> = [], lead: ((String) -> UIView)? = nil, _ done: @escaping (String) -> Void) {
+        let sheet = ChoiceSheet(title: title, message: message, options: options, selected: current, repick: repick, lead: lead) { [weak self] id in
             done(id)
             self?.reload()
         }

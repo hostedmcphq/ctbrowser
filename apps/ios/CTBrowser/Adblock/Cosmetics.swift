@@ -11,10 +11,11 @@ final class Cosmetics: NSObject, WKScriptMessageHandlerWithReply {
     private let genericSource: String
     /// Other document-start scripts of the main frame (the shield counter), kept with these.
     private let extra: [String]
-    /// Scripts for every frame, read at each navigation (`PrivacyScripts`).
-    private let frameScripts: @MainActor () -> [String]
+    /// Scripts for every frame on a network that is metered or not, read at each navigation (`PrivacyScripts`).
+    private let frameScripts: @MainActor (Bool) -> [String]
 
-    init(genericSource: String, extra: [String] = [], frameScripts: @escaping @MainActor () -> [String] = PrivacyScripts.current) {
+    init(genericSource: String, extra: [String] = [],
+         frameScripts: @escaping @MainActor (Bool) -> [String] = PrivacyScripts.current(metered:)) {
         self.genericSource = genericSource
         self.extra = extra
         self.frameScripts = frameScripts
@@ -26,32 +27,32 @@ final class Cosmetics: NSObject, WKScriptMessageHandlerWithReply {
         return Cosmetics(genericSource: url.flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? "", extra: extra)
     }
 
-    func attach(_ controller: WKUserContentController) {
+    func attach(_ controller: WKUserContentController, metered: Bool = false) {
         controller.addScriptMessageHandler(self, contentWorld: .page, name: "ctGeneric")
         controller.addScriptMessageHandler(self, contentWorld: .page, name: "ctCosmetic")
-        install(controller, hostScript: nil)
+        install(controller, hostScript: nil, metered: metered)
     }
 
     /// Prepares a main-frame navigation to `url`. My scripts for its origin come too, each a script
     /// of its own behind its own address guard, never in an incognito tab (docs/superpowers/specs/2026-12-19-five-features-design.md §5).
-    func prepare(_ controller: WKUserContentController, for url: URL, incognito: Bool) {
+    func prepare(_ controller: WKUserContentController, for url: URL, incognito: Bool, metered: Bool) {
         guard let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https",
               let host = url.host() else { return }
         let source = CtCore.hostScript(url.absoluteString)
         let hostPort = url.port.map { "\(host):\($0)" } ?? host
         let guarded = source.map { "if(location.host===\(Self.jsString(hostPort))){\n\($0)\n}" }
         let users = incognito ? [] : (try? CtCore.call("scripts.forUrl", ["url": url.absoluteString])) as? [String] ?? []
-        install(controller, hostScript: guarded, users: users)
+        install(controller, hostScript: guarded, users: users, metered: metered)
     }
 
-    private func install(_ controller: WKUserContentController, hostScript: String?, users: [String] = []) {
+    private func install(_ controller: WKUserContentController, hostScript: String?, users: [String] = [], metered: Bool) {
         controller.removeAllUserScripts()
         var sources = extra + [Self.shim, genericSource]
         if let hostScript { sources.append(hostScript) }
         sources.append(Self.fallback)
         sources += users
         // Before the page's own scripts in every frame, so none of them sees the API first.
-        for source in frameScripts() {
+        for source in frameScripts(metered) {
             controller.addUserScript(WKUserScript(source: source, injectionTime: .atDocumentStart,
                                                   forMainFrameOnly: false, in: .page))
         }

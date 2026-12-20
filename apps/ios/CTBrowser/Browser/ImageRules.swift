@@ -41,12 +41,21 @@ final class NetworkCost {
 
     private init() {
         monitor.pathUpdateHandler = { path in
-            let expensive = path.isExpensive || path.isConstrained
+            let expensive = NetworkCost.of(path)
             MainActor.assumeIsolated { NetworkCost.shared.update(expensive) }
         }
         monitor.start(queue: .main)
-        expensive = monitor.currentPath.isExpensive || monitor.currentPath.isConstrained
+        expensive = Self.of(monitor.currentPath)
     }
+
+    /// The answer for this moment, from the system: an app that iOS wakes in the background may
+    /// still hold the network of hours ago, or none yet.
+    nonisolated static func now() async -> Bool {
+        for await path in NWPathMonitor() { return of(path) }
+        return true // Cancelled before the system answered: nothing is fetched by itself.
+    }
+
+    private nonisolated static func of(_ path: NWPath) -> Bool { path.isExpensive || path.isConstrained }
 
     /// `run` after every change, on the main thread.
     func observe(_ run: @escaping () -> Void) { observers.append(run) }

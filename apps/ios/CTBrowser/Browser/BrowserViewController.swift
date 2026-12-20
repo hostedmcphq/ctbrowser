@@ -1065,7 +1065,8 @@ final class BrowserViewController: UIViewController, ScreenHost {
         case .diagnostics: DiagnosticsScreen(host: self)
         case .reader(let article, let url, let incognito):
             ReaderScreen(article: article, url: url, incognito: incognito,
-                         store: incognito ? browser.webViews.incognitoStore : nil) { [weak self] target in
+                         store: incognito ? browser.webViews.incognitoStore : nil,
+                         held: URL(string: url).flatMap(browser.webViews.heldImages)) { [weak self] target in
                 guard let self, let tab = self.browser.active else { return }
                 self.browser.load(target, in: tab)
             }

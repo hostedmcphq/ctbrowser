@@ -41,8 +41,8 @@ final class SettingsTests: XCTestCase {
         let settings = SettingsScreen(host: vc)
         settings.loadViewIfNeeded()
         XCTAssertEqual(settings.titles, [
-            L("ad_blocking"), L("profiles"), L("search"), L("privacy_and_security"), L("appearance"), L("tabs_and_browsing"),
-            L("downloads"), L("accessibility"), L("about_ctbrowser"),
+            L("ad_blocking"), L("data_saver"), L("profiles"), L("search"), L("privacy_and_security"), L("appearance"),
+            L("tabs_and_browsing"), L("downloads"), L("accessibility"), L("about_ctbrowser"),
         ])
         XCTAssertEqual(settings.tile(L("privacy_and_security"))?.subtitle, L("settings_privacy_summary"))
     }

@@ -31,6 +31,7 @@ final class FilterUpdater: Sendable {
 
     /// Nil: the app's session, through Secure DNS while it is on (docs/09 §10.4).
     private let session: URLSession?
+    private let metered: @Sendable () async -> Bool
     private static let log = Logger(subsystem: "com.ctbrowser", category: "filters")
     /// One run at a time across the app: a background refresh and "Update lists now" never overlap.
     private static let busy = OSAllocatedUnfairLock(initialState: false)
@@ -41,8 +42,10 @@ final class FilterUpdater: Sendable {
         set { UserDefaults.standard.set(newValue, forKey: "filters_rebuild_pending") }
     }
 
-    init(session: URLSession? = nil) {
+    /// `metered`: the network costs money now, so the data saver may hold the lists back.
+    init(session: URLSession? = nil, metered: @escaping @Sendable () async -> Bool = { await NetworkCost.now() }) {
         self.session = session
+        self.metered = metered
     }
 
     private func currentSession() async -> URLSession {
@@ -69,7 +72,8 @@ final class FilterUpdater: Sendable {
             return !busy
         }) else { return Outcome() }
         defer { Self.busy.withLock { $0 = false } }
-        let raw = (try? CtCore.call("filters.planUpdate", ["force": force])) as? [[String: Any]] ?? []
+        let metered = await metered()
+        let raw = (try? CtCore.call("filters.planUpdate", ["force": force, "metered": metered])) as? [[String: Any]] ?? []
         let plans = raw.compactMap { p -> Plan? in
             guard let id = p["id"] as? String, let url = (p["url"] as? String).flatMap(URL.init(string:)) else { return nil }
             return Plan(id: id, url: url, ifNoneMatch: p["if_none_match"] as? String,

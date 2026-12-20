@@ -18,6 +18,10 @@ final class LocalServer: @unchecked Sendable {
         var promised: Int?
         /// `Authorization` value this route wants; without it the answer is 401 (`basicAuth`).
         var authorization: String?
+        /// Answers `Range: bytes=a-b` with that part (206); Apple's players load nothing without it.
+        var ranges = false
+        /// Sent after `body`, each alone and a moment later: a big page on its way.
+        var pieces: [Data] = []
     }
 
     private let listener: NWListener
@@ -119,12 +123,27 @@ final class LocalServer: @unchecked Sendable {
                 r = Response(status: 401, type: "text/html", body: Data("<title>Denied</title>denied".utf8),
                              headers: ["WWW-Authenticate": "Basic realm=\"Test\""])
             }
-            var out = "HTTP/1.1 \(r.status) X\r\nContent-Type: \(r.type)\r\nContent-Length: \(r.promised ?? r.body.count)\r\nConnection: close\r\n"
+            if r.ranges, let asked = head.firstMatch(of: /\r\nRange: bytes=(\d+)-(\d*)/), let from = Int(asked.1), from < r.body.count {
+                let to = min(Int(asked.2) ?? Int.max, r.body.count - 1)
+                r.headers["Content-Range"] = "bytes \(from)-\(to)/\(r.body.count)"
+                r.status = 206
+                r.body = r.body.subdata(in: from..<to + 1)
+            }
+            var out = "HTTP/1.1 \(r.status) X\r\nContent-Type: \(r.type)\r\nContent-Length: \(r.promised ?? r.pieces.reduce(r.body.count) { $0 + $1.count })\r\nConnection: close\r\n"
             for (k, v) in r.headers { out += "\(k): \(v)\r\n" }
             var bytes = Data((out + "\r\n").utf8)
             bytes.append(r.body)
             self.queue.asyncAfter(deadline: .now() + r.delay) {
-                connection.send(content: bytes, completion: .contentProcessed { _ in if r.promised == nil { connection.cancel() } })
+                for (n, piece) in r.pieces.enumerated() {
+                    self.queue.asyncAfter(deadline: .now() + 0.3 * Double(n + 1)) {
+                        connection.send(content: piece, completion: .contentProcessed { _ in
+                            if n == r.pieces.count - 1 { connection.cancel() }
+                        })
+                    }
+                }
+                connection.send(content: bytes, completion: .contentProcessed { _ in
+                    if r.promised == nil, r.pieces.isEmpty { connection.cancel() }
+                })
             }
         }
     }
@@ -175,4 +194,26 @@ func waitUntil(_ seconds: Double = 10, _ condition: () -> Bool) async throws {
         if Date() > deadline { throw CtTestError.timeout }
         try await Task.sleep(for: .milliseconds(50))
     }
+}
+
+extension LocalServer.Response {
+    /// Four seconds of one colour, 64 × 48 (the Android test's clip), sent in ranges as players ask.
+    /// Fragmented, so that a player can feed itself with it too.
+    static let clip = Self(type: "video/mp4", body: Data(base64Encoded: """
+        AAAAHGZ0eXBpc281AAACAGlzbzVpc282bXA0MQAAAtltb292AAAAbG12aGQAAAAAAAAAAAAAAAAAACgAAAAAAAABAAABAAAAAAAAAAAAAAAAAQAAAAAA\
+        AAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAACAHRyYWsAAABcdGtoZAAAAAMAAAAAAAAAAAAA\
+        AAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAEAAAAAAQAAAADAAAAAAAZxtZGlhAAAAIG1kaGQA\
+        AAAAAAAAAAAAAAAAACgAAAAAAFXEAAAAAAAtaGRscgAAAAAAAAAAdmlkZQAAAAAAAAAAAAAAAFZpZGVvSGFuZGxlcgAAAAFHbWluZgAAABR2bWhkAAAA\
+        AQAAAAAAAAAAAAAAJGRpbmYAAAAcZHJlZgAAAAAAAAABAAAADHVybCAAAAABAAABB3N0YmwAAAC7c3RzZAAAAAAAAAABAAAAq2F2YzEAAAAAAAAAAQAA\
+        AAAAAAAAAAAAAAAAAAAAQAAwAEgAAABIAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAY//8AAAAxYXZjQwFCwAr/4QAYZ0LA\
+        CqYREewEQAAAAwBAAAADAoPEiYRgAQAGaMhCA5LIAAAAEHBhc3AAAAABAAAAAQAAABRidHJ0AAAAAAAABsAAAAbAAAAAEHN0dHMAAAAAAAAAAAAAABBz\
+        dHNjAAAAAAAAAAAAAAAUc3RzegAAAAAAAAAAAAAAAAAAABBzdGNvAAAAAAAAAAAAAAAobXZleAAAACB0cmV4AAAAAAAAAAEAAAABAAAAAAAAAAAAAAAA\
+        AAAAPXVkdGEAAAA1bWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAbWRpcmFwcGwAAAAAAAAAAAAAAAAIaWxzdAAAALhtb29mAAAAEG1maGQAAAAAAAAAAQAA\
+        AKB0cmFmAAAAHHRmaGQAAgA4AAAAAQAACAAAAAAgAQEAAAAAABR0ZmR0AQAAAAAAAAAAAAAAAAAAaHRydW4AAAIFAAAAFAAAAMACAAAAAAAAIAAAAAoA\
+        AAAKAAAACgAAAAsAAAALAAAACwAAAAsAAAALAAAACwAAAAsAAAALAAAACwAAAAsAAAALAAAACwAAAAoAAAAKAAAACgAAAAoAAADybWRhdAAAABxliIIC\
+        PiMUAAQW44AAgFRwABBfvvvrrrrrrrrwAAAABkGaHAR8bAAAAAZBmioBHxsAAAAGQZo7AR8bAAAAB0GaSQBHxsAAAAAHQZpZQEfGwAAAAAdBmmmAR8bA\
+        AAAAB0GaecBHxsAAAAAHQZqIgBHxsAAAAAdBmpiQEfGwAAAAB0GaqKAR8bAAAAAHQZq4sBHxsAAAAAdBmsjAEfGwAAAAB0Ga2NAR8bAAAAAHQZro4BHx\
+        sAAAAAdBmvjwEfGwAAAABkGbAAj42AAAAAZBmxAI+NgAAAAGQZsgCHjYAAAABkGbMB/jYAAAAENtZnJhAAAAK3RmcmEBAAAAAAAAAQAAAAAAAAABAAAA\
+        AAAAAAAAAAAAAAAC9QEBAQAAABBtZnJvAAAAAAAAAEM=
+        """)!, ranges: true)
 }

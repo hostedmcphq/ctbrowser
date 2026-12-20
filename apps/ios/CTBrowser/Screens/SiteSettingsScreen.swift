@@ -45,7 +45,10 @@ final class SiteSettingsScreen: ListScreen {
                      self?.host?.browser.siteSettingsChanged(nil)
                  }))
         let images = s["images"] as? String ?? "always"
-        add(Tile(icon: "photo", title: L("images"), value: imageChoices.first { $0.0 == images }?.1) { [weak self] in
+        // The data saver goes before this choice: said here, or "Always" would look broken.
+        let held = images != "never" && host?.browser.webViews.savesData == true
+        add(Tile(icon: "photo", title: L("images"), subtitle: held ? L("held_by_data_saver") : nil,
+                 value: imageChoices.first { $0.0 == images }?.1) { [weak self] in
             guard let self else { return }
             let sheet = ChoiceSheet(title: L("images"), options: imageChoices, selected: images) { [weak self] picked in
                 AppSettings.set("images", picked)
@@ -146,12 +149,13 @@ final class SiteDetailScreen: ListScreen {
         })
     }
 
-    /// What every site gets now: a switch's state, or the images choice.
+    /// What every site gets now: a switch's state, or the core's answer for images, which follow
+    /// the images setting and the data saver.
     private static func defaultKey(_ setting: String, _ defaults: [String: Any]) -> String {
         guard setting == "images" else { return defaults[setting] as? Bool == true ? "allowed_default" : "blocked_default" }
-        switch defaults["images"] as? String {
-        case "never": return "blocked_default"
-        case "wifi": return "only_on_wi_fi_default"
+        switch (try? CtCore.call("sites.sitePermission", ["url": "", "permission": "Images"])) as? String {
+        case "Block": return "blocked_default"
+        case "Default": return "only_on_wi_fi_default"
         default: return "allowed_default"
         }
     }
