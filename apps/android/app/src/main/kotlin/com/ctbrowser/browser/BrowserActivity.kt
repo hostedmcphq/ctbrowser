@@ -705,7 +705,6 @@ class BrowserActivity : ComponentActivity(), TabStore.Host {
                 }
             }
         }
-        suggestions.addressKeys = addressKeysFor(DeviceInfo.country(this))
         return root
     }
 
@@ -1242,6 +1241,8 @@ class BrowserActivity : ComponentActivity(), TabStore.Host {
         barHider?.show()
         suggestions.copiedLink = copiedLink()
         bar.editing(true)
+        // Asked each time: the phone may be in another country since.
+        suggestions.addressKeys = addressKeysFor(Trending.country(this))
         suggestions.visibility = View.VISIBLE
         suggestions.alpha = 0f
         suggestions.animate().alpha(1f).setDuration(Theme.ms(150)).start()

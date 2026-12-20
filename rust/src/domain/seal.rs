@@ -6,7 +6,7 @@
 //! over everything (encrypt-then-MAC). A file has its own salt, so its keys are used once.
 
 use base64::{engine::general_purpose::STANDARD, Engine};
-use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 
 /// PBKDF2-HMAC-SHA256 rounds of a new file (OWASP's figure).
@@ -14,15 +14,6 @@ pub const ROUNDS: u32 = 600_000;
 /// More than this is refused when a file is read: it would only hold the app up.
 const MAX_ROUNDS: u32 = 10_000_000;
 const VERSION: u32 = 1;
-
-#[derive(Serialize, Deserialize)]
-struct Sealed {
-    ctbrowser_backup: u32,
-    rounds: u32,
-    salt: String,
-    data: String,
-    tag: String,
-}
 
 /// HMAC-SHA256 (RFC 2104) with the key's two blocks already taken in.
 struct Hmac {
@@ -123,27 +114,27 @@ pub fn seal(text: &str, password: &str, rounds: u32) -> String {
     let keys = Keys::new(password, &salt, rounds);
     let mut data = text.as_bytes().to_vec();
     keys.apply(&mut data);
-    let file = Sealed {
-        ctbrowser_backup: VERSION,
-        rounds,
-        tag: STANDARD.encode(keys.tag(rounds, &salt, &data)),
-        salt: STANDARD.encode(salt),
-        data: STANDARD.encode(data),
-    };
-    serde_json::to_string(&file).unwrap_or_default()
+    json!({
+        "ctbrowser_backup": VERSION,
+        "rounds": rounds,
+        "salt": STANDARD.encode(salt),
+        "tag": STANDARD.encode(keys.tag(rounds, &salt, &data)),
+        "data": STANDARD.encode(data),
+    })
+    .to_string()
 }
 
 /// What [`seal`] locked; `None` for another password, a changed file, or no such file at all.
 pub fn open(file: &str, password: &str) -> Option<String> {
-    let file: Sealed = serde_json::from_str(file.trim_start_matches('\u{feff}')).ok()?;
-    if file.ctbrowser_backup != VERSION || !(1..=MAX_ROUNDS).contains(&file.rounds) {
+    let file: Value = serde_json::from_str(file.trim_start_matches('\u{feff}')).ok()?;
+    let rounds = u32::try_from(file["rounds"].as_u64()?).ok()?;
+    if file["ctbrowser_backup"] != VERSION || !(1..=MAX_ROUNDS).contains(&rounds) {
         return None;
     }
-    let salt = STANDARD.decode(file.salt).ok()?;
-    let mut data = STANDARD.decode(file.data).ok()?;
-    let tag = STANDARD.decode(file.tag).ok()?;
-    let keys = Keys::new(password, &salt, file.rounds);
-    let right = keys.tag(file.rounds, &salt, &data);
+    let bytes = |name: &str| STANDARD.decode(file[name].as_str()?).ok();
+    let (salt, mut data, tag) = (bytes("salt")?, bytes("data")?, bytes("tag")?);
+    let keys = Keys::new(password, &salt, rounds);
+    let right = keys.tag(rounds, &salt, &data);
     // Every byte is looked at, whichever differs.
     let differ = right.iter().zip(&tag).fold(0, |d, (a, b)| d | (a ^ b));
     if tag.len() != right.len() || differ != 0 {

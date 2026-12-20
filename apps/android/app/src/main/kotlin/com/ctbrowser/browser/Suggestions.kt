@@ -167,7 +167,7 @@ class SuggestionsView(context: Context, private var palette: Palette) : FrameLay
      * in another app's address field, so the panel brings its own.
      */
     var addressKeys: List<String> = emptyList()
-        set(value) { field = value; buildKeys() }
+        set(value) { if (value != field) { field = value; buildKeys() } }
     private val keys = LinearLayout(context)
     private val keyBar = android.widget.HorizontalScrollView(context)
 
@@ -403,10 +403,22 @@ class SuggestionsView(context: Context, private var palette: Palette) : FrameLay
 /** Height of the address keys above the keyboard. */
 private const val KEY_BAR_DP = 52
 
-/** Address keys for [country] (ISO code, any case): its own endings first where they are common. */
-fun addressKeysFor(country: String): List<String> = when (country.lowercase()) {
-    "id" -> listOf("www.", ".com", ".co.id", ".id", "/")
-    "my" -> listOf("www.", ".com", ".com.my", ".my", "/")
-    "uk", "gb" -> listOf("www.", ".com", ".co.uk", ".org", "/")
-    else -> listOf("www.", ".com", ".org", ".net", "/")
+/** Countries whose sites mostly end in `.co.xx`, and those that use `.com.xx`; elsewhere `.xx` itself is the custom. */
+private const val CO = "ao bw cr id il in jp ke kr ls ma mz nz th tz ug uk uz za zm zw"
+private const val COM = "ar au bd bh bn bo br cn co cu cy do ec eg et fj gh gt hk jo kh kw lb lk ly mm mt mx my na ng ni np om pa pe pg ph " +
+    "pk pl pr py qa sa sg sv tr tw ua uy ve vn"
+
+/**
+ * Address keys for [country] (ISO code, any case; docs/10 §4): the endings the sites there use.
+ * Without a country, and in the United States, the general ones.
+ */
+fun addressKeysFor(country: String): List<String> {
+    val cc = country.lowercase().let { if (it == "gb") "uk" else it }
+    val endings = when {
+        cc.length != 2 || cc == "us" -> listOf(".org", ".net")
+        cc in CO.split(' ') -> listOf(".co.$cc", ".$cc")
+        cc in COM.split(' ') -> listOf(".com.$cc", ".$cc")
+        else -> listOf(".$cc", ".org")
+    }
+    return listOf("www.", ".com") + endings + "/"
 }

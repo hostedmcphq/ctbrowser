@@ -25,6 +25,8 @@ Notable changes per release. Dates are UTC. The format follows
 
 ### Android
 
+- The address keys above the keyboard follow the country the phone is in: `.co.id` and `.id` in
+  Indonesia, `.com.my` and `.my` in Malaysia, `.de` in Germany, and so on for every country.
 - Fixed: closing the last incognito tab left the cache of its pages on the device. It is emptied at
   once now, and what an earlier version left goes at the first start.
 - Fixed: clearing cookies and site data, by hand or on exit, left what the background workers of
