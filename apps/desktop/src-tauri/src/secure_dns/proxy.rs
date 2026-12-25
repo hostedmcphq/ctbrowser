@@ -418,6 +418,12 @@ mod tests {
             Duration::from_secs(2),
         );
         assert!(to_dead.is_none());
+        // Windows tries a refused connection again for about two seconds; elsewhere the refusal
+        // comes at once.
+        if !cfg!(windows) {
+            assert!(start.elapsed() < Duration::from_millis(1500));
+        }
+        let start = Instant::now();
         let ok = dial(
             &["127.0.0.1".parse().unwrap(), "::1".parse().unwrap()],
             port,

@@ -73,7 +73,7 @@ fn shortcut(app: &AppHandle, base: &str) -> bool {
             s.toolbar_shortcut = v.into();
             save_settings(s).is_ok()
         });
-        on_main(app, crate::settings_applied);
+        super::applied(app);
         ok
     };
     let url = format!("{base}/page.html");
@@ -122,7 +122,7 @@ fn shortcut(app: &AppHandle, base: &str) -> bool {
     let row = stored && poll(|| rows().contains(&want));
     if let Some(b) = before {
         let _ = save_settings(b);
-        on_main(app, crate::settings_applied);
+        super::applied(app);
     }
     let pass = share && default_none && row;
     report(json!({"check": "shortcut", "pass": pass, "share": share,
@@ -191,7 +191,7 @@ fn voice(app: &AppHandle, base: &str) -> bool {
         s.toolbar_shortcut = before;
         ct_core::api::settings::save_settings(s).is_ok()
     });
-    on_main(app, crate::settings_applied);
+    super::applied(app);
     let pass = available && new_tab && types && shortcut && put_back;
     report(
         json!({"check": "voice", "pass": pass, "available": available, "new_tab": new_tab,
@@ -332,10 +332,7 @@ fn share(app: &AppHandle, base: &str) -> bool {
     menu(app, "share");
     let from_menu = poll(|| shared().last() == Some(&url));
     // The card: focus the omnibox on the page, then its Share button in the overlay.
-    chrome_eval(
-        app,
-        "(() => { const f = document.querySelector('ct-toolbar .address'); f.blur(); f.focus(); return 1 })()",
-    );
+    super::focus_address(app);
     let card = poll(|| {
         super::overlay_eval(app, w, "!!document.querySelector('.suggest-row.page')") == "true"
     });
@@ -563,12 +560,17 @@ fn page_menu_images(app: &AppHandle, base: &str, w: u32, a: u32) -> (bool, serde
     }
     let shared = cfg!(target_os = "linux") || {
         page_action(app, w, a, Action::ShareImage);
-        // Into the e2e data folder's cache, never the owner's.
+        // Into the e2e data folder's cache, never the owner's. Windows shares the image's address
+        // (menu.rs: its share sheet takes a file only as a StorageFile).
         let data = std::env::var("CT_DESKTOP_DATA").unwrap_or_default();
         poll(|| {
-            super::recorded("share")
-                .last()
-                .is_some_and(|p| p.ends_with("/share/ok.png") && p.starts_with(&data))
+            super::recorded("share").last().is_some_and(|p| {
+                if cfg!(windows) {
+                    *p == src
+                } else {
+                    p.ends_with("/share/ok.png") && p.starts_with(&data)
+                }
+            })
         })
     };
     if let Some(s) = saved {
@@ -650,6 +652,7 @@ fn status(app: &AppHandle, base: &str) -> bool {
     // A page that redirects to itself.
     navigate(app, a, format!("{base}/loop"));
     let redirects = poll(|| problem_of(app, a).is_some_and(|(k, _)| k == Kind::Redirects));
+    let looped = format!("{:?}", problem_of(app, a));
 
     // A port nobody answers on; then it answers, and the page's Retry button loads it.
     let port = std::net::TcpListener::bind("127.0.0.1:0")
@@ -657,31 +660,44 @@ fn status(app: &AppHandle, base: &str) -> bool {
         .map(|a| a.port())
         .unwrap_or_default();
     let closed = format!("http://127.0.0.1:{port}/later");
+    // WebView2 has no status for a refused connection (it says UNKNOWN): its status page says
+    // the page did not load.
+    let refused_kind = if cfg!(windows) {
+        Kind::Other
+    } else {
+        Kind::Refused
+    };
     navigate(app, a, closed.clone());
-    let refused = poll(|| problem_of(app, a).is_some_and(|(k, _)| k == Kind::Refused));
+    let refused = poll(|| problem_of(app, a).is_some_and(|(k, _)| k == refused_kind));
     // Reload tries that address again (not the page before it).
     let _ = on_main(app, move |x| x.state::<Tabs>().reload(x, a));
     std::thread::sleep(Duration::from_secs(1));
     let reload_retries = poll(|| {
         tab(app, a)
-            .is_some_and(|t| t.url == closed && t.problem.is_some_and(|p| p.kind == Kind::Refused))
+            .is_some_and(|t| t.url == closed && t.problem.is_some_and(|p| p.kind == refused_kind))
     });
     let reopened = std::net::TcpListener::bind(("127.0.0.1", port)).ok();
     let opened = reopened.is_some();
     if let Some(listener) = reopened {
+        // Each connection on its own: WebView2 opens some ahead that never ask for anything.
         std::thread::spawn(move || {
-            use std::io::{Read, Write};
-            for mut stream in listener.incoming().flatten().take(4) {
-                let mut buf = [0u8; 2048];
-                let _ = stream.read(&mut buf);
-                let body = b"<!doctype html><title>Later</title>later";
-                let head = format!(
-                    "HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
-                    body.len()
-                );
-                let _ = stream
-                    .write_all(head.as_bytes())
-                    .and_then(|_| stream.write_all(body));
+            for mut stream in listener.incoming().flatten().take(16) {
+                std::thread::spawn(move || {
+                    use std::io::{Read, Write};
+                    let _ = stream.set_read_timeout(Some(Duration::from_secs(20)));
+                    let mut buf = [0u8; 2048];
+                    if !matches!(stream.read(&mut buf), Ok(n) if n > 0) {
+                        return;
+                    }
+                    let body = b"<!doctype html><title>Later</title>later";
+                    let head = format!(
+                        "HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                        body.len()
+                    );
+                    let _ = stream
+                        .write_all(head.as_bytes())
+                        .and_then(|_| stream.write_all(body));
+                });
             }
         });
     }
@@ -689,7 +705,9 @@ fn status(app: &AppHandle, base: &str) -> bool {
         app,
         "(() => { const b = document.querySelector('ct-problem .button.primary'); if (b) b.click(); return 1 })()",
     );
-    let retried = loaded(app, a, "/later") && stays_clear(app, a);
+    // The click's load has begun once the status page is gone (the tab already shows /later).
+    let retried =
+        poll(|| problem_of(app, a).is_none()) && loaded(app, a, "/later") && stays_clear(app, a);
 
     // A host that does not exist (the system's DNS while Secure DNS is off).
     navigate(app, a, "http://ct-e2e.invalid/".into());
@@ -701,6 +719,19 @@ fn status(app: &AppHandle, base: &str) -> bool {
     let _ = on_main(app, move |x| x.state::<Tabs>().stop(x, a));
     let stopped = stays_clear(app, a);
     let after_stop = format!("{:?}", tab(app, a).map(|t| (t.loading, t.url, t.problem)));
+    // Back while a typed address still loads: the page before the one that shows.
+    let on = |suffix: &str| loaded(app, a, suffix) && poll(|| super::document_at(app, a, suffix));
+    let back_loading = navigate(app, a, format!("{base}/page.html?one"))
+        && on("?one")
+        && navigate(app, a, format!("{base}/page.html?two"))
+        && on("?two")
+        && navigate(app, a, format!("{base}/slow.html?typed"))
+        && {
+            std::thread::sleep(Duration::from_millis(500));
+            let _ = on_main(app, move |x| x.state::<Tabs>().back(x, a));
+            on("?one") && stays_clear(app, a) && on("?one")
+        };
+    let after_back = format!("{:?}", tab(app, a).map(|t| (t.loading, t.url, t.problem)));
     navigate(app, a, format!("{base}/page.html"));
     let _ = loaded(app, a, "/page.html");
     // Its own file: the downloads folder is shared with the `download` mode.
@@ -727,13 +758,15 @@ fn status(app: &AppHandle, base: &str) -> bool {
         && retried
         && unknown
         && stopped
+        && back_loading
         && downloaded
         && certificate;
     report(
         json!({"check": "status", "pass": pass, "not_found": not_found, "shown": shown, "home": home, "own": own,
-        "server": server, "back": back, "redirects": redirects, "refused": refused, "reload_retries": reload_retries,
+        "server": server, "back": back, "redirects": redirects, "looped": looped, "refused": refused, "reload_retries": reload_retries,
         "opened": opened, "retried": retried, "unknown": unknown, "dns_off": dns_off,
         "stopped": stopped, "downloaded": downloaded, "certificate": certificate, "after_stop": after_stop,
+        "back_loading": back_loading, "after_back": after_back,
         "after_download": after_download, "problem": problem_of(app, a).map(|p| format!("{p:?}"))}),
     );
     pass
@@ -1013,10 +1046,12 @@ fn source(app: &AppHandle, base: &str, log: &fixture::Log) -> bool {
         app,
         "String(typeof window.__ct_pwned) + document.querySelectorAll('ct-screen script').length",
     ) == r#""undefined0""#;
-    let coloured = chrome_eval(
+    // WebView2 writes "<" as "\u003C" in its answer: the value is read, not its spelling.
+    let coloured = serde_json::from_str::<String>(&chrome_eval(
         app,
         "document.querySelector('ct-screen .k-comment') ? document.querySelector('ct-screen .k-comment').textContent : ''",
-    ) == r#""<!-- cookie=[ct=1] -->""#;
+    ))
+    .is_ok_and(|text| text == "<!-- cookie=[ct=1] -->");
     // Find: the menu's Find in page searches the source.
     menu(app, "find");
     let typed = chrome_eval(
@@ -1336,13 +1371,23 @@ fn applinks(app: &AppHandle, base: &str) -> bool {
     };
     navigate(app, a, format!("{base}/apps.html"));
     let opened = loaded(app, a, "/apps.html");
+    // Linux knows of no click (tabs.rs `create_webview`): there every app link asks first.
+    let linux = cfg!(target_os = "linux");
+    let open_it = || {
+        overlay_eval(
+            app,
+            w,
+            "document.querySelector('.sheet-actions .sheet-button.primary').click()",
+        )
+    };
 
-    let before = sheets();
-    tab_eval(app, a, "document.getElementById('mail').click()");
-    let mailed = poll(|| opened_os().iter().any(|u| u == "mailto:ct@example.com"));
-    let no_sheet = sheets() == before && !sheet();
+    // The page's own scripts, without a click: run as the browser runs its own scripts, which
+    // WebView2 would otherwise count as a click (engine::run).
+    let runs = |js: &'static str| {
+        let _ = on_main(app, move |x| x.state::<Tabs>().eval(x, a, js));
+    };
 
-    tab_eval(app, a, "later()");
+    runs("later()");
     let asked = poll(sheet);
     let said = overlay_eval(
         app,
@@ -1362,15 +1407,11 @@ fn applinks(app: &AppHandle, base: &str) -> bool {
     let nothing = !opened_os().iter().any(|u| u.starts_with("ctbrowser-test:"));
 
     let before = sheets();
-    tab_eval(app, a, "many()");
+    runs("many()");
     let asked_once = poll(sheet);
     std::thread::sleep(std::time::Duration::from_millis(1500));
     let one = sheets() - before == 1;
-    overlay_eval(
-        app,
-        w,
-        "document.querySelector('.sheet-actions .sheet-button.primary').click()",
-    );
+    open_it();
     let opened_one = poll(|| {
         opened_os()
             .iter()
@@ -1379,7 +1420,25 @@ fn applinks(app: &AppHandle, base: &str) -> bool {
             == 1
     }) && poll(|| !sheet());
 
+    // A click on a mail link opens its app at once; last, as the click stays the page's for a
+    // few seconds.
+    let before = sheets();
+    tab_eval(app, a, "document.getElementById('mail').click()");
+    let no_sheet = if linux {
+        poll(sheet) && {
+            open_it();
+            poll(|| !sheet())
+        }
+    } else {
+        true
+    };
+    let mailed = poll(|| opened_os().iter().any(|u| u == "mailto:ct@example.com"));
+    let no_sheet = no_sheet && (linux || (sheets() == before && !sheet()));
+
     tab_eval(app, a, "document.getElementById('none').click()");
+    if linux && poll(sheet) {
+        open_it();
+    }
     let noted = poll(|| note_text(app).starts_with("ctbrowser-none couldn't be opened"));
     let stayed = stays(app);
     let pass = opened
@@ -1499,7 +1558,7 @@ fn sitemedia(app: &AppHandle, base: &str) -> bool {
     use ct_core::domain::model::{PermissionState as State, SitePermission as Permission};
     const NET: &str = "(() => { const i = document.getElementById('net'); return i.complete ? i.naturalWidth : -1; })()";
     const DATA: &str = "(() => { const i = document.getElementById('data'); return i.complete ? i.naturalWidth : -1; })()";
-    const FRAME: &str = "(window.__ct_frame || { net: -1 }).net";
+    const FRAME: &str = "(window.__ct_frame || { net: -2 }).net";
     const MUTED: &str = "(() => { const a = document.createElement('audio'); a.muted = false; a.play().catch(() => {}); return a.muted; })()";
     const FRAME_MUTED: &str = "(window.__ct_frame || {}).muted === true";
     let a = reset(app);
@@ -1508,7 +1567,14 @@ fn sitemedia(app: &AppHandle, base: &str) -> bool {
         format!("{base}/sitemedia.html"),
         format!("{other}/sitemedia.html"),
     );
+    // A mode that stopped halfway leaves its site rows (JavaScript off for 127.0.0.1): these
+    // pages start from none.
+    let _ = sites::reset_site_settings(here.clone());
+    let _ = sites::reset_site_settings(there.clone());
     let number = |js: &str| serde_json::from_str::<i64>(&tab_eval(app, a, js)).unwrap_or(-9);
+    // An image held back: WebKit on macOS ends it empty; WebKitGTK never asks for it, so it never
+    // completes (-1), once its page has loaded.
+    let none = |n: i64| n == 0 || (cfg!(target_os = "linux") && n == -1);
     let truth = |js: &str| tab_eval(app, a, js) == "true";
     let set = |p, s| sites::set_site_permission(here.clone(), p, s).is_ok();
     let go = |url: String, suffix: &str| navigate(app, a, url) && loaded(app, a, suffix);
@@ -1523,7 +1589,7 @@ fn sitemedia(app: &AppHandle, base: &str) -> bool {
     let before = settings::get_settings()
         .map(|s| s.images)
         .unwrap_or_else(|_| "always".into());
-    crate::network_cost::set(Some(false));
+    super::network(app, Some(false));
 
     let defaults = global("always")
         && go(here.clone(), "/sitemedia.html")
@@ -1536,8 +1602,8 @@ fn sitemedia(app: &AppHandle, base: &str) -> bool {
     // Images blocked for the site: the page's and the frame's stay away, the `data:` one shows.
     let held = set(Permission::Images, State::Block)
         && go(format!("{here}?b"), "?b")
-        && poll(|| number(NET) == 0)
-        && poll(|| number(FRAME) == 0)
+        && poll(|| none(number(NET)))
+        && poll(|| none(number(FRAME)))
         && poll(|| number(DATA) > 0);
     tab_eval(
         app,
@@ -1547,20 +1613,20 @@ fn sitemedia(app: &AppHandle, base: &str) -> bool {
     let leaves = loaded(app, a, "?o") && poll(|| number(NET) > 0) && poll(|| number(FRAME) > 0);
 
     // Only on Wi-Fi: held on a network that costs money, unless the site is allowed.
-    crate::network_cost::set(Some(true));
+    super::network(app, Some(true));
     let metered = set(Permission::Images, State::Default)
         && global("wifi")
         && go(format!("{here}?m"), "?m")
-        && poll(|| number(NET) == 0)
+        && poll(|| none(number(NET)))
         && poll(|| number(DATA) > 0);
     let allowed = set(Permission::Images, State::Allow)
         && go(format!("{here}?a"), "?a")
         && poll(|| number(NET) > 0);
-    crate::network_cost::set(Some(false));
+    super::network(app, Some(false));
     let wifi = set(Permission::Images, State::Default)
         && go(format!("{here}?w"), "?w")
         && poll(|| number(NET) > 0);
-    let never = global("never") && go(format!("{here}?n"), "?n") && poll(|| number(NET) == 0);
+    let never = global("never") && go(format!("{here}?n"), "?n") && poll(|| none(number(NET)));
     let always = global("always") && go(format!("{here}?y"), "?y") && poll(|| number(NET) > 0);
 
     // Sound blocked: no media element of the page or of its frame can be unmuted (the script is
@@ -1578,7 +1644,7 @@ fn sitemedia(app: &AppHandle, base: &str) -> bool {
     let loud =
         loaded(app, a, "?t") && poll(|| number(FRAME) > 0) && !truth(MUTED) && !truth(FRAME_MUTED);
 
-    crate::network_cost::set(None);
+    super::network(app, None);
     let restored = sites::reset_site_settings(here.clone()).is_ok() && global(&before);
     let pass = defaults
         && held
@@ -1621,7 +1687,7 @@ fn datasaver(app: &AppHandle, base: &str, log: &fixture::Log) -> bool {
                 settings::save_settings(s)
             })
             .is_ok();
-        on_main(app, crate::settings_applied);
+        super::applied(app);
         ok
     };
     let saved = || settings::get_settings().map_or(String::new(), |s| s.data_saver);
@@ -1640,7 +1706,7 @@ fn datasaver(app: &AppHandle, base: &str, log: &fixture::Log) -> bool {
     };
     // Long enough for a page to have asked for what it was going to ask for.
     let settled = || std::thread::sleep(std::time::Duration::from_millis(1200));
-    crate::network_cost::set(Some(false));
+    super::network(app, Some(false));
 
     let off = save("off")
         && go("off")
@@ -1708,11 +1774,11 @@ fn datasaver(app: &AppHandle, base: &str, log: &fixture::Log) -> bool {
     let site = site && asked("site") == [true, false, false, false, false];
     let _ = sites::reset_site_settings(here.clone());
 
-    crate::network_cost::set(Some(true));
+    super::network(app, Some(true));
     let metered = save("mobile") && go("costs");
     settled();
     let metered = metered && asked("costs") == [false; 5];
-    crate::network_cost::set(Some(false));
+    super::network(app, Some(false));
     let free = go("free") && poll(|| asked("free") == [true; 5]);
 
     // Simplified view, its images held or not as the page's are.
@@ -1746,15 +1812,18 @@ fn datasaver(app: &AppHandle, base: &str, log: &fixture::Log) -> bool {
     let reader = reader && clips("plain") == on_the_page;
     let reader_held = save("always") && article("held") && reads();
     settled();
-    let reader_held = reader_held
-        && tab_eval(app, a, shows) == "0"
-        && clips("held") == 0
-        && seen(log, "ok.png?p-held ") == 0;
+    // Held: empty on macOS; never asked for on Linux, so never complete (-1).
+    let held_image = || {
+        matches!(tab_eval(app, a, shows).as_str(), "0")
+            || (cfg!(target_os = "linux") && tab_eval(app, a, shows) == "-1")
+    };
+    let reader_held =
+        reader_held && held_image() && clips("held") == 0 && seen(log, "ok.png?p-held ") == 0;
     // The network starts to cost money between the page and its simplified view.
     let moved = save("mobile") && article("moved");
-    crate::network_cost::set(Some(true));
-    let moved = moved && reads() && tab_eval(app, a, shows) == "0";
-    crate::network_cost::set(Some(false));
+    super::network(app, Some(true));
+    let moved = moved && reads() && held_image();
+    super::network(app, Some(false));
 
     let open_screen =
         |url: &'static str| on_main(app, move |x| x.state::<Tabs>().open_screen(x, w, url)).is_ok();
@@ -1775,9 +1844,9 @@ fn datasaver(app: &AppHandle, base: &str, log: &fixture::Log) -> bool {
 
     let lists = !cfg!(target_os = "macos") || due_list(app, log, &save);
 
-    crate::network_cost::set(None);
+    super::network(app, None);
     let restored = settings::save_settings(before).is_ok();
-    on_main(app, crate::settings_applied);
+    super::applied(app);
     let pass = off
         && held
         && alone
@@ -1808,29 +1877,34 @@ fn datasaver(app: &AppHandle, base: &str, log: &fixture::Log) -> bool {
 /// A filter list that is due waits while the saver holds, unless the person asks for it; one never
 /// fetched comes all the same. Only macOS surely has a sqlite3, which makes the list due.
 fn due_list(app: &AppHandle, log: &fixture::Log, save: &dyn Fn(&str) -> bool) -> bool {
-    let Ok(list) = ct_core::api::filters::add_custom_list("https://e2e.test/list.txt".into())
-    else {
-        return false;
-    };
-    let sql = |text: &str| {
+    let run = |statement: String| {
         let db = crate::core::dir().unwrap_or_default().join("ct.db");
         std::process::Command::new("/usr/bin/sqlite3")
             .args(["-cmd", ".timeout 5000"])
             .arg(db)
-            .arg(format!("{text} WHERE id = '{}'", list.id))
+            .arg(statement)
             .status()
             .is_ok_and(|s| s.success())
     };
+    // The mode `filters` leaves its lists (the same address among them) in the data folder.
+    if !run("DELETE FROM filter_lists WHERE builtin = 0".into()) {
+        return false;
+    }
+    let Ok(list) = ct_core::api::filters::add_custom_list("https://e2e.test/list.txt".into())
+    else {
+        return false;
+    };
+    let sql = |text: &str| run(format!("{text} WHERE id = '{}'", list.id));
     let due = || sql("UPDATE filter_lists SET last_checked_at = 1");
     let fetches = |force: bool| {
         let before = seen(log, "/list.txt ");
         let _ = crate::updater::run(app, force);
         seen(log, "/list.txt ") - before
     };
-    crate::network_cost::set(Some(true));
+    super::network(app, Some(true));
     let held = save("mobile") && fetches(false) == 1 && due() && fetches(false) == 0;
     let asked = held && fetches(true) == 1;
-    crate::network_cost::set(Some(false));
+    super::network(app, Some(false));
     let free = asked && due() && fetches(false) == 1;
     // As it was: the mode `filters` adds the list itself.
     sql("DELETE FROM filter_lists") && free
@@ -1849,7 +1923,7 @@ fn savertaps(app: &AppHandle, base: &str, log: &fixture::Log) -> bool {
             settings::save_settings(s)
         })
         .is_ok();
-    on_main(app, crate::settings_applied);
+    super::applied(app);
     let film = |x: &str| seen(log, &format!("clip.mp4?v-{x} ")) > 0;
     let said = |what: &str, x: &str| poll(|| seen(log, &format!("/{what}?v-{x} ")) > 0);
     // The film that nobody sees on page `x`.
@@ -1907,7 +1981,7 @@ fn savertaps(app: &AppHandle, base: &str, log: &fixture::Log) -> bool {
     let held = held.get();
 
     let restored = settings::save_settings(before).is_ok();
-    on_main(app, crate::settings_applied);
+    super::applied(app);
     let shown = plain && own && cover && button && frame && sound && link;
     let kept = hidden && waiting && stack && slides && press && measured;
     let pass = on && held && shown && kept && restored;
@@ -2052,6 +2126,7 @@ fn httpsfirst(app: &AppHandle, base: &str) -> bool {
     // A link inside a page is tried over https too.
     tab_eval(app, a, format!("location.href = {:?}", page("link")));
     let linked = warned(&page("link"));
+    let seen_link = format!("{:?}", tab(app, a).map(|t| (t.url, t.problem)));
 
     // Continue: over http, and no warning for this site again.
     let proceeded = problem_action(app, a, "proceed") && plain("?link");
@@ -2063,7 +2138,7 @@ fn httpsfirst(app: &AppHandle, base: &str) -> bool {
     report(json!({
         "mode": "httpsfirst", "pass": pass, "off": off, "typed": typed, "back": back,
         "linked": linked, "proceeded": proceeded, "again": again, "restored": restored,
-        "seen": seen,
+        "seen": seen, "seen_link": seen_link,
     }));
     pass
 }
@@ -2077,14 +2152,17 @@ fn privacysignals(app: &AppHandle, base: &str) -> bool {
     let a = reset(app);
     let before = settings::get_settings().ok();
     let set = |on: bool| {
-        settings::get_settings()
+        let saved = settings::get_settings()
             .and_then(|mut s| {
                 s.do_not_track = on;
                 s.gpc = on;
                 s.block_webrtc = on;
                 settings::save_settings(s)
             })
-            .is_ok()
+            .is_ok();
+        // Saved as the screen saves them: Windows changes its scripts then, not at the next page.
+        super::applied(app);
+        saved
     };
     let read = |what: &str| {
         serde_json::from_str::<Value>(&tab_eval(app, a, format!("window.{what} || null")))
@@ -2099,7 +2177,10 @@ fn privacysignals(app: &AppHandle, base: &str) -> bool {
     let signals = |on: bool| {
         ["__ct_own", "__ct_frame"].iter().all(|what| {
             let v = read(what);
-            (v["gpc"] == "true") == on && (v["dnt"] == "1") == on && (v["rtc"] == "undefined") == on
+            let rtc_off = on || cfg!(target_os = "linux");
+            (v["gpc"] == "true") == on
+                && (v["dnt"] == "1") == on
+                && (v["rtc"] == "undefined") == rtc_off
         })
     };
 

@@ -77,6 +77,12 @@ pub trait Engine: Send + Sync {
     /// Engines that read them at each navigation do nothing; Windows sets its scripts once per tab
     /// and replaces them here.
     fn privacy_changed(&self, _webview: &tauri::Webview, _tab: u32) {}
+    /// Whether every tab has the scripts `privacy_changed` asked for. Windows adds them some time
+    /// after it is asked to: a page that starts before then has the ones before.
+    #[cfg_attr(not(feature = "e2e"), allow(dead_code))] // e2e waits on it.
+    fn scripts_settled(&self) -> bool {
+        true
+    }
     /// Shows the offline copy at `path` (offline.rs lets it load) in `webview`.
     fn open_file(&self, webview: &tauri::Webview, path: &Path) -> Result<(), String> {
         let url = url::Url::from_file_path(path).map_err(|_| "not a file path".to_string())?;
@@ -183,4 +189,132 @@ pub fn engine() -> Box<dyn Engine> {
     return Box::new(windows::WinEngine);
     #[allow(unreachable_code)]
     Box::new(NoEngine)
+}
+
+/// Runs the browser's own `js` in a page. It is never the page's person's click: WebView2 gives
+/// ExecuteScript a user gesture (for 5 s the page could open windows, start sound or open another
+/// app), so Windows runs it as DevTools does, without one.
+pub fn run(webview: &tauri::Webview, js: impl Into<String>) -> Result<(), String> {
+    #[cfg(windows)]
+    return windows::evaluate(webview, js.into(), None);
+    #[cfg(not(windows))]
+    webview.eval(js).map_err(|e| e.to_string())
+}
+
+/// The same, with the script's value as JSON for `done` ("null" when it has none or it threw).
+pub fn ask(
+    webview: &tauri::Webview,
+    js: impl Into<String>,
+    done: impl Fn(String) + Send + 'static,
+) -> Result<(), String> {
+    #[cfg(windows)]
+    return windows::evaluate(webview, js.into(), Some(Box::new(done)));
+    #[cfg(not(windows))]
+    webview
+        .eval_with_callback(js, done)
+        .map_err(|e| e.to_string())
+}
+
+/// The print panel for `webview`'s page.
+pub fn print(webview: &tauri::Webview) -> Result<(), String> {
+    #[cfg(windows)]
+    return windows::print(webview);
+    #[cfg(not(windows))]
+    webview.print().map_err(|e| e.to_string())
+}
+
+/// Back (or forward) in `webview`'s history, as the toolbar's button does.
+pub fn step(webview: &tauri::Webview, back: bool) -> Result<(), String> {
+    #[cfg(windows)]
+    return windows::step(webview, back);
+    #[cfg(not(windows))]
+    run(
+        webview,
+        if back {
+            "history.back()"
+        } else {
+            "history.forward()"
+        },
+    )
+}
+
+/// DevTools' `method` on `webview`: the e2e's input, which WebView2 takes for the person's.
+#[cfg(all(windows, feature = "e2e"))]
+pub fn devtools(
+    webview: &tauri::Webview,
+    method: &'static str,
+    params: serde_json::Value,
+) -> Result<(), String> {
+    windows::devtools(webview, method, params, |_, _| {})
+}
+
+/// The context that called and its message in DevTools' Runtime.bindingCalled event, when a
+/// page called the binding the pages post through (pagekit::BINDING).
+#[cfg(any(windows, test))]
+fn binding_payload(json: &str) -> Option<(i64, String)> {
+    let v = serde_json::from_str::<serde_json::Value>(json).ok()?;
+    if v.get("name")?.as_str()? != crate::pagekit::BINDING {
+        return None;
+    }
+    let context = v.get("executionContextId")?.as_i64()?;
+    Some((context, v.get("payload")?.as_str()?.to_string()))
+}
+
+/// DevTools' Runtime.evaluate answer as ExecuteScript gives one (engine/windows.rs): the value as
+/// JSON, else "null".
+#[cfg(any(windows, test))]
+fn devtools_value(ok: bool, json: &str) -> String {
+    let value = ok
+        .then(|| serde_json::from_str::<serde_json::Value>(json).ok())
+        .flatten()
+        .filter(|v| v.get("exceptionDetails").is_none())
+        .and_then(|v| v.pointer("/result/value").cloned());
+    value.map_or_else(|| "null".to_string(), |v| v.to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{binding_payload, devtools_value};
+
+    #[test]
+    fn binding_calls_read_as_page_messages() {
+        let call = |name: &str, payload: &str| {
+            serde_json::json!({"name": name, "payload": payload, "executionContextId": 3})
+                .to_string()
+        };
+        let body = r#"{"k":"cosmetic","h":"https://a.example/"}"#;
+        assert_eq!(
+            binding_payload(&call(crate::pagekit::BINDING, body)),
+            Some((3, body.to_string()))
+        );
+        assert_eq!(binding_payload(&call("other", body)), None);
+        assert_eq!(
+            binding_payload(r#"{"name":"__ctSend","executionContextId":3}"#),
+            None
+        );
+        // Without the context it came from, nobody can tell whether a frame posted it.
+        assert_eq!(
+            binding_payload(r#"{"name":"__ctSend","payload":"{}"}"#),
+            None
+        );
+        assert_eq!(binding_payload("not json"), None);
+    }
+
+    #[test]
+    fn devtools_answers_read_as_execute_script_ones() {
+        let v = |json| devtools_value(true, json);
+        assert_eq!(v(r#"{"result":{"type":"boolean","value":true}}"#), "true");
+        assert_eq!(
+            v(r#"{"result":{"type":"number","value":3,"description":"3"}}"#),
+            "3"
+        );
+        assert_eq!(
+            v(r#"{"result":{"type":"string","value":"a\"b"}}"#),
+            r#""a\"b""#
+        );
+        assert_eq!(v(r#"{"result":{"type":"undefined"}}"#), "null");
+        let threw = r#"{"result":{"type":"object","subtype":"error"},"exceptionDetails":{"exceptionId":1}}"#;
+        assert_eq!(v(threw), "null");
+        assert_eq!(devtools_value(false, ""), "null");
+    }
 }

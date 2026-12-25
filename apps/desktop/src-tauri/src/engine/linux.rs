@@ -136,6 +136,21 @@ fn add_filters(manager: &webkit2gtk::UserContentManager, filters: &Filters) {
     }
 }
 
+/// A swept filter is off the disk.
+unsafe extern "C" fn removed(
+    source: *mut gobject_sys::GObject,
+    result: *mut gio_sys::GAsyncResult,
+    _: glib_sys::gpointer,
+) {
+    let store = source as *mut wk::WebKitUserContentFilterStore;
+    let mut error = std::ptr::null_mut();
+    let ok =
+        unsafe { wk::webkit_user_content_filter_store_remove_finish(store, result, &mut error) };
+    if ok == glib_sys::GFALSE {
+        eprintln!("remove filter: {}", take_error(error));
+    }
+}
+
 /// Removes our filters (ct-) that the current lists no longer use.
 unsafe extern "C" fn swept(
     source: *mut gobject_sys::GObject,
@@ -158,11 +173,12 @@ unsafe extern "C" fn swept(
         let id = unsafe { CStr::from_ptr(p) }.to_string_lossy().into_owned();
         if id.starts_with("ct-") && !wanted.contains(&id) {
             unsafe {
+                // WebKit refuses a remove without a callback (and keeps the list on disk).
                 wk::webkit_user_content_filter_store_remove(
                     store,
                     p,
                     std::ptr::null_mut(),
-                    None,
+                    Some(removed),
                     std::ptr::null_mut(),
                 )
             };
@@ -241,7 +257,7 @@ impl Engine for LinuxEngine {
                 // document answers (`nav` then sets that page's own).
                 nav::set_scripts(
                     &manager,
-                    pagekit::static_scripts(Post::WebKit),
+                    pagekit::static_scripts(Post::Knock),
                     pagekit::frame_scripts(&crate::site_policy::Policy::default()),
                 );
                 // Cookies of other sites inside a page are refused everywhere: no engine sets
@@ -306,11 +322,17 @@ impl Engine for LinuxEngine {
         base_url: &str,
     ) -> Result<(), String> {
         let (html, base) = (html.to_string(), base_url.to_string());
+        // No network answer comes for this document (nav.rs sets images there): its images as the
+        // page's site and the data saver say now.
+        let images = crate::site_policy::for_url(&base).images;
         webview
             .with_webview(move |platform| {
-                platform
-                    .inner()
-                    .load_alternate_html(&html, &base, Some(&base));
+                use webkit2gtk::SettingsExt;
+                let view = platform.inner();
+                if let Some(settings) = WebViewExt::settings(&view) {
+                    settings.set_auto_load_images(images);
+                }
+                view.load_alternate_html(&html, &base, Some(&base));
             })
             .map_err(|e| e.to_string())
     }

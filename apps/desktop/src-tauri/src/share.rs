@@ -7,6 +7,7 @@ use tauri::AppHandle;
 
 #[cfg(windows)]
 #[path = "share/windows.rs"]
+#[cfg_attr(feature = "e2e", allow(dead_code))] // The e2e build records instead of showing.
 mod windows;
 
 /// What goes to the share picker.
@@ -21,6 +22,8 @@ pub enum ShareItem {
     #[cfg_attr(target_os = "macos", allow(dead_code))]
     Text {
         text: String,
+        /// Read by the Windows picker only.
+        #[cfg_attr(not(all(windows, not(feature = "e2e"))), allow(dead_code))]
         subject: String,
     },
 }

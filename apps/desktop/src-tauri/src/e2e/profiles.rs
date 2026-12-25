@@ -114,10 +114,18 @@ pub fn run(app: &AppHandle, base: &str, log: &fixture::Log) -> bool {
     let no_storage = tab_eval(app, w_page, "String(localStorage.getItem('who'))") == "\"null\"";
     // Its store goes through Secure DNS too.
     let before_dns = crate::secure_dns::connections();
-    let named = load(app, format!("http://dns.e2e.test:{port}/dns-page"));
+    // Linux and Windows tunnel https only, and the fixture speaks no TLS: there the tunnel is
+    // the proof.
+    let tunnels_only = cfg!(any(target_os = "linux", windows));
+    let scheme = if tunnels_only { "https" } else { "http" };
+    let named = load(app, format!("{scheme}://dns.e2e.test:{port}/dns-page"));
     let dns = poll_for(Duration::from_secs(15), || {
-        on_main(app, move |a| a.state::<Tabs>().tab(named)).is_some_and(|t| t.title == "dns ok")
-    }) && crate::secure_dns::connections() > before_dns;
+        tunnels_only
+            || on_main(app, move |a| a.state::<Tabs>().tab(named))
+                .is_some_and(|t| t.title == "dns ok")
+    }) && poll_for(Duration::from_secs(15), || {
+        crate::secure_dns::connections() > before_dns
+    });
     let _ = on_main(app, move |a| a.state::<Tabs>().close(a, named));
     // Main's download ends in Main's list, unseen here; its webview goes with it.
     let landed = poll_for(Duration::from_secs(20), || {
@@ -389,10 +397,13 @@ pub fn left(app: &AppHandle, base: &str) -> bool {
         searches.insert(address.into(), clean.into());
     }
 
-    // The last window closes while a left profile's download rests in it: the row fails.
-    let _ = profiles::switch(app, work.id.clone(), true);
-    fetch("/slow.bin?last");
-    let last = poll(|| status("/slow.bin?last", &work.id) == ["Running"]) && {
+    // The last window closes while a left profile's download rests in it: the row fails. Windows
+    // and Linux quit with their last window (the row fails when its profile next opens, `stale`).
+    let last = !cfg!(target_os = "macos") || {
+        let _ = profiles::switch(app, work.id.clone(), true);
+        fetch("/slow.bin?last");
+        poll(|| status("/slow.bin?last", &work.id) == ["Running"])
+    } && {
         let _ = profiles::switch(app, main.clone(), true);
         for n in windows(app) {
             close_window(n);
@@ -419,6 +430,7 @@ pub fn left(app: &AppHandle, base: &str) -> bool {
     };
     let (in_main, in_work) = (rows(&main), rows(&work.id));
     // As the next mode wants it: Main alone, nothing downloaded.
+    let _ = profiles::switch(app, main.clone(), true);
     let _ = profiles::delete(app, &work.id);
     for d in dl::list_downloads(None).unwrap_or_default() {
         let _ = crate::downloads::remove(d.id, true);
@@ -752,7 +764,10 @@ fn speed(app: &AppHandle, base: &str, main: &str, work: &str) -> serde_json::Val
             std::thread::sleep(Duration::from_millis(700));
         });
         let held = crate::tabs::SWITCH_HELD.load(std::sync::atomic::Ordering::Relaxed);
-        json!({"total": drawn - clicked, "held": held, "stall": stall})
+        // What the windows show when the strip never had the tabs.
+        let seen = (drawn == 0.0).then(|| json!({"watched": w, "windows": windows(app), "strips": strips(app),
+            "in_watched": chrome_eval_in(app, w, "[...document.querySelectorAll('ct-tabstrip .tab')].map(e => e.title).join('|')")}));
+        json!({"total": drawn - clicked, "held": held, "stall": stall, "seen": seen})
     };
     let runs: Vec<serde_json::Value> = [(main, "main"), (work, "work"), (main, "main")]
         .into_iter()
@@ -792,15 +807,22 @@ fn speed(app: &AppHandle, base: &str, main: &str, work: &str) -> serde_json::Val
         opened.push(held);
         std::thread::sleep(Duration::from_millis(400));
     }
-    // The slowest but one, so a busy machine's one slow run says nothing.
+    // The slowest but one, so a busy machine's one slow run says nothing. Smooth: within 100 ms,
+    // or within what opening two tabs takes on this machine (a VM without a GPU makes one
+    // WebView2 in about 100 ms): a switch costs about one tab, not one per tab.
     let mut held: Vec<u64> = runs.iter().filter_map(|r| r["stall"].as_u64()).collect();
     held.sort_unstable();
+    let mut one_tab = opened.clone();
+    one_tab.sort_unstable();
+    let budget = one_tab
+        .get(one_tab.len() / 2)
+        .map_or(100, |ms| (2 * ms).max(100));
     let smooth = held
         .get(held.len().saturating_sub(2))
-        .is_some_and(|ms| *ms <= 100)
+        .is_some_and(|ms| *ms <= budget)
         && runs
             .iter()
             .all(|r| r["total"].as_f64().is_some_and(|ms| ms > 0.0));
-    json!({"smooth": smooth, "switches": runs, "two_windows": two, "both_open": both, "restored_tab": opened,
+    json!({"smooth": smooth, "budget": budget, "switches": runs, "two_windows": two, "both_open": both, "restored_tab": opened,
         "new_window": window.1})
 }

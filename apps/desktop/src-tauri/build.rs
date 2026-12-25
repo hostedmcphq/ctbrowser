@@ -19,6 +19,7 @@ fn main() {
             "download_cancel",
             "shot_cancel",
             "tab_open",
+            "window_control",
             "download_show",
             "tab_move",
             "tab_menu",

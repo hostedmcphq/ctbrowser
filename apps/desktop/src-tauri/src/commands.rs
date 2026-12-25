@@ -203,14 +203,12 @@ pub async fn privacy_delete(
         Delete::Cookie { name } => cookies(Some(name)).await,
         Delete::Cookies => cookies(None).await,
         Delete::Item { kind, key } => match page {
-            Some(page) => page
-                .eval(crate::report::delete_js(kind, &key))
-                .map_err(|e| e.to_string()),
+            Some(page) => crate::engine::run(&page, crate::report::delete_js(kind, &key)),
             None => Ok(()),
         },
         Delete::SiteData => {
             if let Some(site) = &site {
-                let _ = site.eval(crate::site_info::CLEAR_STORAGE);
+                let _ = crate::engine::run(site, crate::site_info::CLEAR_STORAGE);
             }
             cookies(None).await?;
             if let Some(tab) = shown {
@@ -1040,7 +1038,7 @@ pub async fn site_cookies_delete(app: AppHandle, id: u32) -> Result<u32, String>
         .map_err(|e| e.to_string())?
     };
     on_main(&app, move |_| {
-        let _ = webview.eval(crate::site_info::CLEAR_STORAGE);
+        let _ = crate::engine::run(&webview, crate::site_info::CLEAR_STORAGE);
         crate::site_info::delete_cookies(&webview, url, move |n| {
             let _ = tx.send(n);
         });
@@ -1236,6 +1234,33 @@ pub async fn chrome_menu(app: AppHandle, webview: Webview) -> Result<(), String>
         let active = tabs.snapshot(w).active.and_then(|id| tabs.tab(id));
         let closed = !tabs.closed_list().is_empty();
         popup(&webview, crate::menu::page_menu(a, active.as_ref(), closed))
+    })?
+}
+
+/// The tab strip's window buttons on Windows and Linux, which have no title bar: `minimize`,
+/// `maximize` (or restore), `close`, or `state` alone. The answer: whether the window is
+/// maximized now.
+#[tauri::command]
+pub async fn window_control(
+    app: AppHandle,
+    webview: Webview,
+    action: String,
+) -> Result<bool, String> {
+    let n = window_of(&webview)?;
+    on_main(&app, move |a| {
+        let w = a
+            .get_window(&crate::window::label(n))
+            .ok_or("no such window")?;
+        let maximized = w.is_maximized().unwrap_or(false);
+        match action.as_str() {
+            "minimize" => w.minimize(),
+            "maximize" if maximized => w.unmaximize(),
+            "maximize" => w.maximize(),
+            "close" => w.close(),
+            _ => Ok(()),
+        }
+        .map_err(|e| e.to_string())?;
+        Ok(w.is_maximized().unwrap_or(false))
     })?
 }
 

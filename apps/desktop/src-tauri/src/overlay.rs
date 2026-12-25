@@ -44,6 +44,13 @@ fn radius(kind: &str) -> f64 {
     }
 }
 
+/// Whether kind `kind` takes the keyboard when it shows over `was`. Suggestions and hover cards
+/// never do; a panel shown again over itself has it already, and WebView2 would take it away and
+/// back, and that blur closes the panel (overlay.ts).
+fn takes_focus(kind: &str, was: Option<&str>) -> bool {
+    kind != "suggest" && kind != "hover" && was != Some(kind)
+}
+
 /// Window `n`'s overlay, hidden until something opens.
 pub fn create(window: &Window, n: u32) -> tauri::Result<()> {
     let view = WebviewBuilder::new(label(n), WebviewUrl::App("overlay.html".into()));
@@ -53,6 +60,10 @@ pub fn create(window: &Window, n: u32) -> tauri::Result<()> {
         LogicalSize::new(1.0, 1.0),
     )?;
     view.hide()?;
+    #[cfg(windows)]
+    crate::shortcuts::watch(&view);
+    #[cfg(target_os = "linux")]
+    crate::window::edges(&view);
     Ok(())
 }
 
@@ -91,11 +102,28 @@ fn raise(window: &Window, view: &tauri::Webview, corner: f64) {
             }
         });
     }
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(target_os = "linux")]
     {
         let _ = corner;
-        // GTK and WebView2 put a re-added child on top.
+        // GTK puts a re-added child on top.
         let _ = view.reparent(window);
+    }
+    // WebView2 would too, but SetParent hides and shows the view on the way: a panel already open
+    // loses the keyboard, and its blur closes it (overlay.ts). Its host goes to the top in place.
+    #[cfg(windows)]
+    {
+        let _ = (window, corner);
+        let _ = view.with_webview(|p| unsafe {
+            use windows::Win32::Foundation::HWND;
+            use windows::Win32::UI::WindowsAndMessaging::{
+                HWND_TOP, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SetWindowPos,
+            };
+            let mut host = HWND::default();
+            if p.controller().ParentWindow(&mut host).is_ok() {
+                let flags = SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE;
+                let _ = SetWindowPos(host, Some(HWND_TOP), 0, 0, 0, 0, flags);
+            }
+        });
     }
 }
 
@@ -159,10 +187,15 @@ pub fn show(
         .get_window(&crate::window::label(n))
         .ok_or("no such window")?;
     let view = app.get_webview(&label(n)).ok_or("no overlay")?;
-    raise(&window, &view, radius(kind));
+    let was = shown(n);
+    // A panel shown again over itself is on top already: GTK's way up takes the view out and back,
+    // and the blur on the way closes the panel (overlay.ts).
+    if was.as_deref() != Some(kind) {
+        raise(&window, &view, radius(kind));
+    }
     place(&window, &view, rect)?;
     view.show().map_err(|e| e.to_string())?;
-    if kind != "suggest" && kind != "hover" {
+    if takes_focus(kind, was.as_deref()) {
         let _ = view.set_focus();
     }
     SHOWN
@@ -234,6 +267,16 @@ pub fn current(n: u32) -> Option<serde_json::Value> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_panel_shown_again_keeps_the_keyboard_it_has() {
+        assert!(takes_focus("group", None));
+        assert!(takes_focus("group", Some("hover")));
+        assert!(takes_focus("tabsearch", Some("group")));
+        assert!(!takes_focus("group", Some("group")), "already has it");
+        assert!(!takes_focus("suggest", None));
+        assert!(!takes_focus("hover", None));
+    }
 
     #[test]
     fn sheets_are_rounder_than_panels() {

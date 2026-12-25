@@ -9,6 +9,8 @@ use tauri::{AppHandle, Emitter, EventTarget};
 
 /// The recognizer's locale for `want` (a BCP 47 tag) among `supported`: the same tag, else its
 /// language in `region` (the system's), else the first of its language. `_` and `-` are the same.
+/// Only macOS listens (mac::recognizer).
+#[cfg(any(target_os = "macos", test))]
 pub fn pick_locale(want: &str, region: &str, supported: &[String]) -> Option<String> {
     let norm = |s: &str| s.replace('_', "-").to_ascii_lowercase();
     let want = norm(want);

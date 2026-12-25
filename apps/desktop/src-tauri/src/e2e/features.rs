@@ -75,8 +75,9 @@ fn menu(app: &AppHandle, id: &'static str) {
     on_main(app, move |a| crate::menu::run(a, id));
 }
 
-/// Every item id of the app menu, its submenus included.
-fn app_menu_ids(app: &AppHandle) -> Vec<String> {
+/// Every item id of the app menu, its submenus included; off macOS, of the ⋮ menu for `tab` and
+/// of the keys.
+fn app_menu_ids(app: &AppHandle, tab: Option<crate::tablist::TabInfo>) -> Vec<String> {
     fn walk(items: Vec<tauri::menu::MenuItemKind<tauri::Wry>>, out: &mut Vec<String>) {
         for item in items {
             out.push(item.id().as_ref().to_string());
@@ -85,10 +86,23 @@ fn app_menu_ids(app: &AppHandle) -> Vec<String> {
             }
         }
     }
-    on_main(app, |a| {
+    on_main(app, move |a| {
         let mut out = Vec::new();
         if let Some(menu) = a.menu() {
             walk(menu.items().unwrap_or_default(), &mut out);
+        }
+        // Windows and Linux have no menu bar: the ⋮ menu (with a web page, a tab closed) and the
+        // keys (shortcuts.rs) reach the rest.
+        if cfg!(not(target_os = "macos")) {
+            if let Ok(menu) = crate::menu::page_menu(a, tab.as_ref(), true) {
+                walk(menu.items().unwrap_or_default(), &mut out);
+            }
+            out.extend(
+                crate::menu::IDS
+                    .iter()
+                    .filter(|id| crate::menu::keys_on(id, false).is_some())
+                    .map(|id| id.to_string()),
+            );
         }
         out
     })
@@ -122,7 +136,7 @@ fn menus(app: &AppHandle, base: &str) -> bool {
     menu(app, "move-tab-right");
     std::thread::sleep(std::time::Duration::from_millis(800));
     let stays = url_of(app, a) == "ctbrowser://settings" && order(app) == [b, a, c];
-    let ids = app_menu_ids(app);
+    let ids = app_menu_ids(app, tab(app, b));
     let popup_only = [
         "adblock",
         "tab-reload",
@@ -153,6 +167,10 @@ fn menus(app: &AppHandle, base: &str) -> bool {
         .copied()
         .filter(|id| !popup_only.contains(id))
         .filter(|id| *id != "settings" || cfg!(target_os = "macos"))
+        // macOS quits from its own Quit item, which has no id.
+        .filter(|id| *id != "quit" || cfg!(not(target_os = "macos")))
+        // Windows and Linux stop a load with the toolbar's button: Esc stays the page's.
+        .filter(|id| *id != "stop" || cfg!(target_os = "macos"))
         .filter(|id| !ids.iter().any(|i| i == id))
         .collect();
     let pass = first_page
@@ -491,8 +509,16 @@ fn securedns(app: &AppHandle, base: &str, log: &fixture::Log) -> bool {
     let on = set_secure_dns(app, "https://e2e.test/dns-query", false)
         && crate::secure_dns::port().is_some();
     let before = crate::secure_dns::connections();
-    let page = super::open(app, format!("http://dns.e2e.test:{port}/dns-page"));
-    let resolved = titled(app, page, "dns ok", std::time::Duration::from_secs(15));
+    // Linux and Windows send only https through the proxy (secure_dns/linux.rs, windows.rs) and
+    // the fixture speaks no TLS: there the tunnel the page opens is the proof.
+    let tunnels_only = cfg!(any(target_os = "linux", windows));
+    let scheme = if tunnels_only { "https" } else { "http" };
+    let page = super::open(app, format!("{scheme}://dns.e2e.test:{port}/dns-page"));
+    let resolved = if tunnels_only {
+        poll(|| crate::secure_dns::connections() > before)
+    } else {
+        titled(app, page, "dns ok", std::time::Duration::from_secs(15))
+    };
     let tunnelled = crate::secure_dns::connections() > before;
     // P1 Task 5: the app's own https requests go through the proxy too (the fixture speaks no
     // TLS, so the request fails after the tunnel opens; the tunnel is the proof).
@@ -738,19 +764,42 @@ fn window_mode(app: &AppHandle) -> bool {
         app,
         "document.querySelector('ct-tabstrip').hasAttribute('data-tauri-drag-region') && document.querySelector('ct-tabstrip .tabs').hasAttribute('data-tauri-drag-region')",
     ) == "true";
-    let zoom = crate::i18n::tr("zoom_window");
-    let menu_zoom = on_main(app, move |a| {
-        fn walk(items: Vec<tauri::menu::MenuItemKind<tauri::Wry>>, want: &str) -> bool {
-            items.into_iter().any(|i| {
-                i.as_predefined_menuitem()
-                    .is_some_and(|p| p.text().is_ok_and(|t| t == want))
-                    || i.as_submenu()
-                        .is_some_and(|s| walk(s.items().unwrap_or_default(), want))
+    #[cfg(target_os = "macos")]
+    let menu_zoom = {
+        let zoom = crate::i18n::tr("zoom_window");
+        on_main(app, move |a| {
+            fn walk(items: Vec<tauri::menu::MenuItemKind<tauri::Wry>>, want: &str) -> bool {
+                items.into_iter().any(|i| {
+                    i.as_predefined_menuitem()
+                        .is_some_and(|p| p.text().is_ok_and(|t| t == want))
+                        || i.as_submenu()
+                            .is_some_and(|s| walk(s.items().unwrap_or_default(), want))
+                })
+            }
+            a.menu()
+                .is_some_and(|m| walk(m.items().unwrap_or_default(), &zoom))
+        })
+    };
+    // No menu bar here: the strip's maximize button zooms (tabstrip.ts), and a second click puts
+    // the window back.
+    #[cfg(not(target_os = "macos"))]
+    let menu_zoom = {
+        let n = super::first(app);
+        let click = "(() => { const b = document.querySelector('ct-tabstrip .caption .maximize'); b?.click(); return !!b })()";
+        let maximized = |on: bool| {
+            poll(|| {
+                on_main(app, move |a| {
+                    a.get_window(&crate::window::label(n))
+                        .and_then(|w| w.is_maximized().ok())
+                        == Some(on)
+                })
             })
-        }
-        a.menu()
-            .is_some_and(|m| walk(m.items().unwrap_or_default(), &zoom))
-    });
+        };
+        chrome_eval(app, click) == "true"
+            && maximized(true)
+            && chrome_eval(app, click) == "true"
+            && maximized(false)
+    };
     let pass = shape && room && drag && menu_zoom;
     report(
         json!({"check": "window", "pass": pass, "shape": shape, "centre": centre,
@@ -1000,10 +1049,7 @@ fn suggest_mode(app: &AppHandle, base: &str, log: &fixture::Log) -> bool {
     let w = super::first(app);
     let visited = navigate(app, a, format!("{base}/page.html")) && loaded(app, a, "/page.html");
     let b = super::open(app, String::new());
-    chrome_eval(
-        app,
-        "(() => { const f = document.querySelector('ct-toolbar .address'); f.blur(); f.focus(); return 1 })()",
-    );
+    super::focus_address(app);
     let trending = poll(|| {
         crate::overlay::shown(w).as_deref() == Some("suggest")
             && suggest_rows(app, w).contains("trend a")
@@ -1566,10 +1612,16 @@ fn sitesettings(app: &AppHandle, base: &str, log: &fixture::Log) -> bool {
         app,
         "document.querySelector('ct-screen .screen-top .icon-button').click(); 1",
     );
-    let reloaded =
-        poll(|| count("policy.html?1") == before.0 + 1 && count("policy.html?2") == before.1 + 1)
-            && poll(|| title(a) == "Policy" && title(b) == "Policy");
+    let once = || count("policy.html?1") == before.0 + 1 && count("policy.html?2") == before.1 + 1;
+    // Each page is asked for once: a load the engine drops and starts again must not ask twice.
+    let reloaded = poll(once) && poll(|| title(a) == "Policy" && title(b) == "Policy") && {
+        std::thread::sleep(std::time::Duration::from_secs(2));
+        once()
+    };
     let other_left = count("policy.html?3") == before.2 && title(c) == "js";
+    // A page without script shows what it has for that (<noscript>).
+    let noscript =
+        poll(|| tab_eval(app, a, "document.body.innerText.includes('no script')") == "true");
     let listed = poll(|| {
         let text = screen();
         text.contains("127.0.0.1") && text.contains(&tr_args("x_blocked", &[&tr("javascript")]))
@@ -1630,6 +1682,7 @@ fn sitesettings(app: &AppHandle, base: &str, log: &fixture::Log) -> bool {
         && agent
         && waits
         && reloaded
+        && noscript
         && other_left
         && listed
         && reset_site
@@ -1638,7 +1691,7 @@ fn sitesettings(app: &AppHandle, base: &str, log: &fixture::Log) -> bool {
         "check": "sitesettings", "pass": pass, "pages": pages, "drawn": drawn,
         "switched": switched, "images": images, "on_site": on_site, "no_location": no_location,
         "set": set, "agent": agent,
-        "waits": waits, "reloaded": reloaded, "other_left": other_left, "listed": listed,
+        "waits": waits, "reloaded": reloaded, "noscript": noscript, "other_left": other_left, "listed": listed,
         "reset_site": reset_site, "panel": panel, "fits": fits, "screen": screen(),
     }));
     pass
@@ -1656,7 +1709,8 @@ fn safebrowsing(app: &AppHandle, base: &str) -> bool {
                 .is_some_and(|t| t.url.ends_with("/page.html") && !t.loading)
         });
     let warning = fraud_warning(app, a);
-    let set = super::recorded("safebrowsing").contains(&a.to_string());
+    // WebKitGTK has none (Settings says so there): no record on Linux.
+    let set = super::recorded("safebrowsing").contains(&a.to_string()) != cfg!(target_os = "linux");
     let pass = page && warning && set;
     report(
         json!({"check": "safebrowsing", "pass": pass, "page": page, "warning": warning, "set": set}),
@@ -2147,15 +2201,13 @@ fn search_rows(app: &AppHandle, n: u32) -> String {
 
 /// P4 Task 2: the strip's search button opens a panel with every window's tabs; typing filters;
 /// Enter shows the tab and its window; incognito tabs only from an incognito window.
+/// The button is pressed in the window just made, the one in front: a person's click brings its
+/// window there, and on Windows a panel opened in a window behind loses the keyboard and closes.
 fn tabsearch(app: &AppHandle, base: &str) -> bool {
     let w = super::first(app);
     reset(app);
     let a = super::open(app, format!("{base}/page.html?alpha"));
     loaded(app, a, "?alpha");
-    let w2 = super::new_window(app);
-    std::thread::sleep(std::time::Duration::from_secs(3));
-    let b = super::open_in(app, w2, format!("{base}/page.html?beta"));
-    loaded(app, b, "?beta");
     let w3 = super::new_window(app);
     std::thread::sleep(std::time::Duration::from_secs(3));
     let x = on_main(app, {
@@ -2179,33 +2231,38 @@ fn tabsearch(app: &AppHandle, base: &str) -> bool {
     };
     let has =
         |list: &str, id: u32| serde_json::from_str::<Vec<u32>>(list).is_ok_and(|v| v.contains(&id));
-    open_panel(w);
+    open_panel(w3);
+    let incognito_shown = poll(|| has(&search_rows(app, w3), x));
+    on_main(app, move |q| crate::overlay::hide(q, w3));
+
+    let w2 = super::new_window(app);
+    std::thread::sleep(std::time::Duration::from_secs(3));
+    let b = super::open_in(app, w2, format!("{base}/page.html?beta"));
+    loaded(app, b, "?beta");
+    open_panel(w2);
     let lists = poll(|| {
-        let r = search_rows(app, w);
+        let r = search_rows(app, w2);
         has(&r, a) && has(&r, b)
     });
-    let incognito_hidden = !has(&search_rows(app, w), x);
+    let incognito_hidden = !has(&search_rows(app, w2), x);
     super::overlay_eval(
         app,
-        w,
-        "(() => { const f = document.querySelector('.ts-field'); f.value = 'beta'; f.dispatchEvent(new Event('input')); return 1 })()",
+        w2,
+        "(() => { const f = document.querySelector('.ts-field'); f.value = 'alpha'; f.dispatchEvent(new Event('input')); return 1 })()",
     );
-    let filters = poll(|| search_rows(app, w) == format!("[{b}]"));
+    let filters = poll(|| search_rows(app, w2) == format!("[{a}]"));
     super::overlay_eval(
         app,
-        w,
+        w2,
         "(() => { document.querySelector('.ts-field').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); return 1 })()",
     );
     let switches = poll(|| {
         on_main(app, move |q| {
             let tabs = q.state::<Tabs>();
-            tabs.focused() == Some(w2) && tabs.snapshot(w2).active == Some(b)
+            tabs.focused() == Some(w) && tabs.snapshot(w).active == Some(a)
         })
     });
-    on_main(app, move |q| crate::overlay::hide(q, w));
-    open_panel(w3);
-    let incognito_shown = poll(|| has(&search_rows(app, w3), x));
-    on_main(app, move |q| crate::overlay::hide(q, w3));
+    on_main(app, move |q| crate::overlay::hide(q, w2));
     for n in [w2, w3] {
         on_main(app, move |q| {
             q.get_window(&crate::window::label(n))
@@ -2725,9 +2782,12 @@ fn lock(app: &AppHandle, base: &str) -> bool {
             )
         };
     });
-    let minimised = unlocked && poll(|| locked(private)) && !locked(normal);
-    press(private);
-    let reopened = minimised && poll(|| !locked(private) && !cover(private));
+    let mac = cfg!(target_os = "macos");
+    let minimised = unlocked && (!mac || (poll(|| locked(private)) && !locked(normal)));
+    if mac {
+        press(private);
+    }
+    let reopened = minimised && (!mac || poll(|| !locked(private) && !cover(private)));
     set(false);
     leave(Leave::Sleep);
     let off = reopened && !locked(private);
@@ -2871,7 +2931,9 @@ fn wifiwait(app: &AppHandle, base: &str) -> bool {
     // page clicks, so each case has an address of its own.
     let hold_in = |t: u32, q: &str| {
         let page = super::open(app, format!("{base}/download-big.html?{q}"));
-        let _ = loaded(app, page, &format!("?{q}"));
+        // A new tab says it is not loading until its engine starts: its page itself, then.
+        let _ = loaded(app, page, &format!("?{q}"))
+            && poll(|| super::document_at(app, page, &format!("?{q}")));
         tab_eval(
             app,
             page,
@@ -3266,28 +3328,34 @@ fn memory(app: &AppHandle, base: &str) -> bool {
     let guarded_kept = guarded && has_webview(app, guard);
     // So does a page playing sound.
     let sound = super::open(app, format!("{base}/audio.html"));
-    let playing = loaded(app, sound, "/audio.html") && {
-        tab_eval(
-            app,
-            sound,
-            "a.volume = 0.05; a.play().then(() => 1, () => 0)",
-        );
-        poll(|| tab(app, sound).is_some_and(|t| t.audible))
-    };
+    let playing = loaded(app, sound, "/audio.html")
+        && poll(|| super::document_at(app, sound, "/audio.html"))
+        && {
+            tab_eval(
+                app,
+                sound,
+                "a.volume = 0.05; a.play().then(() => 1, () => 0)",
+            );
+            poll(|| tab(app, sound).is_some_and(|t| t.audible))
+        };
     for q in ["m8", "m9", "m10"] {
         open(q);
     }
     let audible_kept = playing && has_webview(app, sound);
-    tab_eval(app, sound, "a.pause(); 1");
+    if has_webview(app, sound) {
+        tab_eval(app, sound, "a.pause(); 1");
+    }
     // So does a page whose download is on its way: its webview going would lose the download
     // (final review, Important 2).
     let ask = get_settings().map(|s| s.download_ask).unwrap_or(true);
     set_bool("download_ask", false);
     let dl = super::open(app, format!("{base}/download-slow.html"));
-    let started = loaded(app, dl, "/download-slow.html") && {
-        tab_eval(app, dl, "document.getElementById('file').click(); 1");
-        poll(|| !crate::downloads::running_bytes().is_empty())
-    };
+    let started = loaded(app, dl, "/download-slow.html")
+        && poll(|| super::document_at(app, dl, "/download-slow.html"))
+        && {
+            tab_eval(app, dl, "document.getElementById('file').click(); 1");
+            poll(|| !crate::downloads::running_bytes().is_empty())
+        };
     for q in ["m11", "m12", "m13"] {
         open(q);
     }
@@ -3347,9 +3415,15 @@ fn new_tab_label(app: &AppHandle) -> String {
 /// Whether the app menu has a submenu titled `title`.
 fn menu_has(app: &AppHandle, title: String) -> bool {
     on_main(app, move |a| {
-        a.menu().and_then(|m| m.items().ok()).is_some_and(|items| {
+        // Off the Mac there is no menu bar: the ⋮ menu, made anew each time it opens, has the entry.
+        #[cfg(target_os = "macos")]
+        let menu = a.menu();
+        #[cfg(not(target_os = "macos"))]
+        let menu = crate::menu::page_menu(a, None, false).ok();
+        menu.and_then(|m| m.items().ok()).is_some_and(|items| {
             items.iter().any(|i| match i {
                 tauri::menu::MenuItemKind::Submenu(s) => s.text().is_ok_and(|t| t == title),
+                tauri::menu::MenuItemKind::MenuItem(m) => m.text().is_ok_and(|t| t == title),
                 _ => false,
             })
         })

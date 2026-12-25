@@ -5,6 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const calls = [];
 const handlers = [];
@@ -35,7 +36,8 @@ function sources(dir) {
 }
 
 test("the_chrome_never_uses_window_dialogs", () => {
-  const src = new URL("../src", import.meta.url).pathname;
+  // A path, not the URL's pathname: on Windows that is "/C:/...".
+  const src = fileURLToPath(new URL("../src", import.meta.url));
   const found = sources(src).filter((path) => /window\.(confirm|alert|prompt)\(/.test(readFileSync(path, "utf8")));
   assert.deepEqual(found, []);
 });

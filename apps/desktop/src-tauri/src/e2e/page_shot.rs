@@ -103,6 +103,17 @@ fn start(app: &AppHandle) -> bool {
 /// The picture called `name` here, as what tab `id`'s page makes of it: its size, the runs of one colour
 /// down the column at 200 CSS px and at 110, and the greys of the one at 20.
 fn taken(app: &AppHandle, id: u32, name: &str) -> Result<Value, String> {
+    // The page's size as the picture is taken: after a WebView2 picture the page can read without
+    // its scroll bar, wider than the picture (Windows run, 21 December 2026).
+    let size: Vec<f64> = serde_json::from_str(&tab_eval(
+        app,
+        id,
+        "[document.documentElement.clientWidth, document.documentElement.clientHeight]",
+    ))
+    .unwrap_or_default();
+    let [width, view] = size[..] else {
+        return Err("no size".into());
+    };
     if !start(app) {
         return Err("not started".into());
     }
@@ -132,10 +143,12 @@ fn taken(app: &AppHandle, id: u32, name: &str) -> Result<Value, String> {
         let _ = std::fs::write(format!("{dir}/{name}.jpg"), &bytes);
     }
     clear();
-    look(app, id, &bytes)
+    let mut seen = look(app, id, &bytes, width)?;
+    seen["view"] = json!(view);
+    Ok(seen)
 }
 
-fn look(app: &AppHandle, id: u32, jpeg: &[u8]) -> Result<Value, String> {
+fn look(app: &AppHandle, id: u32, jpeg: &[u8], css: f64) -> Result<Value, String> {
     let data = base64::engine::general_purpose::STANDARD.encode(jpeg);
     tab_eval(
         app,
@@ -143,7 +156,7 @@ fn look(app: &AppHandle, id: u32, jpeg: &[u8]) -> Result<Value, String> {
         format!(
             r"window.__seen = ''; (async () => {{
               const i = new Image(); i.src = 'data:image/jpeg;base64,{data}'; await i.decode();
-              const css = document.documentElement.clientWidth, px = i.naturalWidth / css, h = i.naturalHeight;
+              const css = {css}, px = i.naturalWidth / css, h = i.naturalHeight;
               const column = (x) => {{
                 const c = document.createElement('canvas'); c.width = 1; c.height = h;
                 const g = c.getContext('2d'); g.drawImage(i, -Math.floor(x * px), 0);
@@ -184,6 +197,25 @@ fn tall(seen: &Value, css: f64) -> bool {
     (seen["css"].as_f64().unwrap_or(0.0) - css).abs() <= 4.0 && seen["off"] == 0
 }
 
+/// The bar fixed at the bottom ends where the picture does, at `end`, or is not in it (None). WebView2
+/// leaves it where the window's bottom was (spec, Limits).
+fn bottom(seen: &Value, end: Option<f64>) -> bool {
+    let view = seen["view"].as_f64().unwrap_or(0.0);
+    match end {
+        _ if cfg!(windows) => is(seen, "bottom", view - 30.0, view),
+        Some(end) => is(seen, "bottom", end - 30.0, end),
+        None => seen["bottom"][0].as_f64() < Some(0.0),
+    }
+}
+
+/// `to`, or where WebView2's bar at the window's bottom begins when that is higher: it covers the rest.
+fn above_bar(seen: &Value, to: f64) -> f64 {
+    match seen["view"].as_f64() {
+        Some(view) if cfg!(windows) => to.min(view - 30.0),
+        _ => to,
+    }
+}
+
 /// Every part once and in its place.
 fn whole(seen: &Value) -> bool {
     tall(seen, 4000.0)
@@ -192,7 +224,7 @@ fn whole(seen: &Value) -> bool {
         && is(seen, "box", 1200.0, 1250.0)
         && is(seen, "late", 2000.0, 2100.0)
         && is(seen, "band", 3900.0, 3950.0)
-        && is(seen, "bottom", 3970.0, 4000.0)
+        && bottom(seen, Some(4000.0))
 }
 
 /// The white over the still picture fades as a picture begins.
@@ -207,9 +239,18 @@ fn fades(app: &AppHandle, id: u32) -> bool {
     begun && faded && over
 }
 
-/// The white that Windows and Linux put in the page leaves nothing in it.
+/// The white that Windows and Linux put in the page leaves nothing in it. Where the system asks for
+/// less motion there is none (spec, step 8).
 fn flashes(app: &AppHandle, id: u32) -> bool {
     let divs = "document.documentElement.querySelectorAll(':scope > div').length";
+    if tab_eval(
+        app,
+        id,
+        "matchMedia('(prefers-reduced-motion: reduce)').matches",
+    ) == "true"
+    {
+        return tab_eval(app, id, page_shot::FLASH) == "0" && tab_eval(app, id, divs) == "0";
+    }
     tab_eval(app, id, page_shot::FLASH) == "1"
         && tab_eval(app, id, divs) == "1"
         && poll(|| tab_eval(app, id, divs) == "0")
@@ -255,49 +296,54 @@ pub fn run(app: &AppHandle, base: &str) -> bool {
                 && s["from"].as_f64().is_some_and(|y| y <= 1.0)
                 && is(s, "top", 0.0, 40.0)
                 && is(s, "late", 2000.0, 2100.0)
-                && is(s, "bottom", 3970.0, 4000.0)
+                && bottom(s, Some(4000.0))
         });
+    // Swap, pair and grow change only when scrolled down a second time (HTML): WebView2 takes its
+    // picture after one pass, so there the page and its picture stay as they were.
     let swap = load(app, a, url("?swap"))
         && shot("swap", &|s| {
-            tall(s, 4000.0)
-                && (s["from"].as_f64().unwrap_or(0.0) - 100.0).abs() <= 1.0
-                && is(s, "top", 0.0, 40.0)
-                && is(s, "late", 2100.0, 2200.0)
-                && is(s, "band", 3900.0, 3950.0)
-                && is(s, "bottom", 3970.0, 4000.0)
+            (cfg!(windows) && whole(s))
+                || tall(s, 4000.0)
+                    && (s["from"].as_f64().unwrap_or(0.0) - 100.0).abs() <= 1.0
+                    && is(s, "top", 0.0, 40.0)
+                    && is(s, "late", 2100.0, 2200.0)
+                    && is(s, "band", 3900.0, 3950.0)
+                    && is(s, "bottom", 3970.0, 4000.0)
         });
     let pair = load(app, a, url("?pair"))
         && shot("pair", &|s| {
-            tall(s, 3900.0)
-                && s["from"].as_f64().is_some_and(|y| y <= 1.0)
-                && is(s, "top", 0.0, 40.0)
-                && is(s, "late", 2000.0, 2100.0)
-                && is(s, "band", 3800.0, 3850.0)
-                && is(s, "bottom", 3870.0, 3900.0)
+            (cfg!(windows) && whole(s))
+                || tall(s, 3900.0)
+                    && s["from"].as_f64().is_some_and(|y| y <= 1.0)
+                    && is(s, "top", 0.0, 40.0)
+                    && is(s, "late", 2000.0, 2100.0)
+                    && is(s, "band", 3800.0, 3850.0)
+                    && is(s, "bottom", 3870.0, 3900.0)
         });
     let grow = load(app, a, url("?grow"))
         && shot("grow", &|s| {
-            (s["css"].as_f64().unwrap_or(0.0) - 4100.0).abs() <= 2.0
-                && is(s, "band", 4000.0, 4050.0)
-                && is(s, "bottom", 4070.0, 4100.0)
+            (cfg!(windows) && whole(s))
+                || (s["css"].as_f64().unwrap_or(0.0) - 4100.0).abs() <= 2.0
+                    && is(s, "band", 4000.0, 4050.0)
+                    && is(s, "bottom", 4070.0, 4100.0)
         });
     // It asks for its next part only once its end is in view.
     let more = load(app, a, url("?more"))
         && shot("more", &|s| {
             (s["css"].as_f64().unwrap_or(0.0) - 5000.0).abs() <= 2.0
                 && is(s, "band", 4900.0, 4950.0)
-                && is(s, "bottom", 4970.0, 5000.0)
+                && bottom(s, Some(5000.0))
         });
     let header = load(app, a, url("?header"))
         && shot("header", &|s| {
             tall(s, 4040.0)
                 && (s["from"].as_f64().unwrap_or(0.0) - 40.0).abs() <= 1.0
                 && is(s, "top", 0.0, 40.0)
-                && is(s, "sticky", 640.0, 670.0)
+                && is(s, "sticky", 640.0, above_bar(s, 670.0))
                 && is(s, "box", 1240.0, 1290.0)
                 && is(s, "late", 2040.0, 2140.0)
                 && is(s, "band", 3940.0, 3990.0)
-                && is(s, "bottom", 4010.0, 4040.0)
+                && bottom(s, Some(4040.0))
         });
     let slow = load(app, a, url("?slow")) && shot("slow", &|s| is(s, "image", 3000.0, 3200.0));
 
@@ -308,7 +354,7 @@ pub fn run(app: &AppHandle, base: &str) -> bool {
             (590_000..=600_000).contains(&pixels)
                 && (s["sharp"].as_f64().unwrap_or(0.0) - 0.5).abs() < 0.01
                 && is(s, "top", 0.0, 40.0)
-                && s["bottom"][0].as_f64() < Some(0.0)
+                && bottom(s, None)
         });
     page_shot::MAX_PIXELS.store(80_000_000, Ordering::SeqCst);
 

@@ -32,14 +32,14 @@ pub fn fetch(webview: Option<&Webview>, url: &str) -> Result<Source, String> {
 /// The page's User-Agent and languages (`navigator`); None when it does not answer in 2 s.
 fn identity(webview: &Webview) -> Option<(String, String)> {
     let (tx, rx) = mpsc::channel();
-    webview
-        .eval_with_callback(
-            "JSON.stringify([String(navigator.userAgent), (navigator.languages || []).join(', ')])",
-            move |answer| {
-                let _ = tx.send(answer);
-            },
-        )
-        .ok()?;
+    crate::engine::ask(
+        webview,
+        "JSON.stringify([String(navigator.userAgent), (navigator.languages || []).join(', ')])",
+        move |answer| {
+            let _ = tx.send(answer);
+        },
+    )
+    .ok()?;
     let answer = rx.recv_timeout(Duration::from_secs(2)).ok()?;
     let text: String = serde_json::from_str(answer.trim()).ok()?;
     let [agent, languages]: [String; 2] = serde_json::from_str(&text).ok()?;

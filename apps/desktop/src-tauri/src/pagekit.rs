@@ -51,22 +51,80 @@ const MAX_SELECTION: usize = 1000;
 /// The pointer, in CSS pixels; anything past this is a page lying.
 const MAX_POINT: f64 = 100_000.0;
 
-/// How the page reaches the app: WebKit's script message handler or WebView2's web message.
+/// How the page reaches the app: WebKit's script message handler, or DevTools' binding in WebView2.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Post {
+    /// macOS: WebKit says which frame posted, and only the main frame's messages are read.
+    #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
     WebKit,
+    /// Linux: WebKitGTK's message handler is in every frame and does not say which one posted. A
+    /// post only knocks; the app takes what the main frame queued (`TAKE`, engine/linux/nav.rs).
+    #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
+    Knock,
     #[cfg_attr(not(windows), allow(dead_code))] // The Windows engine's.
     WebView2,
 }
 
+/// What the app runs in a Linux page's main frame when something knocks: the messages its page
+/// queued (`Post::Knock`), as a JSON list.
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
+pub const TAKE: &str = "typeof window.__ctTake==='function'?window.__ctTake():'[]'";
+
+/// The DevTools binding the Windows engine's pages post through (engine/windows.rs). WebView2's
+/// web message would reach Tauri too, which answers a message it cannot read with an
+/// ExecuteScript, and that counts as the page's person's click.
+#[cfg_attr(not(windows), allow(dead_code))]
+pub const BINDING: &str = "__ctSend";
+
+/// What sends the messages a page posted before its document had the binding. DevTools adds a
+/// binding to documents made later only while its Runtime domain is on, and a page can tell
+/// that it is on; engine/windows.rs adds it to each new document instead, then runs this.
+#[cfg_attr(not(windows), allow(dead_code))]
+pub const FLUSH: &str = "typeof window.__ctFlush==='function'&&window.__ctFlush()";
+
 fn prelude(post: Post) -> String {
-    let send = match post {
-        Post::WebKit => "webkit.messageHandlers.ct.postMessage(m)",
-        Post::WebView2 => "chrome.webview.postMessage(m)",
+    match post {
+        Post::WebKit => "if(typeof window.__ctPost!=='function')Object.defineProperty(window,'__ctPost',{value:function(m){try{webkit.messageHandlers.ct.postMessage(m)}catch(e){}}});".into(),
+        // The messages wait in the main frame, at most 500, until the app takes them (TAKE).
+        Post::Knock => "(function(){if(typeof window.__ctPost==='function')return;var q=[];Object.defineProperty(window,'__ctTake',{value:function(){var t=JSON.stringify(q);q=[];return t}});Object.defineProperty(window,'__ctPost',{value:function(m){if(q.length<500)q.push(m);try{webkit.messageHandlers.ct.postMessage('')}catch(e){}}})})();".into(),
+        // In a scope of its own: the messages wait in order until the document has the binding
+        // (FLUSH), at most 500 of them. The page's eval as it was, for My scripts
+        // (`my_scripts_run`).
+        Post::WebView2 => format!(
+            "(function(){{if(typeof window.__ctPost==='function')return;Object.defineProperty(window,'__ctEval',{{value:eval}});var q=[];function send(){{var s=window.{BINDING};if(typeof s!=='function')return;while(q.length){{try{{s(q.shift())}}catch(e){{}}}}}}Object.defineProperty(window,'__ctFlush',{{value:send}});Object.defineProperty(window,'__ctPost',{{value:function(m){{if(q.length<500)q.push(m);send()}}}})}})();"
+        ),
+    }
+}
+
+/// Windows' My scripts in the cosmetic reply to a page at `href`, in a tab whose document is at
+/// `shown`. Any page can post any address: the scripts come only when `href` is on the site the
+/// tab shows, and run only while the page's own address is on that site still.
+fn my_scripts_run(href: &str, shown: Option<&str>, scripts: &[String]) -> String {
+    let Some(origin) = shared_origin(href, shown) else {
+        return String::new();
     };
+    let runs: String = scripts
+        .iter()
+        .filter_map(|source| serde_json::to_string(source).ok())
+        .map(|source| format!("try{{__ctEval({source})}}catch(e){{}}"))
+        .collect();
+    if runs.is_empty() {
+        return String::new();
+    }
     format!(
-        "if(typeof window.__ctPost!=='function')Object.defineProperty(window,'__ctPost',{{value:function(m){{try{{{send}}}catch(e){{}}}}}});"
+        ";if(location.origin==={}&&typeof __ctEval==='function'){{{runs}}}",
+        js_string(&origin)
     )
+}
+
+/// The web origin of `href` when the tab's document at `shown` is on it too. A page can post any
+/// address, so what it is told about a site is only what its own site's pages may know.
+fn shared_origin(href: &str, shown: Option<&str>) -> Option<String> {
+    let site = |u: &str| {
+        let u = url::Url::parse(u).ok()?;
+        matches!(u.scheme(), "http" | "https").then(|| u.origin().ascii_serialization())
+    };
+    site(href).filter(|o| shown.and_then(site).as_ref() == Some(o))
 }
 
 fn js_string(s: &str) -> String {
@@ -119,7 +177,7 @@ fn guard(host_port: &str, script: &str) -> String {
 /// (docs/superpowers/specs/2026-12-19-five-features-design.md §5).
 pub fn page_scripts(url: &str, post: Post, incognito: bool) -> Vec<String> {
     let mut out = vec![prelude(post)];
-    if post == Post::WebKit {
+    if post != Post::WebView2 {
         out.push(SHIELD.into());
     }
     out.push(SHIM.into());
@@ -470,12 +528,26 @@ pub fn on_message(tab_id: u32, body: &str) -> Option<Reply> {
         }
         "cosmetic" => {
             let href = msg.h.filter(|h| h.len() <= MAX_HREF)?;
+            // A site's element rules and scriptlets go only to a page of that site.
+            let shown = crate::tabs::page_address(tab_id);
+            shared_origin(&href, shown.as_deref())?;
+            // Windows sets a tab's scripts once, so My scripts come here with the page's
+            // cosmetics, a little after the page starts (WebKit has them as the page's own user
+            // scripts, `page_scripts`). Each runs on its own, as a user script does.
+            let mine = if cfg!(windows) && !crate::tabs::incognito(tab_id) {
+                let scripts = ct_core::api::scripts::for_url(href.clone()).unwrap_or_default();
+                my_scripts_run(&href, shown.as_deref(), &scripts)
+            } else {
+                String::new()
+            };
             let payload = adblock::cosmetic_for_url(href);
-            if payload.is_empty() {
+            if payload.is_empty() && mine.is_empty() {
                 return None;
             }
             let json = serde_json::to_string(&payload).ok()?;
-            Some(Reply::Eval(format!("window.__ctApply&&__ctApply({json})")))
+            Some(Reply::Eval(format!(
+                "try{{window.__ctApply&&__ctApply({json})}}catch(e){{}}{mine}"
+            )))
         }
         "res" => {
             let source = msg.h.filter(|h| h.len() <= MAX_HREF)?;
@@ -795,9 +867,63 @@ mod tests {
         let webkit = page_scripts(U, Post::WebKit, false);
         assert!(webkit[0].contains("webkit.messageHandlers.ct.postMessage"));
         assert!(webkit.iter().any(|s| s.contains("__ctRes")));
+        // Linux: only a knock goes through the handler every frame has; the messages stay in the
+        // main frame until the app takes them.
+        let knock = page_scripts(U, Post::Knock, false);
+        assert!(knock[0].contains("webkit.messageHandlers.ct.postMessage('')"));
+        assert!(knock[0].contains("Object.defineProperty(window,'__ctTake'"));
+        assert!(knock.iter().any(|s| s == SHIELD));
+        assert!(TAKE.contains("window.__ctTake()"));
         let webview2 = page_scripts(U, Post::WebView2, false);
-        assert!(webview2[0].contains("chrome.webview.postMessage"));
+        // DevTools' binding: WebView2's web message would also reach Tauri, whose answer is an
+        // ExecuteScript, and that counts as the page's person's click.
+        assert!(webview2[0].contains(&format!("window.{BINDING}")));
+        assert!(webview2.iter().all(|s| !s.contains("chrome.webview")));
+        // Its own function, in its own scope: nothing new on the page's globals but __ctPost.
+        assert!(webview2[0].starts_with("(function(){"));
         assert!(!webview2.iter().any(|s| s.contains("__ctRes")));
+        // A new document has no binding until engine/windows.rs adds it: what the page posted
+        // before waits, and FLUSH sends it.
+        assert!(webview2[0].contains("Object.defineProperty(window,'__ctFlush'"));
+        assert!(FLUSH.contains("window.__ctFlush()"));
+        // The page's eval as it was before the page's own scripts, for My scripts (Windows).
+        assert!(webview2[0].contains("Object.defineProperty(window,'__ctEval',{value:eval})"));
+    }
+
+    #[test]
+    fn cosmetics_come_only_for_the_site_the_tab_shows() {
+        let shown = Some("https://a.example/b?x");
+        assert_eq!(
+            shared_origin("https://a.example/a", shown).as_deref(),
+            Some("https://a.example")
+        );
+        // Any page can post any address: another site's element rules never reach it.
+        assert_eq!(shared_origin("https://bank.example/", shown), None);
+        assert_eq!(shared_origin("https://a.example:8443/", shown), None);
+        assert_eq!(shared_origin("http://a.example/", shown), None);
+        assert_eq!(shared_origin("https://a.example/", None), None);
+        let file = Some("file:///C:/a.html");
+        assert_eq!(shared_origin("file:///C:/a.html", file), None);
+    }
+
+    #[test]
+    fn my_scripts_come_only_for_the_site_the_tab_shows() {
+        let scripts = vec!["window.mine=1".to_string()];
+        let run = my_scripts_run(
+            "https://bank.example/a",
+            Some("https://bank.example/b?x"),
+            &scripts,
+        );
+        assert!(run.contains(r#"location.origin==="https://bank.example""#));
+        assert!(run.contains(r#"__ctEval("window.mine=1")"#));
+        // Any page can post any address: another site's scripts never reach it.
+        let evil = Some("https://evil.example/");
+        assert_eq!(my_scripts_run("https://bank.example/", evil, &scripts), "");
+        assert_eq!(my_scripts_run("https://bank.example/", None, &scripts), "");
+        let file = Some("file:///C:/a.html");
+        assert_eq!(my_scripts_run("file:///C:/a.html", file, &scripts), "");
+        let bank = Some("https://bank.example/");
+        assert_eq!(my_scripts_run("https://bank.example/", bank, &[]), "");
     }
 
     #[test]

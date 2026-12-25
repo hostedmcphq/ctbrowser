@@ -107,6 +107,47 @@ fn chrome_eval_in(app: &AppHandle, n: u32, js: impl Into<String>) -> String {
     rx.recv_timeout(Duration::from_secs(5)).unwrap_or_default()
 }
 
+/// A press on `selector` in tab `id`'s page. On Windows it is a press of the mouse, as DevTools
+/// gives it: WebView2 takes a click by script for the page's own, and asks the person before the
+/// page's second download.
+fn press(app: &AppHandle, id: u32, selector: &str) {
+    #[cfg(windows)]
+    {
+        let (tx, rx) = std::sync::mpsc::channel();
+        let js = format!(
+            "(() => {{ const r = document.querySelector({selector:?}).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2] }})()"
+        );
+        let asked = on_main(app, move |a| {
+            let webview = a.get_webview(&crate::tabs::label(id))?;
+            crate::engine::ask(&webview, js, move |v| {
+                let _ = tx.send(v);
+            })
+            .ok()
+        });
+        let at = asked
+            .and_then(|_| rx.recv_timeout(Duration::from_secs(5)).ok())
+            .and_then(|v| serde_json::from_str::<(f64, f64)>(&v).ok());
+        let Some((x, y)) = at else {
+            eprintln!("press: no {selector}");
+            return;
+        };
+        for kind in ["mousePressed", "mouseReleased"] {
+            let params = json!({"type": kind, "x": x, "y": y, "button": "left", "clickCount": 1});
+            on_main(app, move |a| {
+                if let Some(w) = a.get_webview(&crate::tabs::label(id)) {
+                    let _ = crate::engine::devtools(&w, "Input.dispatchMouseEvent", params);
+                }
+            });
+        }
+    }
+    #[cfg(not(windows))]
+    tab_eval(
+        app,
+        id,
+        format!("document.querySelector({selector:?}).click(); 1"),
+    );
+}
+
 /// A value from tab `id`'s page (JSON, as `eval_with_callback` gives it).
 fn tab_eval(app: &AppHandle, id: u32, js: impl Into<String>) -> String {
     let js: String = js.into();
@@ -120,6 +161,34 @@ fn tab_eval(app: &AppHandle, id: u32, js: impl Into<String>) -> String {
     })
     .expect("eval");
     rx.recv_timeout(Duration::from_secs(5)).unwrap_or_default()
+}
+
+/// Whether tab `id`'s page is the document at an address ending in `suffix`, past its parsing.
+/// Asked through the engine (`engine::ask`): on Windows Tauri's eval would be the page's click.
+fn document_at(app: &AppHandle, id: u32, suffix: &str) -> bool {
+    let (tx, rx) = std::sync::mpsc::channel();
+    let asked = on_main(app, move |a| {
+        let webview = a.get_webview(&crate::tabs::label(id))?;
+        crate::engine::ask(
+            &webview,
+            "location.href + ' ' + document.readyState",
+            move |v| {
+                let _ = tx.send(v);
+            },
+        )
+        .ok()
+    });
+    if asked.is_none() {
+        return false;
+    }
+    let v = rx.recv_timeout(Duration::from_secs(5)).unwrap_or_default();
+    serde_json::from_str::<String>(&v)
+        .ok()
+        .and_then(|s| {
+            let (href, state) = s.rsplit_once(' ')?;
+            Some(href.ends_with(suffix) && state != "loading")
+        })
+        .unwrap_or(false)
 }
 
 /// A value from window `n`'s overlay page.
@@ -181,6 +250,54 @@ fn windows(app: &AppHandle) -> Vec<u32> {
 }
 
 const STRIP: &str = "document.querySelectorAll('ct-tabstrip .tab').length";
+
+/// Windows decides at the first webview whether pages go through the Secure DNS proxy
+/// (secure_dns/windows.rs): the modes that turn it on start with it, as after a restart. The
+/// boot's settings remove the marker again, so the next mode starts as before.
+#[cfg(windows)]
+pub fn secure_dns_at_start(app: &AppHandle) {
+    let mode = std::env::var("CT_DESKTOP_CHECK").unwrap_or_default();
+    if matches!(mode.as_str(), "securedns" | "profiles")
+        && let Ok(data) = crate::core::folder(app)
+    {
+        crate::secure_dns::windows::remember(&data, "https://e2e.test/dns-query", false);
+    }
+}
+
+/// Settings as the screen saves them, and the scripts they ask for in every tab before the next
+/// page: Windows adds them some time after it is asked to.
+fn applied(app: &AppHandle) {
+    on_main(app, crate::settings_applied);
+    settle(app);
+}
+
+/// The network as the system tells of it (`tabs::network_changed`), with the same wait.
+fn network(app: &AppHandle, expensive: Option<bool>) {
+    crate::network_cost::set(expensive);
+    on_main(app, |a| a.state::<Tabs>().privacy_changed(a));
+    settle(app);
+}
+
+fn settle(app: &AppHandle) {
+    poll(|| on_main(app, |a| a.state::<crate::Shell>().engine.scripts_settled()));
+}
+
+/// Focuses the first window's address field, its view first as Ctrl+L does (menu.rs). Chromium
+/// (WebView2) sends no focus event to a page whose window lacks the system's focus, which a window
+/// that a scheduled task started may lack: the event then goes by hand.
+fn focus_address(app: &AppHandle) {
+    #[cfg(windows)]
+    {
+        let n = first(app);
+        let _ = on_main(app, move |a| {
+            a.get_webview(&window::chrome(n)).map(|v| v.set_focus())
+        });
+    }
+    chrome_eval(
+        app,
+        "(() => { const f = document.querySelector('ct-toolbar .address'); let heard = false; const hear = () => { heard = true }; f.addEventListener('focus', hear); f.blur(); f.focus(); f.removeEventListener('focus', hear); if (!heard) f.dispatchEvent(new FocusEvent('focus')); return 1 })()",
+    );
+}
 
 /// Window `n`'s place in logical px: x, y, width, height.
 fn window_place(app: &AppHandle, n: u32) -> [i64; 4] {
@@ -903,7 +1020,6 @@ pub fn run(app: AppHandle, mode: String) {
                     std::env::var("CT_DESKTOP_DOWNLOADS").expect("CT_DESKTOP_DOWNLOADS"),
                 );
                 let rows = || ct_core::api::downloads::list_downloads(None).unwrap_or_default();
-                let click = "document.getElementById('file').click(); 1";
                 let set_ask = |on: bool| {
                     if let Ok(mut s) = ct_core::api::settings::get_settings() {
                         s.download_ask = on;
@@ -923,11 +1039,11 @@ pub fn run(app: AppHandle, mode: String) {
                 let files_before = files();
                 let a = open(&app, format!("{base}/download.html"));
                 std::thread::sleep(Duration::from_secs(2));
-                tab_eval(&app, a, click);
+                press(&app, a, "#file");
                 std::thread::sleep(Duration::from_secs(3));
                 let cancelled = rows().len() == before && files() == files_before;
                 answer("renamed.bin");
-                tab_eval(&app, a, click);
+                press(&app, a, "#file");
                 let renamed = poll(|| {
                     std::fs::read(dir.join("renamed.bin")).ok().as_deref()
                         == Some(fixture::FILE_BODY)
@@ -945,7 +1061,7 @@ pub fn run(app: AppHandle, mode: String) {
                     .expect("incognito tab");
                 std::thread::sleep(Duration::from_secs(2));
                 let count = rows().len();
-                tab_eval(&app, secret, click);
+                press(&app, secret, "#file");
                 std::thread::sleep(Duration::from_secs(3));
                 let asked = rows().len() == count;
                 unsafe { std::env::remove_var("CT_DESKTOP_SAVE_AS") };
@@ -1110,7 +1226,7 @@ pub fn run(app: AppHandle, mode: String) {
             "cache" => {
                 let compiled = on_main(&app, |a| a.state::<Shell>().engine.compiled());
                 // WebKit holds the compiled lists; their JSON (21 MB for Maximum) is gone once they
-                // are in, as on iOS (docs/09 §3.8).
+                // are in, as on iOS (docs/09 §3.8). Linux keeps it (engine::rule_files).
                 let dir = crate::core::dir().expect("core dir").join("content_rules");
                 let json: Vec<String> = std::fs::read_dir(&dir)
                     .into_iter()
@@ -1119,7 +1235,7 @@ pub fn run(app: AppHandle, mode: String) {
                     .map(|e| e.file_name().to_string_lossy().into_owned())
                     .filter(|n| n.starts_with("rules-"))
                     .collect();
-                let pass = compiled == 0 && json.is_empty();
+                let pass = compiled == 0 && (cfg!(target_os = "linux") || json.is_empty());
                 report(json!({"check": "cache", "compiled": compiled, "json": json, "pass": pass}));
                 pass
             }
@@ -1133,7 +1249,7 @@ pub fn run(app: AppHandle, mode: String) {
                         &window,
                         "e2e-page",
                         0,
-                        &url,
+                        Some(&url),
                         ct_core::domain::model::MAIN_PROFILE,
                         false,
                         shell.engine.as_ref(),
@@ -1839,26 +1955,44 @@ pub fn run(app: AppHandle, mode: String) {
                 return;
             }
             "hardening" => {
-                // Review Focus: a page (and its frames) cannot see Tauri's globals, and IPC stays refused.
+                // Review Focus: a page (and its frames) cannot see Tauri's globals, IPC stays
+                // refused, the browser's own scripts in a page are not its person's click, and a
+                // frame cannot post to the app as its page.
                 reset(&app);
                 open(&app, format!("{base}/fp.html"));
                 open(&app, format!("{base}/ipc.html"));
+                open(&app, format!("{base}/act.html"));
+                let framed = open(&app, format!("{base}/frame-post.html"));
                 std::thread::sleep(Duration::from_secs(4));
+                let own_words = seen(&log, "/frame-posted") > 0
+                    && snapshot(&app)
+                        .tabs
+                        .iter()
+                        .any(|t| t.id == framed && !t.audible);
                 let lines: Vec<String> = log
                     .lock()
                     .unwrap()
                     .iter()
-                    .filter(|l| l.starts_with("/fp?") || l.starts_with("/ipc?"))
+                    .filter(|l| ["/fp?", "/ipc?", "/act"].iter().any(|p| l.starts_with(p)))
                     .cloned()
                     .collect();
                 let has = |needle: &str| lines.iter().any(|l| l.contains(needle));
+                // Unclicked as it starts and once the browser's scripts ran (an engine without
+                // userActivation says "none").
+                let unclicked =
+                    |at: &str| has(&format!("{at}?false")) || has(&format!("{at}?none"));
                 let pass = has("/fp?tauri=0")
                     && has("/fp?frame=0")
                     && has("/ipc?ok=0")
+                    && unclicked("/act0")
+                    && unclicked("/act")
                     && !has("tauri=1")
                     && !has("frame=1")
-                    && !has("ok=1");
-                report(json!({"check": "hardening", "pass": pass, "seen": lines}));
+                    && !has("ok=1")
+                    && own_words;
+                report(
+                    json!({"check": "hardening", "pass": pass, "own_words": own_words, "seen": lines}),
+                );
                 pass
             }
             "cosmetic" => {
@@ -1880,9 +2014,30 @@ pub fn run(app: AppHandle, mode: String) {
                 };
                 let (generic, host) = (styled("ct-e2e-generic"), styled("ct-e2e-host"));
                 let early = seen(&log, "/cos?const=1");
-                let pass = early > 0 && generic == "true" && host == "true";
+                // Another site cannot ask for this one's rules: they would tell it which sites the
+                // person made rules for.
+                let other = base.replace("127.0.0.1", "localhost");
+                let spy = open(&app, format!("{other}/titled.html?spy"));
+                let asks = poll(|| document_at(&app, spy, "?spy"));
+                let ask_for = |h: &str| {
+                    tab_eval(
+                        &app,
+                        spy,
+                        format!(
+                            "window.__told = ''; window.__ctApply = (p) => {{ window.__told += JSON.stringify(p) }}; window.__ctPost(JSON.stringify({{ k: 'cosmetic', h: {h:?} }})); 1"
+                        ),
+                    );
+                    std::thread::sleep(Duration::from_millis(1500));
+                    tab_eval(&app, spy, "window.__told").contains("ct-e2e-host")
+                };
+                let kept = asks && !ask_for(&format!("{base}/cosmetic.html"));
+                // Windows sets a tab's scripts once: a host's CSS comes through fallback.js's
+                // message, a little after the page's own first script (engine/windows.rs).
+                let pass =
+                    (early > 0 || cfg!(windows)) && generic == "true" && host == "true" && kept;
                 report(
-                    json!({"check": "cosmetic", "pass": pass, "early": early, "generic": generic, "host": host}),
+                    json!({"check": "cosmetic", "pass": pass, "early": early, "generic": generic,
+                    "host": host, "kept": kept}),
                 );
                 pass
             }
@@ -1956,6 +2111,12 @@ pub fn run(app: AppHandle, mode: String) {
                 if let Ok(id) = saved {
                     let _ = ct_core::api::scripts::delete(id);
                 }
+                // A WebKitGTK built without speech has no speechSynthesis: read aloud stays
+                // hidden there (the `readaloud` mode), so there is nothing to hear. Windows
+                // without a sound device (the test VMs) has voices but cannot speak: reading
+                // then pauses (readaloud.ts).
+                let mute = cfg!(windows) && spoke == "\"error synthesis-failed\"";
+                let speaks = speech == "false" || (voiced && (spoke == "\"end\"" || mute));
                 let pass = saved.is_ok()
                     && ran
                     && hidden
@@ -1964,8 +2125,7 @@ pub fn run(app: AppHandle, mode: String) {
                     && redirected
                     && private
                     && listed
-                    && voiced
-                    && spoke == "\"end\"";
+                    && speaks;
                 report(json!({
                     "check": "myscripts", "pass": pass, "ran": ran, "hidden": hidden, "kept": kept,
                     "has": has, "redirected": redirected,
@@ -1984,32 +2144,48 @@ pub fn run(app: AppHandle, mode: String) {
                 let _ = on_main(&app, move |a| a.state::<Tabs>().toggle_reader(a, id));
                 let reading = poll(|| tab(&app).is_some_and(|t| t.reader));
                 let speed = "document.querySelector('ct-toolbar .omni-icon.speed')";
-                let shown =
-                    poll(|| chrome_eval(&app, format!("{speed}?.hidden === false")) == "true");
-                let label = chrome_eval(&app, format!("{speed}?.textContent ?? ''"));
-                // Silent: the e2e runs hidden, so its speech must not be heard.
-                chrome_eval(
-                    &app,
-                    "window.SpeechSynthesisUtterance = class extends SpeechSynthesisUtterance { constructor(t) { super(t); this.volume = 0 } }; 1",
-                );
-                chrome_eval(
-                    &app,
-                    format!("{speed}.click(); {speed}.previousElementSibling.click(); 1"),
-                );
-                let speaking = poll(|| chrome_eval(&app, "speechSynthesis.speaking") == "true");
-                let faster = chrome_eval(&app, format!("{speed}?.textContent ?? ''"));
-                let _ = on_main(&app, move |a| a.state::<Tabs>().toggle_reader(a, id));
-                let left = poll(|| tab(&app).is_some_and(|t| !t.reader));
-                let hidden =
-                    poll(|| chrome_eval(&app, format!("{speed}?.hidden === true")) == "true");
-                let stopped = poll(|| chrome_eval(&app, "speechSynthesis.speaking") == "false");
-                let pass = readable && reading && shown && speaking && left && hidden && stopped;
-                report(json!({
-                    "check": "readaloud", "pass": pass, "readable": readable, "reading": reading,
-                    "shown": shown, "label": label, "faster": faster, "speaking": speaking,
-                    "left": left, "hidden": hidden, "stopped": stopped,
-                }));
-                pass
+                // Without speechSynthesis (a WebKitGTK built without speech) read aloud and its
+                // speed never show; the reader works all the same.
+                if chrome_eval(&app, "'speechSynthesis' in window") == "false" {
+                    std::thread::sleep(Duration::from_secs(1));
+                    let shown = chrome_eval(&app, format!("{speed}?.hidden === false")) == "true";
+                    let _ = on_main(&app, move |a| a.state::<Tabs>().toggle_reader(a, id));
+                    let left = poll(|| tab(&app).is_some_and(|t| !t.reader));
+                    let pass = readable && reading && !shown && left;
+                    report(json!({
+                        "check": "readaloud", "pass": pass, "readable": readable,
+                        "reading": reading, "speech": false, "shown": shown, "left": left,
+                    }));
+                    pass
+                } else {
+                    let shown =
+                        poll(|| chrome_eval(&app, format!("{speed}?.hidden === false")) == "true");
+                    let label = chrome_eval(&app, format!("{speed}?.textContent ?? ''"));
+                    // Silent: the e2e runs hidden, so its speech must not be heard.
+                    chrome_eval(
+                        &app,
+                        "window.SpeechSynthesisUtterance = class extends SpeechSynthesisUtterance { constructor(t) { super(t); this.volume = 0 } }; 1",
+                    );
+                    chrome_eval(
+                        &app,
+                        format!("{speed}.click(); {speed}.previousElementSibling.click(); 1"),
+                    );
+                    let speaking = poll(|| chrome_eval(&app, "speechSynthesis.speaking") == "true");
+                    let faster = chrome_eval(&app, format!("{speed}?.textContent ?? ''"));
+                    let _ = on_main(&app, move |a| a.state::<Tabs>().toggle_reader(a, id));
+                    let left = poll(|| tab(&app).is_some_and(|t| !t.reader));
+                    let hidden =
+                        poll(|| chrome_eval(&app, format!("{speed}?.hidden === true")) == "true");
+                    let stopped = poll(|| chrome_eval(&app, "speechSynthesis.speaking") == "false");
+                    let pass =
+                        readable && reading && shown && speaking && left && hidden && stopped;
+                    report(json!({
+                        "check": "readaloud", "pass": pass, "readable": readable, "reading": reading,
+                        "shown": shown, "label": label, "faster": faster, "speaking": speaking,
+                        "left": left, "hidden": hidden, "stopped": stopped,
+                    }));
+                    pass
+                }
             }
             "frames" => {
                 // Review Focus: frames from srcdoc and blob: load (only the main frame is held to the web).
@@ -2092,6 +2268,33 @@ pub fn run(app: AppHandle, mode: String) {
                 std::thread::sleep(Duration::from_millis(500));
                 let t = tab(&app);
                 let went_back = t.problem.is_none() && t.url.ends_with("/page.html");
+                // A tab made for a blocked address shows the page too, and never asks the site
+                // either; Go back leaves it blank.
+                let typed = format!("{blocked_url}?new");
+                let made = open(&app, typed.clone());
+                let made_tab = |app: &AppHandle| {
+                    snapshot(app)
+                        .tabs
+                        .into_iter()
+                        .find(|t| t.id == made)
+                        .expect("new tab")
+                };
+                let refused = |app: &AppHandle| {
+                    made_tab(app)
+                        .problem
+                        .is_some_and(|p| p.kind == crate::problem::Kind::Blocked && p.url == typed)
+                };
+                let made_shown = poll(|| refused(&app));
+                std::thread::sleep(Duration::from_secs(1));
+                let made_stays = refused(&app) && seen(&log, "/e2e-blocked.html?new") == 0;
+                on_main(&app, move |a| {
+                    a.state::<Tabs>().problem_action(a, made, "back")
+                })
+                .expect("go back in the new tab");
+                std::thread::sleep(Duration::from_millis(500));
+                let left = made_tab(&app);
+                let made_back = left.problem.is_none() && left.url == "about:blank";
+                let new_tab = made_shown && made_stays && made_back;
                 go(&app);
                 on_main(&app, move |a| {
                     a.state::<Tabs>().problem_action(a, id, "open_anyway")
@@ -2106,9 +2309,11 @@ pub fn run(app: AppHandle, mode: String) {
                     && other_slim
                     && back_full
                     && went_back
+                    && new_tab
                     && opened;
                 report(
                     json!({"check": "blocked", "pass": pass, "shown": shown, "never_loaded": never_loaded,
+                    "new_tab": [made_shown, made_stays, made_back], "new_tab_url": left.url,
                     "full": full, "titled": titled, "other_slim": other_slim, "back_full": back_full,
                     "went_back": went_back, "opened": opened, "other": other, "heights": [h_blocked, h_other]}),
                 );
@@ -2155,7 +2360,13 @@ pub fn run(app: AppHandle, mode: String) {
                     "JSON.stringify([innerWidth, innerHeight, document.documentElement.clientHeight, visualViewport.height, visualViewport.offsetTop])",
                 );
                 let page = tab_eval(&app, id, "JSON.stringify([innerWidth, innerHeight])");
-                let pass = chrome.starts_with("\"[1280,88,") && page == "\"[1280,712]\"";
+                // The window's own size: a screen under 1,280 × 800 (a 1,024 × 768 test VM) holds the
+                // window smaller. The chrome still takes its width and 88 px, the page the rest.
+                let [w, h] =
+                    [0, 1].map(|i| native["window_inner"][i].as_f64().unwrap_or(0.0).round());
+                let pass = w > 0.0
+                    && chrome.starts_with(&format!("\"[{w},88,"))
+                    && page == format!("\"[{w},{}]\"", h - 88.0);
                 report(
                     json!({"check": "geometry", "pass": pass, "native": native, "chrome_js": chrome, "page_js": page}),
                 );

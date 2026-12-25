@@ -61,6 +61,12 @@ impl Held {
         }
     }
 
+    /// A script is on its way: a page that starts now has the one before, or none.
+    #[cfg_attr(not(windows), allow(dead_code))] // Only Windows keeps its scripts this way.
+    pub fn waiting(&self) -> bool {
+        !self.coming.is_empty()
+    }
+
     fn is_in(&self) -> bool {
         self.ids.iter().any(|(_, s)| *s == self.source)
     }

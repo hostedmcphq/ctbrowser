@@ -85,6 +85,8 @@ pub enum Action {
     /// a group is `tab-group-<id>`, read before the actions.
     TabGroupNew,
     TabGroupRemove,
+    /// ⋮ › Quit CTBrowser on Windows and Linux (no menu bar there).
+    Quit,
 }
 
 /// View › Show bookmarks bar, checked while the setting is on.
@@ -122,8 +124,9 @@ pub struct ScreenMenuShown {
 }
 static SCREEN_MENU: Mutex<Option<ScreenMenuShown>> = Mutex::new(None);
 
-/// Every id the menus use (each has an action; the unit tests and e2e `menus` check).
-#[cfg(any(test, feature = "e2e"))]
+/// Every id the menus use (each has an action; the unit tests and e2e `menus` check). Windows and
+/// Linux look their keys up here (shortcuts.rs).
+#[cfg(any(test, feature = "e2e", not(target_os = "macos")))]
 pub const IDS: &[&str] = &[
     "new-tab",
     "new-window",
@@ -186,6 +189,7 @@ pub const IDS: &[&str] = &[
     "tab-bookmark",
     "tab-group-new",
     "tab-group-remove",
+    "quit",
 ];
 
 /// The action of menu item `id`; None for an id no menu uses.
@@ -218,6 +222,7 @@ pub fn action(id: &str) -> Option<Action> {
         "zoom-in" => ZoomIn,
         "zoom-out" => ZoomOut,
         "zoom-reset" => ZoomReset,
+        "quit" => Quit,
         "recent" => Screen("ctbrowser://recent"),
         "settings" => Screen("ctbrowser://settings"),
         "adblock" => Screen("ctbrowser://adblock"),
@@ -259,7 +264,11 @@ pub fn action(id: &str) -> Option<Action> {
 /// The keys of menu item `id` on this OS (Chrome's on each; docs/09 §11.5). Escape is never one:
 /// pages need it.
 pub fn keys(id: &str) -> Option<&'static str> {
-    let mac = cfg!(target_os = "macos");
+    keys_on(id, cfg!(target_os = "macos"))
+}
+
+/// The keys of menu item `id` on macOS (`mac`) or on Windows and Linux.
+pub fn keys_on(id: &str, mac: bool) -> Option<&'static str> {
     let pick = |m: &'static str, other: &'static str| Some(if mac { m } else { other });
     match id {
         "new-tab" => Some("CmdOrCtrl+T"),
@@ -321,6 +330,8 @@ fn plain(app: &AppHandle, id: &str, text: &str) -> tauri::Result<tauri::menu::Me
     MenuItemBuilder::with_id(id, text).build(app)
 }
 
+/// The menu bar (macOS only: Windows and Linux have none, as Chrome there).
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 pub fn app_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     let file = SubmenuBuilder::new(app, tr("menu_file"))
         .item(&item(app, "new-tab", &tr("new_tab"))?)
@@ -455,7 +466,7 @@ pub fn page_menu(
         .iter()
         .map(|i| i as &dyn tauri::menu::IsMenuItem<Wry>)
         .collect();
-    MenuBuilder::new(app)
+    let menu = MenuBuilder::new(app)
         .item(&plain(app, "new-tab", &tr("new_tab"))?)
         .item(&plain(app, "new-incognito-tab", &tr("new_incognito_tab"))?)
         .item(&plain(app, "new-window", &tr("new_window"))?)
@@ -527,8 +538,21 @@ pub fn page_menu(
                 .build(app)?,
         )
         .item(&plain(app, "adblock", &tr("ad_blocking"))?)
-        .item(&plain(app, "settings", &tr("settings"))?)
-        .build()
+        .item(&plain(app, "settings", &tr("settings"))?);
+    // Windows and Linux have no menu bar: Zoom and Quit are here, as in Chrome there.
+    #[cfg(not(target_os = "macos"))]
+    let menu = menu
+        .separator()
+        .item(
+            &SubmenuBuilder::new(app, tr("zoom_window"))
+                .item(&plain(app, "zoom-in", &tr("zoom_in"))?)
+                .item(&plain(app, "zoom-out", &tr("zoom_out"))?)
+                .item(&plain(app, "zoom-reset", &tr("actual_size"))?)
+                .build()?,
+        )
+        .separator()
+        .item(&plain(app, "quit", &tr("quit_ctbrowser"))?);
+    menu.build()
 }
 
 /// View › Show bookmarks bar, checked as the setting is; kept so the check follows the setting.
@@ -1389,6 +1413,10 @@ pub fn run(app: &AppHandle, id: &str) {
             .group_new(app, &tabs.menu_tabs())
             .map(|gid| tabs.group_panel(app, gid, true)),
         TabGroupRemove => tabs.group_remove(app, &tabs.menu_tabs()),
+        Quit => {
+            app.exit(0);
+            Ok(())
+        }
         // Handled before the window is picked.
         BookmarksBar => Ok(()),
         SiteSwitch => on_menu_tab(&|id| {

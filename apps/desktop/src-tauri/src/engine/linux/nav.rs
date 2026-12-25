@@ -7,10 +7,11 @@
 //! but never shown, and `removeparam` is left out. Failed loads and the main document's HTTP
 //! status feed the status page (P2 Task 4).
 use std::cell::Cell;
+use std::rc::Rc;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use glib::prelude::Cast;
+use glib::prelude::{Cast, ObjectExt};
 use javascriptcore::ValueExt;
 use webkit2gtk::{
     AuthenticationRequestExt, PolicyDecision, PolicyDecisionExt, PolicyDecisionType,
@@ -43,6 +44,41 @@ pub fn set_scripts(manager: &UserContentManager, top: Vec<String>, all: Vec<Stri
     }
 }
 
+/// Where taking a page's messages is: one take at a time, and one more if a knock came meanwhile.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Taking {
+    Idle,
+    Busy,
+    Again,
+}
+
+/// The messages tab `tab`'s main frame queued, to the app.
+fn take(view: &WebView, tab: u32, taking: &Rc<Cell<Taking>>) {
+    if taking.get() != Taking::Idle {
+        taking.set(Taking::Again);
+        return;
+    }
+    taking.set(Taking::Busy);
+    let (weak, taking) = (view.downgrade(), taking.clone());
+    let none: Option<&webkit2gtk::gio::Cancellable> = None;
+    view.evaluate_javascript(pagekit::TAKE, None, None, none, move |result| {
+        let queued = result
+            .ok()
+            .filter(|v| v.is_string())
+            .and_then(|v| serde_json::from_str::<Vec<serde_json::Value>>(&v.to_str()).ok())
+            .unwrap_or_default();
+        for body in queued {
+            if let serde_json::Value::String(body) = body {
+                crate::tabs::page_message(tab, body);
+            }
+        }
+        let again = taking.replace(Taking::Idle) == Taking::Again;
+        if let Some(view) = weak.upgrade().filter(|_| again) {
+            take(&view, tab, &taking);
+        }
+    });
+}
+
 /// Takes the tab's `ct` messages and its main-frame documents.
 pub fn attach(
     webview: &WebView,
@@ -52,9 +88,13 @@ pub fn attach(
     generation: Arc<AtomicU64>,
 ) {
     manager.register_script_message_handler("ct");
-    manager.connect_script_message_received(Some("ct"), move |_, result| {
-        if let Some(body) = result.js_value().filter(|v| v.is_string()) {
-            crate::tabs::page_message(tab, body.to_str().into());
+    // Every frame can post, and WebKitGTK does not say which did: a post only knocks, and the
+    // messages come from the main frame's own queue (pagekit::TAKE).
+    let view = webview.downgrade();
+    let taking = Rc::new(Cell::new(Taking::Idle));
+    manager.connect_script_message_received(Some("ct"), move |_, _| {
+        if let Some(view) = view.upgrade() {
+            take(&view, tab, &taking);
         }
     });
     // Filters are on for a new tab (`install` adds them).
@@ -78,8 +118,9 @@ pub fn attach(
         let Some(kind) = crate::problem::from_gerror(&domain, code) else {
             return false;
         };
-        let text = crate::problem::code(&domain, code);
-        crate::tabs::failed(tab, kind, Some(uri.to_string()), Some(text), None);
+        // WebKit's own errors (its redirect limit) have no domain, and their number says nothing.
+        let text = (!domain.is_empty()).then(|| crate::problem::code(&domain, code));
+        crate::tabs::failed(tab, kind, Some(uri.to_string()), text, None);
         true
     });
     // A certificate that failed the check (P2 Task 5): the warning; for a host the person
@@ -258,7 +299,22 @@ fn answered(
         // unread and the https address loads instead.
         Decision::Upgrade(secure) => {
             decision.ignore();
-            view.load_uri(&secure);
+            // The dropped load still fails and finishes, with the view's address as it is then.
+            // Started at once, the https load would lend it its address, and that end would pass
+            // for the https page's (https_first::landed). It starts after, with its try again.
+            let handler = std::rc::Rc::new(Cell::new(None::<glib::SignalHandlerId>));
+            let own = handler.clone();
+            let id = view.connect_load_changed(move |view, event| {
+                if event != webkit2gtk::LoadEvent::Finished {
+                    return;
+                }
+                if let Some(id) = own.take() {
+                    glib::prelude::ObjectExt::disconnect(view, id);
+                }
+                crate::https_first::begin(tab, &url);
+                view.load_uri(&secure);
+            });
+            handler.set(Some(id));
             true
         }
         Decision::NoHttps(original) => {
@@ -290,7 +346,8 @@ fn answered(
             let policy = crate::site_policy::for_url(&url);
             view.set_is_muted(!policy.sound);
             if let Some(settings) = WebViewExt::settings(view) {
-                settings.set_enable_javascript(policy.javascript);
+                // The page's scripts only: the app's own (its evals, its user scripts) still run.
+                settings.set_enable_javascript_markup(policy.javascript);
                 settings.set_javascript_can_open_windows_automatically(policy.popups);
                 // Off holds images from the network back; a `data:` image still shows.
                 settings.set_auto_load_images(policy.images);
@@ -308,7 +365,7 @@ fn answered(
             }
             set_scripts(
                 &manager,
-                pagekit::page_scripts(&url, Post::WebKit, crate::tabs::incognito(tab)),
+                pagekit::page_scripts(&url, Post::Knock, crate::tabs::incognito(tab)),
                 pagekit::frame_scripts(&policy),
             );
             false

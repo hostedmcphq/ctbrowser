@@ -548,8 +548,13 @@ mod tests {
         let late = dir.clone();
         let writer = std::thread::spawn(move || {
             std::thread::sleep(Duration::from_millis(60));
-            std::fs::create_dir_all(late.join("web")).unwrap();
-            std::fs::write(late.join("web/cookies"), "late").unwrap();
+            // The remover can take the folder between the two steps (Windows): as an engine
+            // would, the writer makes it again.
+            let write = || {
+                std::fs::create_dir_all(late.join("web"))?;
+                std::fs::write(late.join("web/cookies"), "late")
+            };
+            assert!((0..5).any(|_| write().is_ok()), "the late write happened");
         });
         assert!(remove_folder(&dir, 10, Duration::from_millis(30)));
         writer.join().unwrap();

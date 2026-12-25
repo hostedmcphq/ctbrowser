@@ -86,6 +86,9 @@ pub struct Tabs {
     reports: Mutex<HashMap<u32, crate::report::Requests>>,
     /// What the person's last close took, for the note's Undo (P4 Task 1).
     undo: Mutex<Option<UndoBatch>>,
+    /// Tabs whose page webview is being made. WebView2 (Windows) runs the window's messages while
+    /// it makes one, so other tabs' events reach `sync_view` before that tab has its page.
+    opening: Mutex<std::collections::HashSet<u32>>,
 }
 
 /// One open tab in Search your tabs.
@@ -108,12 +111,48 @@ pub struct ReportTab {
     pub site: Option<u32>,
 }
 
-/// A tab in simplified view: its page's address and article. `loading` while the reader document
-/// is on its way: its load events are not a new page.
+/// A tab in simplified view: its page's address and article, and how far its reader document is.
 struct Reading {
     url: String,
     article: crate::reader::Article,
-    loading: bool,
+    step: Step,
+}
+
+/// How far a reader document is: asked for, its load begun, shown.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Step {
+    Asked,
+    Loading,
+    Shown,
+}
+
+impl Reading {
+    /// A load event of the tab (`finished` or started) at `url`: Some(true) for the reader
+    /// document's own, Some(false) when another page takes its place, None for neither.
+    fn event(&mut self, url: &str, finished: bool, webview2: bool) -> Option<bool> {
+        // WebView2 shows a document loaded from a string as about:blank, and can tell the end of
+        // one after the next was asked for (text size pressed again): each event at about:blank is
+        // one of the reader's documents.
+        let blank = webview2 && url.starts_with("about:blank");
+        match (finished, self.step) {
+            (false, _) if blank => self.step = Step::Loading,
+            (true, step) if blank => {
+                if step == Step::Loading {
+                    self.step = Step::Shown;
+                }
+            }
+            (true, _) if webview2 => return None,
+            // The end of the page before, after the reader document was asked for.
+            (true, Step::Asked) => {}
+            (true, Step::Loading) => self.step = Step::Shown,
+            (true, Step::Shown) => return None,
+            (false, Step::Asked) if !webview2 => self.step = Step::Loading,
+            // A link pressed while the document's pictures still load leads to another page.
+            (false, Step::Loading) if !webview2 && crate::report::same_page(url, &self.url) => {}
+            (false, _) => return Some(false),
+        }
+        Some(true)
+    }
 }
 
 /// The simplified view's own text size in percent, kept while the app runs (Android's `scale`).
@@ -235,6 +274,13 @@ pub fn incognito(id: u32) -> bool {
         .is_none_or(|a| tabs(a).tab(id).is_none_or(|t| t.incognito))
 }
 
+/// The address of the document in tab `id`'s webview, as the engine has it (any thread but the
+/// main one).
+pub fn page_address(id: u32) -> Option<String> {
+    let webview = APP.get()?.get_webview(&label(id))?;
+    webview.url().ok().map(|u| u.to_string())
+}
+
 /// The network changed (Windows, any thread): the tabs take the data saver's script or drop it, so
 /// the next page finds it as it should be.
 #[cfg(windows)]
@@ -250,6 +296,26 @@ pub fn http_error(id: u32, url: String, status: u16) {
             tabs(a).check_empty(a, &webview, id, &url, status);
         }
     });
+}
+
+/// Whether tab `id` must not load `target`, a load the app starts; it shows the status page instead.
+/// Linux learns that a document is blocked only from its answer, once the site has the request
+/// (engine/linux/nav.rs), and a cancel in WebView2's NavigationStarting may still let the request
+/// out: what the app loads itself is checked first and never asked for.
+fn refused(id: u32, target: &Url) -> bool {
+    if cfg!(target_os = "macos")
+        || pagekit::opened_anyway(target.as_str())
+        || !matches!(
+            ct_core::api::adblock::check_navigation(target.to_string()),
+            ct_core::domain::model::Verdict::Block
+        )
+    {
+        return false;
+    }
+    let url = target.to_string();
+    // After the caller's own changes to the tab (navigate clears its problem).
+    std::thread::spawn(move || blocked(id, url));
+    true
 }
 
 /// Tab `id`'s load ended without a page load event (stopped, or a download, macOS): it stops
@@ -349,10 +415,14 @@ pub fn counted(id: u32) {
 }
 
 /// Tab `id` goes to `url` in place of a navigation the engine dropped (any thread).
+/// The engine asks from inside its own events, on the main thread, where tauri would run the
+/// task at once: the load starts once the event is over.
 #[cfg_attr(not(windows), allow(dead_code))] // The Windows engine's `removeparam`.
 pub fn load(id: u32, url: String) {
-    on_app(move |a| {
-        let _ = tabs(a).navigate(a, id, &url);
+    std::thread::spawn(move || {
+        on_app(move |a| {
+            let _ = tabs(a).navigate(a, id, &url);
+        })
     });
 }
 
@@ -364,7 +434,9 @@ pub fn reader_again(id: u32, url: &str) -> bool {
     let its_own = APP.get().is_some_and(|a| {
         let reading = &tabs(a).reading;
         let reading = reading.lock().unwrap();
-        reading.get(&id).is_some_and(|r| r.loading && r.url == url)
+        reading
+            .get(&id)
+            .is_some_and(|r| r.step != Step::Shown && r.url == url)
     });
     if its_own {
         on_app(move |a| {
@@ -385,7 +457,7 @@ pub fn page_message(id: u32, body: String) {
                 match pagekit::on_message(id, &body) {
                     Some(Reply::Eval(js)) => {
                         if let Some(webview) = APP.get().and_then(|a| a.get_webview(&label(id))) {
-                            let _ = webview.eval(js);
+                            let _ = crate::engine::run(&webview, js);
                         }
                     }
                     Some(Reply::Counted) => counted(id),
@@ -1157,6 +1229,9 @@ impl Tabs {
     /// Tab `id` loads `target`, a load the app starts: with the privacy headers (Android
     /// `privacyHeaders`), which a link the page follows never carries.
     fn load(&self, app: &AppHandle, id: u32, target: &Url) -> Result<(), String> {
+        if refused(id, target) {
+            return Ok(());
+        }
         let webview = self.webview(app, id)?;
         let headers = crate::privacy::load_headers(target);
         app.state::<Shell>().engine.load(&webview, target, &headers)
@@ -1184,18 +1259,28 @@ impl Tabs {
         can_back: bool,
     ) -> Result<(), String> {
         let webview = self.webview(app, id)?;
-        if matches!(
-            p.kind,
-            Kind::HttpNotFound | Kind::HttpServer | Kind::HttpOther
-        ) {
+        // A new tab whose first address failed has no document at all: the blank page.
+        let url = webview
+            .url()
+            .map(|u| u.to_string())
+            .ok()
+            .filter(|u| !u.is_empty())
+            .unwrap_or_else(|| "about:blank".into());
+        // Windows: a failure leaves WebView2's own error page in the history at that address.
+        let engine_page = cfg!(windows) && problem::at_failed_address(&url, &p.url);
+        if engine_page
+            || matches!(
+                p.kind,
+                Kind::HttpNotFound | Kind::HttpServer | Kind::HttpOther
+            )
+        {
             self.set(app, id, |t| t.problem = None);
             return if can_back {
-                webview.eval("history.back()").map_err(|e| e.to_string())
+                crate::engine::step(&webview, true)
             } else {
                 self.load_again(app, id, "about:blank")
             };
         }
-        let url = webview.url().map(|u| u.to_string()).unwrap_or_default();
         self.set(app, id, |t| {
             t.problem = None;
             t.url = url;
@@ -1406,7 +1491,7 @@ impl Tabs {
             .collect();
         drop(list);
         for page in pages {
-            let _ = page.eval(&js);
+            let _ = crate::engine::run(&page, js.as_str());
         }
     }
 
@@ -1444,8 +1529,24 @@ impl Tabs {
         Ok(id)
     }
 
-    /// The page webview of tab `id` in `window`, showing `target`.
+    /// The page webview of tab `id` in `window`, showing `target`; one at a time per tab.
     fn create_webview(
+        &self,
+        app: &AppHandle,
+        window: u32,
+        id: u32,
+        target: &Url,
+        incognito: bool,
+    ) -> Result<(), String> {
+        if !self.opening.lock().unwrap().insert(id) {
+            return Err(format!("tab {id}: its page is on its way"));
+        }
+        let made = self.make_webview(app, window, id, target, incognito);
+        self.opening.lock().unwrap().remove(&id);
+        made
+    }
+
+    fn make_webview(
         &self,
         app: &AppHandle,
         window: u32,
@@ -1457,13 +1558,16 @@ impl Tabs {
             .get_window(&window::label(window))
             .ok_or("no such window")?;
         let shell = app.state::<Shell>();
-        let (on_load, on_title, on_popup, on_download) =
-            (app.clone(), app.clone(), app.clone(), app.clone());
+        let (on_load, on_title, on_popup) = (app.clone(), app.clone(), app.clone());
+        #[cfg(not(target_os = "linux"))]
+        let on_download = app.clone();
+        // A new tab whose first address is blocked stays blank under the status page.
+        let first = (!refused(id, target)).then_some(target);
         page::create(
             &window,
             &label(id),
             id,
-            target,
+            first,
             &profile_of(id),
             incognito,
             shell.engine.as_ref(),
@@ -1484,115 +1588,132 @@ impl Tabs {
                 });
                 #[cfg(target_os = "macos")]
                 let b = b.on_navigation(allowed);
-                b.on_page_load(move |webview, payload| {
-                    let (url, event) = (payload.url().to_string(), payload.event());
-                    let loaded = url.clone();
-                    let started = event == PageLoadEvent::Started;
-                    // Simplified view's own document (reader.rs): the tab keeps its page's
-                    // address and the load is no visit. Any other page ends simplified view.
-                    if tabs(&on_load).reader_event(id, !started) {
-                        tabs(&on_load).set(&on_load, id, |t| t.loading = started);
-                        return;
-                    }
-                    if started {
-                        // A new document (commit on macOS): the shield counts from 0, and a
-                        // picker on the page before ends; its guard (beforeunload) is gone.
-                        ct_core::api::adblock::reset_tab_stats(id);
-                        tabs(&on_load).guarded.lock().unwrap().remove(&id);
-                        crate::picker::left(&on_load, id);
-                    }
-                    tabs(&on_load).set(&on_load, id, |t| {
-                        // While the tab shows a screen its webview only rests (about:blank, or the
-                        // last events of the page before): the tab keeps the screen. `navigate`
-                        // sets the next page's address first, so its events count again.
-                        if screens::parse(&t.url).is_some() {
+                let b = b
+                    .on_page_load(move |webview, payload| {
+                        let (url, event) = (payload.url().to_string(), payload.event());
+                        let loaded = url.clone();
+                        let started = event == PageLoadEvent::Started;
+                        // Simplified view's own document (reader.rs): the tab keeps its page's
+                        // address and the load is no visit. Any other page ends simplified view.
+                        if tabs(&on_load).reader_event(id, &url, !started) {
+                            tabs(&on_load).set(&on_load, id, |t| t.loading = started);
                             return;
                         }
-                        t.url = url;
-                        t.loading = started;
                         if started {
-                            t.blocked = 0;
-                            t.trackers = 0;
-                            t.problem = None;
-                            t.audible = false;
-                            t.reader = false;
-                            t.readerable = false;
+                            // A new document (commit on macOS): the shield counts from 0, and a
+                            // picker on the page before ends; its guard (beforeunload) is gone.
+                            ct_core::api::adblock::reset_tab_stats(id);
+                            tabs(&on_load).guarded.lock().unwrap().remove(&id);
+                            crate::picker::left(&on_load, id);
                         }
-                    });
-                    if event == PageLoadEvent::Finished {
-                        let list = tabs(&on_load);
-                        // A failed load ends too (Linux): no history for it, and its https try
-                        // did not end well.
-                        if list.tab(id).is_some_and(|t| t.problem.is_none()) {
-                            // On Windows this comes for a failed load too, before the engine
-                            // hears of the failure: there the engine ends the try itself.
-                            #[cfg(not(windows))]
-                            crate::https_first::landed(id, &loaded);
-                            list.record(id, &loaded, incognito);
-                        }
-                        // An error status: Android's check for a page that shows nothing.
-                        if let Some(status) = problem::take_status(id).filter(|s| *s >= 400) {
-                            list.check_empty(&on_load, &webview, id, &loaded, status);
-                        }
-                        // Readability's quick check: an article offers simplified view.
-                        if is_web(&loaded)
-                            && list
-                                .tab(id)
-                                .is_some_and(|t| t.problem.is_none() && t.url == loaded)
-                        {
-                            let (app, page) = (on_load.clone(), loaded.clone());
-                            let _ = webview.eval_with_callback(
-                                crate::reader::readerable_script(),
-                                move |answer| {
-                                    let ok = answer.trim() == "true";
-                                    let (inner, page) = (app.clone(), page.clone());
-                                    let _ = app.run_on_main_thread(move || {
-                                        tabs(&inner).set(&inner, id, |t| {
-                                            if t.url == page && !t.reader {
-                                                t.readerable = ok;
-                                            }
-                                        })
-                                    });
-                                },
-                            );
-                        }
-                        // Tauri keeps no history: the page's length says whether Back has somewhere to go.
-                        let app = on_load.clone();
-                        let _ = webview.eval_with_callback("history.length", move |len| {
-                            let back = len.trim().parse::<u32>().is_ok_and(|n| n > 1);
-                            let inner = app.clone();
-                            let _ = app.run_on_main_thread(move || {
-                                tabs(&inner).set(&inner, id, |t| {
-                                    if screens::parse(&t.url).is_none() {
-                                        t.can_back = back;
-                                        t.can_forward = true;
-                                    }
-                                })
-                            });
+                        tabs(&on_load).set(&on_load, id, |t| {
+                            // While the tab shows a screen its webview only rests (about:blank, or the
+                            // last events of the page before): the tab keeps the screen. `navigate`
+                            // sets the next page's address first, so its events count again.
+                            if screens::parse(&t.url).is_some() {
+                                return;
+                            }
+                            // A new tab starts on about:blank: its events never take the place
+                            // of the status page of the blocked address it was opened with.
+                            if url == "about:blank"
+                                && t.problem.as_ref().is_some_and(|p| p.kind == Kind::Blocked)
+                            {
+                                return;
+                            }
+                            // Linux ends a failed load too: the status page keeps its address.
+                            if !started && t.problem.is_some() {
+                                t.loading = false;
+                                return;
+                            }
+                            t.url = url;
+                            t.loading = started;
+                            if started {
+                                t.blocked = 0;
+                                t.trackers = 0;
+                                t.problem = None;
+                                t.audible = false;
+                                t.reader = false;
+                                t.readerable = false;
+                            }
                         });
-                    }
-                })
-                .on_document_title_changed(move |_, title| {
-                    let tabs = tabs(&on_title);
-                    if let Some(t) = tabs.tab(id)
-                        && !incognito
-                        && is_web(&t.url)
-                    {
-                        let _ = ct_core::api::history::update_title(t.url, title.clone());
-                    }
-                    tabs.set(&on_title, id, |t| {
-                        if screens::parse(&t.url).is_none() {
-                            t.title = title
+                        if event == PageLoadEvent::Finished {
+                            let list = tabs(&on_load);
+                            // A failed load ends too (Linux): no history for it, and its https try
+                            // did not end well.
+                            if list.tab(id).is_some_and(|t| t.problem.is_none()) {
+                                // On Windows this comes for a failed load too, before the engine
+                                // hears of the failure: there the engine ends the try itself.
+                                #[cfg(not(windows))]
+                                crate::https_first::landed(id, &loaded);
+                                list.record(id, &loaded, incognito);
+                            }
+                            // An error status: Android's check for a page that shows nothing.
+                            if let Some(status) = problem::take_status(id).filter(|s| *s >= 400) {
+                                list.check_empty(&on_load, &webview, id, &loaded, status);
+                            }
+                            // Readability's quick check: an article offers simplified view.
+                            if is_web(&loaded)
+                                && list
+                                    .tab(id)
+                                    .is_some_and(|t| t.problem.is_none() && t.url == loaded)
+                            {
+                                let (app, page) = (on_load.clone(), loaded.clone());
+                                let _ = crate::engine::ask(
+                                    &webview,
+                                    crate::reader::readerable_script(),
+                                    move |answer| {
+                                        let ok = answer.trim() == "true";
+                                        let (inner, page) = (app.clone(), page.clone());
+                                        let _ = app.run_on_main_thread(move || {
+                                            tabs(&inner).set(&inner, id, |t| {
+                                                if t.url == page && !t.reader {
+                                                    t.readerable = ok;
+                                                }
+                                            })
+                                        });
+                                    },
+                                );
+                            }
+                            // Tauri keeps no history: the page's length says whether Back has somewhere to go.
+                            let app = on_load.clone();
+                            let _ = crate::engine::ask(&webview, "history.length", move |len| {
+                                let back = len.trim().parse::<u32>().is_ok_and(|n| n > 1);
+                                let inner = app.clone();
+                                let _ = app.run_on_main_thread(move || {
+                                    tabs(&inner).set(&inner, id, |t| {
+                                        if screens::parse(&t.url).is_none() {
+                                            t.can_back = back;
+                                            t.can_forward = true;
+                                        }
+                                    })
+                                });
+                            });
                         }
                     })
-                })
-                .on_new_window(move |url, _| {
-                    tabs(&on_popup).popup(id, url);
-                    NewWindowResponse::Deny
-                })
-                .on_download(move |_, event| {
+                    .on_document_title_changed(move |_, title| {
+                        let tabs = tabs(&on_title);
+                        if let Some(t) = tabs.tab(id)
+                            && !incognito
+                            && is_web(&t.url)
+                        {
+                            let _ = ct_core::api::history::update_title(t.url, title.clone());
+                        }
+                        tabs.set(&on_title, id, |t| {
+                            if screens::parse(&t.url).is_none() {
+                                t.title = title
+                            }
+                        })
+                    })
+                    .on_new_window(move |url, _| {
+                        tabs(&on_popup).popup(id, url);
+                        NewWindowResponse::Deny
+                    });
+                // Linux hooks downloads on the web context instead (downloads::watch).
+                #[cfg(not(target_os = "linux"))]
+                let b = b.on_download(move |_, event| {
                     crate::downloads::handle(&on_download, id, incognito, event)
-                })
+                });
+                b
             },
         )
         .map_err(|e| e.to_string())?;
@@ -1614,6 +1735,11 @@ impl Tabs {
             self.view.lock().unwrap().remove(&window);
             return;
         };
+        // Its page is being made, and another tab's event came meanwhile (Windows): the view
+        // follows once the page is there, from the `changed` of whoever makes it.
+        if self.opening.lock().unwrap().contains(&active) {
+            return;
+        }
         let locked = self.locked.lock().unwrap().contains(&window);
         let full = tabs
             .iter()
@@ -2239,15 +2365,15 @@ impl Tabs {
             .collect()
     }
 
-    /// Shows tab `id` in its window and brings that window forward (not under e2e, which never
-    /// takes the focus).
+    /// Shows tab `id` in its window and brings that window forward (not under e2e on the Mac,
+    /// which never takes the focus).
     pub fn reveal(&self, app: &AppHandle, id: u32) {
         let Some(w) = self.window_of(id) else {
             return;
         };
         self.activate(app, id);
         self.set_focused(w);
-        if !window::checking()
+        if !window::hide_windows()
             && let Some(win) = app.get_window(&window::label(w))
         {
             let _ = win.unminimize();
@@ -2268,7 +2394,7 @@ impl Tabs {
     }
 
     pub fn eval(&self, app: &AppHandle, id: u32, js: &str) -> Result<(), String> {
-        self.webview(app, id)?.eval(js).map_err(|e| e.to_string())
+        crate::engine::run(&self.webview(app, id)?, js)
     }
 
     /// Reload; on a status page, the address that did not load (the webview has the page before).
@@ -2283,11 +2409,21 @@ impl Tabs {
         self.webview(app, id)?.reload().map_err(|e| e.to_string())
     }
 
-    /// `js` in tab `id`'s page, unless the tab shows a screen: its webview only rests there, and
-    /// going back would load the page before it unseen.
+    /// `js` in tab `id`'s page, unless the tab shows a screen: its webview only rests there.
     fn page_eval(&self, app: &AppHandle, id: u32, js: &str) -> Result<(), String> {
         match self.tab(id) {
             Some(t) if screens::parse(&t.url).is_none() => self.eval(app, id, js),
+            _ => Ok(()),
+        }
+    }
+
+    /// Back or forward in tab `id`'s history, unless the tab shows a screen: going back would
+    /// load the page before it unseen.
+    fn step(&self, app: &AppHandle, id: u32, back: bool) -> Result<(), String> {
+        match self.tab(id) {
+            Some(t) if screens::parse(&t.url).is_none() => {
+                crate::engine::step(&self.webview(app, id)?, back)
+            }
             _ => Ok(()),
         }
     }
@@ -2297,7 +2433,7 @@ impl Tabs {
         if self.reading.lock().unwrap().contains_key(&id) {
             return self.close_reader(app, id);
         }
-        self.page_eval(app, id, "history.back()")
+        self.step(app, id, true)
     }
 
     /// The article tab `id` shows in simplified view, for read aloud.
@@ -2318,8 +2454,10 @@ impl Tabs {
             .map(|t| t.url)
             .ok_or("not a web page")?;
         let a = app.clone();
-        self.webview(app, id)?
-            .eval_with_callback(crate::reader::script(), move |answer| {
+        crate::engine::ask(
+            &self.webview(app, id)?,
+            crate::reader::script(),
+            move |answer| {
                 let article = crate::reader::parse_result(&answer);
                 let (inner, page) = (a.clone(), page.clone());
                 let _ = a.run_on_main_thread(move || {
@@ -2340,8 +2478,8 @@ impl Tabs {
                         );
                     }
                 });
-            })
-            .map_err(|e| e.to_string())
+            },
+        )
     }
 
     /// Simplified view on or off (the omnibox's reader icon).
@@ -2368,7 +2506,7 @@ impl Tabs {
             Reading {
                 url: url.clone(),
                 article,
-                loading: true,
+                step: Step::Asked,
             },
         );
         self.set(app, id, |t| {
@@ -2410,27 +2548,22 @@ impl Tabs {
         }
     }
 
-    /// A load event of tab `id` (`finished` or started): true when it is the reader document's
-    /// own. Another page ends simplified view.
-    fn reader_event(&self, id: u32, finished: bool) -> bool {
+    /// A load event of tab `id` (`finished` or started) at `url`: true when it is the reader
+    /// document's own. Another page ends simplified view.
+    fn reader_event(&self, id: u32, url: &str, finished: bool) -> bool {
         let mut reading = self.reading.lock().unwrap();
-        match reading.get_mut(&id) {
-            Some(r) if r.loading => {
-                if finished {
-                    r.loading = false;
-                }
-                true
-            }
-            Some(_) if !finished => {
-                reading.remove(&id);
-                false
-            }
-            _ => false,
+        let Some(r) = reading.get_mut(&id) else {
+            return false;
+        };
+        let own = r.event(url, finished, cfg!(windows));
+        if own == Some(false) {
+            reading.remove(&id);
         }
+        own == Some(true)
     }
 
     pub fn forward(&self, app: &AppHandle, id: u32) -> Result<(), String> {
-        self.page_eval(app, id, "history.forward()")
+        self.step(app, id, false)
     }
 
     /// The new tab page in tab `id`: the chrome draws it over a blank page, and the page before
@@ -2454,7 +2587,7 @@ impl Tabs {
     /// page shows instead (Android `EMPTY_PAGE_JS`).
     fn check_empty(&self, app: &AppHandle, webview: &Webview, id: u32, url: &str, status: u16) {
         let (a, url) = (app.clone(), url.to_string());
-        let _ = webview.eval_with_callback(problem::EMPTY_PAGE_JS, move |empty| {
+        let _ = crate::engine::ask(webview, problem::EMPTY_PAGE_JS, move |empty| {
             if empty.trim() != "true" {
                 return;
             }
@@ -2503,13 +2636,15 @@ impl Tabs {
         }
         // Tauri takes an Fn; the answer comes once.
         let done = Mutex::new(Some(done));
-        self.webview(app, id)?
-            .eval_with_callback(pagekit::find_script(action, query), move |answer| {
+        crate::engine::ask(
+            &self.webview(app, id)?,
+            pagekit::find_script(action, query),
+            move |answer| {
                 if let Some(done) = done.lock().unwrap().take() {
                     done(pagekit::found(&answer));
                 }
-            })
-            .map_err(|e| e.to_string())
+            },
+        )
     }
 
     /// Print: the OS's print panel for tab `id`'s page. In e2e the panel (modal) is not opened;
@@ -2522,7 +2657,7 @@ impl Tabs {
             PRINTED.lock().unwrap().push(id);
             return Ok(());
         }
-        self.webview(app, id)?.print().map_err(|e| e.to_string())
+        crate::engine::print(&self.webview(app, id)?)
     }
 
     pub fn zoom_of(&self, id: u32) -> u32 {
@@ -2668,7 +2803,70 @@ fn on_site(url: &str, site: Option<&str>) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::on_site;
+    use super::{Reading, Step, on_site};
+
+    const PAGE: &str = "https://example.com/a";
+    const BLANK: &str = "about:blank";
+
+    /// What each load event ("+" started, "-" ended, then its address) is to a tab whose reader
+    /// document was just asked for.
+    fn events(webview2: bool, list: &[&str]) -> (Vec<Option<bool>>, Step) {
+        let article = crate::reader::Article {
+            title: "A".into(),
+            byline: String::new(),
+            site: String::new(),
+            html: String::new(),
+            lang: String::new(),
+            rtl: false,
+        };
+        let url = PAGE.to_string();
+        let mut r = Reading {
+            url,
+            article,
+            step: Step::Asked,
+        };
+        let got = list
+            .iter()
+            .map(|e| r.event(&e[1..], e.starts_with('-'), webview2));
+        (got.collect(), r.step)
+    }
+
+    #[test]
+    fn a_webkit_reader_document_keeps_the_tab_in_simplified_view() {
+        let own = Some(true);
+        let base = format!("+{PAGE}#part");
+        // The page before ends after its reader document was asked for.
+        let got = events(
+            false,
+            &["-https://example.com/a", &base, "-https://example.com/a"],
+        );
+        assert_eq!(got, (vec![own, own, own], Step::Shown));
+        // A link pressed while the document's pictures still load, and a page after it is shown.
+        let got = events(false, &["+https://example.com/a", "+https://example.com/b"]);
+        assert_eq!(got.0, [own, Some(false)]);
+        let got = events(
+            false,
+            &["+https://example.com/a", "-https://example.com/a", &base],
+        );
+        assert_eq!(got.0, [own, own, Some(false)]);
+    }
+
+    #[test]
+    fn a_webview2_reader_document_keeps_the_tab_in_simplified_view() {
+        let (own, start, end) = (Some(true), format!("+{BLANK}"), format!("-{BLANK}"));
+        // Text size pressed again: the document before ends after the new one was asked for.
+        let got = events(true, &[&end, &start, &end]);
+        assert_eq!(got, (vec![own, own, own], Step::Shown));
+        // Pressed twice quickly: the document before starts and ends late.
+        let got = events(true, &[&start, &end, &start, &end]);
+        assert_eq!(got, (vec![own; 4], Step::Shown));
+        // The page before ends late, and a link leaves for another page.
+        let got = events(
+            true,
+            &["-https://example.com/a", &start, "+https://example.com/b"],
+        );
+        assert_eq!(got.0, [None, own, Some(false)]);
+    }
 
     #[test]
     fn only_the_site_s_pages_reload() {

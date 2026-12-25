@@ -87,8 +87,9 @@ pub fn from_gerror(domain: &str, code: i32) -> Option<Kind> {
         ("g-io-error-quark", 24) => TimedOut,
         ("g-io-error-quark", 37 | 39) => Refused,
         ("g-io-error-quark", 38) => Offline,
-        // libsoup 3 SoupSessionError TOO_MANY_REDIRECTS.
-        ("soup-session-error-quark", 2) => Redirects,
+        // libsoup 3 SoupSessionError TOO_MANY_REDIRECTS; WebKit's own checks of a redirect (more
+        // than 20 of them, or one to an address it will not follow) have no domain and no number.
+        ("soup-session-error-quark", 2) | ("", 0) => Redirects,
         _ => Other,
     })
 }
@@ -108,6 +109,69 @@ pub fn from_webview2(status: i32) -> Option<Kind> {
         15 => Redirects,            // REDIRECT_FAILED
         _ => Other,
     })
+}
+
+/// What a main-frame navigation that WebView2 finished means for the tab (engine/windows.rs).
+#[cfg_attr(not(windows), allow(dead_code))]
+#[derive(Debug, PartialEq, Eq)]
+pub enum Ended {
+    /// The site answered: a page loaded, or it asks for a sign-in (its sheet is up).
+    Answered,
+    /// An error status with a page of the site's: the status page only if it shows nothing.
+    HttpError(u16),
+    /// An error status with nothing in it, which WebView2 covers with its own page.
+    HttpFailed(u16),
+    /// The network failed.
+    Failed(Kind),
+    /// Nothing to show: stopped, a link that is a download, a cancel, a proxy sign-in.
+    Nothing,
+}
+
+/// The ending from NavigationCompleted's `http` status, IsSuccess `ok` and WebErrorStatus `error`,
+/// with `own_page` when ContentLoading said WebView2 put its own error page up. WebView2 commits
+/// that page at the failed address, so a page check (`EMPTY_PAGE_JS`) would find its text.
+#[cfg_attr(not(windows), allow(dead_code))]
+pub fn webview2_end(http: i32, ok: bool, error: i32, own_page: bool) -> Ended {
+    match error {
+        17 => return Ended::Answered, // VALID_AUTHENTICATION_CREDENTIALS_REQUIRED
+        18 => return Ended::Nothing,  // VALID_PROXY_AUTHENTICATION_REQUIRED
+        _ => {}
+    }
+    if http >= 400 {
+        let status = u16::try_from(http).unwrap_or(0);
+        return match own_page {
+            true => Ended::HttpFailed(status),
+            false => Ended::HttpError(status),
+        };
+    }
+    if ok {
+        return Ended::Answered;
+    }
+    // CONNECTION_ABORTED without WebView2's page: window.stop(), or the answer was a download.
+    if error == 9 && !own_page {
+        return Ended::Nothing;
+    }
+    from_webview2(error).map_or(Ended::Nothing, Ended::Failed)
+}
+
+/// Whether the engine shows `shown` at `failed`, the address a status page is for: WebView2 puts
+/// its own error page there, so that page is not one to go back to. An https try fails as its
+/// http address, so the scheme does not count, nor does the fragment.
+#[cfg_attr(not(windows), allow(dead_code))]
+pub fn at_failed_address(shown: &str, failed: &str) -> bool {
+    let place = |url: &str| {
+        let u = tauri::Url::parse(url).ok()?;
+        matches!(u.scheme(), "http" | "https").then(|| {
+            let host = u.host_str().unwrap_or_default().to_string();
+            (
+                host,
+                u.port(),
+                u.path().to_string(),
+                u.query().map(str::to_string),
+            )
+        })
+    };
+    place(shown).is_some_and(|p| Some(p) == place(failed))
 }
 
 /// An error status whose page shows nothing.
@@ -370,7 +434,51 @@ mod tests {
         assert_eq!(from_gerror("g-io-error-quark", 37), Some(Refused));
         assert_eq!(from_gerror("g-io-error-quark", 38), Some(Offline));
         assert_eq!(from_gerror("soup-session-error-quark", 2), Some(Redirects));
+        assert_eq!(from_gerror("", 0), Some(Redirects));
         assert_eq!(from_gerror("WebKitNetworkError", 300), Some(Other));
+    }
+
+    #[test]
+    fn webview2_endings() {
+        let end = |http, ok, error, own_page| webview2_end(http, ok, error, own_page);
+        // A page that loaded, and an error answer with a page of the site's own.
+        assert_eq!(end(200, true, 0, false), Ended::Answered);
+        assert_eq!(end(404, false, 0, false), Ended::HttpError(404));
+        // WebView2's own page for an error answer with nothing in it: the status page.
+        assert_eq!(end(404, false, 0, true), Ended::HttpFailed(404));
+        assert_eq!(end(500, false, 0, true), Ended::HttpFailed(500));
+        // Stop and a link that is a download end as CONNECTION_ABORTED without WebView2's page.
+        assert_eq!(end(0, false, 9, false), Ended::Nothing);
+        assert_eq!(end(0, false, 9, true), Ended::Failed(Refused));
+        assert_eq!(end(0, false, 12, true), Ended::Failed(Refused));
+        assert_eq!(end(0, false, 13, true), Ended::Failed(NotFound));
+        assert_eq!(end(0, false, 14, false), Ended::Nothing);
+        // A sign-in the site asks for is answered on its sheet, not a status page.
+        assert_eq!(end(401, false, 17, true), Ended::Answered);
+        assert_eq!(end(0, false, 18, true), Ended::Nothing);
+    }
+
+    #[test]
+    fn an_engine_page_at_the_failed_address() {
+        assert!(at_failed_address(
+            "http://127.0.0.1:5/later",
+            "http://127.0.0.1:5/later"
+        ));
+        // An https try fails as its http address; the fragment and a bare host's slash aside.
+        assert!(at_failed_address(
+            "https://a.example/x#top",
+            "http://a.example/x"
+        ));
+        assert!(at_failed_address("http://a.example", "http://a.example/"));
+        assert!(!at_failed_address(
+            "http://a.example/before",
+            "http://a.example/x"
+        ));
+        assert!(!at_failed_address(
+            "http://a.example/x?b",
+            "http://a.example/x?a"
+        ));
+        assert!(!at_failed_address("about:blank", "http://a.example/x"));
     }
 
     /// The GLib numbers above are the crates' (only Linux has them).

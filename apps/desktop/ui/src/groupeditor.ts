@@ -26,7 +26,11 @@ export function nameChange(typed: string): string {
 export function renderGroupPanel(data: unknown, body: HTMLElement): void {
   const { group, focus } = data as GroupPanelData;
   const id = group.id;
-  const close = () => void call("overlay_hide");
+  // A row's command answers late on a slow machine: by then this panel may have gone and another
+  // opened, which stays.
+  const close = () => {
+    if (panel.isConnected) void call("overlay_hide");
+  };
 
   const field = h("input", {
     class: "sheet-field ge-field",

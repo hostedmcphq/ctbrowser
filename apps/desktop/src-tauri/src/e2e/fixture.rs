@@ -27,6 +27,28 @@ const FP_FRAME_HTML: &str = r#"<!doctype html><title>FP frame</title><script>
 fetch('/fp?frame=' + (typeof window.__TAURI_INTERNALS__ === 'undefined' ? 0 : 1));
 </script>"#;
 
+/// Whether the page thinks it was clicked a little after it loads, with nobody near it: the
+/// browser's own scripts (its cosmetic answer, its look at the history) must not count as a click,
+/// or the page may open windows and other apps and play films as if clicked.
+const ACT_HTML: &str = r#"<!doctype html><title>Act</title><script>
+const act = () => navigator.userActivation ? String(navigator.userActivation.isActive) : 'none';
+fetch('/act0?' + act());
+setTimeout(() => fetch('/act?' + act()), 1500);
+</script>"#;
+
+/// A page whose frame tries to post to the app as the page does, that it plays sound: only the main
+/// frame's messages count.
+const FRAME_POST_HTML: &str =
+    r#"<!doctype html><title>Frame posts</title><iframe src="/frame-posts.html"></iframe>"#;
+const FRAME_POSTS_HTML: &str = r#"<!doctype html><title>Frame</title><script>
+const m = JSON.stringify({ k: 'audible', a: true });
+fetch('/frame-posted');
+setInterval(() => {
+  try { window.__ctSend(m); } catch (e) {}
+  try { webkit.messageHandlers.ct.postMessage(m); } catch (e) {}
+}, 100);
+</script>"#;
+
 /// Host CSS and a scriptlet must be in place before this inline script runs.
 const COSMETIC_HTML: &str = r#"<!doctype html><title>Cosmetic</title><script>fetch('/cos?const=' + (window.ctE2E === 7 ? 1 : 0));</script>
 <div class="ct-e2e-generic">generic</div><div class="ct-e2e-host">host</div><div class="ct-e2e-myfilter">mine</div>"#;
@@ -157,6 +179,8 @@ a.muted = false;
 const tell = () => parent.postMessage({ net: img.naturalWidth, muted: a.muted }, '*');
 img.addEventListener('load', tell); img.addEventListener('error', tell);
 if (img.complete) tell();
+// WebKitGTK never asks for an image it holds: the frame tells once it has loaded.
+window.addEventListener('load', tell);
 </script>"#;
 
 /// The data saver's page: an image, a video that plays by itself, one that loads ahead, one the
@@ -475,6 +499,10 @@ pub fn serve() -> (u16, Log) {
                     "/fp.html" => ("200 OK", "text/html", "", FP_HTML.as_bytes().to_vec()),
                     "/fp-frame.html" => ("200 OK", "text/html", "", FP_FRAME_HTML.as_bytes().to_vec()),
                     "/fp" => ("204 No Content", "text/plain", "", Vec::new()),
+                    "/act.html" => ("200 OK", "text/html", "", ACT_HTML.as_bytes().to_vec()),
+                    "/act" | "/act0" | "/frame-posted" => ("204 No Content", "text/plain", "", Vec::new()),
+                    "/frame-post.html" => ("200 OK", "text/html", "", FRAME_POST_HTML.as_bytes().to_vec()),
+                    "/frame-posts.html" => ("200 OK", "text/html", "", FRAME_POSTS_HTML.as_bytes().to_vec()),
                     "/set-cookie" => ("200 OK", "text/html", "Set-Cookie: ct=1; Path=/\r\n", b"<title>Cookie</title>set".to_vec()),
                     "/echo-cookie" => ("200 OK", "text/html", "", b"<title>Echo</title>echo".to_vec()),
                     // View page source (P2 Task 11): the Cookie header the request had, in a

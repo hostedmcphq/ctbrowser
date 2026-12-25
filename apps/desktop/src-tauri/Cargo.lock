@@ -513,7 +513,6 @@ name = "ct_core"
 version = "0.1.0"
 dependencies = [
  "adblock",
- "anyhow",
  "arc-swap",
  "base64 0.22.1",
  "jni 0.22.4",

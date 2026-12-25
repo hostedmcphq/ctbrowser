@@ -399,7 +399,12 @@ mod tests {
             ..Default::default()
         };
         let q = "https%3A%2F%2Fcdn.example%2Fa.png";
-        let mut want = vec![OpenImage, DownloadImage, CopyImage];
+        let mut want = vec![OpenImage];
+        // Windows downloads the page's own origin only (`downloadable`).
+        if downloadable(PAGE, "https://cdn.example/a.png") {
+            want.push(DownloadImage);
+        }
+        want.push(CopyImage);
         if !crate::share::linux_copies() {
             want.push(ShareImage);
         }

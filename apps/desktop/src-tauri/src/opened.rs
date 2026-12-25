@@ -43,8 +43,10 @@ pub fn open(app: &AppHandle, urls: Vec<String>) {
             return;
         };
         for url in urls {
-            if let Err(e) = tabs.open(&a, w, &url, false) {
-                eprintln!("open {url}: {e}");
+            // Not the error itself: it carries the address, and stderr may end up in the
+            // system's log.
+            if tabs.open(&a, w, &url, false).is_err() {
+                eprintln!("open: an address another app gave was not opened");
             }
         }
     });

@@ -25,6 +25,9 @@ export function tabsRoom(inside: number, button: number, gap: number): number {
   return Math.max(0, inside - button - gap);
 }
 
+/** Windows and Linux: the strip's empty space kept before the window buttons, to move the window by. */
+const DRAG_ROOM = 32;
+
 /** Tabs narrower than this show only their icon. */
 export function iconOnly(width: number): boolean {
   return width < 72;
@@ -63,6 +66,9 @@ export class TabStrip extends HTMLElement {
   private active: number | null = null;
   private groups: TabGroup[] = [];
 
+  /** Windows and Linux: the window's own buttons at the strip's end (no title bar there). */
+  private caption: HTMLElement | null = null;
+
   /** The tabs' width and icon-only mode for the strip as wide as it is now. */
   private relayout(): void {
     const tabs = this.querySelector<HTMLElement>(".tabs");
@@ -76,7 +82,9 @@ export class TabStrip extends HTMLElement {
     const gap = parseFloat(style.columnGap) || 0;
     let chips = 0;
     for (const chip of this.querySelectorAll<HTMLElement>(".group-chip")) chips += chip.offsetWidth + 6;
-    const room = tabsRoom(inside, (add?.offsetWidth ?? 0) + (search ? search.offsetWidth + gap : 0) + chips, gap);
+    // The window buttons, and room before them to move the window by however many tabs.
+    const caption = this.caption ? this.caption.offsetWidth + gap + DRAG_ROOM : 0;
+    const room = tabsRoom(inside, (add?.offsetWidth ?? 0) + (search ? search.offsetWidth + gap : 0) + chips + caption, gap);
     const width = tabWidth(room, this.count);
     tabs.style.setProperty("--tab-w", `${width}px`);
     tabs.classList.toggle("icon-only", iconOnly(width));
@@ -148,10 +156,51 @@ export class TabStrip extends HTMLElement {
       { class: "icon-button tab-search", "aria-label": t("search_your_tabs"), title: t("search_your_tabs"), onclick: () => this.openSearch() },
       icon("search"),
     );
-    this.replaceChildren(h("div", { class: "tabs", role: "tablist", "aria-label": t("tabs"), "data-tauri-drag-region": "" }, ...tabs), add, search);
+    const tail: HTMLElement[] = os() === "macos" ? [] : [this.windowButtons()];
+    this.replaceChildren(h("div", { class: "tabs", role: "tablist", "aria-label": t("tabs"), "data-tauri-drag-region": "" }, ...tabs), add, search, ...tail);
     this.count = shown;
     this.relayout();
     this.querySelector(".tab.active")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+
+  /** Minimize, maximize (restore while maximized) and close, made once; Tauri's drag region keeps
+   * moving the window from the strip's empty space, and a double click there maximizes it. */
+  private windowButtons(): HTMLElement {
+    if (this.caption) return this.caption;
+    const button = (action: string, label: string, glyph: string): HTMLElement =>
+      h(
+        "button",
+        {
+          class: `caption-button ${action}`,
+          type: "button",
+          "aria-label": label,
+          title: label,
+          onclick: () => void call<boolean>("window_control", { action }).then((on) => this.maximized(on)).catch(() => {}),
+        },
+        icon(glyph),
+      );
+    this.caption = h(
+      "div",
+      { class: "caption" },
+      button("minimize", t("minimize"), "win-minimize"),
+      button("maximize", t("maximize"), "win-maximize"),
+      button("close", t("close"), "win-close"),
+    );
+    // A double click on the strip, the OS's keys or a snap change the window too.
+    const state = (): void => void call<boolean>("window_control", { action: "state" }).then((on) => this.maximized(on)).catch(() => {});
+    window.addEventListener("resize", state);
+    state();
+    return this.caption;
+  }
+
+  /** The maximize button reads Restore while the window is maximized. */
+  private maximized(on: boolean): void {
+    const button = this.caption?.querySelector<HTMLElement>(".maximize");
+    if (!button) return;
+    const label = on ? t("restore") : t("maximize");
+    button.setAttribute("aria-label", label);
+    button.title = label;
+    button.replaceChildren(icon(on ? "win-restore" : "win-maximize"));
   }
 
   /** Search your tabs (the strip's button, ⌘⇧A): the overlay panel under the button. */

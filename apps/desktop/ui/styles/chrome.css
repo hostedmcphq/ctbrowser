@@ -17,6 +17,20 @@ button { font: inherit; color: inherit; }
 html.mac ct-tabstrip { padding-left: 86px; }
 html.mac[dir="rtl"] ct-tabstrip { padding-left: 86px; padding-right: 8px; }
 ct-tabstrip { display: flex; align-items: flex-end; gap: 4px; padding: 0 8px; background: var(--field); min-width: 0; }
+/* Windows and Linux (window.rs): no title bar of the OS, so the window's buttons end the strip as
+   the OS draws them there: 46 px wide, the strip's height, 10 px glyphs; Close turns red. In a
+   right-to-left language they end it on the left, as Windows puts them. */
+.caption { display: flex; align-self: stretch; margin-inline: 8px -8px; }
+.caption-button {
+  flex: none; display: grid; place-items: center; width: 46px; height: 100%; padding: 0;
+  border: 0; border-radius: 0; background: none; color: var(--ink);
+}
+.caption-button .icon { width: 10px; height: 10px; }
+.caption-button:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.caption-button:active { background: color-mix(in srgb, var(--ink) 14%, transparent); }
+.caption-button.close:hover { background: #C42B1C; color: #FFFFFF; }
+.caption-button.close:active { background: color-mix(in srgb, #C42B1C 85%, #FFFFFF); color: #FFFFFF; }
+.caption-button:focus-visible { outline-offset: -2px; }
 /* Tabs share the strip (tabstrip.ts tabWidth: 240 down to 40 px); past that the strip scrolls.
    They take the width they need and no more, so New tab follows the last tab. */
 .tabs {

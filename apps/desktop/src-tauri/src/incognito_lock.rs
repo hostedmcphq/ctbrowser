@@ -10,8 +10,12 @@ use crate::tabs::Tabs;
 /// How the person left.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Leave {
+    // Only macOS watches these three (macos::observe); elsewhere a window event is all there is.
+    #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
     ScreenLocked,
+    #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
     Sleep,
+    #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
     Hidden,
     Minimized,
     OtherApp,

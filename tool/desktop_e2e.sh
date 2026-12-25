@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
-# Runs the desktop e2e modes given as arguments (apps/desktop/README.md), each with a hidden
-# window, on one data folder; fails if any does not pass. `cache` goes twice: the first run fills
-# the store, the second must compile nothing.
+# Runs the desktop e2e modes given as arguments (apps/desktop/README.md), each in its own run of
+# the app (windows hidden on the Mac), on one data folder; fails if any does not pass. `cache` goes
+# twice: the first run fills the store, the second must compile nothing.
 #   nice -n 10 tool/desktop_e2e.sh cache cache block cosmetic popup
+# CT_E2E_LOGS=<dir> keeps each mode's stderr in <dir>/<mode>.log (otherwise it is dropped).
+# Linux: run it under Xvfb (dbus-run-session -- xvfb-run -a tool/desktop_e2e.sh ...).
 # CT_E2E_SANDBOX=1 runs them inside the App Sandbox, as the Mac App Store build runs: the binary
 # goes into "target/e2e-sandbox/CTBrowser e2e.app" (com.ctbrowser.e2e, never com.ctbrowser, whose
 # container is the iOS app's on this Mac) with the app's Info.plist, signed ad hoc with Entitlements.plist minus the
@@ -44,9 +46,12 @@ if [ -n "${CT_E2E_SANDBOX:-}" ]; then
   bin="$app/Contents/MacOS/ctbrowser"
 fi
 d=$(mktemp -d); fail=0
+# Linux: the app's and WebKitGTK's own folders follow XDG; this run keeps them in its data folder.
+xdg=(); [ "$(uname)" = Linux ] && xdg=(XDG_DATA_HOME="$d/xdg/data" XDG_CACHE_HOME="$d/xdg/cache" XDG_CONFIG_HOME="$d/xdg/config")
 for m in "$@"; do
   loc=""; [ "$m" = i18n ] && loc=id-ID
-  line=$(CT_DESKTOP_LOCALE=$loc CT_DESKTOP_CHECK=$m CT_DESKTOP_DATA=$d CT_DESKTOP_DOWNLOADS=$d/downloads timeout 300 ${run[@]+"${run[@]}"} "$bin" 2>/dev/null | grep CT_DESKTOP | tail -1)
+  err=/dev/null; [ -n "${CT_E2E_LOGS:-}" ] && mkdir -p "$CT_E2E_LOGS" && err="$CT_E2E_LOGS/$m.log"
+  line=$(env ${xdg[@]+"${xdg[@]}"} CT_DESKTOP_LOCALE=$loc CT_DESKTOP_CHECK=$m CT_DESKTOP_DATA=$d CT_DESKTOP_DOWNLOADS=$d/downloads timeout 300 ${run[@]+"${run[@]}"} "$bin" 2>>"$err" | grep CT_DESKTOP | tail -1)
   echo "$m: $line"
   case "$m" in
     quit) [ -n "$line" ] || fail=1 ;;

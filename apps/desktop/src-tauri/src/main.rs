@@ -1,5 +1,10 @@
 //! CTBrowser desktop (ADR-31): windows with the chrome webview on top and a page webview per tab.
 //! Plans: docs/superpowers/plans/2026-12-08-desktop-app.md, 2026-12-08-desktop-daily.md (windows).
+// Windows: no console window beside the browser in release builds (debug keeps it for logs and e2e).
+#![cfg_attr(
+    all(not(debug_assertions), target_os = "windows"),
+    windows_subsystem = "windows"
+)]
 mod appearance;
 mod apps;
 mod clear_on_exit;
@@ -45,6 +50,9 @@ mod screens;
 mod secure_dns;
 mod session;
 mod share;
+// macOS has its menu bar for the keys.
+#[cfg(any(test, not(target_os = "macos")))]
+mod shortcuts;
 mod site_data;
 mod site_info;
 mod site_policy;
@@ -106,6 +114,7 @@ fn boot_once(app: &AppHandle, locale: &str, utc_offset_minutes: i32) -> Result<(
         }
         // The menu bar was made before the language was known; the theme as saved.
         let _ = main_thread::on_main(app, |a| {
+            #[cfg(target_os = "macos")]
             if let Ok(menu) = menu::app_menu(a) {
                 let _ = a.set_menu(menu);
             }
@@ -256,7 +265,7 @@ fn start(app: &AppHandle, locale: &str, utc_offset_minutes: i32) -> Result<(), S
 }
 
 fn main() {
-    let app = tauri::Builder::default()
+    let builder = tauri::Builder::default()
         .manage(Shell {
             engine: engine::engine(),
         })
@@ -359,8 +368,12 @@ fn main() {
             commands::tab_find,
             commands::closed_tabs,
             commands::closed_open,
-        ])
-        .menu(menu::app_menu)
+            commands::window_control,
+        ]);
+    // Windows and Linux have no menu bar, as Chrome there: ⋮ has its items, shortcuts.rs its keys.
+    #[cfg(target_os = "macos")]
+    let builder = builder.menu(menu::app_menu);
+    let app = builder
         .on_menu_event(menu::handle)
         .setup(|app| {
             #[cfg(target_os = "macos")]
@@ -376,6 +389,9 @@ fn main() {
             #[cfg(target_os = "macos")]
             incognito_lock::observe(app.handle());
             network_cost::start();
+            // e2e: the Secure DNS checks need this run's webviews to start through the proxy.
+            #[cfg(all(feature = "e2e", windows))]
+            e2e::secure_dns_at_start(app.handle());
             app.state::<tabs::Tabs>()
                 .new_window(app.handle(), None)
                 .map_err(std::io::Error::other)?;

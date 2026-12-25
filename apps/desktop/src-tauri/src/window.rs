@@ -36,6 +36,13 @@ pub fn checking() -> bool {
     cfg!(feature = "e2e") && std::env::var("CT_DESKTOP_CHECK").is_ok()
 }
 
+/// e2e windows stay hidden on the Mac only: GTK and WebView2 neither lay out nor paint a window
+/// that was never shown (0 px, no frames), so Linux and Windows show theirs, under Xvfb or on a
+/// test machine nobody works on.
+pub fn hide_windows() -> bool {
+    checking() && cfg!(target_os = "macos")
+}
+
 /// The primary monitor's work area in logical px: x, y, width, height.
 fn work_area(app: &AppHandle) -> Option<(f64, f64, f64, f64)> {
     let m = app.primary_monitor().ok()??;
@@ -100,7 +107,7 @@ fn traffic_lights(window: &Window) {
 
 /// Opens window `n` with its chrome, where `bounds` says (a saved session) or at the default size.
 pub fn create(app: &AppHandle, n: u32, bounds: Option<&WindowState>) -> tauri::Result<Window> {
-    let hidden = checking();
+    let hidden = hide_windows();
     let builder = tauri::window::WindowBuilder::new(app, label(n));
     // macOS (P1 Task 1, "full size like Chrome"): the content takes the whole window and the tab
     // strip sits in the title bar, the window buttons at its left (`traffic_lights`).
@@ -108,7 +115,12 @@ pub fn create(app: &AppHandle, n: u32, bounds: Option<&WindowState>) -> tauri::R
     let builder = builder
         .title_bar_style(tauri::TitleBarStyle::Overlay)
         .hidden_title(true);
-    let first = if hidden { None } else { work_area(app) };
+    // Windows and Linux, as Chrome there: no title bar of the OS and no menu bar. The tab strip is
+    // the title bar, its window buttons at its end (tabstrip.ts); the keys are shortcuts.rs's.
+    #[cfg(not(target_os = "macos"))]
+    let builder = builder.decorations(false);
+    // e2e windows keep the default size wherever they run.
+    let first = if checking() { None } else { work_area(app) };
     let (w, h) = match (bounds, first) {
         (Some(b), _) => (f64::from(b.width), f64::from(b.height)),
         (None, Some(area)) => {
@@ -135,12 +147,21 @@ pub fn create(app: &AppHandle, n: u32, bounds: Option<&WindowState>) -> tauri::R
     #[cfg(target_os = "macos")]
     traffic_lights(&window);
     let chrome_view = WebviewBuilder::new(chrome(n), WebviewUrl::App("index.html".into()));
-    window.add_child(
+    let _chrome_view = window.add_child(
         crate::secure_dns::with_arguments(app, chrome_view),
         LogicalPosition::new(0.0, 0.0),
         LogicalSize::new(w, layout::top()),
     )?;
+    #[cfg(windows)]
+    crate::shortcuts::watch(&_chrome_view);
+    #[cfg(target_os = "linux")]
+    edges(&_chrome_view);
     crate::overlay::create(&window, n)?;
+    // Windows: Tauri resizes a window without a frame from its edges once it is made resizable.
+    #[cfg(windows)]
+    let _ = window.set_resizable(true);
+    #[cfg(target_os = "linux")]
+    crate::shortcuts::watch_window(&window);
     let handle = app.clone();
     window.on_window_event(move |e| {
         let tabs = handle.state::<Tabs>();
@@ -174,6 +195,87 @@ pub fn create(app: &AppHandle, n: u32, bounds: Option<&WindowState>) -> tauri::R
         }
     });
     Ok(window)
+}
+
+/// Linux: a window without a frame resizes from 5 px at its edges, over whichever webview is there
+/// (Tauri does this for a window's own webview only, and these are its children).
+#[cfg(target_os = "linux")]
+pub fn edges(webview: &tauri::Webview) {
+    use gtk::gdk::{CursorType, EventMask, WindowEdge};
+    use gtk::glib::Propagation;
+    use gtk::prelude::*;
+
+    /// The edge of `view`'s window at (x, y) on the screen, while the window can resize.
+    fn edge(view: &webkit2gtk::WebView, x: f64, y: f64) -> Option<(gtk::gdk::Window, WindowEdge)> {
+        let top = view.toplevel()?.downcast::<gtk::Window>().ok()?;
+        if top.is_decorated() || !top.is_resizable() || top.is_maximized() {
+            return None;
+        }
+        let gdk = top.window()?;
+        // Full screen (a video, F11): the page reaches the screen's edges, which resize nothing.
+        if gdk.state().contains(gtk::gdk::WindowState::FULLSCREEN) {
+            return None;
+        }
+        let (left, top_y) = gdk.position();
+        let border = f64::from(gdk.scale_factor() * 5);
+        let (x, y) = (x - f64::from(left), y - f64::from(top_y));
+        let (w, h) = (f64::from(gdk.width()), f64::from(gdk.height()));
+        let (l, r, t, b) = (x < border, x >= w - border, y < border, y >= h - border);
+        let at = match (l, r, t, b) {
+            (true, _, true, _) => WindowEdge::NorthWest,
+            (_, true, true, _) => WindowEdge::NorthEast,
+            (true, _, _, true) => WindowEdge::SouthWest,
+            (_, true, _, true) => WindowEdge::SouthEast,
+            (true, ..) => WindowEdge::West,
+            (_, true, ..) => WindowEdge::East,
+            (_, _, true, _) => WindowEdge::North,
+            (_, _, _, true) => WindowEdge::South,
+            _ => return None,
+        };
+        Some((gdk, at))
+    }
+
+    fn cursor(at: WindowEdge) -> CursorType {
+        match at {
+            WindowEdge::NorthWest => CursorType::TopLeftCorner,
+            WindowEdge::NorthEast => CursorType::TopRightCorner,
+            WindowEdge::SouthWest => CursorType::BottomLeftCorner,
+            WindowEdge::SouthEast => CursorType::BottomRightCorner,
+            WindowEdge::West => CursorType::LeftSide,
+            WindowEdge::East => CursorType::RightSide,
+            WindowEdge::North => CursorType::TopSide,
+            _ => CursorType::BottomSide,
+        }
+    }
+
+    let _ = webview.with_webview(|p| {
+        let view = p.inner();
+        view.add_events(EventMask::POINTER_MOTION_MASK | EventMask::BUTTON_PRESS_MASK);
+        view.connect_motion_notify_event(|view, event| {
+            let (x, y) = event.root();
+            match (edge(view, x, y), view.window()) {
+                (Some((_, at)), Some(own)) => {
+                    let shape = gtk::gdk::Cursor::for_display(&own.display(), cursor(at));
+                    own.set_cursor(shape.as_ref());
+                    Propagation::Stop
+                }
+                _ => Propagation::Proceed,
+            }
+        });
+        view.connect_button_press_event(|view, event| {
+            if event.button() != 1 {
+                return Propagation::Proceed;
+            }
+            let (x, y) = event.root();
+            match edge(view, x, y) {
+                Some((gdk, at)) => {
+                    gdk.begin_resize_drag(at, 1, x as i32, y as i32, event.time());
+                    Propagation::Stop
+                }
+                None => Propagation::Proceed,
+            }
+        });
+    });
 }
 
 #[cfg(test)]

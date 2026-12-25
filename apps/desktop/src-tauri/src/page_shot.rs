@@ -23,6 +23,7 @@ const LONGEST: Duration = Duration::from_secs(40);
 /// the first picture.
 #[cfg(any(not(target_os = "macos"), feature = "e2e"))]
 pub const FLASH: &str = "(() => {
+  window[Symbol.for('ct.flash')] = 1;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return 0;
   const white = document.documentElement.appendChild(document.createElement('div'));
   white.style.cssText = 'all:initial;position:fixed;inset:0;z-index:2147483647;background:#fff;pointer-events:none';
@@ -30,6 +31,20 @@ pub const FLASH: &str = "(() => {
   setTimeout(() => white.remove(), 350);
   return 1;
 })()";
+
+/// Images and CSS backgrounds still on their way anywhere on the page, which WebView2 draws at once.
+/// Only what is shown counts: one in a closed menu or a folded part may never load (capture.js),
+/// and asking for it would fetch what the page never did.
+#[cfg(windows)]
+const COMING: &str = r#"(() => {
+  const shown = (e) => e.getClientRects().length > 0;
+  const urls = new Set();
+  for (const e of document.querySelectorAll('*'))
+    if (shown(e))
+      for (const [, url] of getComputedStyle(e).backgroundImage.matchAll(/url\("(.*?)"\)/g)) urls.add(url);
+  const backgrounds = [...urls].map((url) => Object.assign(new Image(), { src: url }));
+  return [...document.images].filter(shown).concat(backgrounds).filter((i) => !i.complete).length;
+})()"#;
 
 /// The picture on its way; one at a time.
 static NOW: Mutex<Option<Arc<AtomicBool>>> = Mutex::new(None);
@@ -102,11 +117,9 @@ impl Shot {
     /// The value of the expression `js` in the page.
     pub fn ask(&self, js: String) -> Result<Value, String> {
         let (tx, rx) = mpsc::channel();
-        self.webview
-            .eval_with_callback(js, move |answer| {
-                let _ = tx.send(answer);
-            })
-            .map_err(|e| e.to_string())?;
+        crate::engine::ask(&self.webview, js, move |answer| {
+            let _ = tx.send(answer);
+        })?;
         serde_json::from_str(&self.wait(&rx)?).map_err(|e| e.to_string())
     }
 
@@ -236,21 +249,33 @@ pub fn running() -> bool {
 fn take(shot: &Shot) -> Result<Picture, String> {
     let shell = shot.app.state::<crate::Shell>();
     shell.engine.hold(shot)?;
+    // Another page can load between two looks at the tab; what the scripts left in this one tells
+    // them apart: the flash's mark (a load in its pause), then the capture's.
     #[cfg(not(target_os = "macos"))]
-    {
+    let flashed = {
         shot.ask(FLASH.into())?;
         shot.pause(400)?;
-    }
+        "(Symbol.for('ct.flash') in window)"
+    };
+    #[cfg(target_os = "macos")]
+    let flashed = "true";
     let ready = format!("{}({SCROLL_MS}, false)", capture::scripts().ready);
-    // Another page can load between two looks at the tab; what the script left in this one tells them apart.
     let here = "(Symbol.for('ct.capture') in window)";
-    let mut size = shot.ask(ready.clone())?;
+    let mut size = shot.ask(format!("{flashed} ? {ready} : null"))?;
     while size == "" {
         shot.pause(100)?;
         size = shot.ask(format!("{here} ? {ready} : null"))?;
     }
     if !size.is_string() {
         return Err("another page".into());
+    }
+    // Images still on their way are waited for (spec, Waiting), 3 s at most.
+    #[cfg(windows)]
+    for _ in 0..30 {
+        if shot.ask(COMING.into())?.as_u64() == Some(0) {
+            break;
+        }
+        shot.pause(100)?;
     }
     let picture = shell.engine.picture(shot)?;
     match shot.ask(here.into())? {
@@ -262,9 +287,10 @@ fn take(shot: &Shot) -> Result<Picture, String> {
 /// The page as it was: styles, then its place, then in view again.
 fn put_back(shot: &Shot) {
     let capture::Scripts { ready, still } = capture::scripts();
-    let _ = shot
-        .webview
-        .eval(format!("{still}(false, false, true);{ready}(0, true)"));
+    let _ = crate::engine::run(
+        &shot.webview,
+        format!("{still}(false, false, true);{ready}(0, true)"),
+    );
     std::thread::sleep(Duration::from_millis(150));
     shot.app
         .state::<crate::Shell>()

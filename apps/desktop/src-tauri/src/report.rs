@@ -238,15 +238,14 @@ pub fn read_storage(webview: &Webview) -> Option<Storage> {
         "__ctStorage{nanos:x}{:x}",
         NEXT.fetch_add(1, Ordering::Relaxed)
     );
-    webview.eval(read_js(&slot)).ok()?;
+    crate::engine::run(webview, read_js(&slot)).ok()?;
     let deadline = Instant::now() + Duration::from_secs(3);
     loop {
         let (tx, rx) = mpsc::channel();
-        webview
-            .eval_with_callback(take_js(&slot), move |answer| {
-                let _ = tx.send(answer);
-            })
-            .ok()?;
+        crate::engine::ask(webview, take_js(&slot), move |answer| {
+            let _ = tx.send(answer);
+        })
+        .ok()?;
         let answer = rx.recv_timeout(Duration::from_secs(1)).ok();
         let json = answer.and_then(|a| serde_json::from_str::<Option<String>>(a.trim()).ok()?);
         if let Some(json) = json {

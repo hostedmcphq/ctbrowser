@@ -587,7 +587,9 @@ mod os {
         let host = parsed.host_str().ok_or("no host")?;
         let secure = parsed.scheme() == "https";
         let port = parsed.port_or_known_default().unwrap_or(443);
-        let path = &url[parsed.path().as_ptr() as usize - url.as_ptr() as usize..];
+        // The request target: path and query as the parsed address has them (not an offset into
+        // `url`, which is another string).
+        let path = &parsed[url::Position::BeforePath..url::Position::AfterQuery];
         let err = |what: &str| format!("{what}: {}", windows::core::Error::from_thread());
         unsafe {
             // Through the Secure DNS proxy while it is on, else the system's proxy settings.
@@ -649,6 +651,7 @@ mod os {
                 // The proxy's credentials, used when it answers 407. WinHTTP wants these two
                 // options' lengths in characters, so each slice is as long as its string in
                 // UTF-16 units while it points at the units themselves (twice that many bytes).
+                // It also reads on to a NUL, so the units end with one past that length.
                 for (option, text) in [
                     (
                         WINHTTP_OPTION_PROXY_USERNAME,
@@ -656,8 +659,9 @@ mod os {
                     ),
                     (WINHTTP_OPTION_PROXY_PASSWORD, crate::secure_dns::token()),
                 ] {
-                    let wide: Vec<u16> = text.encode_utf16().collect();
-                    let units = std::slice::from_raw_parts(wide.as_ptr().cast::<u8>(), wide.len());
+                    let wide: Vec<u16> = text.encode_utf16().chain([0]).collect();
+                    let units =
+                        std::slice::from_raw_parts(wide.as_ptr().cast::<u8>(), wide.len() - 1);
                     let _ = WinHttpSetOption(Some(request.0), option, Some(units));
                 }
             }

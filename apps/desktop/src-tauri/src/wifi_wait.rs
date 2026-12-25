@@ -57,6 +57,8 @@ pub enum Gate {
 pub fn gate(app: &AppHandle, tab: u32, incognito: bool, url: &str) -> Gate {
     let profile = crate::tabs::profile_of(tab);
     if let Some(row) = passed(url, &profile) {
+        // The file came: nothing more to allow in its tab.
+        starting_in(tab);
         return Gate::Go((row > 0).then_some(row));
     }
     let mb = ct_core::api::settings::get_settings().map_or(0, |s| s.download_wifi_only_mb);
@@ -200,7 +202,7 @@ fn start(app: &AppHandle, w: Waiting) {
                 return;
             }
         }
-        if passed(&w.url, &w.profile).is_some() {
+        if gave_up(&w) {
             failed(&w);
             crate::tabs::download_ended(w.tab);
         }
@@ -223,15 +225,37 @@ fn place(app: &AppHandle, w: &Waiting) -> Place {
         .engine
         .download(&webview, &w.url)
     {
-        eprintln!("{}: {e}", w.url);
+        eprintln!("waiting download: {e}");
     }
     Place::Left
+}
+
+/// Tabs whose page `press` made click a file that waited. WebView2 counts that click as the
+/// site's next download without its person, and asks whether the site may download several files:
+/// this one the person asked for already.
+static STARTING: Mutex<Vec<u32>> = Mutex::new(Vec::new());
+
+/// Whether tab `tab`'s page is starting a file that waited; true once for each start.
+pub fn starting_in(tab: u32) -> bool {
+    let mut starting = STARTING.lock().unwrap();
+    let at = starting.iter().position(|t| *t == tab);
+    at.map(|i| starting.remove(i)).is_some()
 }
 
 /// `w` may start: the engine's next question about it is answered with yes.
 fn pass(w: &Waiting) {
     let pass = (w.url.clone(), w.profile.clone(), w.id);
     PASSED.lock().unwrap().push(pass);
+}
+
+/// The site never answered `w`'s start: its pass goes (true when it was still there), and so does
+/// the mark of its tab's click, or the page's next file without its person would be taken for it.
+fn gave_up(w: &Waiting) -> bool {
+    let gone = passed(&w.url, &w.profile).is_some();
+    if gone {
+        starting_in(w.tab);
+    }
+    gone
 }
 
 /// The page of `w`'s tab clicks a link to the file; false when the tab is not there any more.
@@ -247,7 +271,10 @@ fn press(app: &AppHandle, w: &Waiting) -> bool {
             return false;
         };
         pass(&w);
-        let _ = webview.eval(js);
+        if cfg!(windows) {
+            STARTING.lock().unwrap().push(w.tab);
+        }
+        let _ = crate::engine::run(&webview, js);
         true
     })
     .unwrap_or(false)
@@ -300,7 +327,23 @@ pub fn forget(id: i64) {
 
 #[cfg(test)]
 mod tests {
-    use super::waits;
+    use super::*;
+
+    #[test]
+    fn a_start_the_site_never_answered_leaves_no_mark() {
+        let w = Waiting {
+            id: 7,
+            url: "https://a.example/never".into(),
+            tab: 4242,
+            profile: "p".into(),
+        };
+        pass(&w);
+        STARTING.lock().unwrap().push(w.tab);
+        assert!(gave_up(&w));
+        // The page's next file without its person is not taken for this one.
+        assert!(!starting_in(w.tab));
+        assert!(!gave_up(&w));
+    }
 
     #[test]
     fn only_big_known_files_on_expensive_networks_wait() {

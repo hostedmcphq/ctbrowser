@@ -239,14 +239,41 @@ mod os {
                 let _ = done.send(Err("no website data manager".into()));
                 return;
             };
-            manager.clear(
-                types,
-                glib::TimeSpan::from_microseconds(span),
-                None::<&webkit2gtk::gio::Cancellable>,
-                move |result| {
-                    let _ = done.send(result.map_err(|e| e.to_string()));
-                },
-            );
+            // WebKitGTK keeps no dates for cookies and leaves them all when given a time span:
+            // they go whole whatever the range, as on Android; the rest goes by the range.
+            let cookies = WebsiteDataTypes::COOKIES;
+            let parts: Vec<(WebsiteDataTypes, i64)> = if span != 0 && types.contains(cookies) {
+                vec![(cookies, 0), (types - cookies, span)]
+            } else {
+                vec![(types, span)]
+            };
+            let parts: Vec<_> = parts.into_iter().filter(|(t, _)| !t.is_empty()).collect();
+            if parts.is_empty() {
+                let _ = done.send(Ok(()));
+                return;
+            }
+            // The last part to finish answers, with the first failure if any.
+            let left = std::sync::Arc::new(std::sync::Mutex::new((parts.len(), Ok(()))));
+            for (kinds, span) in parts {
+                let (left, done) = (left.clone(), done.clone());
+                manager.clear(
+                    kinds,
+                    glib::TimeSpan::from_microseconds(span),
+                    None::<&webkit2gtk::gio::Cancellable>,
+                    move |result| {
+                        let mut l = left.lock().unwrap();
+                        if let Err(e) = result
+                            && l.1.is_ok()
+                        {
+                            l.1 = Err(e.to_string());
+                        }
+                        l.0 -= 1;
+                        if l.0 == 0 {
+                            let _ = done.send(std::mem::replace(&mut l.1, Ok(())));
+                        }
+                    },
+                );
+            }
         })
         .map_err(|e| e.to_string())
     }

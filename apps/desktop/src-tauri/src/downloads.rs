@@ -6,10 +6,12 @@ use std::collections::{HashMap, VecDeque};
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::sync::{LazyLock, Mutex};
+use std::time::{Duration, Instant};
 
 use ct_core::api::downloads as core;
 use ct_core::domain::model::DownloadStatus;
 use serde::Serialize;
+#[cfg(not(target_os = "linux"))]
 use tauri::webview::DownloadEvent;
 use tauri::{AppHandle, Emitter, EventTarget, Manager};
 
@@ -258,6 +260,21 @@ fn ended(
     done
 }
 
+/// Downloads the app refused (the save panel's Cancel, a file waiting for Wi-Fi), by address and
+/// tab, with when: macOS and Windows still tell of their end, as a failure, which must not end a
+/// download of the same address that is running.
+#[cfg(not(target_os = "linux"))]
+static REFUSED: Mutex<Vec<(String, u32, Instant)>> = Mutex::new(Vec::new());
+
+/// Takes the refusal of `url` in tab `tab` off `list`, if one is there from the last 30 s: an
+/// engine that never tells of a refused download leaves none for longer.
+#[cfg_attr(target_os = "linux", allow(dead_code))]
+fn take_refusal(list: &mut Vec<(String, u32, Instant)>, url: &str, tab: u32, now: Instant) -> bool {
+    list.retain(|(_, _, at)| now.duration_since(*at) < Duration::from_secs(30));
+    let at = list.iter().position(|(u, t, _)| u == url && *t == tab);
+    at.map(|i| list.remove(i)).is_some()
+}
+
 /// Whether tab `id` has a download on its way: its webview must stay until it ends (Tabs kept in
 /// memory), since the engine's download goes with the webview that started it.
 pub fn running_in(id: u32) -> bool {
@@ -319,8 +336,18 @@ pub fn running_bytes() -> HashMap<i64, u64> {
         .values()
         .flatten()
         .filter(|g| g.profile == active)
-        .map(|g| (g.id, std::fs::metadata(&g.path).map_or(0, |m| m.len())))
+        .map(|g| (g.id, bytes_so_far(&g.path)))
         .collect()
+}
+
+/// Bytes on disk so far of a download to `path`. WebKitGTK holds the place with an empty file,
+/// writes to a part file next to it (`.wkdownload`) and moves that there at the end; the other
+/// engines write in place.
+fn bytes_so_far(path: &Path) -> u64 {
+    let size = |p: &Path| std::fs::metadata(p).ok().map(|m| m.len());
+    let mut part = path.as_os_str().to_owned();
+    part.push(".wkdownload");
+    size(Path::new(&part)).or_else(|| size(path)).unwrap_or(0)
 }
 
 /// What the chrome hears (event `download`).
@@ -482,143 +509,305 @@ pub fn shared_image(dir: &Path, url: &str, bytes: &[u8], mime: &str) -> Result<P
     Ok(path)
 }
 
-/// The webview's download hook for tab `tab`: where a file goes, then how it went.
+/// The webview's download hook for tab `tab`: where a file goes, then how it went. Linux has its
+/// own hook on the web context ([`watch`]).
+#[cfg(not(target_os = "linux"))]
 pub fn handle(app: &AppHandle, tab: u32, incognito: bool, event: DownloadEvent<'_>) -> bool {
     match event {
         DownloadEvent::Requested { url, destination } => {
-            // The navigation that became this download ends as a failure on Windows.
-            crate::problem::download_started(tab);
-            // Read before the save panel: the profile can change while it is open.
-            let profile = crate::tabs::profile_of(tab);
-            // Large files wait for Wi-Fi (P4 Task 17): held now, started again later, in the row
-            // that waited.
-            let waited = match crate::wifi_wait::gate(app, tab, incognito, url.as_str()) {
-                crate::wifi_wait::Gate::Held => return false,
-                crate::wifi_wait::Gate::Go(row) => row,
-            };
-            let stopped = |how: DownloadStatus| {
-                if let Some(id) = waited {
-                    let _ =
-                        core::update_download_status(id, how, None, None, Some(profile.clone()));
-                }
-                false
-            };
-            let Some(dir) = folder(app) else {
-                return stopped(DownloadStatus::Failed);
-            };
-            // The engine's name honours Content-Disposition; the URL's is the fallback.
-            let suggested = engine_name(destination)
-                .filter(|n| !n.is_empty())
-                .unwrap_or_else(|| core::suggest_file_name(url.to_string(), None, None));
-            let _ = std::fs::create_dir_all(&dir);
-            let path = {
-                let going = GOING.lock().unwrap();
-                unique_path(&dir, &safe_name(&suggested), |p| {
-                    p.exists() || going.values().flatten().any(|g| g.path == p)
-                })
-            };
-            // Ask before downloading (and always in incognito, as Android): the OS's save panel.
-            // No lock is held while it is open: other downloads finish meanwhile.
-            let ask =
-                incognito || ct_core::api::settings::get_settings().is_ok_and(|s| s.download_ask);
-            let path = if ask {
-                let name = path
-                    .file_name()
-                    .map(|n| n.to_string_lossy().into_owned())
-                    .unwrap_or_default();
-                match crate::save_panel::ask(&dir, &name) {
-                    Some(chosen) => chosen,
-                    None => return stopped(DownloadStatus::Cancelled),
-                }
-            } else {
-                path
-            };
-            let name = path
-                .file_name()
-                .map(|n| n.to_string_lossy().into_owned())
-                .unwrap_or_default();
-            let local = path.to_string_lossy().into_owned();
-            let row = match waited {
-                Some(id) => {
-                    core::rename_download(id, name.clone(), Some(profile.clone())).map(|()| id)
-                }
-                None => core::create_download(
-                    url.to_string(),
-                    name.clone(),
-                    None,
-                    None,
-                    incognito,
-                    Some(profile.clone()),
-                )
-                .map(|r| r.id),
-            };
-            let started = row.and_then(|id| {
-                core::update_download_status(
-                    id,
-                    DownloadStatus::Running,
-                    None,
-                    Some(local),
-                    Some(profile.clone()),
-                )
-                .map(|()| id)
-            });
-            let Ok(id) = started else {
-                note(app, &profile, tab, 0, "failed", &name);
-                return false;
-            };
-            let mut going = GOING.lock().unwrap();
-            going.entry(url.to_string()).or_default().push_back(Going {
-                id,
-                path: path.clone(),
-                name: name.clone(),
-                tab,
-                profile: profile.clone(),
-            });
-            drop(going);
-            *destination = path;
-            note(app, &profile, tab, id, "started", &name);
-            true
+            let address = url.to_string();
+            let go = on_requested(app, tab, incognito, url, destination);
+            if !go {
+                REFUSED.lock().unwrap().push((address, tab, Instant::now()));
+            }
+            go
         }
         DownloadEvent::Finished { url, path, success } => {
-            let profile = crate::tabs::profile_of(tab);
-            let done = ended(&mut GOING.lock().unwrap(), url.as_str(), tab, &profile);
-            let Some(g) = done else {
+            let now = Instant::now();
+            if !success && take_refusal(&mut REFUSED.lock().unwrap(), url.as_str(), tab, now) {
                 return true;
-            };
-            // macOS names no path; the one chosen at the start is where it went.
-            let path = path.unwrap_or(g.path);
-            let local = path.to_string_lossy().into_owned();
-            let size = std::fs::metadata(&path).ok().map(|m| m.len() as i64);
-            if success {
-                let _ = core::update_download_status(
-                    g.id,
-                    DownloadStatus::Done,
-                    size,
-                    Some(local),
-                    Some(g.profile.clone()),
-                );
-                note(app, &g.profile, g.tab, g.id, "done", &g.name);
-            } else {
-                let _ = std::fs::remove_file(&path);
-                let _ = core::update_download_status(
-                    g.id,
-                    DownloadStatus::Failed,
-                    None,
-                    None,
-                    Some(g.profile.clone()),
-                );
-                note(app, &g.profile, g.tab, g.id, "failed", &g.name);
             }
-            crate::tabs::download_ended(g.tab);
-            true
+            on_finished(app, tab, url.as_str(), path, success)
         }
         _ => true,
     }
 }
 
+/// Tab `tab` downloads `url`: where the file goes (`destination`, the engine's name in it), or
+/// false to stop it.
+fn on_requested(
+    app: &AppHandle,
+    tab: u32,
+    incognito: bool,
+    url: tauri::Url,
+    destination: &mut PathBuf,
+) -> bool {
+    // The navigation that became this download ends as a failure on Windows.
+    crate::problem::download_started(tab);
+    // Read before the save panel: the profile can change while it is open.
+    let profile = crate::tabs::profile_of(tab);
+    // Large files wait for Wi-Fi (P4 Task 17): held now, started again later, in the row
+    // that waited.
+    let waited = match crate::wifi_wait::gate(app, tab, incognito, url.as_str()) {
+        crate::wifi_wait::Gate::Held => return false,
+        crate::wifi_wait::Gate::Go(row) => row,
+    };
+    let stopped = |how: DownloadStatus| {
+        if let Some(id) = waited {
+            let _ = core::update_download_status(id, how, None, None, Some(profile.clone()));
+        }
+        false
+    };
+    let Some(dir) = folder(app) else {
+        return stopped(DownloadStatus::Failed);
+    };
+    // The engine's name honours Content-Disposition; the URL's is the fallback.
+    let suggested = engine_name(destination)
+        .filter(|n| !n.is_empty())
+        .unwrap_or_else(|| core::suggest_file_name(url.to_string(), None, None));
+    let _ = std::fs::create_dir_all(&dir);
+    let path = {
+        let going = GOING.lock().unwrap();
+        unique_path(&dir, &safe_name(&suggested), |p| {
+            p.exists() || going.values().flatten().any(|g| g.path == p)
+        })
+    };
+    // Ask before downloading (and always in incognito, as Android): the OS's save panel.
+    // No lock is held while it is open: other downloads finish meanwhile.
+    let ask = incognito || ct_core::api::settings::get_settings().is_ok_and(|s| s.download_ask);
+    let path = if ask {
+        let name = path
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        match crate::save_panel::ask(&dir, &name) {
+            Some(chosen) => chosen,
+            None => return stopped(DownloadStatus::Cancelled),
+        }
+    } else {
+        path
+    };
+    let name = path
+        .file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    let local = path.to_string_lossy().into_owned();
+    let row = match waited {
+        Some(id) => core::rename_download(id, name.clone(), Some(profile.clone())).map(|()| id),
+        None => core::create_download(
+            url.to_string(),
+            name.clone(),
+            None,
+            None,
+            incognito,
+            Some(profile.clone()),
+        )
+        .map(|r| r.id),
+    };
+    let started = row.and_then(|id| {
+        core::update_download_status(
+            id,
+            DownloadStatus::Running,
+            None,
+            Some(local),
+            Some(profile.clone()),
+        )
+        .map(|()| id)
+    });
+    let Ok(id) = started else {
+        note(app, &profile, tab, 0, "failed", &name);
+        return false;
+    };
+    let mut going = GOING.lock().unwrap();
+    going.entry(url.to_string()).or_default().push_back(Going {
+        id,
+        path: path.clone(),
+        name: name.clone(),
+        tab,
+        profile: profile.clone(),
+    });
+    drop(going);
+    *destination = path;
+    note(app, &profile, tab, id, "started", &name);
+    true
+}
+
+/// Tab `tab`'s download of `url` ended, at `path` where the engine says.
+fn on_finished(app: &AppHandle, tab: u32, url: &str, path: Option<PathBuf>, success: bool) -> bool {
+    let profile = crate::tabs::profile_of(tab);
+    let done = ended(&mut GOING.lock().unwrap(), url, tab, &profile);
+    let Some(g) = done else {
+        return true;
+    };
+    // macOS names no path; the one chosen at the start is where it went.
+    let path = path.unwrap_or(g.path);
+    let local = path.to_string_lossy().into_owned();
+    let size = std::fs::metadata(&path).ok().map(|m| m.len() as i64);
+    if success {
+        let _ = core::update_download_status(
+            g.id,
+            DownloadStatus::Done,
+            size,
+            Some(local),
+            Some(g.profile.clone()),
+        );
+        note(app, &g.profile, g.tab, g.id, "done", &g.name);
+    } else {
+        let _ = std::fs::remove_file(&path);
+        let _ = core::update_download_status(
+            g.id,
+            DownloadStatus::Failed,
+            None,
+            None,
+            Some(g.profile.clone()),
+        );
+        note(app, &g.profile, g.tab, g.id, "failed", &g.name);
+    }
+    crate::tabs::download_ended(g.tab);
+    true
+}
+
+/// Linux: WebKitGTK tells of downloads on the web context, where wry hooks a handler for every
+/// webview it makes (its default takes every file to its own folder): the first webview made,
+/// open or closed, would answer for every download. Each context gets one hook of ours instead,
+/// which takes the question from wry's and finds the tab by the download's view.
+#[cfg(target_os = "linux")]
+pub fn watch(webview: &tauri::Webview, tab: u32) {
+    use glib::prelude::ObjectExt;
+    use webkit2gtk::{WebContextExt, WebViewExt};
+    let app = webview.app_handle().clone();
+    let _ = webview.with_webview(move |p| {
+        let view = p.inner();
+        // SAFETY: the key holds a u32 only, here and in `linux_started`.
+        unsafe { view.set_data(TAB_KEY, tab) };
+        let Some(context) = view.context() else {
+            return;
+        };
+        // SAFETY: the key holds a bool only.
+        if unsafe { context.data::<bool>(WATCHED_KEY) }.is_some() {
+            return;
+        }
+        unsafe { context.set_data(WATCHED_KEY, true) };
+        context.connect_download_started(move |_, download| linux_started(&app, download));
+    });
+}
+
+#[cfg(target_os = "linux")]
+const TAB_KEY: &str = "ct-tab";
+#[cfg(target_os = "linux")]
+const WATCHED_KEY: &str = "ct-downloads";
+
+/// A download began in a Linux webview: the tab its view shows decides where it goes.
+#[cfg(target_os = "linux")]
+fn linux_started(app: &AppHandle, download: &webkit2gtk::Download) {
+    use std::cell::Cell;
+    use std::rc::Rc;
+
+    use glib::prelude::ObjectExt;
+    use webkit2gtk::{DownloadExt, URIRequestExt, WebViewExt};
+    let view = download.web_view();
+    // SAFETY: TAB_KEY holds a u32 (`watch`).
+    let tab = view
+        .as_ref()
+        .and_then(|v| unsafe { v.data::<u32>(TAB_KEY) })
+        .map(|t| unsafe { *t.as_ref() });
+    let Some(tab) = tab else {
+        download.cancel();
+        return;
+    };
+    let incognito = view.is_some_and(|v| v.is_ephemeral());
+    // wry gives every webview a download handler of its own (by default one that takes every file
+    // to its own folder), hooked on the context before this one: each has hooked this download's
+    // destination question, and the first to answer would win. Theirs go, so the tab decides.
+    // SAFETY: the instance is the live download; the signal is WebKitDownload's own.
+    unsafe {
+        use glib::prelude::ObjectType;
+        use glib::translate::IntoGlib;
+        let instance: *mut glib::gobject_ffi::GObject = download.as_ptr().cast();
+        let signal = glib::gobject_ffi::g_signal_lookup(
+            c"decide-destination".as_ptr(),
+            <webkit2gtk::Download as glib::prelude::StaticType>::static_type().into_glib(),
+        );
+        glib::gobject_ffi::g_signal_handlers_disconnect_matched(
+            instance,
+            glib::gobject_ffi::G_SIGNAL_MATCH_ID,
+            signal,
+            0,
+            std::ptr::null_mut(),
+            std::ptr::null_mut(),
+            std::ptr::null_mut(),
+        );
+    }
+    let address = |d: &webkit2gtk::Download| {
+        d.request()
+            .and_then(|r| r.uri())
+            .and_then(|u| u.parse::<tauri::Url>().ok())
+    };
+    // Only a download this hook let go has a place in the list: a refused one ends too.
+    let accepted = Rc::new(Cell::new(false));
+    let accept = accepted.clone();
+    let asked = app.clone();
+    download.connect_decide_destination(move |download, suggested| {
+        let Some(url) = address(download) else {
+            download.cancel();
+            return true;
+        };
+        let mut destination = folder(&asked).unwrap_or_default().join(suggested);
+        // WebKitGTK's 4.x API takes the destination as a URI (only 6.0 takes a path).
+        match on_requested(&asked, tab, incognito, url, &mut destination)
+            .then(|| tauri::Url::from_file_path(&destination).ok())
+            .flatten()
+        {
+            Some(uri) => {
+                accept.set(true);
+                download.set_destination(uri.as_str());
+            }
+            None => download.cancel(),
+        }
+        true
+    });
+    let failed = Rc::new(Cell::new(false));
+    let fail = failed.clone();
+    download.connect_failed(move |_, e| {
+        fail.set(true);
+        // No address: stderr may end up in the system's log, an incognito file's too.
+        if !e.matches(webkit2gtk::DownloadError::CancelledByUser) {
+            eprintln!("download: {e}");
+        }
+    });
+    let ended_app = app.clone();
+    download.connect_finished(move |download| {
+        let Some(url) = address(download).filter(|_| accepted.get()) else {
+            return;
+        };
+        let ok = !failed.get();
+        let path = download
+            .destination()
+            .filter(|_| ok)
+            .and_then(|d| tauri::Url::parse(d.as_str()).ok())
+            .and_then(|u| u.to_file_path().ok());
+        on_finished(&ended_app, tab, url.as_str(), path, ok);
+    });
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_refused_download_does_not_end_the_running_one() {
+        let now = Instant::now();
+        let url = "https://a.example/f.zip";
+        let mut list = vec![(url.to_string(), 3, now)];
+        assert!(!take_refusal(&mut list, url, 4, now), "another tab's");
+        assert!(take_refusal(&mut list, url, 3, now));
+        assert!(!take_refusal(&mut list, url, 3, now), "once");
+        // An engine that never told of it leaves the mark 30 s at most.
+        let mut old = vec![(url.to_string(), 3, now)];
+        let later = now + Duration::from_secs(31);
+        assert!(!take_refusal(&mut old, url, 3, later));
+        assert!(old.is_empty());
+    }
 
     #[test]
     fn shared_images_are_named_and_old_ones_go() {
@@ -674,6 +863,25 @@ mod tests {
         assert_eq!(end(9, "work"), None);
         assert_eq!(end(7, "main"), Some(("main".into(), 1)));
         assert!(going.is_empty());
+    }
+
+    /// WebKitGTK writes a download to a part file next to its place and moves it there at the end:
+    /// the panel's progress counts that file until then (seen on WebKitGTK 2.52).
+    #[test]
+    fn bytes_so_far_count_the_part_file_until_the_end() {
+        let dir = std::env::temp_dir().join(format!("ct-part-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("a.bin");
+        assert_eq!(bytes_so_far(&path), 0);
+        // It holds the place with an empty file meanwhile.
+        std::fs::write(&path, b"").unwrap();
+        std::fs::write(dir.join("a.bin.wkdownload"), b"12345").unwrap();
+        assert_eq!(bytes_so_far(&path), 5);
+        std::fs::remove_file(dir.join("a.bin.wkdownload")).unwrap();
+        std::fs::write(&path, b"1234567").unwrap();
+        assert_eq!(bytes_so_far(&path), 7);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

@@ -25,13 +25,27 @@ pub struct HistoryService {
     repo: Arc<dyn HistoryRepo>,
     tx: Sender<Msg>,
     utc_offset_ms: i64,
+    /// The writer, which holds the database until it has written the last visits.
+    writer: Option<thread::JoinHandle<()>>,
+}
+
+impl Drop for HistoryService {
+    /// The writer ends with the service, so the database is closed once the profile is left
+    /// (Windows cannot delete the folder of an open one).
+    fn drop(&mut self) {
+        // Its channel closes: the writer writes what is left and stops.
+        self.tx = mpsc::channel().0;
+        if let Some(writer) = self.writer.take() {
+            let _ = writer.join();
+        }
+    }
 }
 
 impl HistoryService {
     pub fn new(repo: Arc<dyn HistoryRepo>, utc_offset_minutes: i32) -> Self {
         let (tx, rx) = mpsc::channel();
         let writer_repo = repo.clone();
-        thread::Builder::new()
+        let writer = thread::Builder::new()
             .name("ct-history".into())
             .spawn(move || writer(writer_repo, rx))
             .expect("spawn history writer");
@@ -39,6 +53,7 @@ impl HistoryService {
             repo,
             tx,
             utc_offset_ms: utc_offset_minutes as i64 * 60_000,
+            writer: Some(writer),
         }
     }
 

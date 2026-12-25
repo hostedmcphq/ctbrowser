@@ -107,10 +107,11 @@ impl Tabs {
         if let Err(e) = self.restore_window(app, plan, false, false) {
             eprintln!("profile window: {e}");
         }
-        // The new window took the focus.
+        // The new window took the focus. It goes back to the one in use, also under e2e where the
+        // windows show (Windows, Linux): the system's focus would move the next tabs there.
         if let Some(n) = keep {
             self.set_focused(n);
-            if !window::checking()
+            if !window::hide_windows()
                 && let Some(w) = app.get_window(&window::label(n))
             {
                 let _ = w.set_focus();

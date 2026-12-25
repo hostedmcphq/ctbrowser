@@ -307,3 +307,19 @@ fn delete_history_by_url_and_host() {
     h.delete_host("news.example.com").unwrap();
     assert!(h.list(None, 50).unwrap().is_empty());
 }
+
+/// Once the service is dropped its writer holds the database no more: Windows cannot delete a
+/// profile's folder while the database in it is open.
+#[test]
+fn a_dropped_service_lets_go_of_its_database() {
+    let dir = TempDir::new("history_drop");
+    let db = std::sync::Arc::new(ct_core::infra::sqlite::Db::open(&dir.0.join("ct.db")).unwrap());
+    for _ in 0..20 {
+        let service = ct_core::app::history::HistoryService::new(db.clone(), 0);
+        service
+            .record_visit("https://a.example/", "A", Transition::Typed, false)
+            .unwrap();
+        drop(service);
+        assert_eq!(std::sync::Arc::strong_count(&db), 1);
+    }
+}

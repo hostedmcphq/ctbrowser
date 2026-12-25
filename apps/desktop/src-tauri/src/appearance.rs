@@ -1,7 +1,7 @@
 //! Appearance (P4 Task 7): the theme and the language Settings › Appearance picks.
 use tauri::{AppHandle, Manager};
 
-use crate::{i18n, menu, overlay, tabs::Tabs, window};
+use crate::{i18n, overlay, tabs::Tabs, window};
 
 /// The app's theme for the `theme` setting: light or dark; anything else follows the device.
 pub fn theme(setting: &str) -> Option<tauri::Theme> {
@@ -21,7 +21,8 @@ pub fn apply(app: &AppHandle) {
     app.set_theme(theme(&s.theme));
     match i18n::switch(app, &i18n::effective(&s.language, &i18n::system())) {
         Ok(true) => {
-            if let Ok(m) = menu::app_menu(app) {
+            #[cfg(target_os = "macos")]
+            if let Ok(m) = crate::menu::app_menu(app) {
                 let _ = app.set_menu(m);
             }
             for n in app.state::<Tabs>().windows() {

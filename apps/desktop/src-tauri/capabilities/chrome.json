@@ -47,6 +47,7 @@
     "allow-overlay-current",
     "core:window:allow-start-dragging",
     "core:window:allow-internal-toggle-maximize",
+    "allow-window-control",
     "allow-overlay-show",
     "allow-overlay-hide",
     "allow-overlay-send",

@@ -9,12 +9,25 @@ use webkit2gtk::{
 
 use super::{REALM, USER_INCOGNITO, USER_NORMAL};
 
-/// Proxy settings for `view` as Secure DNS is now.
+/// The proxy port a data manager was last given (GObject data on it).
+const PROXY_KEY: &str = "ct-proxy";
+
+/// Proxy settings for `view` as Secure DNS is now. Only a change is set: WebKitGTK drops the
+/// session's connections on every new setting, and with them every load and download of the
+/// profile's other tabs.
 pub fn configure(view: &webkit2gtk::WebView) {
+    use glib::prelude::ObjectExt;
     let Some(manager) = view.website_data_manager() else {
         return;
     };
-    match super::port() {
+    let port = super::port();
+    // SAFETY: the key holds an Option<u16> only, here.
+    let set = unsafe { manager.data::<Option<u16>>(PROXY_KEY) }.map(|p| unsafe { *p.as_ref() });
+    if set == Some(port) {
+        return;
+    }
+    unsafe { manager.set_data(PROXY_KEY, port) };
+    match port {
         Some(port) => {
             let mut settings = NetworkProxySettings::new(None, &["localhost", "127.0.0.1", "::1"]);
             settings.add_proxy_for_scheme("https", &format!("http://127.0.0.1:{port}"));
