@@ -1,0 +1,113 @@
+# CTBrowser for the Snap Store (docs/superpowers/specs/2026-12-26-desktop-msstore-snap-design.md).
+# Built with `snapcraft pack --destructive-mode` on Ubuntu 24.04 (CI's runners, or the test VM).
+# CT_VERSION sets the version (else tauri.conf.json's); CT_SNAP_FEATURES=e2e builds the
+# install test's snap, never uploaded.
+name: ctbrowser
+title: CTBrowser
+base: core24
+adopt-info: ctbrowser
+license: Apache-2.0
+website: https://ctbrowser.com
+contact: support@billiongroup.net
+summary: Ad blocker and private browser with Secure DNS
+description: |
+  CTBrowser is a private browser with a built-in ad blocker for Linux. It stops
+  ads, trackers and pop-up ads before they load, so you browse without ads and a
+  page shows what you opened it for. Blocked requests are never downloaded.
+
+  Pages are drawn by WebKitGTK from the GNOME platform snap, so CTBrowser does
+  not carry a browser engine of its own.
+
+  Ad blocker and pop-up blocker
+  * Community filter lists, including EasyList and EasyPrivacy, plus a regional
+    list for your language or country, picked automatically
+  * Standard or Maximum blocking; Maximum also hides social media widgets,
+    newsletter pop-ups and other annoyances
+  * Hides cookie notices and the empty boxes that ads leave behind
+  * Pop-ups stay closed unless you allow them for a site
+  * The shield shows how many requests were blocked on the page
+  * If a site breaks, turn blocking off for that site only
+
+  Private browser
+  * Incognito tabs save no history, and their cookies are deleted when you close
+    the last incognito tab
+  * Secure DNS (DNS over HTTPS) with a provider you choose
+  * DuckDuckGo is the default search engine; you can switch to Google, Bing and
+    others
+  * No account and no analytics. Your history, bookmarks and settings stay on
+    your computer
+
+  Everyday browsing
+  * Tabs and tab groups, tab search across windows, and profiles
+  * Bookmarks with HTML import and export, a bookmarks bar, history and a
+    reading list
+  * Simplified view for reading, find in page, zoom and picture-in-picture
+  * Save pages to read offline, page screenshots, downloads and print
+
+  The camera and the microphone are not connected for a snap at first: to let a
+  site use them, connect them in the Software app, or with
+  `snap connect ctbrowser:camera` and `snap connect ctbrowser:audio-record`.
+grade: stable
+confinement: strict
+compression: lzo
+
+platforms:
+  amd64:
+  arm64:
+
+apps:
+  ctbrowser:
+    command: bin/ctbrowser
+    extensions: [gnome]
+    common-id: com.ctbrowser
+    desktop: meta/gui/ctbrowser.desktop
+    plugs:
+      - network
+      - network-bind     # the Secure DNS proxy listens on 127.0.0.1
+      - home             # downloads, uploads, Save page
+      - removable-media
+      - audio-playback
+      - audio-record     # sites the person allows; not connected at first
+      - camera           # sites the person allows; not connected at first
+      - browser-support
+      - desktop
+      - wayland
+      - x11
+      - opengl
+
+parts:
+  rust-toolchain:
+    plugin: nil
+    build-packages: [curl, build-essential, pkg-config]
+    override-build: |
+      curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+        | sh -s -- -y --default-toolchain 1.99.1 --profile minimal
+      craftctl default
+  node:
+    plugin: nil
+    build-packages: [curl, xz-utils]
+    # The Node the Mac builds with (tool/docker/linux-dev.Dockerfile).
+    override-build: |
+      arch=$(dpkg --print-architecture | sed s/amd64/x64/)
+      mkdir -p "$HOME/.ct-node"
+      curl -sSfL "https://nodejs.org/dist/v26.13.1/node-v26.13.1-linux-$arch.tar.xz" \
+        | tar -xJ --strip-components=1 -C "$HOME/.ct-node"
+      craftctl default
+  ctbrowser:
+    after: [rust-toolchain, node]
+    plugin: nil
+    source: .
+    source-type: local
+    build-packages: [python3, libxdo-dev, libssl-dev, librsvg2-dev, libayatana-appindicator3-dev]
+    build-environment:
+      - PATH: "$HOME/.ct-node/bin:$HOME/.cargo/bin:$PATH"
+    override-build: |
+      set -eu
+      version="${CT_VERSION:-$(python3 -I -c 'import json; print(json.load(open("apps/desktop/src-tauri/tauri.conf.json"))["version"])')}"
+      craftctl set version="$version"
+      printf '{"version":"%s"}' "$version" > /tmp/ctbrowser-snap-version.json
+      cd apps/desktop
+      npm ci --silent
+      npx -y @tauri-apps/cli@2.13.0 build --no-bundle --config /tmp/ctbrowser-snap-version.json \
+        ${CT_SNAP_FEATURES:+--features "$CT_SNAP_FEATURES"}
+      install -Dm755 src-tauri/target/release/ctbrowser "$CRAFT_PART_INSTALL/bin/ctbrowser"

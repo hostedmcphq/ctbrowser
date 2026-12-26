@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=CTBrowser
+Comment=Ad blocker and private browser
+Exec=ctbrowser %U
+Icon=${SNAP}/meta/gui/ctbrowser.png
+Terminal=false
+Type=Application
+Categories=Network;WebBrowser;
+MimeType=x-scheme-handler/http;x-scheme-handler/https;
+StartupWMClass=ctbrowser
