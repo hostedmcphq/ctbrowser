@@ -3,7 +3,7 @@
 use serde_json::json;
 use tauri::{AppHandle, Manager};
 
-use super::{chrome_eval, fixture, on_main, poll, report, reset, snapshot, tab_eval};
+use super::{chrome_eval, fixture, on_main, poll, poll_for, report, reset, snapshot, tab_eval};
 use crate::tabs::Tabs;
 
 /// The mode's result, or None for a mode this file does not have.
@@ -16,6 +16,7 @@ pub fn run(app: &AppHandle, mode: &str, base: &str, log: &fixture::Log) -> Optio
         "zoom" => zoom(app, base),
         "securedns" => securedns(app, base, log),
         "opened" => opened(app, base),
+        "single" => single(app, base),
         "overlay" => overlay(app, base, log),
         "window" => window_mode(app),
         "favicons" => favicons_mode(app, base),
@@ -621,6 +622,59 @@ fn opened(app: &AppHandle, base: &str) -> bool {
         json!({"check": "opened", "pass": pass, "both": both, "in_order": in_order,
         "last_active": last_active, "no_file": no_file, "refused": refused, "supported": supported,
         "urls": urls}),
+    );
+    pass
+}
+
+/// One app at a time (Windows and Linux): a second start of this program on the same data folder
+/// hands its address to this one and exits; a second start with no address adds no tab. macOS
+/// keeps one app itself.
+fn single(app: &AppHandle, base: &str) -> bool {
+    if cfg!(target_os = "macos") {
+        report(json!({"check": "single", "pass": true, "skipped": "macos"}));
+        return true;
+    }
+    reset(app);
+    let count = || snapshot(app).tabs.len();
+    // The second start: the same program and data folder, as a person's run (no check mode).
+    let start = |args: &[String]| {
+        std::process::Command::new(std::env::current_exe().expect("exe"))
+            .args(args)
+            .env_remove("CT_DESKTOP_CHECK")
+            .spawn()
+    };
+    let exited = |child: std::io::Result<std::process::Child>| {
+        let Ok(mut child) = child else {
+            return false;
+        };
+        let ended = poll_for(std::time::Duration::from_secs(20), || {
+            child.try_wait().is_ok_and(|s| s.is_some())
+        });
+        if !ended {
+            let _ = child.kill();
+            let _ = child.wait();
+            return false;
+        }
+        child.wait().is_ok_and(|s| s.success())
+    };
+    let before = count();
+    let child_exited = exited(start(&[format!("{base}/page.html?single")]));
+    let opened = poll(|| {
+        snapshot(app)
+            .tabs
+            .iter()
+            .any(|t| t.url.ends_with("?single"))
+    });
+    let count_plus_one = count() == before + 1;
+    let after = count();
+    let exited_again = exited(start(&[]));
+    std::thread::sleep(std::time::Duration::from_secs(2));
+    let no_new_tab = count() == after;
+    let pass = child_exited && opened && count_plus_one && exited_again && no_new_tab;
+    report(
+        json!({"check": "single", "pass": pass, "child_exited": child_exited,
+        "opened": opened, "count_plus_one": count_plus_one, "exited_again": exited_again,
+        "no_new_tab": no_new_tab}),
     );
     pass
 }

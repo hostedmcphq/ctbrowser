@@ -53,6 +53,7 @@ mod share;
 // macOS has its menu bar for the keys.
 #[cfg(any(test, not(target_os = "macos")))]
 mod shortcuts;
+mod single;
 mod site_data;
 mod site_info;
 mod site_policy;
@@ -392,6 +393,16 @@ fn main() {
             // e2e: the Secure DNS checks need this run's webviews to start through the proxy.
             #[cfg(all(feature = "e2e", windows))]
             e2e::secure_dns_at_start(app.handle());
+            // One app per data folder (Windows and Linux): a later start hands over its links and
+            // leaves before it has a window.
+            let data = core::folder(app.handle()).map_err(std::io::Error::other)?;
+            if single::hand_over(
+                &data,
+                &opened::from_args(&std::env::args().collect::<Vec<_>>()),
+            ) {
+                std::process::exit(0);
+            }
+            single::listen(app.handle(), &data);
             app.state::<tabs::Tabs>()
                 .new_window(app.handle(), None)
                 .map_err(std::io::Error::other)?;
