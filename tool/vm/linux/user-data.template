@@ -1,0 +1,16 @@
+#cloud-config
+# The throwaway Ubuntu 24.04 arm64 VM for the snap build and install test (tool/vm/linux/README.md).
+# {{PUBKEY}} is the VM key's public half, kept outside the repository.
+users:
+  - name: ct
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    shell: /bin/bash
+    lock_passwd: true
+    ssh_authorized_keys:
+      - {{PUBKEY}}
+ssh_pwauth: false
+resize_rootfs: true
+growpart: {mode: auto, devices: ["/"]}
+package_update: true
+# A desktop has the portals; without them GTK in a snap waits minutes for them at start.
+packages: [xvfb, openbox, dbus-x11, xauth, xdg-desktop-portal, xdg-desktop-portal-gtk]
