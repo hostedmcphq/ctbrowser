@@ -4,8 +4,8 @@ use serde_json::json;
 use tauri::{AppHandle, Manager};
 
 use super::{
-    chrome_eval, first, fixture, on_main, open, overlay_eval, poll, report, reset, screen_text,
-    seen, select_value, set_select, tab_eval,
+    chrome_eval, first, fixture, on_main, open, overlay_eval, poll, poll_for, report, reset,
+    screen_text, seen, select_value, set_select, tab_eval,
 };
 use crate::tabs::Tabs;
 
@@ -20,6 +20,7 @@ pub fn run(app: &AppHandle, mode: &str, base: &str, log: &fixture::Log) -> Optio
         "status" => status(app, base),
         "signin" => signin(app, base),
         "permission" => permission(app, base),
+        "camera" => camera(app, base),
         "applinks" => applinks(app, base),
         "offline" => offline(app, base, log),
         "reader" => reader(app, base),
@@ -1198,6 +1199,46 @@ fn signin(app: &AppHandle, base: &str) -> bool {
 /// becomes the site's setting, so the next request is refused with no sheet; Allow grants and is
 /// kept. WebKit holds a hidden page's getUserMedia and e2e windows stay hidden, so requests go in
 /// where the engines hand them over (`tabs::permission`, as CtUi does); the page's UI delegate is
+/// A site allowed to use the camera asks for it for real, on a machine that may have no camera or
+/// may not let the app reach one (a snap's camera plug is not connected at first): the page gets
+/// an answer, and the app keeps answering. Windows and Linux; on macOS e2e windows stay hidden and
+/// WebKit holds a hidden page's request.
+fn camera(app: &AppHandle, base: &str) -> bool {
+    use ct_core::api::sites;
+    use ct_core::domain::model::{PermissionState, SitePermission};
+    if cfg!(target_os = "macos") {
+        report(json!({"check": "camera", "pass": true, "skipped": "macos"}));
+        return true;
+    }
+    let a = reset(app);
+    let url = format!("{base}/media.html");
+    let allowed =
+        sites::set_site_permission(url.clone(), SitePermission::Camera, PermissionState::Allow)
+            .is_ok();
+    let loaded_page = navigate(app, a, url.clone()) && loaded(app, a, "/media.html");
+    let out = || {
+        serde_json::from_str::<String>(&tab_eval(
+            app,
+            a,
+            "document.getElementById('out').textContent",
+        ))
+        .unwrap_or_default()
+    };
+    tab_eval(app, a, "ask(); 1");
+    let answered = poll_for(std::time::Duration::from_secs(30), || {
+        !matches!(out().as_str(), "" | "waiting" | "asking")
+    });
+    let answer = out();
+    let alive = tab_eval(app, a, "6 * 7") == "42";
+    let _ = sites::reset_site_settings(url);
+    let pass = allowed && loaded_page && answered && alive;
+    report(
+        json!({"check": "camera", "pass": pass, "allowed": allowed, "loaded": loaded_page,
+        "answered": answered, "answer": answer, "alive": alive}),
+    );
+    pass
+}
+
 /// checked to be CtUi.
 fn permission(app: &AppHandle, base: &str) -> bool {
     use ct_core::domain::model::{PermissionState, SitePermission};
