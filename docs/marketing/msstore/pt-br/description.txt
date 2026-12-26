@@ -1,0 +1,28 @@
+O CTBrowser é um navegador privado com bloqueador de anúncios integrado para Windows. Ele para anúncios, rastreadores e anúncios pop-up antes que carreguem, então você navega sem anúncios e a página mostra o que você abriu. Solicitações bloqueadas nunca são baixadas.
+
+É um navegador leve: as páginas são desenhadas pelo Microsoft Edge WebView2, que faz parte do Windows e é atualizado pelo Windows, então o CTBrowser não traz um motor de navegador próprio.
+
+Bloqueador de anúncios e de pop-ups
+• Listas de filtros da comunidade, incluindo EasyList e EasyPrivacy, mais uma lista regional para seu idioma ou país, escolhida automaticamente
+• Bloqueio Padrão ou Máximo; o Máximo também esconde widgets de redes sociais, pop-ups de newsletter e outros incômodos
+• Esconde avisos de cookies e os espaços vazios deixados pelos anúncios
+• Pop-ups continuam fechados, a menos que você os permita em um site
+• Remove parâmetros de rastreamento como fbclid dos links
+• O escudo mostra quantas solicitações foram bloqueadas na página
+• Se um site quebrar, desligue o bloqueio só para esse site
+
+Navegador privado
+• Abas anônimas não salvam histórico, e os cookies delas são apagados quando você fecha a última aba anônima
+• DNS seguro (DNS sobre HTTPS) com o provedor que você escolher
+• O DuckDuckGo é o buscador padrão; você pode trocar para Google, Bing e outros
+• Sem conta e sem análises. Seu histórico, favoritos e configurações ficam no seu computador
+• Configurações por site para JavaScript, pop-ups, imagens, som, câmera, microfone e o user agent
+
+Navegação do dia a dia
+• Abas e grupos de abas, busca de abas em todas as janelas e perfis que separam trabalho e vida pessoal
+• Favoritos com importação e exportação HTML, barra de favoritos, histórico e lista de leitura
+• Visualização simplificada para leitura, localizar na página, zoom e picture-in-picture
+• Salve páginas para ler offline, capturas de página, downloads e impressão
+• Backup de favoritos e configurações em um arquivo protegido por senha
+
+Dúvidas, ou um site que não funciona: support@billiongroup.net

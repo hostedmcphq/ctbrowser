@@ -1,0 +1,28 @@
+CTBrowser là trình duyệt riêng tư có sẵn trình chặn quảng cáo cho Windows. Nó chặn quảng cáo, trình theo dõi và quảng cáo bật lên trước khi chúng tải, để bạn duyệt web không quảng cáo và trang hiện đúng nội dung bạn mở. Các yêu cầu bị chặn không bao giờ được tải xuống.
+
+Đây là trình duyệt nhẹ: trang web được hiển thị bởi Microsoft Edge WebView2, một phần của Windows và được Windows cập nhật, nên CTBrowser không mang theo công cụ trình duyệt riêng.
+
+Trình chặn quảng cáo và cửa sổ bật lên
+• Danh sách bộ lọc của cộng đồng, gồm EasyList và EasyPrivacy, cùng danh sách theo khu vực cho ngôn ngữ hoặc quốc gia của bạn, được chọn tự động
+• Chặn Tiêu chuẩn hoặc Tối đa; Tối đa còn ẩn tiện ích mạng xã hội, cửa sổ đăng ký bản tin và các phiền toái khác
+• Ẩn thông báo cookie và các ô trống quảng cáo để lại
+• Cửa sổ bật lên luôn đóng trừ khi bạn cho phép với một trang
+• Xóa các tham số theo dõi như fbclid khỏi liên kết
+• Tấm khiên cho biết đã chặn bao nhiêu yêu cầu trên trang
+• Nếu một trang bị lỗi, hãy tắt chặn chỉ cho trang đó
+
+Trình duyệt riêng tư
+• Thẻ ẩn danh không lưu lịch sử, và cookie của chúng bị xóa khi bạn đóng thẻ ẩn danh cuối cùng
+• DNS bảo mật (DNS qua HTTPS) với nhà cung cấp bạn chọn
+• DuckDuckGo là công cụ tìm kiếm mặc định; bạn có thể chuyển sang Google, Bing và các công cụ khác
+• Không cần tài khoản, không phân tích. Lịch sử, dấu trang và cài đặt nằm trên máy tính của bạn
+• Cài đặt trang cho JavaScript, cửa sổ bật lên, hình ảnh, âm thanh, máy ảnh, micrô và user agent
+
+Duyệt web hằng ngày
+• Thẻ và nhóm thẻ, tìm thẻ trong mọi cửa sổ, và hồ sơ tách riêng công việc với cá nhân
+• Dấu trang với nhập và xuất HTML, thanh dấu trang, lịch sử và danh sách đọc
+• Chế độ đọc giản lược, tìm trong trang, thu phóng và hình trong hình
+• Lưu trang để đọc ngoại tuyến, ảnh chụp trang, tải xuống và in
+• Sao lưu dấu trang và cài đặt trong một tệp khóa bằng mật khẩu
+
+Câu hỏi, hoặc một trang không hoạt động: support@billiongroup.net

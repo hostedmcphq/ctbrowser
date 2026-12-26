@@ -1,0 +1,28 @@
+CTBrowser ist ein privater Browser mit eingebautem Werbeblocker für Windows. Er stoppt Werbung, Tracker und Pop-up-Werbung, bevor sie geladen werden, damit du ohne Werbung surfst und eine Seite zeigt, wofür du sie geöffnet hast. Blockierte Anfragen werden nie heruntergeladen.
+
+Er ist ein leichter Browser: Seiten zeichnet Microsoft Edge WebView2, das zu Windows gehört und von Windows aktuell gehalten wird. CTBrowser bringt also keine eigene Browser-Engine mit.
+
+Werbeblocker und Pop-up-Blocker
+• Filterlisten der Community, darunter EasyList und EasyPrivacy, dazu eine regionale Liste für deine Sprache oder dein Land, automatisch gewählt
+• Standard- oder Maximal-Blockierung; Maximal blendet auch Social-Media-Widgets, Newsletter-Pop-ups und anderes Störende aus
+• Blendet Cookie-Hinweise und die leeren Flächen aus, die Werbung hinterlässt
+• Pop-ups bleiben zu, außer du erlaubst sie für eine Website
+• Entfernt Tracking-Parameter wie fbclid aus Links
+• Das Schild zeigt, wie viele Anfragen auf der Seite blockiert wurden
+• Funktioniert eine Website nicht, schalte die Blockierung nur für sie aus
+
+Privater Browser
+• Inkognito-Tabs speichern keinen Verlauf, und ihre Cookies werden gelöscht, wenn du den letzten Inkognito-Tab schließt
+• Secure DNS (DNS über HTTPS) mit einem Anbieter deiner Wahl
+• DuckDuckGo ist die Standardsuchmaschine; du kannst zu Google, Bing und anderen wechseln
+• Kein Konto und keine Analyse. Verlauf, Lesezeichen und Einstellungen bleiben auf deinem Computer
+• Website-Einstellungen für JavaScript, Pop-ups, Bilder, Ton, Kamera, Mikrofon und den User-Agent
+
+Alltägliches Surfen
+• Tabs und Tab-Gruppen, Tab-Suche über alle Fenster und Profile, die Arbeit und Privates trennen
+• Lesezeichen mit HTML-Import und -Export, Lesezeichenleiste, Verlauf und Leseliste
+• Vereinfachte Ansicht zum Lesen, Suche auf der Seite, Zoom und Bild-im-Bild
+• Seiten offline speichern, Seiten-Screenshots, Downloads und Drucken
+• Lesezeichen und Einstellungen in einer passwortgeschützten Datei sichern
+
+Fragen oder eine Website, die nicht funktioniert: support@billiongroup.net

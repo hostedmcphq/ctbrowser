@@ -1,0 +1,15 @@
+Reklamları, izleyicileri ve açılır reklamları yüklenmeden engeller
+EasyList, EasyPrivacy ve dilinize göre bölgesel bir filtre listesi
+Çerez bildirimlerini de gizleyen Standart veya Maksimum engelleme
+Bağlantılardaki fbclid gibi izleme parametrelerini kaldırır
+Bozulan bir site için engellemeyi kapatın
+Geçmiş kaydetmeyen gizli sekmeler
+Seçtiğiniz sağlayıcıyla Güvenli DNS (HTTPS üzerinden DNS)
+Varsayılan DuckDuckGo, ya da Google, Bing ve diğerleri
+Hesap yok, analiz yok: verileriniz bilgisayarınızda kalır
+JavaScript, açılır pencere, görsel, ses, kamera ve mikrofon için site ayarları
+Sekme grupları, sekme arama ve profiller
+Yer imleri çubuğu, HTML içe ve dışa aktarma, okuma listesi
+Sade görünüm, sayfada bul, yakınlaştırma ve resim içinde resim
+Çevrimdışı sayfalar, sayfa ekran görüntüsü ve yazdırma
+Yer imleri ve ayarların parolalı tek dosyada yedeği

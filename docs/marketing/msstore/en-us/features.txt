@@ -1,0 +1,15 @@
+Blocks ads, trackers and pop-up ads before they load
+EasyList, EasyPrivacy and a regional filter list for your language
+Standard or Maximum blocking, which also hides cookie notices and annoyances
+Removes tracking parameters such as fbclid from links
+Turn blocking off for one site when it breaks
+Incognito tabs that keep no history
+Secure DNS (DNS over HTTPS) with the provider you choose
+DuckDuckGo by default, or Google, Bing and others
+No account, no analytics: your data stays on your computer
+Site settings for JavaScript, pop-ups, images, sound, camera and microphone
+Tab groups, tab search and profiles
+Bookmarks bar, HTML import and export, reading list
+Simplified view, find in page, zoom and picture-in-picture
+Save pages offline, page screenshots and print
+Backup of bookmarks and settings in one file with a password

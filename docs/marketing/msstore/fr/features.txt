@@ -1,0 +1,15 @@
+Bloque publicités, traceurs et pop-ups publicitaires avant leur chargement
+EasyList, EasyPrivacy et une liste de filtres régionale pour votre langue
+Blocage Standard ou Maximal, qui masque aussi les bannières de cookies
+Supprime des liens les paramètres de suivi comme fbclid
+Désactivez le blocage pour un site qui ne fonctionne plus
+Onglets privés sans historique
+DNS sécurisé (DNS over HTTPS) avec le fournisseur de votre choix
+DuckDuckGo par défaut, ou Google, Bing et d’autres
+Pas de compte, pas de statistiques : vos données restent sur votre ordinateur
+Réglages par site pour JavaScript, pop-ups, images, son, caméra et micro
+Groupes d’onglets, recherche d’onglets et profils
+Barre de favoris, import et export HTML, liste de lecture
+Vue simplifiée, recherche dans la page, zoom et image dans l’image
+Pages hors ligne, captures de page et impression
+Sauvegarde des favoris et réglages dans un fichier avec mot de passe

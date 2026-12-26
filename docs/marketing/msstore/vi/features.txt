@@ -1,0 +1,15 @@
+Chặn quảng cáo, trình theo dõi và quảng cáo bật lên trước khi tải
+EasyList, EasyPrivacy và danh sách bộ lọc theo khu vực cho ngôn ngữ của bạn
+Chặn Tiêu chuẩn hoặc Tối đa, ẩn cả thông báo cookie
+Xóa các tham số theo dõi như fbclid khỏi liên kết
+Tắt chặn cho một trang khi trang đó bị lỗi
+Thẻ ẩn danh không lưu lịch sử
+DNS bảo mật (DNS qua HTTPS) với nhà cung cấp bạn chọn
+Mặc định DuckDuckGo, hoặc Google, Bing và các công cụ khác
+Không tài khoản, không phân tích: dữ liệu nằm trên máy tính của bạn
+Cài đặt trang cho JavaScript, cửa sổ bật lên, hình ảnh, âm thanh, máy ảnh và micrô
+Nhóm thẻ, tìm thẻ và hồ sơ
+Thanh dấu trang, nhập và xuất HTML, danh sách đọc
+Chế độ đọc giản lược, tìm trong trang, thu phóng và hình trong hình
+Trang ngoại tuyến, ảnh chụp trang và in
+Sao lưu dấu trang và cài đặt trong một tệp có mật khẩu

@@ -1,0 +1,15 @@
+Bloquea anuncios, rastreadores y anuncios emergentes antes de que carguen
+EasyList, EasyPrivacy y una lista de filtros regional para tu idioma
+Bloqueo Estándar o Máximo, que también oculta avisos de cookies
+Quita parámetros de rastreo como fbclid de los enlaces
+Desactiva el bloqueo en un sitio cuando falla
+Pestañas de incógnito que no guardan historial
+DNS seguro (DNS sobre HTTPS) con el proveedor que elijas
+DuckDuckGo de forma predeterminada, o Google, Bing y otros
+Sin cuenta ni analíticas: tus datos se quedan en tu computadora
+Configuración por sitio para JavaScript, ventanas emergentes, imágenes, sonido, cámara y micrófono
+Grupos de pestañas, búsqueda de pestañas y perfiles
+Barra de favoritos, importación y exportación HTML, lista de lectura
+Vista simplificada, buscar en la página, zoom e imagen en imagen
+Guarda páginas sin conexión, capturas de página e impresión
+Respaldo de favoritos y configuración en un archivo con contraseña

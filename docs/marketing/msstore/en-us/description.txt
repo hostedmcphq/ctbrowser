@@ -1,0 +1,28 @@
+CTBrowser is a private browser with a built-in ad blocker for Windows. It stops ads, trackers and pop-up ads before they load, so you browse without ads and a page shows what you opened it for. Blocked requests are never downloaded.
+
+It is a light browser: pages are drawn by Microsoft Edge WebView2, which is part of Windows and kept up to date by Windows, so CTBrowser does not carry a browser engine of its own.
+
+Ad blocker and pop-up blocker
+• Community filter lists, including EasyList and EasyPrivacy, plus a regional list for your language or country, picked automatically
+• Standard or Maximum blocking; Maximum also hides social media widgets, newsletter pop-ups and other annoyances
+• Hides cookie notices and the empty boxes that ads leave behind
+• Pop-ups stay closed unless you allow them for a site
+• Removes tracking parameters such as fbclid from links
+• The shield shows how many requests were blocked on the page
+• If a site breaks, turn blocking off for that site only
+
+Private browser
+• Incognito tabs save no history, and their cookies are deleted when you close the last incognito tab
+• Secure DNS (DNS over HTTPS) with a provider you choose
+• DuckDuckGo is the default search engine; you can switch to Google, Bing and others
+• No account and no analytics. Your history, bookmarks and settings stay on your computer
+• Site settings for JavaScript, pop-ups, images, sound, camera, microphone and the user agent
+
+Everyday browsing
+• Tabs and tab groups, tab search across windows, and profiles that keep work and personal browsing apart
+• Bookmarks with HTML import and export, a bookmarks bar, history and a reading list
+• Simplified view for reading, find in page, zoom and picture-in-picture
+• Save pages to read offline, page screenshots, downloads and print
+• Back up bookmarks and settings in one file locked with a password
+
+Questions, or a site that does not work: support@billiongroup.net

@@ -1,0 +1,15 @@
+Memblokir iklan, pelacak, dan iklan pop-up sebelum dimuat
+EasyList, EasyPrivacy, dan daftar filter regional untuk bahasa Anda
+Pemblokiran Standar atau Maksimal, yang juga menyembunyikan pemberitahuan cookie
+Menghapus parameter pelacakan seperti fbclid dari tautan
+Matikan pemblokiran untuk satu situs saat situs itu rusak
+Tab penyamaran yang tidak menyimpan riwayat
+DNS Aman (DNS over HTTPS) dengan penyedia pilihan Anda
+DuckDuckGo secara bawaan, atau Google, Bing, dan lainnya
+Tanpa akun, tanpa analitik: data Anda tetap di komputer Anda
+Setelan situs untuk JavaScript, pop-up, gambar, suara, kamera, dan mikrofon
+Grup tab, pencarian tab, dan profil
+Bilah bookmark, impor dan ekspor HTML, daftar bacaan
+Tampilan sederhana, cari di halaman, zoom, dan gambar-dalam-gambar
+Simpan halaman offline, screenshot halaman, dan cetak
+Cadangan bookmark dan setelan dalam satu file berkata sandi

@@ -82,6 +82,7 @@ for part in "${parts[@]}"; do
       python3 -I tool/test_asc_mac.py   # Mac signing, profile and release logic (no network)
       python3 -I tool/test_msix_manifest.py   # Microsoft Store package manifest
       python3 -I tool/test_msstore_submit.py   # Microsoft Store submission and release notes (no network)
+      python3 -I tool/test_msstore_listing.py   # Microsoft Store listing, 13 languages
       python3 -I tool/make_licenses.py --desktop --check
       (cd apps/desktop && npm ci --silent && npm run check --silent && npm test --silent)
       (cd apps/desktop/src-tauri && cargo fmt --check && cargo clippy --all-targets --all-features -- -D warnings && cargo test)

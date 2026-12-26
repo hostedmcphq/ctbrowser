@@ -1,0 +1,28 @@
+CTBrowser es un navegador privado con bloqueador de anuncios integrado para Windows. Detiene anuncios, rastreadores y anuncios emergentes antes de que carguen, así navegas sin anuncios y cada página muestra lo que abriste. Las solicitudes bloqueadas nunca se descargan.
+
+Es un navegador ligero: las páginas las dibuja Microsoft Edge WebView2, que es parte de Windows y Windows mantiene actualizado, así que CTBrowser no lleva un motor de navegador propio.
+
+Bloqueador de anuncios y de ventanas emergentes
+• Listas de filtros de la comunidad, como EasyList y EasyPrivacy, más una lista regional para tu idioma o país, elegida automáticamente
+• Bloqueo Estándar o Máximo; Máximo también oculta widgets de redes sociales, ventanas de boletines y otras molestias
+• Oculta avisos de cookies y los espacios vacíos que dejan los anuncios
+• Las ventanas emergentes siguen cerradas salvo que las permitas para un sitio
+• Quita parámetros de rastreo como fbclid de los enlaces
+• El escudo muestra cuántas solicitudes se bloquearon en la página
+• Si un sitio falla, desactiva el bloqueo solo para ese sitio
+
+Navegador privado
+• Las pestañas de incógnito no guardan historial, y sus cookies se borran al cerrar la última pestaña de incógnito
+• DNS seguro (DNS sobre HTTPS) con el proveedor que elijas
+• DuckDuckGo es el buscador predeterminado; puedes cambiar a Google, Bing y otros
+• Sin cuenta y sin analíticas. Tu historial, favoritos y configuración se quedan en tu computadora
+• Configuración por sitio para JavaScript, ventanas emergentes, imágenes, sonido, cámara, micrófono y el agente de usuario
+
+Navegación diaria
+• Pestañas y grupos de pestañas, búsqueda de pestañas en todas las ventanas y perfiles que separan trabajo y vida personal
+• Favoritos con importación y exportación HTML, barra de favoritos, historial y lista de lectura
+• Vista simplificada para leer, buscar en la página, zoom e imagen en imagen
+• Guarda páginas para leer sin conexión, capturas de página, descargas e impresión
+• Respalda favoritos y configuración en un archivo protegido con contraseña
+
+Preguntas, o un sitio que no funciona: support@billiongroup.net

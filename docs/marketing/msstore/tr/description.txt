@@ -1,0 +1,28 @@
+CTBrowser, Windows için yerleşik reklam engelleyicisi olan gizli bir tarayıcıdır. Reklamları, izleyicileri ve açılır reklamları yüklenmeden durdurur; böylece reklamsız gezinirsiniz ve sayfa, açtığınız şeyi gösterir. Engellenen istekler hiç indirilmez.
+
+Hafif bir tarayıcıdır: sayfaları Windows'un parçası olan ve Windows tarafından güncel tutulan Microsoft Edge WebView2 çizer, bu yüzden CTBrowser kendi tarayıcı motorunu taşımaz.
+
+Reklam ve açılır pencere engelleyici
+• EasyList ve EasyPrivacy dahil topluluk filtre listeleri, ayrıca dilinize veya ülkenize göre otomatik seçilen bölgesel bir liste
+• Standart veya Maksimum engelleme; Maksimum ayrıca sosyal medya widget'larını, bülten açılır pencerelerini ve diğer rahatsız edici öğeleri gizler
+• Çerez bildirimlerini ve reklamların bıraktığı boş kutuları gizler
+• Bir site için izin vermedikçe açılır pencereler kapalı kalır
+• Bağlantılardaki fbclid gibi izleme parametrelerini kaldırır
+• Kalkan, sayfada kaç isteğin engellendiğini gösterir
+• Bir site bozulursa engellemeyi yalnızca o site için kapatın
+
+Gizli tarayıcı
+• Gizli sekmeler geçmiş kaydetmez, çerezleri de son gizli sekme kapatılınca silinir
+• Seçtiğiniz sağlayıcıyla Güvenli DNS (HTTPS üzerinden DNS)
+• Varsayılan arama motoru DuckDuckGo; Google, Bing ve diğerlerine geçebilirsiniz
+• Hesap yok, analiz yok. Geçmişiniz, yer imleriniz ve ayarlarınız bilgisayarınızda kalır
+• JavaScript, açılır pencereler, görseller, ses, kamera, mikrofon ve kullanıcı aracısı için site ayarları
+
+Günlük gezinme
+• Sekmeler ve sekme grupları, tüm pencerelerde sekme arama ve işi kişisel gezinmeden ayıran profiller
+• HTML içe ve dışa aktarmalı yer imleri, yer imleri çubuğu, geçmiş ve okuma listesi
+• Okumak için sade görünüm, sayfada bul, yakınlaştırma ve resim içinde resim
+• Sayfaları çevrimdışı okumak için kaydetme, sayfa ekran görüntüsü, indirmeler ve yazdırma
+• Yer imlerini ve ayarları parolalı tek bir dosyada yedekleme
+
+Sorular veya çalışmayan bir site: support@billiongroup.net

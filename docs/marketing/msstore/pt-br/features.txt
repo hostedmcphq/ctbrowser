@@ -1,0 +1,15 @@
+Bloqueia anúncios, rastreadores e anúncios pop-up antes que carreguem
+EasyList, EasyPrivacy e uma lista de filtros regional para seu idioma
+Bloqueio Padrão ou Máximo, que também esconde avisos de cookies
+Remove parâmetros de rastreamento como fbclid dos links
+Desligue o bloqueio em um site quando ele quebrar
+Abas anônimas que não salvam histórico
+DNS seguro (DNS sobre HTTPS) com o provedor que você escolher
+DuckDuckGo por padrão, ou Google, Bing e outros
+Sem conta, sem análises: seus dados ficam no seu computador
+Configurações por site para JavaScript, pop-ups, imagens, som, câmera e microfone
+Grupos de abas, busca de abas e perfis
+Barra de favoritos, importação e exportação HTML, lista de leitura
+Visualização simplificada, localizar na página, zoom e picture-in-picture
+Páginas offline, capturas de página e impressão
+Backup de favoritos e configurações em um arquivo com senha

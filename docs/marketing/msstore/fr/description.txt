@@ -1,0 +1,28 @@
+CTBrowser est un navigateur privé avec un bloqueur de publicités intégré pour Windows. Il arrête les publicités, les traceurs et les pop-ups publicitaires avant leur chargement : vous naviguez sans publicités et une page montre ce pour quoi vous l’avez ouverte. Les requêtes bloquées ne sont jamais téléchargées.
+
+C’est un navigateur léger : les pages sont affichées par Microsoft Edge WebView2, qui fait partie de Windows et que Windows tient à jour. CTBrowser n’embarque donc pas son propre moteur.
+
+Bloqueur de publicités et de pop-ups
+• Listes de filtres de la communauté, dont EasyList et EasyPrivacy, plus une liste régionale pour votre langue ou votre pays, choisie automatiquement
+• Blocage Standard ou Maximal ; Maximal masque aussi les widgets de réseaux sociaux, les pop-ups de newsletter et autres nuisances
+• Masque les bannières de cookies et les cases vides laissées par les publicités
+• Les pop-ups restent fermées, sauf si vous les autorisez pour un site
+• Supprime des liens les paramètres de suivi comme fbclid
+• Le bouclier indique combien de requêtes ont été bloquées sur la page
+• Si un site ne fonctionne plus, désactivez le blocage pour ce site seulement
+
+Navigateur privé
+• Les onglets de navigation privée n’enregistrent aucun historique, et leurs cookies sont supprimés à la fermeture du dernier onglet privé
+• DNS sécurisé (DNS over HTTPS) avec le fournisseur de votre choix
+• DuckDuckGo est le moteur de recherche par défaut ; vous pouvez passer à Google, Bing et d’autres
+• Pas de compte ni de statistiques. Historique, favoris et réglages restent sur votre ordinateur
+• Réglages par site pour JavaScript, les pop-ups, les images, le son, la caméra, le micro et l’agent utilisateur
+
+Navigation au quotidien
+• Onglets et groupes d’onglets, recherche d’onglets dans toutes les fenêtres et profils qui séparent travail et vie privée
+• Favoris avec import et export HTML, barre de favoris, historique et liste de lecture
+• Vue simplifiée pour la lecture, recherche dans la page, zoom et image dans l’image
+• Enregistrement de pages hors ligne, captures de page, téléchargements et impression
+• Sauvegarde des favoris et réglages dans un fichier protégé par mot de passe
+
+Questions, ou un site qui ne fonctionne pas : support@billiongroup.net

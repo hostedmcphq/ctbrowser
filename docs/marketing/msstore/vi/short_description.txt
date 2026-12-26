@@ -1,0 +1,1 @@
+Trình chặn quảng cáo và trình duyệt riêng tư cho Windows: không quảng cáo, trình theo dõi hay cửa sổ bật lên, có DNS bảo mật, nhóm thẻ và hồ sơ.

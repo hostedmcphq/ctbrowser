@@ -1,0 +1,15 @@
+Blockiert Werbung, Tracker und Pop-up-Werbung, bevor sie laden
+EasyList, EasyPrivacy und eine regionale Filterliste für deine Sprache
+Standard- oder Maximal-Blockierung, die auch Cookie-Hinweise ausblendet
+Entfernt Tracking-Parameter wie fbclid aus Links
+Blockierung für eine Website ausschalten, wenn sie nicht funktioniert
+Inkognito-Tabs ohne Verlauf
+Secure DNS (DNS über HTTPS) mit dem Anbieter deiner Wahl
+Standardmäßig DuckDuckGo, oder Google, Bing und andere
+Kein Konto, keine Analyse: deine Daten bleiben auf deinem Computer
+Website-Einstellungen für JavaScript, Pop-ups, Bilder, Ton, Kamera und Mikrofon
+Tab-Gruppen, Tab-Suche und Profile
+Lesezeichenleiste, HTML-Import und -Export, Leseliste
+Vereinfachte Ansicht, Suche auf der Seite, Zoom und Bild-im-Bild
+Seiten offline speichern, Seiten-Screenshots und Drucken
+Sicherung von Lesezeichen und Einstellungen in einer Datei mit Passwort

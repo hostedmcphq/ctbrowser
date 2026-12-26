@@ -1,0 +1,28 @@
+CTBrowser adalah browser privat dengan pemblokir iklan bawaan untuk Windows. Iklan, pelacak, dan iklan pop-up dihentikan sebelum dimuat, jadi Anda menjelajah tanpa iklan dan halaman menampilkan apa yang Anda buka. Permintaan yang diblokir tidak pernah diunduh.
+
+Browser ini ringan: halaman digambar oleh Microsoft Edge WebView2, bagian dari Windows yang diperbarui oleh Windows, jadi CTBrowser tidak membawa mesin browser sendiri.
+
+Pemblokir iklan dan pop-up
+• Daftar filter komunitas, termasuk EasyList dan EasyPrivacy, ditambah daftar regional untuk bahasa atau negara Anda, dipilih otomatis
+• Pemblokiran Standar atau Maksimal; Maksimal juga menyembunyikan widget media sosial, pop-up buletin, dan gangguan lain
+• Menyembunyikan pemberitahuan cookie dan kotak kosong bekas iklan
+• Pop-up tetap tertutup kecuali Anda mengizinkannya untuk situs itu
+• Menghapus parameter pelacakan seperti fbclid dari tautan
+• Perisai menunjukkan berapa permintaan yang diblokir di halaman
+• Jika situs rusak, matikan pemblokiran hanya untuk situs itu
+
+Browser privat
+• Tab penyamaran tidak menyimpan riwayat, dan cookie-nya dihapus saat tab penyamaran terakhir ditutup
+• DNS Aman (DNS over HTTPS) dengan penyedia pilihan Anda
+• DuckDuckGo adalah mesin telusur bawaan; Anda bisa beralih ke Google, Bing, dan lainnya
+• Tanpa akun dan tanpa analitik. Riwayat, bookmark, dan setelan tetap di komputer Anda
+• Setelan situs untuk JavaScript, pop-up, gambar, suara, kamera, mikrofon, dan user agent
+
+Penjelajahan sehari-hari
+• Tab dan grup tab, cari tab di semua jendela, dan profil untuk memisahkan kerja dan pribadi
+• Bookmark dengan impor dan ekspor HTML, bilah bookmark, riwayat, dan daftar bacaan
+• Tampilan sederhana untuk membaca, cari di halaman, zoom, dan gambar-dalam-gambar
+• Simpan halaman untuk dibaca offline, screenshot halaman, unduhan, dan cetak
+• Cadangkan bookmark dan setelan dalam satu file yang dikunci kata sandi
+
+Pertanyaan, atau situs yang tidak berfungsi: support@billiongroup.net
