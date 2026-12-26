@@ -3,9 +3,11 @@
 # docs/superpowers/specs/2026-12-26-desktop-msstore-snap-design.md).
 # A manual run on a branch builds every package unsigned after the desktop checks and runs the
 # install tests. A desktop-v<x.y.z> tag builds, signs and packages each, and sends it to its
-# store: the Mac app to review (tool/asc_mac.py mac-release), the MSIX to Partner Center
-# (tool/msstore_submit.py; a draft unless msstore_commit is yes), the snaps to edge (stable only
-# with snap_stable yes). The tag is pushed only on the owner's word.
+# store: the Mac app to review (tool/asc_mac.py mac-release), the MSIX to Partner Center as a
+# draft (tool/msstore_submit.py), the snaps to edge. A manual run on the tag with `repeat` sends
+# one store's package again; `msstore_commit` and `snap_stable` promote what is there (job
+# promote) and rebuild nothing. Store secrets sit only in steps that build nothing. The tag is
+# pushed only on the owner's word.
 name: desktop release
 
 on:
@@ -16,13 +18,20 @@ on:
       build_number:
         description: "CFBundleVersion (digits; default: the run number)"
         required: false
+      repeat:
+        description: "On a tag: build and send this store's package again"
+        type: choice
+        options: [none, mac, windows, snap, all]
+        default: none
       msstore_commit:
-        description: "Microsoft Store: commit the submission (yes), else leave it a draft"
-        required: false
+        description: "On a tag: commit the Microsoft Store draft that is there (nothing rebuilt)"
+        type: choice
+        options: ["no", "yes"]
         default: "no"
       snap_stable:
-        description: "Snap Store: release to stable as well as edge (yes; on a tag only, on the owner's word)"
-        required: false
+        description: "On a tag: release this version's snaps from edge to stable (nothing rebuilt)"
+        type: choice
+        options: ["no", "yes"]
         default: "no"
 
 permissions:
@@ -80,7 +89,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
   mas:
-    if: github.ref_type == 'tag'
+    if: github.ref_type == 'tag' && (github.event_name == 'push' || inputs.repeat == 'mac' || inputs.repeat == 'all')
     runs-on: macos-26
     environment: store
     steps:
@@ -201,7 +210,7 @@ jobs:
           if-no-files-found: error
 
   msstore:
-    if: github.ref_type == 'tag'
+    if: github.ref_type == 'tag' && (github.event_name == 'push' || inputs.repeat == 'windows' || inputs.repeat == 'all')
     runs-on: windows-2025
     environment: store
     steps:
@@ -220,15 +229,11 @@ jobs:
         run: |
           version=$(python -I tool/asc_mac.py tag-version "$TAG")
           echo "version=$version" >> "$GITHUB_OUTPUT"
-      - name: Package, install test, send
+      - name: Package and install test (no secrets here)
+        id: pkg
         shell: pwsh
         env:
           VERSION: ${{ steps.v.outputs.version }}
-          MSSTORE_TENANT_ID: ${{ secrets.MSSTORE_TENANT_ID }}
-          MSSTORE_CLIENT_ID: ${{ secrets.MSSTORE_CLIENT_ID }}
-          MSSTORE_CLIENT_SECRET: ${{ secrets.MSSTORE_CLIENT_SECRET }}
-          MSSTORE_PRODUCT_ID: ${{ secrets.MSSTORE_PRODUCT_ID }}
-          COMMIT: ${{ inputs.msstore_commit }}
         run: |
           $e2e = tool/build_msix.ps1 -Version $env:VERSION -Test -Features e2e
           $test = ($e2e | Select-String '^MSIX_TEST=').Line.Substring(10)
@@ -237,10 +242,16 @@ jobs:
           if ($LASTEXITCODE) { exit 1 }
           $store = tool/build_msix.ps1 -Version $env:VERSION
           $msix = ($store | Select-String '^MSIX_STORE=').Line.Substring(11)
-          $args = @('-I', 'tool/msstore_submit.py', $msix, '--version', $env:VERSION)
-          if ($env:COMMIT -ne 'yes') { $args += '--no-commit' }
-          python @args
-          if ($LASTEXITCODE) { exit 1 }
+          "path=$msix" | Out-File $env:GITHUB_OUTPUT -Append -Encoding utf8
+      - name: Send to Partner Center as a draft
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+          MSIX: ${{ steps.pkg.outputs.path }}
+          MSSTORE_TENANT_ID: ${{ secrets.MSSTORE_TENANT_ID }}
+          MSSTORE_CLIENT_ID: ${{ secrets.MSSTORE_CLIENT_ID }}
+          MSSTORE_CLIENT_SECRET: ${{ secrets.MSSTORE_CLIENT_SECRET }}
+          MSSTORE_PRODUCT_ID: ${{ secrets.MSSTORE_PRODUCT_ID }}
+        run: python -I tool/msstore_submit.py "$MSIX" --version "$VERSION" --no-commit
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: CTBrowser-windows-${{ steps.v.outputs.version }}
@@ -274,14 +285,14 @@ jobs:
       - name: e2e snap and its install test
         run: |
           v=$(python3 -I -c 'import json; print(json.load(open("apps/desktop/src-tauri/tauri.conf.json"))["version"])')
-          sudo -E env CT_SNAP_FEATURES=e2e CT_VERSION="$v" HOME="$HOME" snapcraft pack --destructive-mode
+          sudo env CT_SNAP_FEATURES=e2e CT_VERSION="$v" HOME="$HOME" snapcraft pack --destructive-mode
           mkdir -p e2e && sudo mv ./*.snap e2e/
           tool/snap_smoke.sh e2e/*.snap
       - name: Release snap
         run: |
           v=$(python3 -I -c 'import json; print(json.load(open("apps/desktop/src-tauri/tauri.conf.json"))["version"])')
-          sudo -E env HOME="$HOME" snapcraft clean --destructive-mode
-          sudo -E env CT_VERSION="$v" HOME="$HOME" snapcraft pack --destructive-mode
+          sudo env HOME="$HOME" snapcraft clean --destructive-mode
+          sudo env CT_VERSION="$v" HOME="$HOME" snapcraft pack --destructive-mode
           { echo "### Snap (${{ matrix.runner }})"; stat -c '%s %n' ./*.snap; } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -290,7 +301,7 @@ jobs:
           if-no-files-found: error
 
   snapstore:
-    if: github.ref_type == 'tag'
+    if: github.ref_type == 'tag' && (github.event_name == 'push' || inputs.repeat == 'snap' || inputs.repeat == 'all')
     strategy:
       fail-fast: false
       matrix:
@@ -315,21 +326,54 @@ jobs:
         env:
           VERSION: ${{ steps.v.outputs.version }}
         run: |
-          sudo -E env CT_SNAP_FEATURES=e2e CT_VERSION="$VERSION" HOME="$HOME" snapcraft pack --destructive-mode
+          sudo env CT_SNAP_FEATURES=e2e CT_VERSION="$VERSION" HOME="$HOME" snapcraft pack --destructive-mode
           mkdir -p e2e && sudo mv ./*.snap e2e/
           tool/snap_smoke.sh e2e/*.snap
-      - name: Release snap, uploaded
+      - name: Release snap (no secrets here)
         env:
           VERSION: ${{ steps.v.outputs.version }}
-          SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
-          STABLE: ${{ inputs.snap_stable }}
         run: |
-          sudo -E env HOME="$HOME" snapcraft clean --destructive-mode
-          sudo -E env CT_VERSION="$VERSION" HOME="$HOME" snapcraft pack --destructive-mode
-          channels=edge; [ "$STABLE" = yes ] && channels=stable,edge
-          snapcraft upload ./*.snap --release="$channels"
+          sudo env HOME="$HOME" snapcraft clean --destructive-mode
+          sudo env CT_VERSION="$VERSION" HOME="$HOME" snapcraft pack --destructive-mode
+      - name: Upload to edge
+        env:
+          SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
+        run: snapcraft upload ./*.snap --release=edge
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: CTBrowser-snap-${{ matrix.runner }}-${{ steps.v.outputs.version }}
           path: ./*.snap
           if-no-files-found: error
+
+  promote:
+    if: github.event_name == 'workflow_dispatch' && github.ref_type == 'tag' && (inputs.msstore_commit == 'yes' || inputs.snap_stable == 'yes')
+    runs-on: ubuntu-24.04
+    environment: store
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Version
+        id: v
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(python3 -I tool/asc_mac.py tag-version "$TAG")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Commit the Microsoft Store draft
+        if: inputs.msstore_commit == 'yes'
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+          MSSTORE_TENANT_ID: ${{ secrets.MSSTORE_TENANT_ID }}
+          MSSTORE_CLIENT_ID: ${{ secrets.MSSTORE_CLIENT_ID }}
+          MSSTORE_CLIENT_SECRET: ${{ secrets.MSSTORE_CLIENT_SECRET }}
+          MSSTORE_PRODUCT_ID: ${{ secrets.MSSTORE_PRODUCT_ID }}
+        run: python3 -I tool/msstore_submit.py --commit-pending --version "$VERSION"
+      - name: This version's snaps from edge to stable
+        if: inputs.snap_stable == 'yes'
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+          SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
+        run: |
+          sudo snap install snapcraft --classic
+          revisions=$(snapcraft list-revisions ctbrowser | awk -v v="$VERSION" '$4 == v { print $1 }')
+          [ -n "$revisions" ] || { echo "no revision of $VERSION on the store" >&2; exit 1; }
+          for rev in $revisions; do snapcraft release ctbrowser "$rev" stable; done

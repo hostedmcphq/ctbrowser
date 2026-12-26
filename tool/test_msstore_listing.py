@@ -52,7 +52,8 @@ class Csv(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             src, dst = pathlib.Path(tmp, "in.csv"), pathlib.Path(tmp, "out.csv")
             src.write_text(self.export(), encoding="utf-8-sig")
-            m.build(src, dst, "1.0.0")
+            version = __import__("json").loads((m.LISTING / "whats-new.json").read_text())["version"]
+            m.build(src, dst, version)
             with open(dst, encoding="utf-8-sig", newline="") as fh:
                 rows = {r[0]: r for r in csv.reader(fh)}
             head = rows["Field"]

@@ -5,6 +5,7 @@ submission API (docs/superpowers/specs/2026-12-26-desktop-msstore-snap-design.md
 BIShare's store/msstore_submit.py, the same account).
 
     python3 tool/msstore_submit.py <store.msix> --version <x.y.z> [--dry-run] [--no-commit]
+    python3 tool/msstore_submit.py --commit-pending --version <x.y.z>
 
 Needs MSSTORE_TENANT_ID, MSSTORE_CLIENT_ID, MSSTORE_CLIENT_SECRET (an Entra
 app added to Partner Center with the Manager role) and MSSTORE_PRODUCT_ID
@@ -17,7 +18,8 @@ commit; it waits for the Store to accept the package. --dry-run only reads
 and prints. --no-commit leaves the submission as a draft in Partner Center.
 A submission the Store is still working on is never replaced; a draft is. It
 stops before anything is written when the notes are not for this version or a
-Store language has none.
+Store language has none. --commit-pending commits the draft a tag left in
+Partner Center (sends nothing new), only when its package is this version's.
 """
 
 import io
@@ -65,6 +67,19 @@ def notes_for(listing_langs: list[str], version: str, whats_new: dict) -> dict[s
     return out
 
 
+def pending_to_commit(app: dict, status: str | None, packages: list[dict], version: str) -> str:
+    """The draft submission to commit for `version`: there is one, the Store is not working on
+    it, and it holds this version's package (x.y.z.0). Exits otherwise."""
+    pending = app.get("pendingApplicationSubmission")
+    if not pending:
+        sys.exit("no draft submission to commit: push the tag first")
+    if busy(status) or status != "PendingCommit":
+        sys.exit(f"submission {pending['id']} is {status}, not a draft")
+    if not any(p.get("version") == f"{version}.0" for p in packages):
+        sys.exit(f"the draft holds no {version}.0 package: {[p.get('version') for p in packages]}")
+    return pending["id"]
+
+
 def env(name: str) -> str:
     v = os.environ.get(name, "").strip()
     if not v:
@@ -95,7 +110,39 @@ def call(tok: str, method: str, path: str, body: dict | None = None) -> dict:
         sys.exit(f"{method} {path}: HTTP {e.code} {e.read().decode(errors='replace')[:600]}")
 
 
+def wait_for_commit(tok: str, app_id: str, sub_id: str) -> int:
+    status, details = "CommitStarted", None
+    for _ in range(60):
+        s = call(tok, "GET", f"{app_id}/submissions/{sub_id}/status")
+        status, details = s.get("status"), s.get("statusDetails")
+        if status != "CommitStarted":
+            break
+        time.sleep(30)
+    print(f"status: {status}")
+    if status == "CommitFailed":
+        print(json.dumps(details, indent=2)[:3000])
+        return 1
+    return 0
+
+
+def commit_pending(version: str) -> int:
+    tok = token()
+    app_id = env("MSSTORE_PRODUCT_ID")
+    app = call(tok, "GET", app_id)
+    pending = app.get("pendingApplicationSubmission") or {}
+    status = call(tok, "GET", f"{app_id}/submissions/{pending['id']}/status").get("status") if pending else None
+    sub = call(tok, "GET", f"{app_id}/submissions/{pending['id']}") if pending else {}
+    sub_id = pending_to_commit(app, status, sub.get("applicationPackages", []), version)
+    call(tok, "POST", f"{app_id}/submissions/{sub_id}/commit")
+    print(f"committed submission {sub_id}")
+    return wait_for_commit(tok, app_id, sub_id)
+
+
 def main(argv: list[str]) -> int:
+    if "--commit-pending" in argv:
+        if "--version" not in argv:
+            sys.exit(__doc__)
+        return commit_pending(argv[argv.index("--version") + 1])
     args = [a for a in argv[1:] if not a.startswith("--")]
     dry, commit = "--dry-run" in argv, "--no-commit" not in argv
     version = argv[argv.index("--version") + 1] if "--version" in argv else None
@@ -150,18 +197,7 @@ def main(argv: list[str]) -> int:
         return 0
 
     call(tok, "POST", f"{app_id}/submissions/{sub['id']}/commit")
-    status, details = "CommitStarted", None
-    for _ in range(60):
-        s = call(tok, "GET", f"{app_id}/submissions/{sub['id']}/status")
-        status, details = s.get("status"), s.get("statusDetails")
-        if status != "CommitStarted":
-            break
-        time.sleep(30)
-    print(f"status: {status}")
-    if status == "CommitFailed":
-        print(json.dumps(details, indent=2)[:3000])
-        return 1
-    return 0
+    return wait_for_commit(tok, app_id, sub["id"])
 
 
 if __name__ == "__main__":

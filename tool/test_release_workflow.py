@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+"""The release workflow's store jobs (docs/superpowers/specs/2026-12-26-desktop-msstore-snap-design.md):
+nothing reaches a store without the owner's word, a promotion rebuilds nothing, and store secrets
+never sit next to code that builds. Text checks, no YAML library."""
+
+import pathlib
+import re
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+TEXT = (ROOT / ".github/workflows/desktop-release.yml").read_text()
+BUILDS = ["npm ", "npx ", "cargo ", "build_msix", "build_mas", "snapcraft pack", "snap_smoke",
+          "msix_smoke", "rustup"]
+
+
+def jobs() -> dict[str, str]:
+    body = TEXT.split("\njobs:\n", 1)[1]
+    parts = re.split(r"(?m)^  ([a-z]+):\n", body)
+    return dict(zip(parts[1::2], parts[2::2]))
+
+
+def steps(job: str) -> list[str]:
+    return re.split(r"(?m)^      - ", jobs()[job])[1:]
+
+
+def condition(job: str) -> str:
+    m = re.search(r"(?m)^    if: (.+)$", jobs()[job])
+    return m.group(1) if m else ""
+
+
+class Release(unittest.TestCase):
+    def test_store_jobs_run_on_a_pushed_tag_or_a_chosen_repeat(self):
+        for job, store in [("mas", "mac"), ("msstore", "windows"), ("snapstore", "snap")]:
+            c = condition(job)
+            self.assertIn("github.ref_type == 'tag'", c, job)
+            self.assertIn("github.event_name == 'push'", c, job)
+            self.assertIn(f"inputs.repeat == '{store}'", c, job)
+            self.assertIn("inputs.repeat == 'all'", c, job)
+
+    def test_a_tag_push_sends_drafts_and_edge_only(self):
+        self.assertNotIn("msstore_submit.py --commit", "".join(steps("msstore")).replace("--commit-pending", ""))
+        self.assertIn("--no-commit", "".join(steps("msstore")))
+        self.assertIn("--release=edge", "".join(steps("snapstore")))
+        self.assertNotIn("stable", "".join(steps("snapstore")))
+
+    def test_promotion_rebuilds_nothing(self):
+        c = condition("promote")
+        self.assertIn("github.event_name == 'workflow_dispatch'", c)
+        self.assertIn("github.ref_type == 'tag'", c)
+        body = "".join(steps("promote"))
+        self.assertIn("msstore_submit.py --commit-pending", body)
+        self.assertIn("snapcraft release", body)
+        for word in BUILDS:
+            self.assertNotIn(word, body, word)
+
+    def test_store_secrets_never_sit_next_to_a_build(self):
+        for job in ["msstore", "snapstore", "promote"]:
+            for step in steps(job):
+                if "secrets." in step:
+                    for word in BUILDS:
+                        self.assertNotIn(word, step, f"{job}: {word}")
+
+    def test_no_environment_passed_whole_into_root_builds(self):
+        self.assertNotIn("sudo -E", TEXT)
+
+
+if __name__ == "__main__":
+    unittest.main()

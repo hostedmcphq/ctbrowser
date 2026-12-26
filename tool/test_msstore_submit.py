@@ -41,6 +41,17 @@ class Notes(unittest.TestCase):
         for status in ["PendingCommit", "CommitFailed", "Published", None]:
             self.assertFalse(m.busy(status), status)
 
+    def test_a_draft_is_committed_only_when_it_holds_this_version(self):
+        app = {"pendingApplicationSubmission": {"id": "42"}}
+        packages = [{"fileName": "CTBrowser-1.0.0-x64-store.msix", "version": "1.0.0.0"}]
+        self.assertEqual(m.pending_to_commit(app, "PendingCommit", packages, "1.0.0"), "42")
+        with self.assertRaises(SystemExit):
+            m.pending_to_commit({}, None, packages, "1.0.0")
+        with self.assertRaises(SystemExit):
+            m.pending_to_commit(app, "Certification", packages, "1.0.0")
+        with self.assertRaises(SystemExit):
+            m.pending_to_commit(app, "PendingCommit", packages, "1.0.1")
+
     def test_whats_new_file_is_complete(self):
         data = json.loads(m.WHATS_NEW.read_text(encoding="utf-8"))
         self.assertRegex(data["version"], r"^\d+\.\d+\.\d+$")

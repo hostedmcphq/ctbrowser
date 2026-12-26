@@ -31,7 +31,8 @@ MSIX dibuat dengan `makeappx` (Windows SDK). Cross-build di Mac (`cargo-xwin`, `
 - **Snap core24, extension `gnome`, confinement strict.**
   - WebKitGTK 4.1 berasal dari `gnome-46-2404`, tidak ikut di dalam snap.
   - Kamera dan mikrofon adalah plug yang disambungkan sendiri oleh pengguna.
-  - Sandbox WebKit tetap jalan di dalam snap. `WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS` tidak dipakai.
+  - Plug `network-status` wajib (ditemukan saat perbaikan review akhir). Tanpa plug itu, portal NetworkMonitor menolak snap ("not available inside the sandbox"), sehingga GIO dan proses jaringan WebKit menganggap tidak ada jaringan. Secure DNS pun tidak jalan di semua desktop yang portalnya berfungsi. Plug ini tersambung otomatis.
+  - **Sandbox WebKit tidak aktif di dalam snap.** WebKitGTK sendiri melewatkan bubblewrap saat berjalan di snap: `WebKitWebProcess` dijalankan langsung oleh proses app, tanpa `bwrap` (dicek di VM). Proses halaman hanya dibatasi confinement snap (AppArmor dan seccomp), bukan juga oleh sandbox milik WebKit seperti di `.deb`. Ini konsekuensi keamanan dari paket snap; `WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS` tidak dipakai karena memang tidak perlu.
 - **Pengiriman:**
   - `tool/msstore_submit.py` mengikuti skrip BIShare (akunnya sama). Submission pertama dibuat manual di Partner Center, karena API hanya menyalin submission yang sudah terbit.
   - Snap naik ke `edge`, dan ke `stable` hanya atas kata pemilik (`snap_stable: yes`).
@@ -40,7 +41,10 @@ MSIX dibuat dengan `makeappx` (Windows SDK). Cross-build di Mac (`cargo-xwin`, `
 
 ## Terukur
 
-- **Tes pasang snap di Ubuntu 24.04 arm64 (UTM):** 8 dari 8 mode lolos di dalam confinement (opened, downloads, securedns, adblock, profiles, single, permission, quit). Kamera dan mikrofon tidak disambungkan.
+- **Tes pasang snap di Ubuntu 24.04 arm64 (UTM):** 9 dari 9 mode lolos di dalam confinement, dengan portal desktop yang berfungsi (opened, downloads, securedns, adblock, profiles, single, permission, camera, quit).
+  - Kamera dan mikrofon tidak disambungkan (dicek). `camera` meminta `getUserMedia` sungguhan dari situs yang diizinkan: halaman mendapat jawaban `OverconstrainedError`, dan app tetap menjawab.
+  - Run pertama 8 dari 8 hanya lolos karena portal di VM rusak, sehingga GIO tidak bertanya ke portal. Begitu portal berfungsi, `securedns` dan `profiles` gagal sampai plug `network-status` ditambahkan.
+  - Mesin tanpa sesi grafis tidak bisa menjalankan backend GTK portal, dan portal lalu macet di setiap panggilan. `tool/snap_smoke.sh` memakai portal tanpa backend (`default=none`) di mesin tes.
 - **Snap rilis** start dalam 2 detik, dan datanya tersimpan di `~/snap/ctbrowser/<rev>/.local/share/com.ctbrowser/prod`.
   - GTK di dalam snap butuh `xdg-desktop-portal`. Tanpa portal, start memakan ±175 detik. Semua desktop punya portal ini; VM dan CI memasangnya.
 - **Unit test `single.rs` di Linux:** 5 lolos. Kode Windows lolos type-check dan clippy untuk `x86_64-pc-windows-msvc`.
