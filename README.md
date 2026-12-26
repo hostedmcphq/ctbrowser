@@ -116,6 +116,29 @@ before, `python3 -I tool/asc_mac.py mac-signing --commit` makes new ones and a n
 `APPLE_DIST_P12_BASE64`, `APPLE_DIST_P12_PASSWORD`, `APPLE_INSTALLER_P12_BASE64` and
 `APPLE_INSTALLER_P12_PASSWORD` again with `gh secret set --env store`.
 
+#### Microsoft Store and Snap Store release
+
+The same `desktop-v<version>` tag also builds the Windows MSIX and the snaps
+(docs/superpowers/specs/2026-12-26-desktop-msstore-snap-design.md). `tool/build_msix.ps1 -Version <v>`
+packs the MSIX with `makeappx` (unsigned: the Store signs it; `-Test -Features e2e` makes a self-signed
+copy for `tool/msix_smoke.ps1`), and `tool/msstore_submit.py` sends it to Partner Center as a draft
+unless the run's `msstore_commit` input is `yes`. `snap/snapcraft.yaml` builds with
+`snapcraft pack --destructive-mode` on Ubuntu 24.04 (`CT_VERSION`, `CT_SNAP_FEATURES=e2e` for
+`tool/snap_smoke.sh`); the snaps go to `edge`, and to `stable` only with `snap_stable: yes`. A manual
+run on a branch builds every package and runs the install tests; on amd64 it also runs the desktop
+checks and the main e2e modes (`tool/desktop_e2e_main.txt`).
+
+The Microsoft Store listing is in `docs/marketing/msstore/` (13 languages; `tool/msstore_listing.py`
+fills a CSV exported from Partner Center), its release notes in `docs/marketing/msstore/whats-new.json`.
+The first Store submission is made in Partner Center (the API only copies a published one).
+
+Secrets in the `store` environment: `MSSTORE_TENANT_ID`, `MSSTORE_CLIENT_ID`, `MSSTORE_CLIENT_SECRET`,
+`MSSTORE_SELLER_ID`, `MSSTORE_PRODUCT_ID` (the Partner Center account and Entra app BIShare uses; a new
+client secret of that app, never BIShare's replaced) and `SNAPCRAFT_STORE_CREDENTIALS`
+(`snapcraft export-login --snaps ctbrowser --channels stable,edge --acls package_upload,package_release -`).
+Locally they live in `~/.appstoreconnect/ctbrowser-stores/` (0600). An Entra client secret expires:
+make a new one before it does and set `MSSTORE_CLIENT_SECRET` again with `gh secret set --env store`.
+
 ### Website
 
 ```sh

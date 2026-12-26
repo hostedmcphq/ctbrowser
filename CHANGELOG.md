@@ -49,6 +49,12 @@ Notable changes per release. Dates are UTC. The format follows
   sends it to review.
 - macOS: pages over `http://` load again in the bundled app (App Transport Security), and offline
   copies open inside the App Sandbox.
+- Windows and Linux: one CTBrowser at a time. Opening it again, or a link with CTBrowser as the
+  default browser, opens a tab in the window you have instead of a second copy on the same profile.
+- Windows: Microsoft Store packaging (MSIX, x64, Windows 10 2004 and later); CTBrowser can be chosen
+  for web links in Default apps. Store listing in 13 languages.
+- Linux: Snap Store packaging (core24, strict confinement, amd64 and arm64); camera and microphone
+  are plugs to connect in the Software app.
 
 ## [1.0.0] - 2026-12-14
 

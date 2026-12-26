@@ -36,7 +36,8 @@ e2e modes: `block`, `cache` (run twice on one `CT_DESKTOP_DATA`), `tabs`, `last-
 `omnibox`, `ui`, `clicks`, `hardening`, `quit`, `cosmetic`, `frames`, `shield`, `blocked`,
 `geometry`, `site`, `popup`, `windows`, `incognito`, `download`, `g3`, `i18n` (booted in
 Indonesian), `screens`, `adblock`, `filters`, `history`, `bookmarks`, `downloads`, `about`, `menus`,
-`recent`, `find`, `zoom`, `securedns` (the fixture answers DoH for `*.e2e.test`), `opened`, the P1
+`recent`, `find`, `zoom`, `securedns` (the fixture answers DoH for `*.e2e.test`), `opened`, `single`
+(Windows and Linux: a second start on the same data folder hands over its link and exits), the P1
 UI modes `overlay`, `window`, `favicons`, `tabstrip`, `newtab`, `suggest` (the fixture stands in for
 DuckDuckGo's suggestions and ctbrowser.com's trending), `toolbar`, `sitepanel`, `dlpanel` (a download
 that grows over 4 s) and `bookmarksbar`, the P2 page modes `share`, `pagemenu`, `status`, `signin`,
@@ -77,3 +78,13 @@ Mac in `wincheck/`. Both are tested on VMs once the macOS app is complete.
 
 `preview/` shows the chrome UI in a browser with a fake app behind it (`python3 -m http.server -d
 apps/desktop`, then `/preview/`), for looking at light, dark and incognito without the app.
+
+## Packages
+
+- macOS: `tool/build_mas.sh` (Mac App Store) and `tool/build_dmg.sh` (direct download).
+- Windows: `tool/build_msix.ps1 -Version <v>` (Microsoft Store MSIX; `-Test -Features e2e` for the
+  install test `tool/msix_smoke.ps1`).
+- Linux: `snap/snapcraft.yaml` (`snapcraft pack --destructive-mode` on Ubuntu 24.04; install test
+  `tool/snap_smoke.sh`; the throwaway test VM in `tool/vm/linux/`), and `npx @tauri-apps/cli build
+  --bundles deb`.
+- The main e2e mode list, for local and CI runs: `tool/desktop_e2e_main.txt`.
