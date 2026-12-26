@@ -21,6 +21,7 @@
     <string name="menu_view">Xem</string>
     <string name="menu_window">Cửa sổ</string>
     <string name="minimize">Thu nhỏ</string>
+    <string name="maximize">Phóng to</string>
     <string name="move_tab_left">Di chuyển thẻ sang trái</string>
     <string name="move_tab_right">Di chuyển thẻ sang phải</string>
     <string name="move_to_new_window">Chuyển sang cửa sổ mới</string>

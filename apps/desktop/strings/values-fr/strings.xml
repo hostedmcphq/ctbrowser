@@ -21,6 +21,7 @@
     <string name="menu_view">Présentation</string>
     <string name="menu_window">Fenêtre</string>
     <string name="minimize">Réduire</string>
+    <string name="maximize">Agrandir</string>
     <string name="move_tab_left">Déplacer l\'onglet vers la gauche</string>
     <string name="move_tab_right">Déplacer l\'onglet vers la droite</string>
     <string name="move_to_new_window">Déplacer vers une nouvelle fenêtre</string>

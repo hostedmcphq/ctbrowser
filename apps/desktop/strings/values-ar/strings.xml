@@ -21,6 +21,7 @@
     <string name="menu_view">عرض</string>
     <string name="menu_window">نافذة</string>
     <string name="minimize">تصغير</string>
+    <string name="maximize">تكبير</string>
     <string name="move_tab_left">نقل علامة التبويب إلى اليسار</string>
     <string name="move_tab_right">نقل علامة التبويب إلى اليمين</string>
     <string name="move_to_new_window">نقل إلى نافذة جديدة</string>

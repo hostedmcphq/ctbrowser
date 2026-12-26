@@ -21,6 +21,7 @@
     <string name="menu_view">Вид</string>
     <string name="menu_window">Окно</string>
     <string name="minimize">Свернуть</string>
+    <string name="maximize">Развернуть</string>
     <string name="move_tab_left">Переместить вкладку влево</string>
     <string name="move_tab_right">Переместить вкладку вправо</string>
     <string name="move_to_new_window">Переместить в новое окно</string>

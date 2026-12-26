@@ -21,6 +21,7 @@
     <string name="menu_view">देखें</string>
     <string name="menu_window">विंडो</string>
     <string name="minimize">छोटा करें</string>
+    <string name="maximize">बड़ा करें</string>
     <string name="move_tab_left">टैब को बाईं ओर ले जाएं</string>
     <string name="move_tab_right">टैब को दाईं ओर ले जाएं</string>
     <string name="move_to_new_window">नई विंडो में ले जाएं</string>

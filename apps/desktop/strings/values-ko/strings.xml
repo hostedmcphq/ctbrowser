@@ -21,6 +21,7 @@
     <string name="menu_view">보기</string>
     <string name="menu_window">창</string>
     <string name="minimize">최소화</string>
+    <string name="maximize">최대화</string>
     <string name="move_tab_left">탭을 왼쪽으로 이동</string>
     <string name="move_tab_right">탭을 오른쪽으로 이동</string>
     <string name="move_to_new_window">새 창으로 이동</string>

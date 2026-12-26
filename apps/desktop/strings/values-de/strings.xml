@@ -21,6 +21,7 @@
     <string name="menu_view">Darstellung</string>
     <string name="menu_window">Fenster</string>
     <string name="minimize">Minimieren</string>
+    <string name="maximize">Maximieren</string>
     <string name="move_tab_left">Tab nach links verschieben</string>
     <string name="move_tab_right">Tab nach rechts verschieben</string>
     <string name="move_to_new_window">In neues Fenster verschieben</string>

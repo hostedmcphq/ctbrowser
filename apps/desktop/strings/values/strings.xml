@@ -21,6 +21,7 @@
     <string name="menu_view">View</string>
     <string name="menu_window">Window</string>
     <string name="minimize">Minimize</string>
+    <string name="maximize">Maximize</string>
     <string name="move_tab_left">Move tab left</string>
     <string name="move_tab_right">Move tab right</string>
     <string name="move_to_new_window">Move to new window</string>

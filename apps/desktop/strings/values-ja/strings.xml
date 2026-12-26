@@ -21,6 +21,7 @@
     <string name="menu_view">表示</string>
     <string name="menu_window">ウインドウ</string>
     <string name="minimize">最小化</string>
+    <string name="maximize">最大化</string>
     <string name="move_tab_left">タブを左に移動</string>
     <string name="move_tab_right">タブを右に移動</string>
     <string name="move_to_new_window">新しいウインドウに移動</string>

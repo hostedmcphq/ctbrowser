@@ -21,6 +21,7 @@
     <string name="menu_view">Görüntü</string>
     <string name="menu_window">Pencere</string>
     <string name="minimize">Küçült</string>
+    <string name="maximize">Ekranı kapla</string>
     <string name="move_tab_left">Sekmeyi sola taşı</string>
     <string name="move_tab_right">Sekmeyi sağa taşı</string>
     <string name="move_to_new_window">Yeni pencereye taşı</string>

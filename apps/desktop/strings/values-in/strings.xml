@@ -21,6 +21,7 @@
     <string name="menu_view">Tampilan</string>
     <string name="menu_window">Jendela</string>
     <string name="minimize">Minimalkan</string>
+    <string name="maximize">Maksimalkan</string>
     <string name="move_tab_left">Pindahkan tab ke kiri</string>
     <string name="move_tab_right">Pindahkan tab ke kanan</string>
     <string name="move_to_new_window">Pindahkan ke jendela baru</string>
