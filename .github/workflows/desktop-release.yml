@@ -217,7 +217,9 @@ jobs:
         id: v
         env:
           TAG: ${{ github.ref_name }}
-        run: echo "version=$(python -I tool/asc_mac.py tag-version "$TAG")" >> "$GITHUB_OUTPUT"
+        run: |
+          version=$(python -I tool/asc_mac.py tag-version "$TAG")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
       - name: Package, install test, send
         shell: pwsh
         env:
@@ -306,7 +308,9 @@ jobs:
         id: v
         env:
           TAG: ${{ github.ref_name }}
-        run: echo "version=$(python3 -I tool/asc_mac.py tag-version "$TAG")" >> "$GITHUB_OUTPUT"
+        run: |
+          version=$(python3 -I tool/asc_mac.py tag-version "$TAG")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
       - name: e2e snap and its install test
         env:
           VERSION: ${{ steps.v.outputs.version }}

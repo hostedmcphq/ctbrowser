@@ -135,7 +135,11 @@ class Workflow(unittest.TestCase):
         self.assertNotRegex(self.text, r'echo "[^"\n]*\$\([^\n]*GITHUB_OUTPUT')
 
     def test_runners_have_an_xcode_apple_accepts(self):
-        self.assertEqual(set(re.findall(r"runs-on: (\S+)", self.text)), {"macos-26"})
+        # The Mac jobs; the Windows and Linux jobs of the same workflow run elsewhere.
+        runners = set(re.findall(r"runs-on: (\S+)", self.text))
+        self.assertEqual({r for r in runners if r.startswith("macos")}, {"macos-26"})
+        self.assertEqual(re.findall(r"(?ms)^  (build|mas):\n.*?runs-on: (\S+)", self.text),
+                         [("build", "macos-26"), ("mas", "macos-26")])
         self.assertIn("xcodebuild -version", self.text)
 
 if __name__ == "__main__":
