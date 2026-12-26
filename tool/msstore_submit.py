@@ -1,0 +1,168 @@
+#!/usr/bin/env python3
+"""Sends CTBrowser for Windows to the Microsoft Store and submits it, with the
+release notes of docs/marketing/msstore/whats-new.json, through the Store
+submission API (docs/superpowers/specs/2026-12-26-desktop-msstore-snap-design.md;
+BIShare's store/msstore_submit.py, the same account).
+
+    python3 tool/msstore_submit.py <store.msix> --version <x.y.z> [--dry-run] [--no-commit]
+
+Needs MSSTORE_TENANT_ID, MSSTORE_CLIENT_ID, MSSTORE_CLIENT_SECRET (an Entra
+app added to Partner Center with the Manager role) and MSSTORE_PRODUCT_ID
+(CTBrowser's Store ID).
+
+What it does: a new submission (a copy of the last published one, so the
+first submission is made by hand in Partner Center), the old packages out and
+<store.msix> in, the release notes of every listing language, then the
+commit; it waits for the Store to accept the package. --dry-run only reads
+and prints. --no-commit leaves the submission as a draft in Partner Center.
+A submission the Store is still working on is never replaced; a draft is. It
+stops before anything is written when the notes are not for this version or a
+Store language has none.
+"""
+
+import io
+import json
+import os
+import pathlib
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import zipfile
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+WHATS_NEW = ROOT / "docs/marketing/msstore/whats-new.json"
+API = "https://manage.devcenter.microsoft.com/v1.0/my/applications"
+# Statuses of a submission the Store is still working on: it cannot be replaced.
+BUSY = {"CommitStarted", "PreProcessing", "Certification", "Release", "Publishing"}
+NOTES_MAX = 1500
+
+
+def busy(status: str | None) -> bool:
+    return status in BUSY
+
+
+def notes_for(listing_langs: list[str], version: str, whats_new: dict) -> dict[str, str]:
+    """Each Store listing language's notes: its own, else those of a language of the same
+    base (es-mx takes es-419). Exits when the notes are not for `version`, one is empty or too
+    long, or a language has none."""
+    if whats_new.get("version") != version:
+        sys.exit(f"whats-new.json is for {whats_new.get('version')}, the release is {version}: write its notes first")
+    notes = {k.lower(): v for k, v in whats_new["notes"].items()}
+    out, missing = {}, []
+    for lang in listing_langs:
+        key = lang.lower()
+        text = notes.get(key) or next((v for k, v in notes.items() if k.split("-")[0] == key.split("-")[0]), None)
+        if text is None:
+            missing.append(lang)
+            continue
+        if not text.strip() or len(text) > NOTES_MAX:
+            sys.exit(f"whats-new.json {lang}: {len(text)} characters (1 to {NOTES_MAX})")
+        out[lang] = text
+    if missing:
+        sys.exit(f"no release notes for {', '.join(missing)}: add them to whats-new.json")
+    return out
+
+
+def env(name: str) -> str:
+    v = os.environ.get(name, "").strip()
+    if not v:
+        sys.exit(f"{name} is not set")
+    return v
+
+
+def token() -> str:
+    body = urllib.parse.urlencode({
+        "grant_type": "client_credentials",
+        "client_id": env("MSSTORE_CLIENT_ID"),
+        "client_secret": env("MSSTORE_CLIENT_SECRET"),
+        "resource": "https://manage.devcenter.microsoft.com",
+    }).encode()
+    url = f"https://login.microsoftonline.com/{env('MSSTORE_TENANT_ID')}/oauth2/token"
+    return json.load(urllib.request.urlopen(url, body))["access_token"]
+
+
+def call(tok: str, method: str, path: str, body: dict | None = None) -> dict:
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(f"{API}/{path}", data=data, method=method,
+                                 headers={"Authorization": f"Bearer {tok}", "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req) as r:
+            raw = r.read()
+            return json.loads(raw) if raw else {}
+    except urllib.error.HTTPError as e:
+        sys.exit(f"{method} {path}: HTTP {e.code} {e.read().decode(errors='replace')[:600]}")
+
+
+def main(argv: list[str]) -> int:
+    args = [a for a in argv[1:] if not a.startswith("--")]
+    dry, commit = "--dry-run" in argv, "--no-commit" not in argv
+    version = argv[argv.index("--version") + 1] if "--version" in argv else None
+    if version in args:
+        args.remove(version)
+    if len(args) != 1 or not version:
+        sys.exit(__doc__)
+    msix = pathlib.Path(args[0])
+    if not msix.is_file():
+        sys.exit(f"no package at {msix}")
+    whats_new = json.loads(WHATS_NEW.read_text(encoding="utf-8"))
+
+    tok = token()
+    app_id = env("MSSTORE_PRODUCT_ID")
+    app = call(tok, "GET", app_id)
+    last = app.get("lastPublishedApplicationSubmission")
+    if not last:
+        sys.exit("CTBrowser has no published submission yet: the first one is made in Partner Center")
+    published = call(tok, "GET", f"{app_id}/submissions/{last['id']}")
+    notes = notes_for(list(published.get("listings", {})), version, whats_new)
+    pending = app.get("pendingApplicationSubmission")
+    if pending:
+        status = call(tok, "GET", f"{app_id}/submissions/{pending['id']}/status").get("status")
+        if busy(status):
+            sys.exit(f"the Store is still working on submission {pending['id']} ({status}); try again when it is done")
+        print(f"draft submission {pending['id']} ({status}) is replaced")
+        if not dry:
+            call(tok, "DELETE", f"{app_id}/submissions/{pending['id']}")
+
+    sub = published if dry else call(tok, "POST", f"{app_id}/submissions")
+    for p in sub.get("applicationPackages", []):
+        p["fileStatus"] = "PendingDelete"
+    sub.setdefault("applicationPackages", []).append({"fileName": msix.name, "fileStatus": "PendingUpload"})
+    for lang, listing in sub.get("listings", {}).items():
+        listing["baseListing"]["releaseNotes"] = notes[lang]
+    print(f"release notes for {len(notes)} listings")
+    print(f"package: {msix.name} ({msix.stat().st_size // 1024} KB), replacing {len(sub['applicationPackages']) - 1}")
+    if dry:
+        print("dry run: nothing sent")
+        return 0
+
+    call(tok, "PUT", f"{app_id}/submissions/{sub['id']}", sub)
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        z.write(msix, msix.name)
+    put = urllib.request.Request(sub["fileUploadUrl"].replace("+", "%2B"), data=buf.getvalue(), method="PUT",
+                                 headers={"x-ms-blob-type": "BlockBlob"})
+    urllib.request.urlopen(put).read()
+    print(f"uploaded to submission {sub['id']}")
+    if not commit:
+        print("left as a draft in Partner Center")
+        return 0
+
+    call(tok, "POST", f"{app_id}/submissions/{sub['id']}/commit")
+    status, details = "CommitStarted", None
+    for _ in range(60):
+        s = call(tok, "GET", f"{app_id}/submissions/{sub['id']}/status")
+        status, details = s.get("status"), s.get("statusDetails")
+        if status != "CommitStarted":
+            break
+        time.sleep(30)
+    print(f"status: {status}")
+    if status == "CommitFailed":
+        print(json.dumps(details, indent=2)[:3000])
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

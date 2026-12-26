@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""Tests for tool/msstore_submit.py (no network) and the release notes it sends."""
+
+import json
+import pathlib
+import sys
+import unittest
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import msstore_submit as m  # noqa: E402
+
+LANGS = ["en-us", "ar", "de", "es-419", "fr", "hi", "id", "ja", "ko", "pt-br", "ru", "tr", "vi"]
+FORBIDDEN = ["Android", "iPhone", "App Store", "Google Play"]
+
+
+def whats_new(version="1.0.0", **notes):
+    return {"version": version, "notes": {lang: notes.get(lang, f"notes {lang}") for lang in LANGS}}
+
+
+class Notes(unittest.TestCase):
+    def test_notes_need_this_version(self):
+        with self.assertRaises(SystemExit):
+            m.notes_for(["en-us"], "1.0.1", whats_new("1.0.0"))
+
+    def test_every_store_language_has_notes(self):
+        got = m.notes_for(["en-us", "es-mx", "pt-br", "zh-hans"][:3], "1.0.0", whats_new())
+        self.assertEqual(got, {"en-us": "notes en-us", "es-mx": "notes es-419", "pt-br": "notes pt-br"})
+        with self.assertRaises(SystemExit):
+            m.notes_for(["en-us", "nl"], "1.0.0", whats_new())
+
+    def test_notes_have_a_limit(self):
+        with self.assertRaises(SystemExit):
+            m.notes_for(["en-us"], "1.0.0", whats_new(**{"en-us": "x" * 1501}))
+        with self.assertRaises(SystemExit):
+            m.notes_for(["en-us"], "1.0.0", whats_new(**{"en-us": "  "}))
+        self.assertEqual(len(m.notes_for(["en-us"], "1.0.0", whats_new(**{"en-us": "x" * 1500}))["en-us"]), 1500)
+
+    def test_busy_statuses(self):
+        for status in ["CommitStarted", "PreProcessing", "Certification", "Release", "Publishing"]:
+            self.assertTrue(m.busy(status), status)
+        for status in ["PendingCommit", "CommitFailed", "Published", None]:
+            self.assertFalse(m.busy(status), status)
+
+    def test_whats_new_file_is_complete(self):
+        data = json.loads(m.WHATS_NEW.read_text(encoding="utf-8"))
+        self.assertRegex(data["version"], r"^\d+\.\d+\.\d+$")
+        self.assertEqual(sorted(data["notes"]), sorted(LANGS))
+        for lang, text in data["notes"].items():
+            self.assertTrue(0 < len(text.strip()) <= 1500, lang)
+            for word in FORBIDDEN:
+                self.assertNotIn(word, text, lang)
+
+
+if __name__ == "__main__":
+    unittest.main()

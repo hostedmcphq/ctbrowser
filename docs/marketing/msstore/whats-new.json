@@ -1,0 +1,18 @@
+{
+  "version": "1.0.0",
+  "notes": {
+    "en-us": "The first CTBrowser for Windows. It blocks ads, trackers and pop-ups, keeps your lookups private with Secure DNS, and brings tab groups, profiles and private tabs.",
+    "ar": "أول إصدار من CTBrowser لنظام Windows. يحظر الإعلانات وأدوات التتبع والنوافذ المنبثقة، ويحافظ على خصوصية عمليات البحث عن العناوين عبر DNS الآمن، ويقدّم مجموعات علامات التبويب والملفات الشخصية وعلامات التبويب الخاصة.",
+    "de": "Das erste CTBrowser für Windows. Es blockiert Werbung, Tracker und Pop-ups, schützt deine Namensauflösung mit Secure DNS und bringt Tab-Gruppen, Profile und private Tabs mit.",
+    "es-419": "El primer CTBrowser para Windows. Bloquea anuncios, rastreadores y ventanas emergentes, mantiene privadas tus consultas con DNS seguro y trae grupos de pestañas, perfiles y pestañas privadas.",
+    "fr": "Le premier CTBrowser pour Windows. Il bloque les publicités, les traceurs et les pop-ups, protège vos requêtes avec le DNS sécurisé et apporte les groupes d’onglets, les profils et les onglets privés.",
+    "hi": "Windows के लिए पहला CTBrowser. यह विज्ञापन, ट्रैकर और पॉप-अप रोकता है, सुरक्षित DNS से आपके लुकअप निजी रखता है, और टैब ग्रुप, प्रोफ़ाइल और निजी टैब लाता है.",
+    "id": "CTBrowser pertama untuk Windows. Memblokir iklan, pelacak, dan pop-up, menjaga pencarian alamat tetap privat dengan DNS Aman, serta menghadirkan grup tab, profil, dan tab privat.",
+    "ja": "Windows 向けの最初の CTBrowser です。広告、トラッカー、ポップアップをブロックし、セキュア DNS で名前解決を守り、タブグループ、プロファイル、プライベートタブを使えます。",
+    "ko": "Windows용 첫 CTBrowser입니다. 광고, 추적기, 팝업을 차단하고 보안 DNS로 주소 조회를 비공개로 지키며, 탭 그룹, 프로필, 비공개 탭을 제공합니다.",
+    "pt-br": "O primeiro CTBrowser para Windows. Bloqueia anúncios, rastreadores e pop-ups, mantém suas consultas privadas com DNS seguro e traz grupos de abas, perfis e abas privadas.",
+    "ru": "Первый CTBrowser для Windows. Блокирует рекламу, трекеры и всплывающие окна, защищает запросы с помощью безопасного DNS и предлагает группы вкладок, профили и приватные вкладки.",
+    "tr": "Windows için ilk CTBrowser. Reklamları, izleyicileri ve açılır pencereleri engeller, Güvenli DNS ile adres sorgularınızı gizli tutar; sekme grupları, profiller ve gizli sekmeler sunar.",
+    "vi": "CTBrowser đầu tiên cho Windows. Chặn quảng cáo, trình theo dõi và cửa sổ bật lên, giữ riêng tư cho các lần tra cứu tên miền bằng DNS bảo mật, và có nhóm thẻ, hồ sơ cùng thẻ riêng tư."
+  }
+}
