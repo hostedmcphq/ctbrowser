@@ -9,7 +9,7 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 YAML = ROOT / "snap/snapcraft.yaml"
 DESKTOP = ROOT / "snap/gui/ctbrowser.desktop"
-PLUGS = {"network", "network-bind", "home", "removable-media", "audio-playback", "audio-record",
+PLUGS = {"network", "network-bind", "network-status", "home", "removable-media", "audio-playback", "audio-record",
          "camera", "browser-support", "desktop", "wayland", "x11", "opengl"}
 
 
@@ -53,6 +53,17 @@ class Desktop(unittest.TestCase):
         self.assertRegex(text, r"(?m)^Exec=ctbrowser %U$")
         self.assertRegex(text, r"(?m)^Categories=Network;WebBrowser;$")
         self.assertTrue((ROOT / "snap/gui/ctbrowser.png").is_file())
+
+
+class Smoke(unittest.TestCase):
+    def test_refuses_to_purge_an_installed_ctbrowser_outside_ci(self):
+        import os
+        import subprocess
+        env = {k: v for k, v in os.environ.items() if k not in ("CI", "CT_SMOKE_ALLOW_PURGE")}
+        run = subprocess.run(["bash", str(ROOT / "tool/snap_smoke.sh"), "x.snap"], env=env,
+                             capture_output=True, text=True, timeout=30)
+        self.assertEqual(run.returncode, 3, run.stdout + run.stderr)
+        self.assertIn("removes an installed CTBrowser", run.stdout + run.stderr)
 
 
 if __name__ == "__main__":

@@ -64,6 +64,7 @@ apps:
     plugs:
       - network
       - network-bind     # the Secure DNS proxy listens on 127.0.0.1
+      - network-status   # the portal's network monitor; without it the app is told it is offline
       - home             # downloads, uploads, Save page
       - removable-media
       - audio-playback

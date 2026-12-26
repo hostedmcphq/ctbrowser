@@ -15,9 +15,15 @@
 param(
   [Parameter(Mandatory = $true)][string]$Package,
   [Parameter(Mandatory = $true)][string]$Thumbprint,
-  [string[]]$Modes = @('opened', 'downloads', 'securedns', 'profiles', 'share', 'single', 'permission', 'quit')
+  [string[]]$Modes = @('opened', 'downloads', 'securedns', 'profiles', 'share', 'single', 'permission', 'camera', 'quit'),
+  # It removes an installed CTBrowser and its data first: only on CI, or with this switch on a
+  # throwaway machine.
+  [switch]$AllowRemove
 )
 $ErrorActionPreference = 'Stop'
+if (-not $env:CI -and -not $AllowRemove) {
+  throw 'tool/msix_smoke.ps1 removes an installed CTBrowser and its data; give -AllowRemove on a throwaway machine'
+}
 
 $cert = Get-ChildItem Cert:\CurrentUser\My | Where-Object { $_.Thumbprint -eq $Thumbprint }
 if (-not $cert) { throw "no certificate $Thumbprint in CurrentUser\My" }

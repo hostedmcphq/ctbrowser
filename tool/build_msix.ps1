@@ -120,8 +120,9 @@ if ($Test) {
     Where-Object { $_.Subject -eq $identity.publisher -and $_.HasPrivateKey -and $_.NotAfter -gt (Get-Date).AddDays(1) } |
     Select-Object -First 1
   if (-not $cert) {
-    $cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject $identity.publisher `
-      -CertStoreLocation Cert:\CurrentUser\My -NotAfter (Get-Date).AddYears(1) `
+    # Microsoft's form for an MSIX test certificate (Custom type, code signing EKU, no CA).
+    $cert = New-SelfSignedCertificate -Type Custom -Subject $identity.publisher -KeyUsage DigitalSignature `
+      -FriendlyName 'CTBrowser MSIX test' -CertStoreLocation Cert:\CurrentUser\My -NotAfter (Get-Date).AddYears(1) `
       -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}')
   }
   $testCopy = Join-Path $out ("CTBrowser-$Version-x64" + $(if ($Features) { "-$Features" } else { '' }) + '-test.msix')
