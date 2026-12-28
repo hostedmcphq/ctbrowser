@@ -87,6 +87,14 @@ class Release(unittest.TestCase):
         e2e = next(s for s in steps("snap") if "desktop_e2e.sh" in s)
         self.assertIn('CT_E2E_NO_GPU: "1"', e2e)
 
+    def test_the_amd64_e2e_has_gstreamers_video_plugins(self):
+        # datasaver plays an H.264 clip: without libav's decoder and plugins-bad's fakevideosink
+        # its video never played on the runner (28 December 2026); the Linux Docker image had them.
+        tools = next(s for s in steps("snap") if "apt-get install" in s)
+        for plugin in ("gstreamer1.0-plugins-good", "gstreamer1.0-plugins-bad",
+                       "gstreamer1.0-libav", "gstreamer1.0-gl"):
+            self.assertIn(plugin, tools)
+
     def test_a_branch_run_can_take_the_microsoft_store_screenshots(self):
         # Partner Center takes PNGs of at least 1366×768 per language (28 December 2026); only a
         # Windows machine draws the Windows app, and the runner is the one we have.
