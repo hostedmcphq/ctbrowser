@@ -80,9 +80,11 @@ for part in "${parts[@]}"; do
       python3 -I tool/make_infoplist_strings.py --check   # macOS permission texts (Info.plist)
       python3 -I tool/test_mas_config.py   # Mac App Store entitlements and config
       python3 -I tool/test_asc_mac.py   # Mac signing, profile and release logic (no network)
-      python3 -I tool/test_msix_manifest.py   # Microsoft Store package manifest
-      python3 -I tool/test_msstore_submit.py   # Microsoft Store submission and release notes (no network)
-      python3 -I tool/test_msstore_listing.py   # Microsoft Store listing, 13 languages
+      # These run on Windows too, where text files open as cp1252 unless told UTF-8: run them here
+      # under an ASCII locale with UTF-8 mode off, so a missing encoding= fails on the Mac as well.
+      for t in test_msix_manifest test_msstore_submit test_msstore_listing; do
+        PYTHONCOERCECLOCALE=0 LC_ALL=C python3 -X utf8=0 -I "tool/$t.py"
+      done   # Microsoft Store manifest, submission and release notes (no network), listing in 13 languages
       python3 -I tool/test_snapcraft.py   # Snap Store package (snap/snapcraft.yaml)
       python3 -I tool/test_release_workflow.py   # store jobs: owner's word, promotion, secret scope
       python3 -I tool/make_licenses.py --desktop --check

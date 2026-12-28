@@ -29,10 +29,10 @@ class Texts(unittest.TestCase):
     def test_check_finds_each_problem(self):
         with tempfile.TemporaryDirectory() as tmp:
             d = pathlib.Path(tmp)
-            (d / "short_description.txt").write_text("A browser for Android")
-            (d / "description.txt").write_text("See https://example.com " + "x" * 10_000)
-            (d / "features.txt").write_text("\n".join(["f"] * 21))
-            (d / "keywords.txt").write_text("\n".join(["one two three four"] * 6 + ["x" * 31, "eight"]))
+            (d / "short_description.txt").write_text("A browser for Android", encoding="utf-8")
+            (d / "description.txt").write_text("See https://example.com " + "x" * 10_000, encoding="utf-8")
+            (d / "features.txt").write_text("\n".join(["f"] * 21), encoding="utf-8")
+            (d / "keywords.txt").write_text("\n".join(["one two three four"] * 6 + ["x" * 31, "eight"]), encoding="utf-8")
             problems = " | ".join(m.check(d))
             for words in ["Android", "URL", "10000", "20 features", "7 keywords", "30 characters", "21 words"]:
                 self.assertIn(words, problems)
@@ -52,7 +52,7 @@ class Csv(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             src, dst = pathlib.Path(tmp, "in.csv"), pathlib.Path(tmp, "out.csv")
             src.write_text(self.export(), encoding="utf-8-sig")
-            version = __import__("json").loads((m.LISTING / "whats-new.json").read_text())["version"]
+            version = __import__("json").loads((m.LISTING / "whats-new.json").read_text(encoding="utf-8"))["version"]
             m.build(src, dst, version)
             with open(dst, encoding="utf-8-sig", newline="") as fh:
                 rows = {r[0]: r for r in csv.reader(fh)}

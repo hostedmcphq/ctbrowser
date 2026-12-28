@@ -87,7 +87,7 @@ class Manifest(unittest.TestCase):
 
     def test_identity_file(self):
         path = pathlib.Path(__file__).resolve().parent.parent / "apps/desktop/src-tauri/msix/identity.json"
-        self.assertEqual(json.loads(path.read_text()), IDENTITY)
+        self.assertEqual(json.loads(path.read_text(encoding="utf-8")), IDENTITY)
 
     def test_placeholders_all_filled(self):
         self.assertNotIn("{{", m.render("1.0.0", IDENTITY))

@@ -192,7 +192,7 @@ jobs:
       - name: Packages and the install test
         shell: pwsh
         run: |
-          $v = python -I -c "import json; print(json.load(open('apps/desktop/src-tauri/tauri.conf.json'))['version'])"
+          $v = python -I -c "import json; print(json.load(open('apps/desktop/src-tauri/tauri.conf.json', encoding='utf-8'))['version'])"
           $e2e = tool/build_msix.ps1 -Version $v -Test -Features e2e
           $e2e
           $test = ($e2e | Select-String '^MSIX_TEST=').Line.Substring(10)
