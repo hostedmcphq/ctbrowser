@@ -167,6 +167,9 @@ class TabWebViews(
             allowFileAccess = false
             allowContentAccess = false
             if (WebViewFeature.isFeatureSupported(WebViewFeature.SAFE_BROWSING_ENABLE)) WebSettingsCompat.setSafeBrowsingEnabled(this, true)
+            // Passkeys for any site: WebView refuses WebAuthn unless told (androidx.webkit 1.12).
+            if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_AUTHENTICATION))
+                WebSettingsCompat.setWebAuthenticationSupport(this, WebSettingsCompat.WEB_AUTHENTICATION_SUPPORT_FOR_BROWSER)
             offscreenPreRaster = true
             loadWithOverviewMode = true
             useWideViewPort = true
