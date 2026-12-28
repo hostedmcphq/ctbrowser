@@ -51,7 +51,8 @@ class Csv(unittest.TestCase):
     def test_csv_fills_texts_and_keeps_other_cells(self):
         with tempfile.TemporaryDirectory() as tmp:
             src, dst = pathlib.Path(tmp, "in.csv"), pathlib.Path(tmp, "out.csv")
-            src.write_text(self.export(), encoding="utf-8-sig")
+            # Bytes, not write_text: on Windows text mode turns the export's \r\n into \r\r\n.
+            src.write_bytes(self.export().encode("utf-8-sig"))
             version = __import__("json").loads((m.LISTING / "whats-new.json").read_text(encoding="utf-8"))["version"]
             m.build(src, dst, version)
             with open(dst, encoding="utf-8-sig", newline="") as fh:
