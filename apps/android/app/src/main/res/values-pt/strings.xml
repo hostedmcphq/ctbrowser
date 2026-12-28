@@ -285,7 +285,7 @@
     <string name="tabs_you_close_show_up_here">As guias que você fecha aparecem aqui até você fechar o app.</string>
     <string name="start_browsing">Começar a navegar</string>
     <string name="pages_without_ads_from_the_first">Páginas sem anúncios, desde a primeira</string>
-    <string name="ads_and_trackers_are_blocked_with">Anúncios e rastreadores são bloqueados com listas de código aberto do uBlock Origin, EasyList e AdGuard. Duas escolhas, ambas podem ser mudadas depois nas Configurações.</string>
+    <string name="ads_and_trackers_are_blocked_with">Anúncios e rastreadores são bloqueados com listas de código aberto do uBlock Origin, EasyList e AdGuard. Essas escolhas podem ser mudadas depois nas Configurações.</string>
     <string name="search">Pesquisar</string>
     <string name="search_engine">Mecanismo de pesquisa</string>
     <string name="also_social_widgets_pop_ups_newsletter">Também widgets sociais, pop-ups, caixas de newsletter e de chat. As páginas quebram um pouco mais.</string>

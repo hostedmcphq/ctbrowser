@@ -280,7 +280,7 @@
     <string name="tabs_you_close_show_up_here">閉じたタブは、アプリを閉じるまでここに表示されます。</string>
     <string name="start_browsing">ブラウジングを始める</string>
     <string name="pages_without_ads_from_the_first">最初のページから広告なし</string>
-    <string name="ads_and_trackers_are_blocked_with">広告とトラッカーは、uBlock Origin、EasyList、AdGuard のオープンソースのリストでブロックされます。2 つの選択は、どちらも後で設定から変更できます。</string>
+    <string name="ads_and_trackers_are_blocked_with">広告とトラッカーは、uBlock Origin、EasyList、AdGuard のオープンソースのリストでブロックされます。これらの選択は後で設定から変更できます。</string>
     <string name="search">検索</string>
     <string name="search_engine">検索エンジン</string>
     <string name="also_social_widgets_pop_ups_newsletter">SNS ウィジェット、ポップアップ、ニュースレターやチャットの枠もブロック。ページが崩れることが少し増えます。</string>

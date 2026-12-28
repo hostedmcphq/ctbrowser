@@ -132,6 +132,64 @@ class BrandTest {
         }
     }
 
+    /**
+     * The intro asks where the address bar goes (owner, 28 December 2026, after a review asked for
+     * it at the bottom: the setting was there, under Settings › Appearance, but nobody found it).
+     */
+    @Test
+    fun welcomeAsksWhereTheAddressBarGoes() {
+        val g = app.graph
+        val wasBottom = g.settings.addressBarBottom
+        val wasDone = g.settings.onboardingDone
+        val done = java.util.concurrent.CountDownLatch(1)
+        fun all(v: View, match: (View) -> Boolean): List<View> =
+            (if (match(v)) listOf(v) else emptyList()) + ((v as? android.view.ViewGroup)?.let { gr -> (0 until gr.childCount).flatMap { all(gr.getChildAt(it), match) } } ?: emptyList())
+        try {
+            InstrumentationRegistry.getInstrumentation().runOnMainSync { g.settings.set("address_bar_bottom", false) }
+            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                val screen = WelcomeScreen(app, Palette.LIGHT, g.core, g.settings, g.adblock) { done.countDown() }
+                fun described(label: String): View {
+                    val hits = ArrayList<View>()
+                    screen.view.findViewsWithText(hits, label, View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION)
+                    return hits.single { it.contentDescription.toString() == label }
+                }
+                assertEquals("the heading", 1,
+                    all(screen.view) { it is android.widget.TextView && it.text.toString() == app.getString(R.string.address_bar) }.size)
+                val top = described(app.getString(R.string.top))
+                val bottom = described(app.getString(R.string.bottom_within_thumb_reach))
+                assertTrue("top is the default", top.isSelected)
+                assertFalse(bottom.isSelected)
+                // Each way is a small phone with the bar drawn where it goes (owner, 28 December 2026:
+                // "so people know what it is").
+                for ((choice, barOnTop) in listOf(top to true, bottom to false)) {
+                    val sketch = all(choice) { it.javaClass.simpleName == "PhoneSketch" }.single()
+                    val w = app.dp(60)
+                    val h = app.dp(100)
+                    sketch.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
+                    sketch.layout(0, 0, w, h)
+                    val b = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+                    sketch.draw(android.graphics.Canvas(b))
+                    val atTop = b.getPixel(app.dp(9), app.dp(13)) == Palette.LIGHT.accent
+                    val atBottom = b.getPixel(app.dp(9), h - app.dp(13)) == Palette.LIGHT.accent
+                    assertEquals("${choice.contentDescription}: the bar at the top", barOnTop, atTop)
+                    assertEquals("${choice.contentDescription}: the bar at the bottom", !barOnTop, atBottom)
+                }
+                bottom.performClick()
+                assertTrue(bottom.isSelected)
+                assertFalse(top.isSelected)
+                all(screen.view) { it is android.widget.Button && it.text.toString() == app.getString(R.string.start_browsing) }.single().performClick()
+            }
+            assertTrue("Start browsing finished", done.await(10, java.util.concurrent.TimeUnit.SECONDS))
+            assertTrue("the choice is saved", g.settings.addressBarBottom)
+        } finally {
+            val restored = java.util.concurrent.CountDownLatch(1)
+            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                g.settings.set("address_bar_bottom", wasBottom) { g.settings.set("onboarding_done", wasDone) { restored.countDown() } }
+            }
+            restored.await(10, java.util.concurrent.TimeUnit.SECONDS)
+        }
+    }
+
     private companion object {
         const val ANDROID = "http://schemas.android.com/apk/res/android"
     }

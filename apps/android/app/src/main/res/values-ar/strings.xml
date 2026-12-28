@@ -291,7 +291,7 @@
     <string name="tabs_you_close_show_up_here">تظهر هنا علامات التبويب التي تغلقها إلى أن تغلق التطبيق.</string>
     <string name="start_browsing">ابدأ التصفح</string>
     <string name="pages_without_ads_from_the_first">صفحات بلا إعلانات من الصفحة الأولى</string>
-    <string name="ads_and_trackers_are_blocked_with">تُحظر الإعلانات وأدوات التتبُّع بقوائم مفتوحة المصدر من uBlock Origin وEasyList وAdGuard. يمكنك تغيير الخيارين لاحقًا في الإعدادات.</string>
+    <string name="ads_and_trackers_are_blocked_with">تُحظر الإعلانات وأدوات التتبُّع بقوائم مفتوحة المصدر من uBlock Origin وEasyList وAdGuard. يمكنك تغيير هذه الخيارات لاحقًا في الإعدادات.</string>
     <string name="search">بحث</string>
     <string name="search_engine">محرك البحث</string>
     <string name="also_social_widgets_pop_ups_newsletter">يحظر أيضًا أدوات التواصل الاجتماعي والنوافذ المنبثقة والنشرات الإخبارية ومربعات الدردشة. قد تتعطّل الصفحات أكثر قليلًا.</string>

@@ -282,7 +282,7 @@
     <string name="tabs_you_close_show_up_here">Geschlossene Tabs erscheinen hier, bis Sie die App schließen.</string>
     <string name="start_browsing">Lossurfen</string>
     <string name="pages_without_ads_from_the_first">Seiten ohne Werbung, von der ersten an</string>
-    <string name="ads_and_trackers_are_blocked_with">Werbung und Tracker werden mit Open-Source-Listen von uBlock Origin, EasyList und AdGuard blockiert. Zwei Auswahlmöglichkeiten, beide später in den Einstellungen änderbar.</string>
+    <string name="ads_and_trackers_are_blocked_with">Werbung und Tracker werden mit Open-Source-Listen von uBlock Origin, EasyList und AdGuard blockiert. Diese Auswahl lässt sich später in den Einstellungen ändern.</string>
     <string name="search">Suchen</string>
     <string name="search_engine">Suchmaschine</string>
     <string name="also_social_widgets_pop_ups_newsletter">Auch Social-Media-Widgets, Pop-ups, Newsletter- und Chatfenster. Seiten funktionieren etwas öfter nicht richtig.</string>

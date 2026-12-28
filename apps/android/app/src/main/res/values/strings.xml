@@ -281,7 +281,7 @@
     <string name="tabs_you_close_show_up_here">Tabs you close show up here until you close the app.</string>
     <string name="start_browsing">Start browsing</string>
     <string name="pages_without_ads_from_the_first">Pages without ads, from the first one</string>
-    <string name="ads_and_trackers_are_blocked_with">Ads and trackers are blocked with open source lists from uBlock Origin, EasyList and AdGuard. Two choices, both can be changed later in Settings.</string>
+    <string name="ads_and_trackers_are_blocked_with">Ads and trackers are blocked with open source lists from uBlock Origin, EasyList and AdGuard. You can change these choices later in Settings.</string>
     <string name="search">Search</string>
     <string name="search_engine">Search engine</string>
     <string name="also_social_widgets_pop_ups_newsletter">Also social widgets, pop-ups, newsletter and chat boxes. Pages break a little more often.</string>

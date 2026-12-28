@@ -284,7 +284,7 @@
     <string name="tabs_you_close_show_up_here">Les onglets fermés s’affichent ici jusqu’à la fermeture de l’app.</string>
     <string name="start_browsing">Commencer à naviguer</string>
     <string name="pages_without_ads_from_the_first">Des pages sans pub, dès la première</string>
-    <string name="ads_and_trackers_are_blocked_with">Les pubs et les traqueurs sont bloqués grâce aux listes open source de uBlock Origin, EasyList et AdGuard. Deux choix, modifiables plus tard dans les Paramètres.</string>
+    <string name="ads_and_trackers_are_blocked_with">Les pubs et les traqueurs sont bloqués grâce aux listes open source de uBlock Origin, EasyList et AdGuard. Ces choix sont modifiables plus tard dans les Paramètres.</string>
     <string name="search">Rechercher</string>
     <string name="search_engine">Moteur de recherche</string>
     <string name="also_social_widgets_pop_ups_newsletter">Aussi les widgets sociaux, pop-ups, fenêtres de newsletter et de chat. Les pages s’affichent mal un peu plus souvent.</string>

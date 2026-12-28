@@ -51,7 +51,9 @@ val ENGINE_MARKS = mapOf(
  * First run (docs/09 §7): two choices with good defaults, then the browser. Shown once. Revised
  * 7 December 2026 (owner: "more modern, not just buttons"): the mark beside the wordmark, the
  * level as two ways in one capsule with what the chosen one blocks under it, the engines as tiles
- * like the new tab page's sites.
+ * like the new tab page's sites. The address bar's place joined them on 28 December 2026 (owner,
+ * after a review asked for it at the bottom: the setting was there, under Settings › Appearance,
+ * but nobody found it).
  */
 class WelcomeScreen(
     context: Context,
@@ -63,6 +65,7 @@ class WelcomeScreen(
 ) : Screen {
     private var preset = if (settings.filterPreset == "maksimal") "maksimal" else "standar"
     private var engine = settings.searchEngine
+    private var barAtBottom = settings.addressBarBottom
     private val levels = listOf(
         Triple("standar", t(R.string.standard), t(R.string.ads_trackers_cookie_notices_and_app)),
         Triple("maksimal", t(R.string.maximum), t(R.string.also_social_widgets_pop_ups_newsletter)),
@@ -71,6 +74,11 @@ class WelcomeScreen(
     private val level = TwoWay(context, p, levels.map { it.second }, levels.map { "${it.second}. ${it.third}" }) { i ->
         preset = levels[i].first
         showLevel(animate = true)
+    }
+    /** Top and Bottom: each a small phone with the bar drawn where it goes. */
+    private val barTiles: List<BarTile> = listOf(false, true).map { bottom ->
+        BarTile(context, p, bottom, t(if (bottom) R.string.bottom else R.string.top),
+            t(if (bottom) R.string.bottom_within_thumb_reach else R.string.top)) { barAtBottom = bottom; showBar() }
     }
     private val engines = GridLayout(context).apply { columnCount = 3 }
     private val tiles = ArrayList<Pair<String, EngineTile>>()
@@ -103,6 +111,13 @@ class WelcomeScreen(
                 addView(heading(context, t(R.string.blocking_level)).apply { setPadding(0, dp(36), 0, dp(12)) })
                 addView(level, LinearLayout.LayoutParams(MATCH_PARENT, dp(52)))
                 addView(note, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(10) })
+                addView(heading(context, t(R.string.address_bar)).apply { setPadding(0, dp(28), 0, dp(12)) })
+                addView(LinearLayout(context).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    barTiles.forEachIndexed { i, tile ->
+                        addView(tile, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { if (i > 0) marginStart = dp(12) })
+                    }
+                }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
                 addView(heading(context, t(R.string.search_engine)).apply { setPadding(0, dp(28), 0, dp(14)) })
                 addView(engines, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
             })
@@ -120,6 +135,7 @@ class WelcomeScreen(
             })
         }
         showLevel(animate = false)
+        showBar()
         showEngine()
     }
 
@@ -135,6 +151,10 @@ class WelcomeScreen(
         note.text = levels[i].third
     }
 
+    private fun showBar() {
+        barTiles.forEachIndexed { i, tile -> tile.chosen = (i == 1) == barAtBottom }
+    }
+
     private fun showEngine() {
         for ((id, tile) in tiles) tile.chosen = id == engine
     }
@@ -142,7 +162,7 @@ class WelcomeScreen(
     private fun finish() {
         start.isEnabled = false
         start.text = t(R.string.saving)
-        settings.set("search_engine", engine) {
+        settings.set("search_engine", engine) { settings.set("address_bar_bottom", barAtBottom) {
             if (preset != settings.filterPreset) {
                 core.executor.run({ core.call("filters.setPreset", JSONObject().put("preset", if (preset == "maksimal") "Maksimal" else "Standar")) }) {
                     settings.reload {
@@ -151,7 +171,7 @@ class WelcomeScreen(
                     }
                 }
             } else settings.set("onboarding_done", true) { onDone() }
-        }
+        } }
     }
 }
 
@@ -242,5 +262,83 @@ private class EngineTile(context: Context, private val p: Palette, mark: Int, pr
         label.ellipsize = android.text.TextUtils.TruncateAt.END
         addView(label, LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = context.dp(6) })
         whenTapped(Haptic.SELECT) { onPick() }
+    }
+}
+
+/**
+ * One place for the address bar: a [PhoneSketch] in a ring that marks the chosen one (2 dp
+ * `accent`, as the engines' tiles), its name under it. Screen readers hear [description].
+ */
+@SuppressLint("ViewConstructor")
+private class BarTile(context: Context, private val p: Palette, bottom: Boolean, name: String, description: String, onPick: () -> Unit) : LinearLayout(context) {
+    private val ring = FrameLayout(context)
+    private val label = text(context, name, 14f, p.inkMuted)
+
+    var chosen = false
+        set(value) {
+            field = value
+            isSelected = value
+            ring.background = if (value) rounded(Color.TRANSPARENT, context.dpf(17f), context.dp(2), p.accent) else null
+            label.style(14f, if (value) p.ink else p.inkMuted, bold = value)
+        }
+
+    init {
+        orientation = VERTICAL
+        gravity = Gravity.CENTER_HORIZONTAL
+        setPadding(0, context.dp(4), 0, context.dp(4))
+        background = ripple(p, null, rounded(Color.WHITE, context.dpf(16f)))
+        contentDescription = description
+        ring.setPadding(context.dp(5), context.dp(5), context.dp(5), context.dp(5))
+        ring.addView(PhoneSketch(context, p, bottom), FrameLayout.LayoutParams(context.dp(60), context.dp(100)))
+        addView(ring, LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
+        label.gravity = Gravity.CENTER
+        addView(label, LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = context.dp(6) })
+        whenTapped(Haptic.SELECT) { onPick() }
+    }
+}
+
+/**
+ * A phone in outline with its address bar, in `accent`, at the top or the bottom, and lines of a
+ * page between (the same drawing as iOS `WelcomeScreen.phoneImage`). Drawn, not an asset.
+ */
+@SuppressLint("ViewConstructor")
+private class PhoneSketch(context: Context, private val p: Palette, private val bottom: Boolean) : View(context) {
+    private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+    private val box = android.graphics.RectF()
+
+    init {
+        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+    }
+
+    override fun onDraw(canvas: android.graphics.Canvas) {
+        val d = resources.displayMetrics.density
+        val w = width.toFloat()
+        val h = height.toFloat()
+        val stroke = 1.5f * d
+        box.set(stroke / 2, stroke / 2, w - stroke / 2, h - stroke / 2)
+        paint.style = android.graphics.Paint.Style.FILL
+        paint.color = p.paper
+        canvas.drawRoundRect(box, 12 * d, 12 * d, paint)
+        paint.style = android.graphics.Paint.Style.STROKE
+        paint.strokeWidth = stroke
+        paint.color = p.inkMuted
+        canvas.drawRoundRect(box, 12 * d, 12 * d, paint)
+        paint.style = android.graphics.Paint.Style.FILL
+        val inset = 6 * d
+        val barHeight = 14 * d
+        val top = if (bottom) h - inset - barHeight else inset
+        paint.color = p.accent
+        box.set(inset, top, w - inset, top + barHeight)
+        canvas.drawRoundRect(box, barHeight / 2, barHeight / 2, paint)
+        paint.color = p.onAccent
+        box.set(inset + 6 * d, top + 5 * d, w - inset - 6 * d, top + 9 * d)
+        canvas.drawRoundRect(box, 2 * d, 2 * d, paint)
+        paint.color = p.line
+        var y = if (bottom) inset + 6 * d else inset + barHeight + 9 * d
+        for (share in floatArrayOf(1f, 0.8f, 1f, 0.6f, 0.9f)) {
+            box.set(inset + 3 * d, y, inset + 3 * d + (w - 2 * inset - 6 * d) * share, y + 4 * d)
+            canvas.drawRoundRect(box, 2 * d, 2 * d, paint)
+            y += 10 * d
+        }
     }
 }

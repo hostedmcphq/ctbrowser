@@ -286,7 +286,7 @@
     <string name="tabs_you_close_show_up_here">Закрытые вкладки появятся здесь, пока вы не закроете приложение.</string>
     <string name="start_browsing">Начать</string>
     <string name="pages_without_ads_from_the_first">Страницы без рекламы с первой же</string>
-    <string name="ads_and_trackers_are_blocked_with">Реклама и трекеры блокируются открытыми списками от uBlock Origin, EasyList и AdGuard. Два выбора, оба можно изменить позже в настройках.</string>
+    <string name="ads_and_trackers_are_blocked_with">Реклама и трекеры блокируются открытыми списками от uBlock Origin, EasyList и AdGuard. Этот выбор можно изменить позже в настройках.</string>
     <string name="search">Поиск</string>
     <string name="search_engine">Поисковая система</string>
     <string name="also_social_widgets_pop_ups_newsletter">Также виджеты соцсетей, всплывающие окна, окна рассылок и чатов. Страницы ломаются чуть чаще.</string>

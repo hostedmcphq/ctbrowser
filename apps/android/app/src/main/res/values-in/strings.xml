@@ -279,7 +279,7 @@
     <string name="tabs_you_close_show_up_here">Tab yang Anda tutup muncul di sini sampai Anda menutup aplikasi.</string>
     <string name="start_browsing">Mulai menjelajah</string>
     <string name="pages_without_ads_from_the_first">Halaman tanpa iklan, sejak halaman pertama</string>
-    <string name="ads_and_trackers_are_blocked_with">Iklan dan pelacak diblokir dengan daftar open source dari uBlock Origin, EasyList, dan AdGuard. Dua pilihan, keduanya dapat diubah nanti di Setelan.</string>
+    <string name="ads_and_trackers_are_blocked_with">Iklan dan pelacak diblokir dengan daftar open source dari uBlock Origin, EasyList, dan AdGuard. Pilihan ini dapat diubah nanti di Setelan.</string>
     <string name="search">Penelusuran</string>
     <string name="search_engine">Mesin telusur</string>
     <string name="also_social_widgets_pop_ups_newsletter">Juga widget sosial, pop-up, kotak newsletter dan chat. Halaman sedikit lebih sering rusak.</string>

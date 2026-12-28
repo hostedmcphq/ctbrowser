@@ -282,7 +282,7 @@
     <string name="tabs_you_close_show_up_here">Kapattığınız sekmeler, uygulamayı kapatana kadar burada görünür.</string>
     <string name="start_browsing">Gezinmeye başla</string>
     <string name="pages_without_ads_from_the_first">İlk sayfadan itibaren reklamsız sayfalar</string>
-    <string name="ads_and_trackers_are_blocked_with">Reklamlar ve izleyiciler; uBlock Origin, EasyList ve AdGuard’ın açık kaynak listeleriyle engellenir. İki seçim var, ikisi de daha sonra Ayarlar’dan değiştirilebilir.</string>
+    <string name="ads_and_trackers_are_blocked_with">Reklamlar ve izleyiciler; uBlock Origin, EasyList ve AdGuard’ın açık kaynak listeleriyle engellenir. Bu seçimler daha sonra Ayarlar’dan değiştirilebilir.</string>
     <string name="search">Ara</string>
     <string name="search_engine">Arama motoru</string>
     <string name="also_social_widgets_pop_ups_newsletter">Ayrıca sosyal medya araçları, pop-up’lar, bülten ve sohbet kutuları. Sayfalar biraz daha sık bozulur.</string>
