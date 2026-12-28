@@ -18,6 +18,9 @@ on:
       build_number:
         description: "CFBundleVersion (digits; default: the run number)"
         required: false
+      e2e_modes:
+        description: "On a branch: only these desktop e2e modes on amd64, space-separated (default: tool/desktop_e2e_main.txt)"
+        required: false
       msix_version:
         description: "On a branch: version of the Windows packages, x.y.z (default: tauri.conf.json's), for a first Store submission by hand"
         required: false
@@ -285,13 +288,26 @@ jobs:
             libwebkit2gtk-4.1-dev libgtk-3-dev libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
       - name: Desktop checks and the main e2e modes (amd64; the app's first run there)
         if: matrix.runner == 'ubuntu-24.04'
+        env:
+          E2E_MODES: ${{ inputs.e2e_modes }}
+          CT_E2E_LOGS: ${{ runner.temp }}/e2e-logs
         run: |
+          case "$E2E_MODES" in *[!a-z0-9\ -]*) echo "e2e_modes takes mode names and spaces only" >&2; exit 1 ;; esac
+          [ -n "$E2E_MODES" ] || E2E_MODES=$(cat tool/desktop_e2e_main.txt)
+          export E2E_MODES
           rustup toolchain install 1.99.1 --profile minimal --component rustfmt,clippy
           rustup default 1.99.1
           (cd apps/desktop && npm ci --silent && npm test --silent)
           (cd apps/desktop/src-tauri && cargo fmt --check && cargo clippy --all-targets --all-features -- -D warnings && cargo test)
           # shellcheck disable=SC2016 # the inner shell expands the mode list
-          xvfb-run -a -s "-screen 0 1600x1000x24" bash -c 'openbox >/dev/null 2>&1 & sleep 1; tool/desktop_e2e.sh $(cat tool/desktop_e2e_main.txt)'
+          xvfb-run -a -s "-screen 0 1600x1000x24" bash -c 'openbox >/dev/null 2>&1 & sleep 1; tool/desktop_e2e.sh $E2E_MODES'
+      - name: Each e2e mode's log (stderr), when one failed
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-logs-${{ matrix.runner }}-${{ github.run_number }}
+          path: ${{ runner.temp }}/e2e-logs
+          if-no-files-found: ignore
       - name: e2e snap and its install test
         run: |
           v=$(python3 -I -c 'import json; print(json.load(open("apps/desktop/src-tauri/tauri.conf.json"))["version"])')

@@ -69,6 +69,18 @@ class Release(unittest.TestCase):
         self.assertNotIn("${{ inputs.msix_version }}", pkg.split("run: |", 1)[1])
         self.assertIn("'^\\d+\\.\\d+\\.\\d+$'", pkg)
 
+    def test_the_amd64_e2e_keeps_each_modes_log_and_can_run_chosen_modes(self):
+        # The first amd64 run (28 December 2026) failed four modes with stderr thrown away, and
+        # each try took the whole list (75 minutes).
+        self.assertIn("\n      e2e_modes:\n", TEXT)
+        e2e = next(s for s in steps("snap") if "desktop_e2e.sh" in s)
+        self.assertIn("E2E_MODES: ${{ inputs.e2e_modes }}", e2e)
+        self.assertNotIn("${{ inputs.e2e_modes }}", e2e.split("run: |", 1)[1])
+        self.assertIn("CT_E2E_LOGS", e2e)
+        logs = [s for s in steps("snap") if "upload-artifact" in s and "e2e-logs" in s]
+        self.assertEqual(len(logs), 1)
+        self.assertIn("if: failure()", logs[0])
+
     def test_every_job_that_runs_npm_sets_up_node_26(self):
         # The first snap run (28 December 2026) ran the desktop tests on the runner's own Node 22,
         # whose test runner takes no folder (`node --test ui/test`).
