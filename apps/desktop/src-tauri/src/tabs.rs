@@ -231,6 +231,12 @@ fn is_web(url: &str) -> bool {
     url.starts_with("http://") || url.starts_with("https://")
 }
 
+/// A title change in tab `t` names its page in history: a web page of a normal tab, not simplified
+/// view's own document, whose load is no visit (its blank title at load blanked the page's row).
+fn titles_history(t: &crate::tablist::TabInfo) -> bool {
+    !t.incognito && is_web(&t.url) && !t.reader
+}
+
 pub fn label(id: u32) -> String {
     format!("tab-{id}")
 }
@@ -1692,10 +1698,7 @@ impl Tabs {
                     })
                     .on_document_title_changed(move |_, title| {
                         let tabs = tabs(&on_title);
-                        if let Some(t) = tabs.tab(id)
-                            && !incognito
-                            && is_web(&t.url)
-                        {
+                        if let Some(t) = tabs.tab(id).filter(titles_history) {
                             let _ = ct_core::api::history::update_title(t.url, title.clone());
                         }
                         tabs.set(&on_title, id, |t| {
@@ -2803,7 +2806,49 @@ fn on_site(url: &str, site: Option<&str>) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::{Reading, Step, on_site};
+    use super::{Reading, Step, on_site, titles_history};
+
+    #[test]
+    fn simplified_views_own_title_stays_out_of_history() {
+        let page = crate::tablist::TabInfo {
+            id: 1,
+            url: "https://example.com/a".into(),
+            title: "A".into(),
+            loading: false,
+            incognito: false,
+            can_back: false,
+            can_forward: false,
+            blocked: 0,
+            trackers: 0,
+            problem: None,
+            site_enabled: true,
+            favicon: String::new(),
+            audible: false,
+            zoom: 0,
+            offline: false,
+            reader: false,
+            readerable: true,
+            group: None,
+        };
+        assert!(titles_history(&page));
+        // Its document's blank title at load took the page's row out of a title search for a
+        // moment (amd64 runner, 28 December 2026).
+        let reading = crate::tablist::TabInfo {
+            reader: true,
+            ..page.clone()
+        };
+        assert!(!titles_history(&reading));
+        let private = crate::tablist::TabInfo {
+            incognito: true,
+            ..page.clone()
+        };
+        assert!(!titles_history(&private));
+        let screen = crate::tablist::TabInfo {
+            url: "ctbrowser://settings".into(),
+            ..page
+        };
+        assert!(!titles_history(&screen));
+    }
 
     const PAGE: &str = "https://example.com/a";
     const BLANK: &str = "about:blank";
