@@ -570,11 +570,14 @@ fn ui(app: &AppHandle, main: &str, work: &str) -> serde_json::Value {
             "\"icon-button profile-button\"",
         );
     let picked = open_panel(app) && press(app, &row(main)) && active(main) && panel_gone(app);
-    // The tab in front when an incognito one covered it.
-    let front = strips(app)
-        .iter()
-        .flatten()
-        .any(|t| t == "*/echo-cookie?back");
+    // The tab in front when an incognito one covered it. The profile is active before its windows
+    // are back: the others open one turn of the main thread each, and it may be in one of them.
+    let front = poll(|| {
+        strips(app)
+            .iter()
+            .flatten()
+            .any(|t| t == "*/echo-cookie?back")
+    });
     let follows = chrome_says(app, AVATAR, "\"M|Profile: Main\"");
 
     // With an incognito tab: hidden over it, and a switch asks in the panel.
