@@ -95,6 +95,14 @@ class Release(unittest.TestCase):
                        "gstreamer1.0-libav", "gstreamer1.0-gl"):
             self.assertIn(plugin, tools)
 
+    def test_the_amd64_e2e_frees_its_debug_build_before_the_snaps(self):
+        # Its clippy, test and e2e builds and then two release snaps filled the runner's disk: ld
+        # died with a bus error linking the release snap (28 December 2026). arm64 runs no e2e.
+        e2e = next(s for s in steps("snap") if "desktop_e2e.sh" in s)
+        free = "rm -rf apps/desktop/src-tauri/target"
+        self.assertIn(free, e2e)
+        self.assertLess(e2e.index("desktop_e2e.sh $E2E_MODES"), e2e.index(free))
+
     def test_a_branch_run_can_take_the_microsoft_store_screenshots(self):
         # Partner Center takes PNGs of at least 1366×768 per language (28 December 2026); only a
         # Windows machine draws the Windows app, and the runner is the one we have.

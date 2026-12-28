@@ -321,6 +321,10 @@ jobs:
           (cd apps/desktop/src-tauri && cargo fmt --check && cargo clippy --all-targets --all-features -- -D warnings && cargo test)
           # shellcheck disable=SC2016 # the inner shell expands the mode list
           xvfb-run -a -s "-screen 0 1600x1000x24" bash -c 'openbox >/dev/null 2>&1 & sleep 1; tool/desktop_e2e.sh $E2E_MODES'
+          # Its builds and the two snaps after it fill the runner's disk (ld died linking the release
+          # snap): the snaps build their own.
+          rm -rf apps/desktop/src-tauri/target
+          df -h / | tail -1
       - name: Each e2e mode's log (stderr), when one failed
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -338,6 +342,7 @@ jobs:
         run: |
           v=$(python3 -I -c 'import json; print(json.load(open("apps/desktop/src-tauri/tauri.conf.json"))["version"])')
           sudo env HOME="$HOME" snapcraft clean --destructive-mode
+          df -h / | tail -1
           sudo env CT_VERSION="$v" HOME="$HOME" snapcraft pack --destructive-mode
           { echo "### Snap (${{ matrix.runner }})"; stat -c '%s %n' ./*.snap; } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
