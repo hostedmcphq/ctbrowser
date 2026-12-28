@@ -40,12 +40,12 @@ fn strips(app: &AppHandle) -> Vec<Vec<String>> {
 /// `url` in a new tab of the focused window, loaded: a new tab shows its address at once, so the
 /// page's title is what tells.
 fn load(app: &AppHandle, url: String) -> u32 {
-    let id = on_main(app, move |a| {
-        let tabs = a.state::<Tabs>();
-        let w = tabs.focused().expect("a window");
-        tabs.open(a, w, &url, false)
-    })
-    .expect("tab");
+    load_in(app, here(app), url)
+}
+
+/// The same in window `w`.
+fn load_in(app: &AppHandle, w: u32, url: String) -> u32 {
+    let id = on_main(app, move |a| a.state::<Tabs>().open(a, w, &url, false)).expect("tab");
     poll(|| {
         on_main(app, move |a| a.state::<Tabs>().tab(id))
             .is_some_and(|t| !t.title.is_empty() && !t.loading)
@@ -720,8 +720,12 @@ fn speed(app: &AppHandle, base: &str, main: &str, work: &str) -> serde_json::Val
     const TABS: usize = 12;
     let fill = |id: &str, mark: &str| {
         let _ = profiles::switch(app, id.into(), true);
+        // All in one window, picked once: right after a switch the focused window can still
+        // change (a Linux window manager says so late), and on the arm64 runner the first tab
+        // went to another window than the other eleven (28 December 2026).
+        let w = here(app);
         let keep: Vec<u32> = (0..TABS)
-            .map(|i| load(app, format!("{base}/titled.html?{mark}{i}")))
+            .map(|i| load_in(app, w, format!("{base}/titled.html?{mark}{i}")))
             .collect();
         // Only these, in one window.
         on_main(app, move |a| {
