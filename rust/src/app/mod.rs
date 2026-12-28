@@ -46,6 +46,8 @@ pub struct AppContext {
     active: ArcSwap<profiles::ProfileData>,
     /// One change of profile at a time, and no session save in the middle of one.
     switching: Mutex<()>,
+    /// Profiles left that are still closing, each on a thread of its own (`profiles.rs`).
+    closing: Mutex<Vec<thread::JoinHandle<()>>>,
     first_run: bool,
 }
 
@@ -115,6 +117,7 @@ impl AppContext {
             db,
             active: ArcSwap::from_pointee(active),
             switching: Mutex::new(()),
+            closing: Mutex::new(Vec::new()),
             first_run,
         })
     }

@@ -336,3 +336,52 @@ fn clear_others_empties_inactive_profiles_only() {
         "nothing left to clear"
     );
 }
+
+/// The profile left closes on a thread of its own: switching straight back opens it again while
+/// it may still be closing, and nothing written on either side is lost.
+#[test]
+fn switching_back_and_forth_at_once_keeps_every_visit() {
+    let dir = TempDir::new("profiles_back_and_forth");
+    let ctx = context(&dir);
+    ctx.create_profile(B, "Shop", 1).unwrap();
+    for i in 0..20 {
+        let id = if i % 2 == 0 { B } else { "main" };
+        ctx.switch_profile(id).unwrap();
+        let url = format!("https://site{i}.example/");
+        ctx.profile()
+            .history
+            .record_visit(&url, &url, Transition::Typed, false)
+            .unwrap();
+        ctx.save_session(None, session(&format!("t{i}"), &url))
+            .unwrap();
+    }
+    let seen = |ctx: &AppContext| {
+        let mut v: Vec<String> = ctx
+            .profile()
+            .history
+            .list(None, 50)
+            .unwrap()
+            .into_iter()
+            .map(|h| h.url)
+            .collect();
+        v.sort();
+        v
+    };
+    let want = |odd: bool| {
+        let mut v: Vec<String> = (0..20)
+            .filter(|i| (i % 2 == 1) == odd)
+            .map(|i| format!("https://site{i}.example/"))
+            .collect();
+        v.sort();
+        v
+    };
+    assert_eq!(seen(&ctx), want(true), "main");
+    assert_eq!(ctx.profile().session.load().unwrap().tabs[0].tab_id, "t19");
+    ctx.switch_profile(B).unwrap();
+    assert_eq!(seen(&ctx), want(false), "shop");
+    assert_eq!(ctx.profile().session.load().unwrap().tabs[0].tab_id, "t18");
+    // Left just now, and gone at once with its folder.
+    ctx.switch_profile("main").unwrap();
+    ctx.delete_profile(B).unwrap();
+    assert!(!dir.0.join("profiles").join(B).exists());
+}

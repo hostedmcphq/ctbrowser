@@ -170,7 +170,30 @@ impl AppContext {
         self.adblock
             .set_allowlist(next.sites.disabled().into_iter().collect());
         self.active.store(Arc::new(next));
+        self.close(old);
         Ok(())
+    }
+
+    /// The profile left closes on a thread of its own: its history writer ends and its database's
+    /// last connection writes the log into the file and syncs it, which took up to 320 ms on a
+    /// slow disk, and the desktop switches on its main thread (e2e profiles, 28 December 2026).
+    fn close(&self, old: Arc<ProfileData>) {
+        let mut closing = self.closing.lock();
+        closing.retain(|t| !t.is_finished());
+        // Without a thread it closes here.
+        if let Ok(t) = std::thread::Builder::new()
+            .name("ct-close".into())
+            .spawn(move || drop(old))
+        {
+            closing.push(t);
+        }
+    }
+
+    /// Every profile left is closed: Windows cannot delete the folder of an open database.
+    fn closed(&self) {
+        for t in std::mem::take(&mut *self.closing.lock()) {
+            let _ = t.join();
+        }
     }
 
     /// Deletes an inactive profile and everything in its folder.
@@ -180,6 +203,7 @@ impl AppContext {
             return invalid("the main and the active profile stay");
         }
         self.row(id)?;
+        self.closed();
         self.db.remove_profile(id)?;
         // What cannot go now goes at the next start (`at_start`).
         if let Err(e) = std::fs::remove_dir_all(root(&self.config.data_dir).join(id)) {
