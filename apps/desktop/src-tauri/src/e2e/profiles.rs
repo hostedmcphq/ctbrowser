@@ -774,10 +774,12 @@ fn speed(app: &AppHandle, base: &str, main: &str, work: &str) -> serde_json::Val
             std::thread::sleep(Duration::from_millis(700));
         });
         let held = crate::tabs::SWITCH_HELD.load(std::sync::atomic::Ordering::Relaxed);
+        // Saved, core, gone, read, first window, rest.
+        let parts = crate::tabs::SWITCH_PARTS.lock().unwrap().clone();
         // What the windows show when the strip never had the tabs.
         let seen = (drawn == 0.0).then(|| json!({"watched": w, "windows": windows(app), "strips": strips(app),
             "in_watched": chrome_eval_in(app, w, "[...document.querySelectorAll('ct-tabstrip .tab')].map(e => e.title).join('|')")}));
-        json!({"total": drawn - clicked, "held": held, "stall": stall, "seen": seen})
+        json!({"total": drawn - clicked, "held": held, "parts": parts, "stall": stall, "seen": seen})
     };
     let runs: Vec<serde_json::Value> = [(main, "main"), (work, "work"), (main, "main")]
         .into_iter()

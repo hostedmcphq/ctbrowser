@@ -27,7 +27,7 @@ use crate::{Shell, layout, page, window};
 
 mod profile;
 #[cfg(feature = "e2e")]
-pub use profile::SWITCH_HELD;
+pub use profile::{SWITCH_HELD, SWITCH_PARTS};
 pub use profile::{download_ended, profile_of};
 
 /// One window's tabs, as its chrome draws them.

@@ -28,6 +28,11 @@ pub fn windows_waiting() -> bool {
 #[cfg(feature = "e2e")]
 pub static SWITCH_HELD: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
+/// Its parts, in ms: the old session saved, the core in the new profile, the old tabs gone, the new
+/// session read, its first window back, the rest (e2e profiles).
+#[cfg(feature = "e2e")]
+pub static SWITCH_PARTS: Mutex<Vec<u64>> = Mutex::new(Vec::new());
+
 impl Tabs {
     /// Whether an incognito tab is open in any window (a switch closes them).
     pub fn incognito_open(&self) -> bool {
@@ -52,12 +57,18 @@ impl Tabs {
             return Ok(());
         }
         #[cfg(feature = "e2e")]
-        let start = std::time::Instant::now();
+        let mut laps = vec![std::time::Instant::now()];
         self.save(app)?;
+        #[cfg(feature = "e2e")]
+        laps.push(std::time::Instant::now());
         crate::profiles::activate(id)?;
+        #[cfg(feature = "e2e")]
+        laps.push(std::time::Instant::now());
 
         let keep = self.focused();
         self.take_down(app, &old, keep);
+        #[cfg(feature = "e2e")]
+        laps.push(std::time::Instant::now());
         // Tabs left in this run always come back; a profile opened for the first time follows
         // Reopen tabs on start, as the app's start does.
         let reopen = !crate::profiles::opening(id)
@@ -76,11 +87,15 @@ impl Tabs {
                 VecDeque::new()
             }
         };
+        #[cfg(feature = "e2e")]
+        laps.push(std::time::Instant::now());
         if let Some(first) = windows.pop_front()
             && let Err(e) = self.restore_window(app, first, true, false)
         {
             eprintln!("profile {id}, tabs: {e}");
         }
+        #[cfg(feature = "e2e")]
+        laps.push(std::time::Instant::now());
         *WAITING.lock().unwrap() = windows;
         if let Some(n) = keep
             && self.list.lock().unwrap().list(n).is_empty()
@@ -92,7 +107,14 @@ impl Tabs {
         crate::commands::bookmarks_changed(app);
         self.closed_changed(app);
         #[cfg(feature = "e2e")]
-        SWITCH_HELD.store(start.elapsed().as_millis() as u64, Ordering::Relaxed);
+        {
+            laps.push(std::time::Instant::now());
+            *SWITCH_PARTS.lock().unwrap() = laps
+                .windows(2)
+                .map(|w| (w[1] - w[0]).as_millis() as u64)
+                .collect();
+            SWITCH_HELD.store(laps[0].elapsed().as_millis() as u64, Ordering::Relaxed);
+        }
         Ok(())
     }
 
