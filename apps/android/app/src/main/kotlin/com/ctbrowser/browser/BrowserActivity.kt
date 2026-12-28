@@ -1848,7 +1848,7 @@ class BrowserActivity : ComponentActivity(), TabStore.Host {
     }
 
 
-    /** The page menu (DESIGN.md §5): a dropdown over ⋮, page actions across the top, rows of 48 dp. */
+    /** The page menu (DESIGN.md §5): a dropdown over ⋮, page actions and Settings across the top, rows of 48 dp. */
     private fun menu() {
         val tab = tabs.active ?: return
         val page = if (tab.isNewTab) null else tab.url
@@ -1862,6 +1862,8 @@ class BrowserActivity : ComponentActivity(), TabStore.Host {
             Screens.bookmarkStar(this, page!!, tab.title)
         }
         menu.action(R.drawable.ic_share, t(R.string.share), page != null) { DeviceInfo.share(this, page!!, tab.title) }
+        // Settings beside Share, in reach without scrolling (owner, 28 December 2026, after a review).
+        menu.action(R.drawable.ic_settings, t(R.string.settings)) { openScreen("settings") }
         menu.divider()
         menu.item(R.drawable.ic_add, t(R.string.new_tab)) { newTab(false) }
         if (DeviceInfo.multiProfile) menu.item(R.drawable.ic_visibility_off, t(R.string.new_incognito_tab)) { newTab(true) }
@@ -1902,7 +1904,6 @@ class BrowserActivity : ComponentActivity(), TabStore.Host {
             picker.start(tab)
         }
         menu.item(R.drawable.ic_shield, t(R.string.ad_blocking)) { openScreen("adblock") }
-        menu.item(R.drawable.ic_settings, t(R.string.settings)) { openScreen("settings") }
         // Clear data on exit (docs/decisions/2026-12-07-setelan-via.md §5.3).
         if (graph.settings.clearOnExit) menu.item(R.drawable.ic_delete_sweep, t(R.string.exit)) { exitAndClear() }
         menu.show()

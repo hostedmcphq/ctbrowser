@@ -64,6 +64,27 @@ class PageMenuTest {
         }
     }
 
+    /** Settings sits beside Share in the row across the top (owner, 28 December 2026, after a review). */
+    @Test
+    fun settingsSitsBesideShareInTheTopRow() {
+        ActivityScenario.launch(BrowserActivity::class.java).use { s ->
+            waitFor(s, "the tab session") { it.graph.tabs.active != null }
+            s.onActivity { a -> shownWith(a, a.getString(R.string.menu))!!.performClick() }
+            waitFor(s, "the menu") { a -> shownWith(a, a.getString(R.string.desktop_site)) != null }
+            s.onActivity { a ->
+                val share = shownWith(a, a.getString(R.string.share))!!
+                val settings = shownWith(a, a.getString(R.string.settings))!!
+                val row = share.parent as ViewGroup
+                assertTrue("in the row with Share", settings.parent === row)
+                assertEquals("right after Share", row.indexOfChild(share) + 1, row.indexOfChild(settings))
+                settings.performClick()
+            }
+            waitFor(s, "the Settings screen") { a ->
+                find(a.window.decorView) { it is TextView && it.text.toString() == a.getString(R.string.settings) } != null
+            }
+        }
+    }
+
     /** A view on screen whose text or description is [label]. */
     private fun shownWith(a: BrowserActivity, label: String): View? = find(a.window.decorView) {
         it.contentDescription?.toString() == label || (it is TextView && it.text.toString() == label)
