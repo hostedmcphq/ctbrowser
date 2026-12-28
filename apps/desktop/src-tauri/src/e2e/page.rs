@@ -947,7 +947,16 @@ fn reader(app: &AppHandle, base: &str) -> bool {
                 .is_some_and(|c| c.starts_with("default-src 'none'"))
     });
     let address = tab(app, a).is_some_and(|t| t.url == url && !t.offline);
-    let no_visit = visits(&url) == before;
+    let after = visits(&url);
+    let no_visit = after == before;
+    // A difference that goes away was the history row's title (the search is by title), one that
+    // stays a visit.
+    let later = if no_visit {
+        after
+    } else {
+        std::thread::sleep(std::time::Duration::from_secs(2));
+        visits(&url)
+    };
     let size = "getComputedStyle(document.body).fontSize";
     menu(app, "reader-larger");
     let px = || {
@@ -995,7 +1004,7 @@ fn reader(app: &AppHandle, base: &str) -> bool {
         json!({"check": "reader", "pass": pass, "page": page, "ran": ran, "on": on,
         "article": article, "address": address, "no_visit": no_visit, "larger": larger,
         "back_to": back_to, "larger_px": larger_px, "closed": closed, "short": short, "offered": offered,
-        "noted": noted, "stayed": stayed}),
+        "noted": noted, "stayed": stayed, "visits": [before, after, later]}),
     );
     pass
 }
