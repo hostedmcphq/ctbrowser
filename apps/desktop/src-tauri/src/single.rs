@@ -98,6 +98,8 @@ fn decode(line: &str) -> Message {
 }
 
 /// One message from a later start: a line of at most MAX_LINE bytes.
+// Windows reads its pipe with ReadFile (`imp::serve_one`).
+#[cfg(not(windows))]
 fn read_message(stream: impl std::io::Read) -> Message {
     use std::io::BufRead;
     let mut line = String::new();
