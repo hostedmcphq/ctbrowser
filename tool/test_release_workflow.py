@@ -60,6 +60,15 @@ class Release(unittest.TestCase):
                     for word in BUILDS:
                         self.assertNotIn(word, step, f"{job}: {word}")
 
+    def test_a_branch_run_can_set_the_windows_package_version(self):
+        # The first Store submission is made by hand with a package of the release's version
+        # (28 December 2026), while tauri.conf.json keeps 0.1.0 and a tag gives the version.
+        self.assertIn("\n      msix_version:\n", TEXT)
+        pkg = next(s for s in steps("windows") if "build_msix" in s)
+        self.assertIn("MSIX_VERSION: ${{ inputs.msix_version }}", pkg)
+        self.assertNotIn("${{ inputs.msix_version }}", pkg.split("run: |", 1)[1])
+        self.assertIn("'^\\d+\\.\\d+\\.\\d+$'", pkg)
+
     def test_every_job_that_runs_npm_sets_up_node_26(self):
         # The first snap run (28 December 2026) ran the desktop tests on the runner's own Node 22,
         # whose test runner takes no folder (`node --test ui/test`).
