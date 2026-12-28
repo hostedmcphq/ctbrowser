@@ -1737,7 +1737,11 @@ pub fn run(app: AppHandle, mode: String) {
                 let (f50, f90) = (p(&mut frames, 0.5), p(&mut frames, 0.9));
                 let (a50, a90) = (p(&mut answers, 0.5), p(&mut answers, 0.9));
                 // Frames when WebKit gives them; otherwise the answer time stands in (docs/08, G3 row).
-                let p90 = if frames.len() == 10 { f90 } else { a90 };
+                // A screen without a GPU (CT_E2E_NO_GPU, Xvfb on CI) draws with the CPU: its frame
+                // time is the software rasterizer's, 208 ms at p50 on a 4-core runner while the
+                // page answered in 8 ms (28 December 2026), so the answer stands in there too.
+                let gpu = std::env::var_os("CT_E2E_NO_GPU").is_none();
+                let p90 = if gpu && frames.len() == 10 { f90 } else { a90 };
                 set_limit(limit_before);
                 let pass = loaded
                     && live
@@ -1747,6 +1751,7 @@ pub fn run(app: AppHandle, mode: String) {
                 report(
                     json!({"check": "g3", "pass": pass, "loaded": loaded, "live": live,
                     "tabs": open_tabs, "loaded_ms": loaded_ms, "unloaded": unloaded, "frames": frames.len(),
+                    "gpu": gpu,
                     "frame_p50": f50, "frame_p90": f90,
                     "answer_p50": a50, "answer_p90": a90, "rss_app_mb": rss_app / 1024,
                     "rss_webkit_new_mb": rss_webkit / 1024, "webkit_new": webkit}),

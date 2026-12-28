@@ -344,7 +344,7 @@ const PICKER_HTML: &str = r#"<!doctype html><title>Picker</title><style>#ad-box{
 /// `/big.bin`: 21 MB, over Large files wait for Wi-Fi's 20 MB.
 pub const BIG_BYTES: usize = 21 * 1_048_576;
 
-/// The slow download (`/slow.bin`): 16 pieces of 64 KB, one each 250 ms.
+/// The slow download (`/slow.bin`): 16 pieces of 64 KB, one each 250 ms (750 ms with `long`).
 /// The privacy report's page (P3 Task 6): an ad the list blocks, an image from the other host and
 /// an item in local storage. Its two cookies come with the response.
 const REPORT_HTML: &str = r#"<!doctype html><title>Report</title><img src="/ads728x90.png"><script>
@@ -565,13 +565,15 @@ pub fn serve() -> (u16, Log) {
                     return;
                 }
                 if path.starts_with("/slow.bin") {
-                    // A download that grows over 4 s, so the downloads panel shows its progress.
+                    // A download that grows over 4 s, so the downloads panel shows its progress;
+                    // with `long` in the query over 12 s, for checks that act while it runs.
+                    let pause = if path.contains("long") { 750 } else { 250 };
                     let _ = out.write_all(head.as_bytes());
                     for chunk in body.chunks(SLOW_CHUNK) {
                         if out.write_all(chunk).and_then(|_| out.flush()).is_err() {
                             return;
                         }
-                        std::thread::sleep(std::time::Duration::from_millis(250));
+                        std::thread::sleep(std::time::Duration::from_millis(pause));
                     }
                     return;
                 }

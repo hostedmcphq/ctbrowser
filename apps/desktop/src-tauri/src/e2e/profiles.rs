@@ -284,17 +284,20 @@ pub fn left(app: &AppHandle, base: &str) -> bool {
     .is_ok();
 
     // Left while it downloads, then the window its webview rests in closes: it goes on in another.
+    // The 12 s download: switching and a second window took over 4 s on CI (28 December 2026).
     let home = here(app);
-    fetch("/slow.bin?window");
-    let mut windows_ok = poll(|| status("/slow.bin?window", &main) == ["Running"]);
+    fetch("/slow.bin?window-long");
+    let mut windows_ok = poll(|| status("/slow.bin?window-long", &main) == ["Running"]);
     windows_ok &= profiles::switch(app, work.id.clone(), true) == Ok(true);
     let other = second_window();
-    let on_its_way = status("/slow.bin?window", &main) == ["Running"];
+    let on_its_way = status("/slow.bin?window-long", &main) == ["Running"];
     let moved = windows_ok
         && close_window(home)
         && on_its_way
         && windows(app) == vec![other]
-        && poll_for(wait, || status("/slow.bin?window", &main) == ["Done"]);
+        && poll_for(Duration::from_secs(30), || {
+            status("/slow.bin?window-long", &main) == ["Done"]
+        });
     let stale = stale && poll(|| status("/stale.bin", &work.id) == ["Failed"]);
 
     // The same address in both profiles, the left one deleted: only its own download ends.
@@ -808,15 +811,16 @@ fn speed(app: &AppHandle, base: &str, main: &str, work: &str) -> serde_json::Val
         std::thread::sleep(Duration::from_millis(400));
     }
     // The slowest but one, so a busy machine's one slow run says nothing. Smooth: within 100 ms,
-    // or within what opening two tabs takes on this machine (a VM without a GPU makes one
-    // WebView2 in about 100 ms): a switch costs about one tab, not one per tab.
+    // or within what opening three tabs takes on this machine (a VM without a GPU makes one
+    // WebView2 in about 100 ms): a switch costs about one tab, not one per tab (twelve here).
+    // The windows-2025 runner's switch took 2.4 tabs (325 ms against 135, 28 December 2026).
     let mut held: Vec<u64> = runs.iter().filter_map(|r| r["stall"].as_u64()).collect();
     held.sort_unstable();
     let mut one_tab = opened.clone();
     one_tab.sort_unstable();
     let budget = one_tab
         .get(one_tab.len() / 2)
-        .map_or(100, |ms| (2 * ms).max(100));
+        .map_or(100, |ms| (3 * ms).max(100));
     let smooth = held
         .get(held.len().saturating_sub(2))
         .is_some_and(|ms| *ms <= budget)

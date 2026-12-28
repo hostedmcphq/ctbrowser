@@ -934,7 +934,7 @@ mod tests {
         let port = listener.local_addr().unwrap().port();
         std::thread::spawn(move || {
             let held: Vec<_> = listener.incoming().take(2).collect();
-            std::thread::sleep(Duration::from_secs(10));
+            std::thread::sleep(Duration::from_secs(20));
             drop(held);
         });
         let start = std::time::Instant::now();
@@ -944,11 +944,13 @@ mod tests {
             Duration::from_secs(1),
         );
         assert!(r.is_err(), "{r:?}");
-        // Far less than the server's 10 s hold. URLSession's own timer for a 1 s timeout fires
+        // Far less than the server's 20 s hold. URLSession's own timer for a 1 s timeout fires
         // after 1.7 to 2.3 s (measured), the code's net is twice the timeout from the task's
-        // start, and making the session counts too.
+        // start, and making the session counts too: with the whole suite running on the Mac it
+        // came to 3 to 6 s. WinHTTP's timeouts are per phase: on the windows-2025 runner its send
+        // came back after 4.0 s and the receive timed out at once (4.01 s, 28 December 2026).
         assert!(
-            start.elapsed() < Duration::from_millis(4000),
+            start.elapsed() < Duration::from_millis(8000),
             "{:?}",
             start.elapsed()
         );

@@ -81,6 +81,12 @@ class Release(unittest.TestCase):
         self.assertEqual(len(logs), 1)
         self.assertIn("if: failure()", logs[0])
 
+    def test_the_amd64_e2e_says_its_screen_has_no_gpu(self):
+        # Xvfb draws with the CPU: on the 4-core runner a tab's first frame took 208 ms at p50
+        # (28 December 2026) while the page answered in 8 ms. G3's frame time is for real screens.
+        e2e = next(s for s in steps("snap") if "desktop_e2e.sh" in s)
+        self.assertIn('CT_E2E_NO_GPU: "1"', e2e)
+
     def test_every_job_that_runs_npm_sets_up_node_26(self):
         # The first snap run (28 December 2026) ran the desktop tests on the runner's own Node 22,
         # whose test runner takes no folder (`node --test ui/test`).

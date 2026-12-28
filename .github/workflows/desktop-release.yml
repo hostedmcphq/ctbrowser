@@ -291,6 +291,8 @@ jobs:
         env:
           E2E_MODES: ${{ inputs.e2e_modes }}
           CT_E2E_LOGS: ${{ runner.temp }}/e2e-logs
+          # Xvfb has no GPU: g3 judges the page's answer, not its first frame (e2e/mod.rs).
+          CT_E2E_NO_GPU: "1"
         run: |
           case "$E2E_MODES" in *[!a-z0-9\ -]*) echo "e2e_modes takes mode names and spaces only" >&2; exit 1 ;; esac
           [ -n "$E2E_MODES" ] || E2E_MODES=$(cat tool/desktop_e2e_main.txt)

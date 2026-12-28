@@ -647,7 +647,10 @@ fn single(app: &AppHandle, base: &str) -> bool {
         let Ok(mut child) = child else {
             return false;
         };
-        let ended = poll_for(std::time::Duration::from_secs(20), || {
+        // A later start sets up GTK before it hands over, and GTK's start on CI's display waits
+        // for D-Bus until its 25 s timeout (every start there, the first app's too: 28 December
+        // 2026, gdb in g_dbus_proxy_new_sync under g_application_register).
+        let ended = poll_for(std::time::Duration::from_secs(45), || {
             child.try_wait().is_ok_and(|s| s.is_some())
         });
         if !ended {
