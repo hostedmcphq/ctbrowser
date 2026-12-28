@@ -1,6 +1,2 @@
-• Hemat data: gambar dan video tidak dimuat sendiri, selalu atau hanya saat memakai data seluler.
-• Profil: hingga lima, masing-masing dengan login, tab, dan bookmark sendiri.
-• Screenshot satu halaman penuh, dan Bacakan di Tampilan sederhana.
-• Cadangkan dan pulihkan dalam satu file yang dikunci sandi.
-• Link yang disalin bersih dari pelacak. Tambahkan mesin telusur Anda sendiri.
-• Perbaikan: menutup tab samaran terakhir kini menghapus cache-nya dari ponsel.
+• Kolom alamat bisa di atas atau di bawah: pilih di layar sambutan, lengkap dengan gambar tiap pilihan, atau di Setelan.
+• Setelan kini ada di samping Bagikan, di bagian atas menu.

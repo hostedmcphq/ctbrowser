@@ -1,6 +1,2 @@
-• Veri tasarrufu: resimler ve videolar kendiliğinden yüklenmez; her zaman veya yalnızca mobil veride.
-• Profiller: en fazla beş; her birinin kendi oturumları, sekmeleri ve yer işaretleri var.
-• Tam sayfa ekran görüntüsü ve Basitleştirilmiş görünümde Sesli oku.
-• Yedekle ve geri yükle: şifreyle korunan tek dosya.
-• Kopyalanan bağlantılarda izleyici kalmaz. Kendi arama motorunuzu ekleyin.
-• Düzeltildi: son Gizli sekme kapatılınca önbelleği artık telefondan siliniyor.
+• Adres çubuğu üstte ya da altta olabilir: hoş geldiniz ekranında her seçeneğin resmine bakarak ya da Ayarlar'da seçin.
+• Ayarlar artık menünün üstünde, Paylaş'ın yanında.

@@ -1,6 +1,2 @@
-• Ahorro de datos: las imágenes y los videos ya no se cargan solos, siempre o solo con datos móviles.
-• Perfiles: hasta cinco, cada uno con sus sesiones, pestañas y favoritos.
-• Captura de la página completa y Leer en voz alta en la Vista simplificada.
-• Copia de seguridad y restauración en un archivo con contraseña.
-• Los enlaces copiados van sin rastreadores. Agrega tu propio motor de búsqueda.
-• Corregido: al cerrar la última pestaña de incógnito, su caché se borra del teléfono.
+• La barra de direcciones puede ir arriba o abajo: elígelo en la pantalla de bienvenida, con una imagen de cada opción, o en Configuración.
+• Configuración ahora está junto a Compartir, en la parte superior del menú.

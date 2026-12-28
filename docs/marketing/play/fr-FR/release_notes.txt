@@ -1,6 +1,2 @@
-• Économiseur de données : images et vidéos ne se chargent plus seules, toujours ou en données mobiles.
-• Profils : jusqu’à cinq, chacun avec ses connexions, onglets et favoris.
-• Capture de la page entière, et Lire à voix haute en Vue simplifiée.
-• Sauvegarde et restauration dans un fichier protégé par mot de passe.
-• Liens copiés sans traceurs. Ajoutez votre moteur de recherche.
-• Corrigé : fermer le dernier onglet de navigation privée efface son cache du téléphone.
+• La barre d’adresse peut être en haut ou en bas : choisissez sur l’écran d’accueil, avec une image de chaque choix, ou dans les Paramètres.
+• Paramètres se trouve maintenant à côté de Partager, en haut du menu.

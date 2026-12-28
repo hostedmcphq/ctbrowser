@@ -1,6 +1,2 @@
-• Datensparmodus: Bilder und Videos laden nicht mehr von selbst, immer oder nur mit mobilen Daten.
-• Profile: bis zu fünf, jedes mit eigenen Anmeldungen, Tabs und Lesezeichen.
-• Screenshot der ganzen Seite und Vorlesen in der vereinfachten Ansicht.
-• Sichern und wiederherstellen in einer Datei mit Passwort.
-• Kopierte Links ohne Tracker. Eigene Suchmaschine möglich.
-• Behoben: Beim Schließen des letzten Inkognito-Tabs wird sein Cache jetzt vom Gerät gelöscht.
+• Die Adressleiste kann oben oder unten stehen: Wählen Sie es im Begrüßungsbildschirm, mit einem Bild zu jeder Wahl, oder in den Einstellungen.
+• Einstellungen stehen jetzt neben Teilen oben im Menü.

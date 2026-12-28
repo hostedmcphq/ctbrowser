@@ -1,6 +1,2 @@
-• Data saver: images and videos no longer load on their own, always or only on mobile data.
-• Profiles: up to five, each with its own sign-ins, tabs and bookmarks.
-• Full-page screenshot, and Read aloud in Simplified view.
-• Backup and restore in one file, locked with a password.
-• Copied links leave their trackers behind. Add your own search engine.
-• Fixed: closing the last incognito tab now clears its cache from the phone.
+• The address bar can sit at the top or the bottom: pick it on the welcome screen, with a picture of each, or in Settings.
+• Settings now sits beside Share at the top of the menu.

@@ -1,6 +1,2 @@
-• Economia de dados: imagens e vídeos não carregam mais sozinhos, sempre ou só nos dados móveis.
-• Perfis: até cinco, cada um com seus logins, guias e favoritos.
-• Captura da página inteira e Ler em voz alta na Visualização simplificada.
-• Backup e restauração em um arquivo protegido por senha.
-• Links copiados sem rastreadores. Adicione seu próprio mecanismo de pesquisa.
-• Corrigido: fechar a última guia anônima agora apaga o cache dela do celular.
+• A barra de endereço pode ficar em cima ou embaixo: escolha na tela de boas-vindas, com uma imagem de cada opção, ou em Configurações.
+• Configurações agora fica ao lado de Compartilhar, no topo do menu.
