@@ -75,6 +75,7 @@ for part in "${parts[@]}"; do
     desktop)
       # Desktop app (ADR-31): its text from strings.xml, the chrome UI's types and tests, then the Rust side.
       python3 -I tool/test_make_desktop_strings.py
+      python3 -I tool/test_make_store_shots.py
       python3 -I tool/make_desktop_strings.py --check
       python3 -I tool/test_make_infoplist_strings.py
       python3 -I tool/make_infoplist_strings.py --check   # macOS permission texts (Info.plist)

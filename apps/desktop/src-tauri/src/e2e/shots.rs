@@ -1,9 +1,10 @@
-//! Mac App Store screenshots (docs/marketing/store-shots.md, Mac): `CT_DESKTOP_CHECK=shots` with
-//! `CT_DESKTOP_SHOTS=<dir>` and `CT_DESKTOP_LOCALE=<tag>`. The real filter lists and the demo
-//! news site, in a hidden 1440 × 900 window. Each scene's folder holds one PNG per webview
-//! (`chrome`, `page`, `overlay`), taken by WebKit's own snapshot at 2× and never from the screen,
+//! Mac App Store and Microsoft Store screenshots (docs/marketing/store-shots.md, Mac and
+//! Windows): `CT_DESKTOP_CHECK=shots` with `CT_DESKTOP_SHOTS=<dir>` and `CT_DESKTOP_LOCALE=<tag>`.
+//! The real filter lists and the demo news site, in a 1440 × 900 window (hidden on the Mac).
+//! Each scene's folder holds one PNG per webview (`chrome`, `page`, `overlay`), taken at 2× by
+//! the engine itself (WebKit's snapshot, WebView2's DevTools protocol) and never from the screen,
 //! and `frames.json` with where each sits in the window, bottom first; tool/make_store_shots.py
-//! --mac lays them out again.
+//! --mac or --windows lays them out again.
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
@@ -165,10 +166,23 @@ fn set_light(app: &AppHandle) -> bool {
     saved.is_ok()
 }
 
+/// The window at SIZE, and really so: Windows stops a window at the screen's edge, and the shots
+/// are laid out from SIZE. There it also goes to the top left, so none of it is off the screen.
 fn resize(app: &AppHandle, w: u32) -> bool {
-    on_main(app, move |x| {
-        x.get_window(&window::label(w))
-            .is_some_and(|win| win.set_size(LogicalSize::new(SIZE.0, SIZE.1)).is_ok())
+    let set = on_main(app, move |x| {
+        x.get_window(&window::label(w)).is_some_and(|win| {
+            #[cfg(windows)]
+            let _ = win.set_position(tauri::LogicalPosition::new(0.0, 0.0));
+            win.set_size(LogicalSize::new(SIZE.0, SIZE.1)).is_ok()
+        })
+    });
+    set && poll_for(Duration::from_secs(5), || {
+        on_main(app, move |x| {
+            let win = x.get_window(&window::label(w))?;
+            let scale = win.scale_factor().ok()?;
+            Some(win.inner_size().ok()?.to_logical::<f64>(scale))
+        })
+        .is_some_and(|s| (s.width - SIZE.0).abs() < 1.0 && (s.height - SIZE.1).abs() < 1.0)
     })
 }
 
@@ -281,7 +295,71 @@ fn snapshot(app: &AppHandle, label: &str) -> Option<Picture> {
     rx.recv_timeout(Duration::from_secs(10)).ok().flatten()
 }
 
-#[cfg(not(target_os = "macos"))]
+/// WebView2's own picture of webview `label` (the DevTools protocol), drawn at 2× into a PNG.
+/// The clip counts from the top of the document: every scene shows its pages unscrolled.
+#[cfg(windows)]
+fn snapshot(app: &AppHandle, label: &str) -> Option<Picture> {
+    use webview2_com::CallDevToolsProtocolMethodCompletedHandler;
+    use windows_core::HSTRING;
+    let view = on_main(app, {
+        let label = label.to_string();
+        move |x| x.get_webview(&label)
+    })?;
+    let screen = view.window().scale_factor().ok()?;
+    let size = view.size().ok()?.to_logical::<f64>(screen);
+    // The protocol counts in pixels of a screen without scaling, as engine/windows.rs `picture`.
+    let asked = json!({
+        "format": "png",
+        "clip": {"x": 0, "y": 0, "width": size.width, "height": size.height, "scale": SCALE / screen},
+    })
+    .to_string();
+    let (tx, rx) = std::sync::mpsc::channel::<Option<Vec<u8>>>();
+    view.with_webview(move |platform| unsafe {
+        let answer = tx.clone();
+        let started = (|| -> windows_core::Result<()> {
+            let core = platform.controller().CoreWebView2()?;
+            let handler =
+                CallDevToolsProtocolMethodCompletedHandler::create(Box::new(move |hr, json| {
+                    let png = hr.ok().and_then(|_| {
+                        use base64::Engine as _;
+                        let v: Value = serde_json::from_str(&json).ok()?;
+                        base64::engine::general_purpose::STANDARD
+                            .decode(v["data"].as_str()?)
+                            .ok()
+                    });
+                    let _ = answer.send(png);
+                    Ok(())
+                }));
+            core.CallDevToolsProtocolMethod(
+                &HSTRING::from("Page.captureScreenshot"),
+                &HSTRING::from(asked.as_str()),
+                &handler,
+            )
+        })();
+        if started.is_err() {
+            let _ = tx.send(None);
+        }
+    })
+    .ok()?;
+    let png = rx.recv_timeout(Duration::from_secs(10)).ok().flatten()?;
+    let blank = looks_blank(&png);
+    Some(Picture { png, blank })
+}
+
+/// The protocol hands over a PNG, not pixels: one of a single colour packs to about a thousandth
+/// of its raw size, a real view (text, icons, pictures) to far less than a hundredth. The width
+/// and height come from the IHDR chunk, right after the signature.
+#[cfg(any(windows, test))]
+fn looks_blank(png: &[u8]) -> bool {
+    let (Some(w), Some(h)) = (png.get(16..20), png.get(20..24)) else {
+        return true;
+    };
+    let side = |b: &[u8]| u32::from_be_bytes([b[0], b[1], b[2], b[3]]) as usize;
+    let raw = side(w) * side(h) * 4;
+    png.get(12..16) != Some(b"IHDR") || png.len() * 400 < raw || raw == 0
+}
+
+#[cfg(not(any(target_os = "macos", windows)))]
 fn snapshot(_app: &AppHandle, _label: &str) -> Option<Picture> {
     None
 }
@@ -353,5 +431,38 @@ unsafe fn png(image: *mut objc2::runtime::AnyObject) -> Option<Picture> {
             png: std::slice::from_raw_parts(ptr as *const u8, len).to_vec(),
             blank,
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::looks_blank;
+
+    /// A PNG's first 24 bytes (signature, IHDR length and name, width, height), then `len` in all.
+    fn png(w: u32, h: u32, len: usize) -> Vec<u8> {
+        let mut b = b"\x89PNG\r\n\x1a\n\0\0\0\x0dIHDR".to_vec();
+        b.extend(w.to_be_bytes());
+        b.extend(h.to_be_bytes());
+        b.resize(len, 0);
+        b
+    }
+
+    #[test]
+    fn a_one_colour_window_packs_too_small_to_be_a_view() {
+        // 2880 × 1800 of one colour: about 20 KB, as zlib packs it at best.
+        assert!(looks_blank(&png(2880, 1800, 20_000)));
+    }
+
+    #[test]
+    fn a_window_with_text_and_pictures_is_not_blank() {
+        assert!(!looks_blank(&png(2880, 1800, 900_000)));
+        // The toolbar alone: a strip with a few tabs and icons.
+        assert!(!looks_blank(&png(2880, 170, 45_000)));
+    }
+
+    #[test]
+    fn something_that_is_not_a_png_counts_as_blank() {
+        assert!(looks_blank(b"not a png"));
+        assert!(looks_blank(&png(0, 0, 100)));
     }
 }

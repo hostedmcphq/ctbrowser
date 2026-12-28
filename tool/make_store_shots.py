@@ -8,13 +8,16 @@
     # ios_phone_61/{1..5}.jpg (6.1", 1206×2622), creative/search.png (3840×2560) and header.png (3840×1646), PNG without alpha
     python3 -I tool/make_store_shots.py <raw dir> --mac --brand-font SpaceGrotesk.ttf [--only en-US,id]
     # Mac App Store: writes web/store/mac/<App Store locale>/{1..5}.jpg (2880×1800)
+    python3 -I tool/make_store_shots.py <raw dir> --windows --brand-font SpaceGrotesk.ttf [--only en-US,id]
+    # Microsoft Store: writes web/store/windows/<listing folder>/{1..5}.png (2880×1800, PNG without alpha)
 
 <raw dir> holds what StoreShotsTest (Android, 1080×2400) or StoreShotsTests through
 tool/ios_store_shots.sh (iOS, 1320×2868) saved, one folder per app language: 1_shield, 2_clean,
 3_ads, 4_tabs, 5_incognito, 6_adblock. On the Mac it holds what the desktop app's e2e mode `shots`
 saved (CT_DESKTOP_SHOTS=<raw dir>/<app language>, a hidden 1440×900 window): per scene 1_shield,
 2a_off, 2b_on, 3_tabs, 4_incognito, 5_adblock one PNG per webview at 2× and frames.json, from which
-the window is laid out again. Texts come from docs/marketing/store-shots.json; on iOS and the Mac its
+the window is laid out again; tool/windows_store_shots.ps1 saves the same from Windows, whose
+caption buttons are in the chrome's own picture (so no traffic lights are drawn). Texts come from docs/marketing/store-shots.json; on iOS and the Mac its
 "ios" texts take the place of the size claim, since no App Store download size is measured yet.
 Each slide is an HTML page drawn by Chrome headless and saved as JPEG (no alpha, which Play
 refuses): phone screenshots 1080×1920 (Play allows at most 2:1), feature graphic 1024×500.
@@ -234,6 +237,7 @@ box-shadow:0 0 0 1px rgba(15,26,43,.22),0 28px 70px rgba(7,11,18,.38)}
 .lights i{width:12px;height:12px;border-radius:50%;background:#FF5F57;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.2)}
 .lights i+i{background:#FEBC2E}.lights i+i+i{background:#28C840}
 .slot .label{top:-64px;font-size:22px;padding:8px 22px}
+.win.windows{border-radius:8px}
 """
 # The title takes two lines at most; the windows go under it (a pair leaves room for its labels).
 MAC_FIT = """<script>
@@ -249,19 +253,21 @@ w.style.top=top+'px';
 </script>"""
 
 
-def mac_window(scene: pathlib.Path, width: float) -> tuple[str, int]:
-    """The window of one scene, laid out from frames.json and scaled to `width` CSS px."""
+def mac_window(scene: pathlib.Path, width: float, lights: bool = True) -> tuple[str, int]:
+    """The window of one scene, laid out from frames.json and scaled to `width` CSS px; a Mac
+    window gets its traffic lights, a Windows one (lights=False) has its buttons in the chrome."""
     frames = json.loads((scene / "frames.json").read_text(encoding="utf-8"))
     w, h = frames["window"]
     k = width / w
     views = "".join(f'<img class="{v["name"]}" src="{(scene / (v["name"] + ".png")).as_uri()}" alt="" '
                     f'style="left:{v["x"]}px;top:{v["y"]}px;width:{v["w"]}px;height:{v["h"]}px">'
                     for v in frames["views"] if not v.get("missing"))
-    return (f'<div class="win" style="width:{w}px;height:{h}px;transform:scale({k})">{views}'
-            f'<span class="lights"><i></i><i></i><i></i></span></div>'), round(h * k)
+    kind, buttons = ("win", '<span class="lights"><i></i><i></i><i></i></span>') if lights else ("win windows", "")
+    return (f'<div class="{kind}" style="width:{w}px;height:{h}px;transform:scale({k})">{views}'
+            f'{buttons}</div>'), round(h * k)
 
 
-def mac_slide(text: dict, scenes: list[pathlib.Path], theme: str, lang: str) -> str:
+def mac_slide(text: dict, scenes: list[pathlib.Path], theme: str, lang: str, lights: bool = True) -> str:
     """One Mac screenshot: the title over the window, or over two windows with their labels."""
     mark = f'<div class="mark"><img src="{ICON.as_uri()}" alt="">{wordmark()}</div>'
     title = f"<h1>{accent(text['title'])}</h1>"
@@ -269,7 +275,7 @@ def mac_slide(text: dict, scenes: list[pathlib.Path], theme: str, lang: str) -> 
     width = 670 if len(scenes) == 2 else 1080
     slots = []
     for i, scene in enumerate(scenes):
-        win, height = mac_window(scene, width)
+        win, height = mac_window(scene, width, lights)
         label = (f'<span class="label{" on" if i else ""}">{html.escape(text["labels"][i])}</span>'
                  if len(scenes) == 2 else "")
         slots.append(f'<div class="slot" style="width:{width}px;height:{height}px">{label}{win}</div>')
@@ -291,6 +297,30 @@ def mac_store(text: dict, shots: pathlib.Path, lang: str, tmp: pathlib.Path):
         render(doc, (1440, 900), out / f"{i}.jpg", tmp, (2880, 1800))
 
 
+MSSTORE = ROOT / "docs" / "marketing" / "msstore"
+
+
+def windows_dir(app: str) -> str:
+    """The Partner Center listing folder of app language `app` (docs/marketing/msstore/<folder>)."""
+    folders = sorted(d.name for d in MSSTORE.iterdir() if d.is_dir())
+    tag = app.lower()
+    match = [f for f in folders if f == tag] or [f for f in folders if f.startswith(tag + "-")]
+    if len(match) != 1:
+        sys.exit(f"{app}: no single listing folder in {MSSTORE}")
+    return match[0]
+
+
+def windows_store(text: dict, shots: pathlib.Path, lang: str, tmp: pathlib.Path):
+    """The Microsoft Store set of one language: five 2880×1800 PNGs (Partner Center: 1366×768 at
+    least), with the Mac's slides and words, the window as Windows draws it."""
+    words = [dict(w) for w in text["shots"]]
+    words[4]["sub"] = text["ios"]["sub5"]
+    out = OUT / "windows" / windows_dir(text["app"])
+    for i, ((names, theme), slide_words) in enumerate(zip(MAC_SCENES, words), 1):
+        doc = mac_slide(slide_words, [shots / n for n in names], theme, lang, lights=False)
+        render(doc, (1440, 900), out / f"{i}.png", tmp, (2880, 1800), png=True)
+
+
 def main():
     global BRAND_FONT
     args = sys.argv[1:]
@@ -303,6 +333,7 @@ def main():
     raw = pathlib.Path(args[0])
     ios = "--ios" in args
     mac = "--mac" in args
+    windows = "--windows" in args
     texts = {k: v for k, v in json.loads(TEXTS.read_text(encoding="utf-8")).items()
              if not k.startswith("_") and (only is None or k in only)}
     with tempfile.TemporaryDirectory() as d:
@@ -310,12 +341,16 @@ def main():
         for locale, text in texts.items():
             shots = raw / text["app"]
             lang = text["app"].split("-")[0]
-            if mac:
+            if mac or windows:
                 missing = [n for names, _ in MAC_SCENES for n in names if not (shots / n / "frames.json").exists()]
                 if missing:
                     sys.exit(f"{shots}: missing {', '.join(missing)}")
-                mac_store(text, shots, lang, tmp)
-                print(f"  mac {text['ios']['asc']}")
+                if windows:
+                    windows_store(text, shots, lang, tmp)
+                    print(f"  windows {windows_dir(text['app'])}")
+                else:
+                    mac_store(text, shots, lang, tmp)
+                    print(f"  mac {text['ios']['asc']}")
                 continue
             missing = [f"{n}.png" for names, _ in SLIDES for n in names if not (shots / f"{n}.png").exists()]
             if missing:

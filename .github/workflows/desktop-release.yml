@@ -24,6 +24,10 @@ on:
       msix_version:
         description: "On a branch: version of the Windows packages, x.y.z (default: tauri.conf.json's), for a first Store submission by hand"
         required: false
+      windows_shots:
+        description: "On a branch: also take the Microsoft Store screenshots (raw, 13 languages; tool/windows_store_shots.ps1)"
+        type: boolean
+        default: false
       repeat:
         description: "On a tag: build and send this store's package again"
         type: choice
@@ -217,6 +221,18 @@ jobs:
         with:
           name: CTBrowser-windows-${{ github.run_number }}
           path: apps/desktop/src-tauri/target/msix/*/*.msix
+          if-no-files-found: error
+      - name: Microsoft Store screenshots, raw (a branch run with windows_shots)
+        id: shots
+        if: inputs.windows_shots
+        shell: pwsh
+        run: tool/windows_store_shots.ps1 -Raw "$env:RUNNER_TEMP\shots"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        # What the shots took, also when a language failed (its log is in _logs).
+        if: inputs.windows_shots && !cancelled() && (steps.shots.outcome == 'success' || steps.shots.outcome == 'failure')
+        with:
+          name: windows-shots-raw-${{ github.run_number }}
+          path: ${{ runner.temp }}/shots
           if-no-files-found: error
 
   msstore:

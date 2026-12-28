@@ -87,6 +87,19 @@ class Release(unittest.TestCase):
         e2e = next(s for s in steps("snap") if "desktop_e2e.sh" in s)
         self.assertIn('CT_E2E_NO_GPU: "1"', e2e)
 
+    def test_a_branch_run_can_take_the_microsoft_store_screenshots(self):
+        # Partner Center takes PNGs of at least 1366×768 per language (28 December 2026); only a
+        # Windows machine draws the Windows app, and the runner is the one we have.
+        self.assertIn("\n      windows_shots:\n", TEXT)
+        shots = next(s for s in steps("windows") if "windows_store_shots.ps1" in s)
+        self.assertIn("if: inputs.windows_shots", shots)
+        raw = [s for s in steps("windows") if "upload-artifact" in s and "windows-shots" in s]
+        self.assertEqual(len(raw), 1)
+        self.assertIn("inputs.windows_shots", raw[0])
+        # The packages come first: a failed shot never holds back the MSIX.
+        names = steps("windows")
+        self.assertLess(names.index(next(s for s in names if "build_msix" in s)), names.index(shots))
+
     def test_every_job_that_runs_npm_sets_up_node_26(self):
         # The first snap run (28 December 2026) ran the desktop tests on the runner's own Node 22,
         # whose test runner takes no folder (`node --test ui/test`).
