@@ -60,6 +60,14 @@ class Release(unittest.TestCase):
                     for word in BUILDS:
                         self.assertNotIn(word, step, f"{job}: {word}")
 
+    def test_every_job_that_runs_npm_sets_up_node_26(self):
+        # The first snap run (28 December 2026) ran the desktop tests on the runner's own Node 22,
+        # whose test runner takes no folder (`node --test ui/test`).
+        for job, body in jobs().items():
+            if "npm " in body:
+                self.assertIn("actions/setup-node@", body, job)
+                self.assertIn("node-version: 26", body, job)
+
     def test_no_environment_passed_whole_into_root_builds(self):
         self.assertNotIn("sudo -E", TEXT)
 
