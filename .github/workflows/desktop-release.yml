@@ -233,6 +233,7 @@ jobs:
     environment: store
     outputs:
       version: ${{ steps.v.outputs.version }}
+      draft: ${{ steps.draft.outputs.draft }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Rust 1.99.1 for Windows x64
@@ -263,7 +264,8 @@ jobs:
           $store = tool/build_msix.ps1 -Version $env:VERSION
           $msix = ($store | Select-String '^MSIX_STORE=').Line.Substring(11)
           "path=$msix" | Out-File $env:GITHUB_OUTPUT -Append -Encoding utf8
-      - name: Send to Partner Center as a draft
+      - name: Send to Partner Center as a draft (a busy Store holds back Windows only)
+        id: draft
         env:
           VERSION: ${{ steps.v.outputs.version }}
           MSIX: ${{ steps.pkg.outputs.path }}
@@ -271,7 +273,16 @@ jobs:
           MSSTORE_CLIENT_ID: ${{ secrets.MSSTORE_CLIENT_ID }}
           MSSTORE_CLIENT_SECRET: ${{ secrets.MSSTORE_CLIENT_SECRET }}
           MSSTORE_PRODUCT_ID: ${{ secrets.MSSTORE_PRODUCT_ID }}
-        run: python -I tool/msstore_submit.py "$MSIX" --version "$VERSION" --no-commit
+        run: |
+          set +e
+          python -I tool/msstore_submit.py "$MSIX" --version "$VERSION" --no-commit
+          rc=$?
+          set -e
+          case $rc in
+            0) echo "draft=yes" >> "$GITHUB_OUTPUT" ;;
+            3) echo "draft=busy" >> "$GITHUB_OUTPUT"; echo "::warning::the Microsoft Store is not ready for a new submission: Windows is held back" ;;
+            *) exit "$rc" ;;
+          esac
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: CTBrowser-windows-${{ steps.v.outputs.version }}
@@ -390,7 +401,7 @@ jobs:
     needs: [mas, msstore, snapstore]
     # Every build of the tag passed (a repeat: the one it built). Each store's step runs when its
     # build did, also when another store's step failed.
-    if: "github.ref_type == 'tag' && !cancelled() && !contains(needs.*.result, 'failure') && (needs.mas.result == 'success' || needs.msstore.result == 'success' || needs.snapstore.result == 'success')"
+    if: "github.ref_type == 'tag' && !cancelled() && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && (needs.mas.result == 'success' || needs.msstore.result == 'success' || needs.snapstore.result == 'success')"
     runs-on: ubuntu-24.04
     environment: store
     steps:
@@ -419,7 +430,7 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: python3 -I tool/asc_mac.py finish --platform mac --version "$VERSION" --build "$BUILD_NUMBER" --commit
       - name: Commit the Microsoft Store draft
-        if: "!cancelled() && needs.msstore.result == 'success'"
+        if: "!cancelled() && needs.msstore.result == 'success' && needs.msstore.outputs.draft == 'yes'"
         env:
           VERSION: ${{ steps.v.outputs.version }}
           MSSTORE_TENANT_ID: ${{ secrets.MSSTORE_TENANT_ID }}
@@ -442,6 +453,11 @@ jobs:
           sudo snap install snapcraft --classic
           ls "$DIR"/*.snap
           for f in "$DIR"/*.snap; do snapcraft upload "$f" --release=edge,stable; done
+      - name: Windows held back (the Microsoft Store was busy)
+        if: "!cancelled() && needs.msstore.result == 'success' && needs.msstore.outputs.draft == 'busy'"
+        run: |
+          echo "::error::the Microsoft Store was still working on a submission: run this tag again with repeat=windows when it is done"
+          exit 1
       - name: Remove the App Store key
         if: always()
         run: rm -f ~/.appstoreconnect/private_keys/AuthKey_*.p8

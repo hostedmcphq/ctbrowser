@@ -54,6 +54,8 @@ class Mobile(unittest.TestCase):
         c = condition("publish")
         self.assertIn("!cancelled()", c)
         self.assertIn("!contains(needs.*.result, 'failure')", c)
+        # A build that ran out of time is cancelled, not failed: still no half release.
+        self.assertIn("!contains(needs.*.result, 'cancelled')", c)
 
     def test_guard_checks_the_tag_and_only_warns_on_a_branch(self):
         step = with_word("guard", "mobile_release.py check")[0]
@@ -132,6 +134,12 @@ class Mobile(unittest.TestCase):
         step = with_word("ios", "tool/check.sh ios")[0]
         self.assertIn('CT_VERSION_CHECKED: "1"', step)
         self.assertIn("CT_VERSION_CHECKED", "".join(steps("guard")) + "".join(steps("ios")))
+
+    def test_publish_outlasts_apples_processing(self):
+        # The iOS build goes up at the end of its job, so publish waits for Apple's processing
+        # (asc_mac.py wait_valid: up to 60 minutes) after Play.
+        minutes = int(re.search(r"(?m)^    timeout-minutes: (\d+)$", jobs()["publish"]).group(1))
+        self.assertGreaterEqual(minutes, 75)
 
     def test_a_stuck_ios_test_fails_and_leaves_its_log(self):
         # The first full iOS run on the runner sat in its tests for over 45 minutes with no output

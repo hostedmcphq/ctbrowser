@@ -72,11 +72,28 @@ class Release(unittest.TestCase):
         self.assertIn("github.ref_type == 'tag'", c)
         self.assertIn("!cancelled()", c)
         self.assertIn("!contains(needs.*.result, 'failure')", c)
+        # A build that ran out of time is cancelled, not failed: still no half release.
+        self.assertIn("!contains(needs.*.result, 'cancelled')", c)
         # A repeat builds one store's package: publish sends only what this run built.
         for word, job in [("--commit-pending", "msstore"), ("snapcraft upload", "snapstore"),
                           ("asc_mac.py finish", "mas")]:
             step = next(s for s in steps("publish") if word in s)
             self.assertIn(f"needs.{job}.result == 'success'", step_if(step), word)
+
+    def test_a_busy_microsoft_store_holds_back_only_windows(self):
+        # Windows 1.0.0 was in certification on 29 December 2026: the next tag's draft step finds
+        # the Store busy. The Mac app and the snaps still go out; publish goes red for Windows.
+        self.assertIn("      draft: ${{ steps.draft.outputs.draft }}\n", jobs()["msstore"])
+        draft = next(s for s in steps("msstore") if "--no-commit" in s)
+        self.assertIn("id: draft", draft)
+        self.assertIn('3) echo "draft=busy"', draft)
+        self.assertIn('0) echo "draft=yes"', draft)
+        commit = next(s for s in steps("publish") if "--commit-pending" in s)
+        self.assertIn("needs.msstore.outputs.draft == 'yes'", step_if(commit))
+        held = [s for s in steps("publish") if "needs.msstore.outputs.draft == 'busy'" in step_if(s)]
+        self.assertEqual(len(held), 1)
+        self.assertIn("exit 1", held[0])
+        self.assertIn("repeat", held[0])
 
     def test_store_secrets_never_sit_next_to_a_build(self):
         for job in ["msstore", "snapstore", "publish"]:

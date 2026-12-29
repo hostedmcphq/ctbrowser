@@ -16,9 +16,11 @@ first submission is made by hand in Partner Center), the old packages out and
 <store.msix> in, the release notes of every listing language, then the
 commit; it waits for the Store to accept the package. --dry-run only reads
 and prints. --no-commit leaves the submission as a draft in Partner Center.
-A submission the Store is still working on is never replaced; a draft is. It
-stops before anything is written when the notes are not for this version or a
-Store language has none. --commit-pending commits the draft a tag left in
+A submission the Store is still working on is never replaced; a draft is. When
+the Store is not ready for a new one (still working on one, or nothing
+published yet) it writes nothing and exits with 3, so the release workflow holds
+back Windows only. It stops before anything is written when the notes are not
+for this version or a Store language has none. --commit-pending commits the draft a tag left in
 Partner Center (sends nothing new), only when its package is this version's.
 """
 
@@ -38,6 +40,8 @@ WHATS_NEW = ROOT / "docs/marketing/msstore/whats-new.json"
 API = "https://manage.devcenter.microsoft.com/v1.0/my/applications"
 # Statuses of a submission the Store is still working on: it cannot be replaced.
 BUSY = {"CommitStarted", "PreProcessing", "Certification", "Release", "Publishing"}
+# Exit code when the Store is not ready for a new submission (not_ready).
+NOT_READY = 3
 NOTES_MAX = 1500
 
 
@@ -78,6 +82,17 @@ def pending_to_commit(app: dict, status: str | None, packages: list[dict], versi
     if not any(p.get("version") == f"{version}.0" for p in packages):
         sys.exit(f"the draft holds no {version}.0 package: {[p.get('version') for p in packages]}")
     return pending["id"]
+
+
+def not_ready(app: dict, pending_status: str | None) -> str | None:
+    """Why the Store takes no new submission now, or None: nothing published yet (the first
+    submission is made in Partner Center), or a submission it is still working on."""
+    if not app.get("lastPublishedApplicationSubmission"):
+        return "CTBrowser has no published submission yet: the first one is made in Partner Center"
+    pending = app.get("pendingApplicationSubmission")
+    if pending and busy(pending_status):
+        return f"the Store is still working on submission {pending['id']} ({pending_status}); try again when it is done"
+    return None
 
 
 def env(name: str) -> str:
@@ -158,16 +173,15 @@ def main(argv: list[str]) -> int:
     tok = token()
     app_id = env("MSSTORE_PRODUCT_ID")
     app = call(tok, "GET", app_id)
-    last = app.get("lastPublishedApplicationSubmission")
-    if not last:
-        sys.exit("CTBrowser has no published submission yet: the first one is made in Partner Center")
-    published = call(tok, "GET", f"{app_id}/submissions/{last['id']}")
-    notes = notes_for(list(published.get("listings", {})), version, whats_new)
     pending = app.get("pendingApplicationSubmission")
+    status = call(tok, "GET", f"{app_id}/submissions/{pending['id']}/status").get("status") if pending else None
+    reason = not_ready(app, status)
+    if reason:
+        print(f"not ready: {reason}", file=sys.stderr)
+        return NOT_READY
+    published = call(tok, "GET", f"{app_id}/submissions/{app['lastPublishedApplicationSubmission']['id']}")
+    notes = notes_for(list(published.get("listings", {})), version, whats_new)
     if pending:
-        status = call(tok, "GET", f"{app_id}/submissions/{pending['id']}/status").get("status")
-        if busy(status):
-            sys.exit(f"the Store is still working on submission {pending['id']} ({status}); try again when it is done")
         print(f"draft submission {pending['id']} ({status}) is replaced")
         if not dry:
             call(tok, "DELETE", f"{app_id}/submissions/{pending['id']}")

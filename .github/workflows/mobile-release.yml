@@ -238,9 +238,11 @@ jobs:
     needs: [android, ios]
     # Both built, or the one a repeat asked for: a failed build publishes nothing. Each store's
     # step runs when its build did, also when the other store's step failed.
-    if: "!cancelled() && !contains(needs.*.result, 'failure') && (needs.android.result == 'success' || needs.ios.result == 'success')"
+    if: "!cancelled() && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && (needs.android.result == 'success' || needs.ios.result == 'success')"
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    # The iOS build goes up at the end of its job: Apple's processing (up to 60 minutes in
+    # asc_mac.py wait_valid) happens here, after Play.
+    timeout-minutes: 90
     environment: store
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

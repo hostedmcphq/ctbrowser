@@ -38,6 +38,8 @@ Sampai 29 Desember hanya tag `desktop-v*` yang dikirim CI, dan itu pun setengah.
   - `finish` yang diulang setelah submit berhasil tidak mengirim dua kali.
   - Versi lain yang sedang menunggu review atau sedang direview menghentikan `finish`, dan namanya disebut.
   - Rerun `publish` setelah commit Microsoft Store gagal dengan "not a draft". Rerun tidak pernah menerbitkan dua kali.
+  - Microsoft Store yang masih memproses submission (atau belum pernah menerbitkan) hanya menahan Windows. `msstore_submit.py` keluar dengan kode 3 tanpa menulis apa pun, job `msstore` lolos dengan `draft=busy`, Mac dan snap tetap terbit, dan `publish` merah dengan pesan untuk menjalankan tag itu lagi dengan `repeat=windows`.
+  - Build yang dibatalkan, termasuk yang kehabisan waktu, juga menahan `publish`, sama seperti build yang gagal.
 - **Secret.** Secret toko hanya ada di langkah yang tidak membangun. Satu pengecualian: langkah `xcodebuild` archive/export memegang `ASC_KEY_ID` dan `ASC_ISSUER_ID`, karena signing otomatis membutuhkannya. Key Play hanya ada di job `publish`.
 - **Environment `store`** hanya menerima tag `desktop-v*` (id 70917128) dan `mobile-v*` (id 73181510).
 
@@ -70,4 +72,5 @@ Sampai 29 Desember hanya tag `desktop-v*` yang dikirim CI, dan itu pun setengah.
    - `docs/marketing/mobile-notes-version.txt` diisi.
 
    Selama iOS 1.0.5 masih direview, `finish` berhenti dan menyebut versi itu. Kerja iOS pemilik yang belum di-commit tidak ikut ke build CI.
-4. **Snap belum terlihat publik.** API snap masih menjawab 404 ("No snap named 'ctbrowser' found"), walaupun rev 1 dan 2 sudah di `stable` sejak 29 Desember. Cek visibilitas di snapcraft.io/ctbrowser → Settings.
+4. **Signing iOS di CI belum terbukti.** Mac ini menandatangani dengan sertifikat "Apple Distribution" di keychain; runner tidak punya sertifikat itu. `APPLE_DIST_P12_*` adalah identitas Mac ("3rd Party Mac Developer Application") dan tidak bisa menandatangani iOS. Archive dengan `-allowProvisioningUpdates` harus membuat sertifikat development lewat kunci API (tiap runner baru bisa menambah satu sertifikat di tim 59T9LR42SG, yang juga dipakai BIShare), dan export butuh distribusi yang dikelola cloud (kunci dengan peran Admin, atau App Manager dengan akses sertifikat cloud). Archive dan export menjadi hal pertama yang dibuktikan di dry run berikutnya. Kalau gagal, cadangannya secret p12 "Apple Distribution" di keychain sementara, seperti `tool/build_mas.sh` untuk Mac.
+5. **Snap belum terlihat publik.** API snap masih menjawab 404 ("No snap named 'ctbrowser' found"), walaupun rev 1 dan 2 sudah di `stable` sejak 29 Desember. Cek visibilitas di snapcraft.io/ctbrowser → Settings.

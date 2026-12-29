@@ -52,6 +52,17 @@ class Notes(unittest.TestCase):
         with self.assertRaises(SystemExit):
             m.pending_to_commit(app, "PendingCommit", packages, "1.0.1")
 
+    def test_the_store_not_ready_for_a_new_draft(self):
+        # Windows 1.0.0 was in certification when the two-tag release was built (29 December
+        # 2026): a busy Store holds back Windows only, with its own exit code, not every store.
+        self.assertEqual(m.NOT_READY, 3)
+        self.assertIn("no published submission", m.not_ready({}, None))
+        published = {"lastPublishedApplicationSubmission": {"id": "1"}}
+        self.assertIsNone(m.not_ready(published, None))
+        busy = dict(published, pendingApplicationSubmission={"id": "2"})
+        self.assertIn("submission 2 (Certification)", m.not_ready(busy, "Certification"))
+        self.assertIsNone(m.not_ready(busy, "PendingCommit"))
+
     def test_whats_new_file_is_complete(self):
         data = json.loads(m.WHATS_NEW.read_text(encoding="utf-8"))
         self.assertRegex(data["version"], r"^\d+\.\d+\.\d+$")

@@ -55,9 +55,13 @@ tests, signs, and submits. Two lines, because they have two version numbers toda
   uploaded and a later `repeat` sends it.
 - Environment `store` allows tags `desktop-v*`; `mobile-v*` is added.
 - New secrets in `store`, set by the owner: `PLAY_SERVICE_ACCOUNT_JSON`,
-  `ANDROID_UPLOAD_JKS_BASE64`, `ANDROID_KEY_PROPERTIES`. iOS uses the secrets the Mac job already
-  has (`ASC_*`, `APPLE_DIST_P12_*`); its profiles come from `xcodebuild -allowProvisioningUpdates`
-  with the API key, as on this Mac (docs/decisions/2026-12-07-ios-rilis.md).
+  `ANDROID_UPLOAD_JKS_BASE64`, `ANDROID_KEY_PROPERTIES`. iOS uses the App Store Connect key the
+  Mac job already has (`ASC_*`); its certificates and profiles come from
+  `xcodebuild -allowProvisioningUpdates` with that key (docs/decisions/2026-12-07-ios-rilis.md).
+  Correction, 29 December 2026: `APPLE_DIST_P12_*` holds the Mac App Distribution identity
+  ("3rd Party Mac Developer Application"), which cannot sign iOS. If automatic signing with the
+  key fails in CI, an "Apple Distribution" p12 secret in a throwaway keychain (as
+  `tool/build_mas.sh` does for the Mac) is the fallback.
 
 ## Approaches
 
