@@ -2,12 +2,13 @@
 # (docs/superpowers/specs/2026-12-14-desktop-mas-design.md,
 # docs/superpowers/specs/2026-12-26-desktop-msstore-snap-design.md).
 # A manual run on a branch builds every package unsigned after the desktop checks and runs the
-# install tests. A desktop-v<x.y.z> tag builds, signs and packages each, and sends it to its
-# store: the Mac app to review (tool/asc_mac.py mac-release), the MSIX to Partner Center as a
-# draft (tool/msstore_submit.py), the snaps to edge. A manual run on the tag with `repeat` sends
-# one store's package again; `msstore_commit` and `snap_stable` promote what is there (job
-# promote) and rebuild nothing. Store secrets sit only in steps that build nothing. The tag is
-# pushed only on the owner's word.
+# install tests. A desktop-v<x.y.z> tag builds, signs and packages each
+# (docs/superpowers/specs/2026-12-29-store-release-tags-design.md): the Mac package goes up to App
+# Store Connect (tool/asc_mac.py upload) and the MSIX to Partner Center as a draft
+# (tool/msstore_submit.py), which nobody sees yet. Only when every build passed, publish sends
+# the Mac app to review, commits the draft and releases the snaps to edge and stable; it builds
+# nothing. A manual run on the tag with `repeat` builds and sends one store's package again.
+# Store secrets sit only in steps that build nothing. The tag is pushed only on the owner's word.
 name: desktop release
 
 on:
@@ -33,16 +34,6 @@ on:
         type: choice
         options: [none, mac, windows, snap, all]
         default: none
-      msstore_commit:
-        description: "On a tag: commit the Microsoft Store draft that is there (nothing rebuilt)"
-        type: choice
-        options: ["no", "yes"]
-        default: "no"
-      snap_stable:
-        description: "On a tag: release this version's snaps from edge to stable (nothing rebuilt)"
-        type: choice
-        options: ["no", "yes"]
-        default: "no"
 
 permissions:
   contents: read
@@ -102,6 +93,8 @@ jobs:
     if: github.ref_type == 'tag' && (github.event_name == 'push' || inputs.repeat == 'mac' || inputs.repeat == 'all')
     runs-on: macos-26
     environment: store
+    outputs:
+      version: ${{ steps.v.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Xcode (App Store Connect rejects builds from an old SDK)
@@ -164,13 +157,12 @@ jobs:
             grep '^binary ' "$RUNNER_TEMP/build.log" || true
             echo "package: $(stat -f %z "$pkg") B"
           } >> "$GITHUB_STEP_SUMMARY"
-      - name: Upload and send to review
+      - name: Upload to App Store Connect (review comes in publish)
         env:
-          VERSION: ${{ steps.v.outputs.version }}
           PKG: ${{ steps.pkg.outputs.path }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-        run: python3 -I tool/asc_mac.py mac-release "$PKG" --version "$VERSION" --build "$BUILD_NUMBER" --commit
+        run: python3 -I tool/asc_mac.py upload "$PKG" --platform mac --commit
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: CTBrowser-mac-${{ steps.v.outputs.version }}-${{ env.BUILD_NUMBER }}
@@ -239,6 +231,8 @@ jobs:
     if: github.ref_type == 'tag' && (github.event_name == 'push' || inputs.repeat == 'windows' || inputs.repeat == 'all')
     runs-on: windows-2025
     environment: store
+    outputs:
+      version: ${{ steps.v.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Rust 1.99.1 for Windows x64
@@ -386,18 +380,17 @@ jobs:
         run: |
           sudo env HOME="$HOME" snapcraft clean --destructive-mode
           sudo env CT_VERSION="$VERSION" HOME="$HOME" snapcraft pack --destructive-mode
-      - name: Upload to edge
-        env:
-          SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
-        run: snapcraft upload ./*.snap --release=edge
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: CTBrowser-snap-${{ matrix.runner }}-${{ steps.v.outputs.version }}
           path: ./*.snap
           if-no-files-found: error
 
-  promote:
-    if: github.event_name == 'workflow_dispatch' && github.ref_type == 'tag' && (inputs.msstore_commit == 'yes' || inputs.snap_stable == 'yes')
+  publish:
+    needs: [mas, msstore, snapstore]
+    # Every build of the tag passed (a repeat: the one it built). Each store's step runs when its
+    # build did, also when another store's step failed.
+    if: "github.ref_type == 'tag' && !cancelled() && !contains(needs.*.result, 'failure') && (needs.mas.result == 'success' || needs.msstore.result == 'success' || needs.snapstore.result == 'success')"
     runs-on: ubuntu-24.04
     environment: store
     steps:
@@ -409,8 +402,24 @@ jobs:
         run: |
           version=$(python3 -I tool/asc_mac.py tag-version "$TAG")
           echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: App Store key
+        if: needs.mas.result == 'success'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+        run: |
+          umask 077
+          mkdir -p ~/.appstoreconnect/private_keys
+          printf '%s\n' "$ASC_API_KEY_P8" > ~/.appstoreconnect/private_keys/"AuthKey_$ASC_KEY_ID.p8"
+      - name: Mac App Store review
+        if: "!cancelled() && needs.mas.result == 'success'"
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: python3 -I tool/asc_mac.py finish --platform mac --version "$VERSION" --build "$BUILD_NUMBER" --commit
       - name: Commit the Microsoft Store draft
-        if: inputs.msstore_commit == 'yes'
+        if: "!cancelled() && needs.msstore.result == 'success'"
         env:
           VERSION: ${{ steps.v.outputs.version }}
           MSSTORE_TENANT_ID: ${{ secrets.MSSTORE_TENANT_ID }}
@@ -418,13 +427,21 @@ jobs:
           MSSTORE_CLIENT_SECRET: ${{ secrets.MSSTORE_CLIENT_SECRET }}
           MSSTORE_PRODUCT_ID: ${{ secrets.MSSTORE_PRODUCT_ID }}
         run: python3 -I tool/msstore_submit.py --commit-pending --version "$VERSION"
-      - name: This version's snaps from edge to stable
-        if: inputs.snap_stable == 'yes'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: "!cancelled() && needs.snapstore.result == 'success'"
+        with:
+          pattern: CTBrowser-snap-*-${{ steps.v.outputs.version }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/snaps
+      - name: The snaps to edge and stable
+        if: "!cancelled() && needs.snapstore.result == 'success'"
         env:
-          VERSION: ${{ steps.v.outputs.version }}
+          DIR: ${{ runner.temp }}/snaps
           SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
         run: |
           sudo snap install snapcraft --classic
-          revisions=$(snapcraft list-revisions ctbrowser | awk -v v="$VERSION" '$4 == v { print $1 }')
-          [ -n "$revisions" ] || { echo "no revision of $VERSION on the store" >&2; exit 1; }
-          for rev in $revisions; do snapcraft release ctbrowser "$rev" stable; done
+          ls "$DIR"/*.snap
+          for f in "$DIR"/*.snap; do snapcraft upload "$f" --release=edge,stable; done
+      - name: Remove the App Store key
+        if: always()
+        run: rm -f ~/.appstoreconnect/private_keys/AuthKey_*.p8

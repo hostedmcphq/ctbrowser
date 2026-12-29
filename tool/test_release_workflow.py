@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The release workflow's store jobs (docs/superpowers/specs/2026-12-26-desktop-msstore-snap-design.md):
-nothing reaches a store without the owner's word, a promotion rebuilds nothing, and store secrets
-never sit next to code that builds. Text checks, no YAML library."""
+a desktop-v tag publishes every store once all its builds passed, publishing rebuilds nothing, and
+store secrets never sit next to code that builds. Text checks, no YAML library."""
 
 import pathlib
 import re
@@ -28,6 +28,11 @@ def condition(job: str) -> str:
     return m.group(1) if m else ""
 
 
+def step_if(step: str) -> str:
+    m = re.search(r"(?m)^        if: (.+)$", step)
+    return m.group(1) if m else ""
+
+
 class Release(unittest.TestCase):
     def test_store_jobs_run_on_a_pushed_tag_or_a_chosen_repeat(self):
         for job, store in [("mas", "mac"), ("msstore", "windows"), ("snapstore", "snap")]:
@@ -37,24 +42,44 @@ class Release(unittest.TestCase):
             self.assertIn(f"inputs.repeat == '{store}'", c, job)
             self.assertIn("inputs.repeat == 'all'", c, job)
 
-    def test_a_tag_push_sends_drafts_and_edge_only(self):
+    def test_build_jobs_publish_nothing(self):
+        mas = "".join(steps("mas"))
+        self.assertIn("asc_mac.py upload", mas)
+        self.assertIn("--platform mac --commit", mas)
+        self.assertNotIn("asc_mac.py finish", mas)
+        self.assertNotIn("mac-release", mas)
         self.assertNotIn("msstore_submit.py --commit", "".join(steps("msstore")).replace("--commit-pending", ""))
         self.assertIn("--no-commit", "".join(steps("msstore")))
-        self.assertIn("--release=edge", "".join(steps("snapstore")))
-        self.assertNotIn("stable", "".join(steps("snapstore")))
+        snapstore = "".join(steps("snapstore"))
+        self.assertNotIn("snapcraft upload", snapstore)
+        self.assertNotIn("SNAPCRAFT_STORE_CREDENTIALS", snapstore)
 
-    def test_promotion_rebuilds_nothing(self):
-        c = condition("promote")
-        self.assertIn("github.event_name == 'workflow_dispatch'", c)
-        self.assertIn("github.ref_type == 'tag'", c)
-        body = "".join(steps("promote"))
+    def test_publish_rebuilds_nothing(self):
+        self.assertNotIn("promote", jobs())
+        self.assertNotIn("msstore_commit", TEXT)
+        self.assertNotIn("snap_stable", TEXT)
+        body = "".join(steps("publish"))
         self.assertIn("msstore_submit.py --commit-pending", body)
-        self.assertIn("snapcraft release", body)
+        self.assertIn("snapcraft upload", body)
+        self.assertIn("--release=edge,stable", body)
+        self.assertIn("asc_mac.py finish --platform mac", body)
         for word in BUILDS:
             self.assertNotIn(word, body, word)
 
+    def test_publish_needs_every_build(self):
+        self.assertIn("    needs: [mas, msstore, snapstore]\n", jobs()["publish"])
+        c = condition("publish")
+        self.assertIn("github.ref_type == 'tag'", c)
+        self.assertIn("!cancelled()", c)
+        self.assertIn("!contains(needs.*.result, 'failure')", c)
+        # A repeat builds one store's package: publish sends only what this run built.
+        for word, job in [("--commit-pending", "msstore"), ("snapcraft upload", "snapstore"),
+                          ("asc_mac.py finish", "mas")]:
+            step = next(s for s in steps("publish") if word in s)
+            self.assertIn(f"needs.{job}.result == 'success'", step_if(step), word)
+
     def test_store_secrets_never_sit_next_to_a_build(self):
-        for job in ["msstore", "snapstore", "promote"]:
+        for job in ["msstore", "snapstore", "publish"]:
             for step in steps(job):
                 if "secrets." in step:
                     for word in BUILDS:

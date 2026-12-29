@@ -91,10 +91,14 @@ More in [apps/desktop/README.md](apps/desktop/README.md).
 #### Mac App Store release
 
 One universal app (Apple silicon and Intel) in the App Sandbox. `tool/build_mas.sh <version>
-<build>` builds, signs and packages it; `tool/asc_mac.py mac-release` uploads it and sends it to
-review. CI does both: a pushed tag `desktop-v<version>` runs `.github/workflows/desktop-release.yml`
-(GitHub environment `store`, tags `desktop-v*` only), and a manual run of the same workflow builds the
-app unsigned after `tool/check.sh desktop`. Design: docs/superpowers/specs/2026-12-14-desktop-mas-design.md.
+<build>` builds, signs and packages it; `tool/asc_mac.py upload --platform mac` uploads it and
+`tool/asc_mac.py finish --platform mac` sends it to review. CI does all three: a pushed tag
+`desktop-v<version>` runs `.github/workflows/desktop-release.yml` (GitHub environment `store`, tags
+`desktop-v*` only), whose `publish` job sends the Mac app to review, commits the Microsoft Store draft
+and releases the snaps only once every package of the tag built. A manual run of the same workflow
+on a branch builds the app unsigned after `tool/check.sh desktop`. Design:
+docs/superpowers/specs/2026-12-14-desktop-mas-design.md and
+docs/superpowers/specs/2026-12-29-store-release-tags-design.md.
 
 Release checklist (the owner's word starts step 3):
 
@@ -104,7 +108,8 @@ Release checklist (the owner's word starts step 3):
 2. A CHANGELOG entry, and from the second version on `docs/marketing/app-store/<locale>/whats_new.txt`
    in every listing locale.
 3. Push the tag `desktop-v<version>`.
-4. Watch the workflow run until the version is "Waiting for Review".
+4. Watch the workflow run until the Mac version is "Waiting for Review", the Microsoft Store
+   submission is in certification and the snaps are on `stable`.
 
 The listing (texts in `description_mac.txt` and `promotional_text_mac.txt`, screenshots from
 `tool/mac_store_shots.sh`) goes up with `python3 -I tool/asc.py listing --platform mac --screenshots
@@ -121,10 +126,10 @@ before, `python3 -I tool/asc_mac.py mac-signing --commit` makes new ones and a n
 The same `desktop-v<version>` tag also builds the Windows MSIX and the snaps
 (docs/superpowers/specs/2026-12-26-desktop-msstore-snap-design.md). `tool/build_msix.ps1 -Version <v>`
 packs the MSIX with `makeappx` (unsigned: the Store signs it; `-Test -Features e2e` makes a self-signed
-copy for `tool/msix_smoke.ps1`), and `tool/msstore_submit.py` sends it to Partner Center as a draft
-unless the run's `msstore_commit` input is `yes`. `snap/snapcraft.yaml` builds with
+copy for `tool/msix_smoke.ps1`), and `tool/msstore_submit.py` sends it to Partner Center as a draft,
+which the `publish` job commits (`--commit-pending`). `snap/snapcraft.yaml` builds with
 `snapcraft pack --destructive-mode` on Ubuntu 24.04 (`CT_VERSION`, `CT_SNAP_FEATURES=e2e` for
-`tool/snap_smoke.sh`); the snaps go to `edge`, and to `stable` only with `snap_stable: yes`. A manual
+`tool/snap_smoke.sh`); `publish` uploads the snaps to `edge` and `stable`. A manual
 run on a branch builds every package and runs the install tests; on amd64 it also runs the desktop
 checks and the main e2e modes (`tool/desktop_e2e_main.txt`).
 
