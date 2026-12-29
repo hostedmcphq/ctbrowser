@@ -75,6 +75,33 @@ tool/build_apple.sh debug             # the core as apps/ios/Frameworks/ct_core.
 cd apps/ios && xcodegen generate      # then open CTBrowser.xcodeproj
 ```
 
+#### Play and App Store release
+
+A pushed tag `mobile-v<version>` runs `.github/workflows/mobile-release.yml`
+(docs/superpowers/specs/2026-12-29-store-release-tags-design.md). Its guard
+(`tool/mobile_release.py check <tag>`) stops the run unless the tag's version is Android's
+`versionName` and the iOS version of both targets in `apps/ios/project.yml` (build number from the
+versionCode formula), `docs/marketing/mobile-notes-version.txt` names it, and every store locale has
+its notes. Then both apps are checked, built and signed. Only when both built does the bundle go to
+Play production (completed, with the notes and the R8 mapping) and the iOS build to App Store review.
+A manual run on a branch builds and signs both and sends nothing; on the tag, `repeat: android` or
+`repeat: ios` builds and sends one app again.
+
+Release checklist (the owner's word starts step 3):
+
+1. The same version in `apps/android/app/build.gradle.kts` and `apps/ios/project.yml`.
+2. The notes in every locale: `docs/marketing/play/<locale>/release_notes.txt` (500 characters at
+   most) and `docs/marketing/app-store/<locale>/whats_new_ios.txt` (4000); then the version in
+   `docs/marketing/mobile-notes-version.txt`.
+3. Push the tag `mobile-v<version>`.
+4. Watch the run until Play shows the release in production and the iOS version is "Waiting for
+   Review".
+
+Secrets in the `store` environment: `PLAY_SERVICE_ACCOUNT_JSON`, `ANDROID_UPLOAD_JKS_BASE64`,
+`ANDROID_KEY_PROPERTIES`, and the App Store Connect key of the Mac release (`ASC_KEY_ID`,
+`ASC_ISSUER_ID`, `ASC_API_KEY_P8`), with which `xcodebuild` signs automatically
+(`-allowProvisioningUpdates`). Results and what is still open: docs/decisions/2026-12-29-store-release-tags.md.
+
 ### Desktop
 
 Needs Node.js and the [Tauri 2 prerequisites](https://tauri.app/start/prerequisites/) for your OS.

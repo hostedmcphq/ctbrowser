@@ -1,0 +1,73 @@
+# Rilis toko dari dua tag: `mobile-v` dan `desktop-v`
+
+29 Desember 2026 · diterima (pemilik: "setiap push tag otomatis submit ke microsoft store, android, ios dan snapcraft", lalu "ya dua tag, jalankan" untuk desain `docs/superpowers/specs/2026-12-29-store-release-tags-design.md`)
+
+## Masalah
+
+Sampai 29 Desember hanya tag `desktop-v*` yang dikirim CI, dan itu pun setengah. Mac masuk review, sedangkan Microsoft Store berhenti sebagai draf dan snap di `edge`. Keduanya baru terbit lewat run `promote`. Android dan iOS dirilis dari Mac ini dengan skrip (`tool/play.py`, `tool/asc.py`). Pemilik ingin satu push tag mengirim semuanya.
+
+## Pilihan
+
+| Pilihan | Untung | Rugi |
+|---|---|---|
+| B. Dua tag, satu per jalur versi (dipilih) | Cocok dengan dua nomor versi dan dua workflow; perbaikan mobile tidak mengirim ulang desktop | Dua tag untuk rilis penuh |
+| A. Satu tag untuk lima platform | Satu versi di mana-mana | Desktop melompat ke nomor mobile; setiap rilis membangun dan mengirim ulang lima platform. Ditolak pemilik |
+| C. Satu tag per platform | Kendali paling besar | Lima tag per rilis penuh; Android dan iOS tidak punya gerbang bersama. Tidak ditawarkan |
+
+## Keputusan
+
+- **`mobile-v<x.y.z>`** menjalankan `.github/workflows/mobile-release.yml`.
+  - `guard` (`tool/mobile_release.py check`) menghentikan run sebelum build bila salah satu syarat ini tidak terpenuhi:
+    - versi tag sama dengan `versionName` Android;
+    - versi iOS kedua target di `apps/ios/project.yml` sama, dengan build number dari rumus versionCode;
+    - `docs/marketing/mobile-notes-version.txt` menyebut versi itu;
+    - setiap locale punya catatan: Play maksimal 500 karakter, App Store maksimal 4000.
+  - `android` menjalankan cek core dan Android, lalu membuat bundle yang ditandatangani upload key. Tag gagal bila key tidak ada atau bundle ditandatangani key debug (dicek dengan `keytool`).
+  - `ios` menjalankan cek iOS di simulator iPhone terbaru, lalu archive dan export. Signing otomatis memakai kunci App Store Connect (`-allowProvisioningUpdates`). Build diunggah hanya pada tag.
+  - `publish` jalan hanya bila tidak ada build yang gagal:
+    - bundle ke Play `production`, `completed`, dengan catatan dan mapping R8;
+    - build iOS ke review lewat `tool/asc_mac.py finish`.
+  - Run manual di branch membangun dan menandatangani keduanya, tetapi tidak mengirim apa pun. Play hanya dibaca (`play.py check`), dan langkah App Store hanya melaporkan apa yang akan dilakukan.
+- **`desktop-v<x.y.z>`** menjalankan `.github/workflows/desktop-release.yml`. Job `promote` serta input `msstore_commit` dan `snap_stable` dihapus.
+  - Build Mac diunggah (`asc_mac.py upload --platform mac`) dan MSIX menjadi draf. Keduanya belum terlihat publik.
+  - Setelah `mas`, `msstore`, dan `snapstore` lolos semua, `publish` melakukan tiga hal:
+    - Mac ke review;
+    - commit draf Microsoft Store;
+    - snap ke `edge` dan `stable`.
+- **Pengulangan.** `repeat` pada tag membangun dan mengirim satu toko lagi. Di `publish`, langkah tiap toko jalan bila build toko itu jalan, walaupun langkah toko lain gagal.
+  - `finish` yang diulang setelah submit berhasil tidak mengirim dua kali.
+  - Versi lain yang sedang menunggu review atau sedang direview menghentikan `finish`, dan namanya disebut.
+  - Rerun `publish` setelah commit Microsoft Store gagal dengan "not a draft". Rerun tidak pernah menerbitkan dua kali.
+- **Secret.** Secret toko hanya ada di langkah yang tidak membangun. Satu pengecualian: langkah `xcodebuild` archive/export memegang `ASC_KEY_ID` dan `ASC_ISSUER_ID`, karena signing otomatis membutuhkannya. Key Play hanya ada di job `publish`.
+- **Environment `store`** hanya menerima tag `desktop-v*` (id 70917128) dan `mobile-v*` (id 73181510).
+
+## Terukur (dry run di `ci/mobile-dry`, 29 Desember)
+
+- **`guard`:** lolos dengan peringatan. iOS masih 1.0.5, Android 1.0.6, dan `whats_new_ios.txt` belum ada di 14 locale.
+- **`ios`:** tiga masalah ditemukan dan diperbaiki. Archive, export, dan signing belum tercapai.
+  - Teks iOS yang di-commit basi terhadap `strings.xml` (subjudul intro). Diperbaiki di `9b94228`.
+  - Runner `macos-26` paling baru hanya punya Xcode 26.6 dengan simulator iOS 26.5, sedangkan Mac ini memakai 27.2. Xcode 26.6 gagal type-check satu ekspresi di `PageShotTests.swift`. Diperbaiki di `a810512`.
+  - Run berikutnya duduk di tes iOS lebih dari 65 menit tanpa selesai, lalu dibatalkan. Kini setiap tes dibatasi 300 detik, log tes diunggah bila gagal, dan setiap job punya batas waktu (`ff0b05a`).
+- **`android`:** dua masalah diperbaiki. Bundle dan signing belum tercapai.
+  - `yes | sdkmanager` gagal karena pipefail. Diperbaiki di `2655e0b`.
+  - `make_engine_icons.py --check` butuh fontTools: venv dengan `fonttools==4.69.1` (`0c38458`).
+  - Tes core Rust lolos dan l10n ok.
+- **`publish`:** belum tercapai.
+- **Run berikutnya ditolak GitHub.** Pesannya: "recent account payments have failed or your spending limit needs to be increased". Kuota Actions org `hostedmcphq` habis; macOS dihitung 10 kali. Branch dan policy sementara (id 73181606) sudah dihapus.
+
+## Menunggu pemilik
+
+1. **Billing Actions `hostedmcphq`.** Naikkan spending limit, atau tunggu kuota reset 1 Januari. Satu run mobile penuh memakan macOS 70 menit atau lebih (sekitar USD 0,062 per menit). Setelah itu dry run diulang: branch `ci/mobile-dry`, policy branch sementara, dan `repeat=all`.
+2. **Tiga secret Android**, dijalankan dari root repo:
+   ```
+   gh secret set PLAY_SERVICE_ACCOUNT_JSON --env store -R hostedmcphq/ctbrowser < apps/android/play-service-account.json
+   base64 -i apps/android/upload.jks | gh secret set ANDROID_UPLOAD_JKS_BASE64 --env store -R hostedmcphq/ctbrowser
+   gh secret set ANDROID_KEY_PROPERTIES --env store -R hostedmcphq/ctbrowser < apps/android/key.properties
+   ```
+3. **Sebelum tag `mobile-v` pertama:**
+   - iOS dinaikkan ke versi Android di `apps/ios/project.yml`;
+   - `whats_new_ios.txt` diisi di 14 locale;
+   - `docs/marketing/mobile-notes-version.txt` diisi.
+
+   Selama iOS 1.0.5 masih direview, `finish` berhenti dan menyebut versi itu. Kerja iOS pemilik yang belum di-commit tidak ikut ke build CI.
+4. **Snap belum terlihat publik.** API snap masih menjawab 404 ("No snap named 'ctbrowser' found"), walaupun rev 1 dan 2 sudah di `stable` sejak 29 Desember. Cek visibilitas di snapcraft.io/ctbrowser → Settings.

@@ -10,3 +10,4 @@ Catatan keputusan dan pengukuran yang terlalu panjang untuk 01 §11: baseline Fa
 | Mac App Store | App universal (arm64 dan x86_64) di App Sandbox; rilis lewat tag `desktop-v*` di CI | [2026-12-14-mac-app-store](2026-12-14-mac-app-store.md) | 2026-12-14 |
 | DMG macOS | Kompresi lzma (ULMO) lewat `tool/build_dmg.sh`; anggaran 4 MB pada DMG ULMO (ADR-34) | [2026-12-19-dmg-lzma](2026-12-19-dmg-lzma.md) | 2026-12-19 |
 | Situs ctbrowser.com | Next.js 16.5 static export di Worker `ctbrowser-site`; three.js 0.187.0 dan Lenis 1.3.30 sejak versi 2.0 | [2026-12-07-situs-ctbrowser](2026-12-07-situs-ctbrowser.md) | 2026-12-07, 2.0 pada 2026-12-14 |
+| Rilis toko | Dua tag: `mobile-v*` (Play dan App Store) dan `desktop-v*` (Mac, Microsoft Store, Snap Store); terbit hanya setelah semua build tag lolos | [2026-12-29-store-release-tags](2026-12-29-store-release-tags.md) | 2026-12-29 |
