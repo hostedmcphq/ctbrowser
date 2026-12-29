@@ -42,6 +42,8 @@ for part in "${parts[@]}"; do
       python3 tool/check_l10n.py
       python3 -I tool/make_engine_icons.py --check   # the search engines' marks, all platforms
       python3 -I tool/make_licenses.py --check   # Settings → About lists every part in the APK
+      python3 -I tool/test_mobile_release.py   # a mobile-v tag's versions and notes
+      python3 -I tool/test_play.py   # what tool/play.py bundle sends to Play
       (cd apps/android && ./gradlew -q :app:testDevDebugUnitTest :app:lintProdRelease :app:assembleProdRelease)
       for apk in apps/android/app/build/outputs/apk/prod/release/*-arm64-v8a-*.apk; do
         # The budget is the download: the .so is stored uncompressed in the file (docs/09 §8.4).

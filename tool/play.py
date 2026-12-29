@@ -4,7 +4,7 @@
     python3 -I tool/play.py check                   # the service account can open an edit
     python3 -I tool/play.py listing                 # validate the 13 listings, change nothing
     python3 -I tool/play.py listing --commit        # save them in Play (store uploads: owner's word only)
-    python3 -I tool/play.py bundle <aab> --track internal [--notes] [--commit]
+    python3 -I tool/play.py bundle <aab> --track internal [--notes] [--mapping <mapping.txt>] [--commit]
     python3 -I tool/play.py images web/store [--with-listing] [--commit]   # icon, screenshots, feature graphic per locale
     python3 -I tool/play.py details --email <address> [--website <url>] [--commit]   # store contact details
     python3 -I tool/play.py notes --track production --version-code 110000 [--commit]   # release notes per locale
@@ -212,6 +212,10 @@ def cmd_bundle(play: Play, a):
                    ctype="application/octet-stream")
     code = up["versionCode"]
     print(f"  uploaded versionCode {code}")
+    if a.mapping:  # R8's mapping, so Play shows crash stacks with the real names
+        play.call("POST", f"{UPLOAD}/edits/{edit}/apks/{code}/deobfuscationFiles/proguard?uploadType=media",
+                  data=pathlib.Path(a.mapping).read_bytes(), ctype="application/octet-stream")
+        print(f"  R8 mapping for versionCode {code}")
     release = {"versionCodes": [str(code)], "status": a.status}
     if a.notes:
         release["releaseNotes"] = release_notes()
@@ -232,6 +236,7 @@ def main():
     bu.add_argument("--track", default="internal", choices=["internal", "alpha", "beta", "production"])
     bu.add_argument("--status", default="draft", choices=["draft", "completed"])
     bu.add_argument("--notes", action="store_true", help="release notes from each locale's release_notes.txt")
+    bu.add_argument("--mapping", help="R8 mapping.txt of this build, uploaded in the same edit")
     bu.add_argument("--commit", action="store_true")
     de = sub.add_parser("details")
     de.add_argument("--email", required=True)
