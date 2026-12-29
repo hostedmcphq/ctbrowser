@@ -1,0 +1,138 @@
+#!/usr/bin/env python3
+"""The mobile release workflow (docs/superpowers/specs/2026-12-29-store-release-tags-design.md): a
+mobile-v tag publishes Android and iOS once both builds passed, a branch run sends nothing, and
+store secrets never sit next to code that builds. Text checks, no YAML library."""
+
+import pathlib
+import re
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+TEXT = (ROOT / ".github/workflows/mobile-release.yml").read_text()
+BUILDS = ["npm ", "cargo ", "rustup", "gradlew", "xcodegen", "check.sh", "build_apple"]
+
+
+def jobs() -> dict[str, str]:
+    body = TEXT.split("\njobs:\n", 1)[1]
+    parts = re.split(r"(?m)^  ([a-z]+):\n", body)
+    return dict(zip(parts[1::2], parts[2::2]))
+
+
+def steps(job: str) -> list[str]:
+    return re.split(r"(?m)^      - ", jobs()[job])[1:]
+
+
+def condition(job: str) -> str:
+    m = re.search(r"(?m)^    if: (.+)$", jobs()[job])
+    return m.group(1) if m else ""
+
+
+def step_if(step: str) -> str:
+    m = re.search(r"(?m)^        if: (.+)$", step)
+    return m.group(1) if m else ""
+
+
+def with_word(job: str, word: str) -> list[str]:
+    return [s for s in steps(job) if word in s]
+
+
+class Mobile(unittest.TestCase):
+    def test_runs_on_a_mobile_tag_or_a_chosen_repeat(self):
+        self.assertIn('tags: ["mobile-v*"]', TEXT)
+        self.assertIn("workflow_dispatch:", TEXT)
+        self.assertIn("options: [all, android, ios]", TEXT)
+        for job, platform in [("android", "android"), ("ios", "ios")]:
+            c = condition(job)
+            self.assertIn("github.event_name == 'push'", c, job)
+            self.assertIn(f"inputs.repeat == '{platform}'", c, job)
+            self.assertIn("inputs.repeat == 'all'", c, job)
+
+    def test_builds_wait_for_the_guard_and_publish_waits_for_both(self):
+        self.assertIn("    needs: guard\n", jobs()["android"])
+        self.assertIn("    needs: guard\n", jobs()["ios"])
+        self.assertIn("    needs: [android, ios]\n", jobs()["publish"])
+        c = condition("publish")
+        self.assertIn("!cancelled()", c)
+        self.assertIn("!contains(needs.*.result, 'failure')", c)
+
+    def test_guard_checks_the_tag_and_only_warns_on_a_branch(self):
+        step = with_word("guard", "mobile_release.py check")[0]
+        tag, branch = step.split("else", 1)
+        self.assertIn('[ "$GITHUB_REF_TYPE" = tag ]', tag)
+        self.assertIn('check "$GITHUB_REF_NAME"\n', tag)
+        self.assertIn("--warn", branch)
+        self.assertNotIn("--warn", tag)
+
+    def test_play_gets_production_completed_with_notes_and_mapping_on_a_tag_only(self):
+        sends = with_word("publish", "play.py bundle")
+        self.assertEqual(len(sends), 1)
+        for flag in ("--track production", "--status completed", "--notes", "--mapping", "--commit"):
+            self.assertIn(flag, sends[0], flag)
+        self.assertIn("github.ref_type == 'tag'", step_if(sends[0]))
+        self.assertIn("needs.android.result == 'success'", step_if(sends[0]))
+
+    def test_app_store_finish_commits_on_a_tag_only(self):
+        runs = with_word("publish", "finish --platform ios")
+        self.assertEqual(len(runs), 2)
+        for s in runs:
+            self.assertIn("needs.ios.result == 'success'", step_if(s))
+            if "--commit" in s:
+                self.assertIn("github.ref_type == 'tag'", step_if(s))
+            else:
+                self.assertIn("github.ref_type != 'tag'", step_if(s))
+
+    def test_ios_uploads_on_a_tag_only(self):
+        up = with_word("ios", "asc_mac.py upload")
+        self.assertEqual(len(up), 1)
+        self.assertIn("--commit", up[0])
+        self.assertIn("github.ref_type == 'tag'", step_if(up[0]))
+
+    def test_store_secrets_never_sit_next_to_a_build(self):
+        for job in jobs():
+            for step in steps(job):
+                if "secrets." in step:
+                    for word in BUILDS:
+                        self.assertNotIn(word, step, f"{job}: {word}")
+
+    def test_xcodebuild_signs_with_the_app_store_key_and_nothing_else(self):
+        signs = with_word("ios", "xcodebuild archive")
+        self.assertEqual(len(signs), 1)
+        self.assertEqual(set(re.findall(r"secrets\.(\w+)", signs[0])), {"ASC_KEY_ID", "ASC_ISSUER_ID"})
+
+    def test_the_play_key_reaches_only_the_publish_job(self):
+        for job in jobs():
+            if job != "publish":
+                self.assertNotIn("PLAY_SERVICE_ACCOUNT_JSON", jobs()[job], job)
+
+    def test_a_tag_never_ships_a_debug_signed_bundle(self):
+        key = with_word("android", "secrets.ANDROID_UPLOAD_JKS_BASE64")[0]
+        self.assertIn('[ "$GITHUB_REF_TYPE" != tag ] || {', key)
+        bundle = with_word("android", "bundleProdRelease")[0]
+        self.assertIn("keytool -printcert -jarfile", bundle)
+        self.assertIn('*"Android Debug"*', bundle)
+        names = steps("android")
+        self.assertLess(names.index(with_word("android", "tool/check.sh")[0]), names.index(key))
+        self.assertLess(names.index(key), names.index(bundle))
+
+    def test_signing_files_are_removed_whatever_happened(self):
+        for job in ("android", "ios", "publish"):
+            gone = [s for s in steps(job) if step_if(s) == "always()" and "rm -f" in s]
+            self.assertTrue(gone, job)
+
+    def test_store_jobs_use_the_store_environment(self):
+        for job in ("android", "ios", "publish"):
+            self.assertIn("    environment: store\n", jobs()[job], job)
+        self.assertNotIn("environment:", jobs()["guard"])
+
+    def test_ios_checks_leave_the_version_to_the_guard_only_when_told(self):
+        # iOS waits for its own review while Android moves on (29 December 2026): on a branch the
+        # iOS version may lag, and the guard has checked it on a tag.
+        ios = (ROOT / "tool/check.sh").read_text().split("    ios)\n", 1)[1].split(";;", 1)[0]
+        self.assertIn('[ -n "${CT_VERSION_CHECKED:-}" ] || python3 -I tool/check_ios_version.py', ios)
+        step = with_word("ios", "tool/check.sh ios")[0]
+        self.assertIn('CT_VERSION_CHECKED: "1"', step)
+        self.assertIn("CT_VERSION_CHECKED", "".join(steps("guard")) + "".join(steps("ios")))
+
+
+if __name__ == "__main__":
+    unittest.main()

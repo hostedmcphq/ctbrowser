@@ -1,0 +1,271 @@
+# CTBrowser for Google Play and the App Store
+# (docs/superpowers/specs/2026-12-29-store-release-tags-design.md).
+# A mobile-v<x.y.z> tag checks the versions and release notes (guard), builds and tests both apps,
+# signs them, and only when both built publishes: Android to Play production (completed, with the
+# notes and the R8 mapping), iOS to App Store review. A manual run on a branch builds and signs
+# both and sends nothing: Play is only read (play.py check) and the App Store step only says what
+# it would do. A manual run on the tag with `repeat` builds and sends one app again. Store secrets
+# sit only in steps that build nothing, except the App Store key that xcodebuild signs with. The
+# tag is pushed only on the owner's word.
+name: mobile release
+
+on:
+  push:
+    tags: ["mobile-v*"]
+  workflow_dispatch:
+    inputs:
+      repeat:
+        description: "Build (and on a tag send) this app; a branch run sends nothing"
+        type: choice
+        options: [all, android, ios]
+        default: all
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: never
+
+# bash -eo pipefail: a failed build piped into tee fails its step.
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  guard:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Versions and release notes (a branch run checks Android's version and only warns)
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            python3 -I tool/mobile_release.py check "$GITHUB_REF_NAME"
+          else
+            version=$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' apps/android/app/build.gradle.kts)
+            python3 -I tool/mobile_release.py check "mobile-v$version" --warn
+          fi
+
+  android:
+    needs: guard
+    if: github.event_name == 'push' || inputs.repeat == 'android' || inputs.repeat == 'all'
+    runs-on: ubuntu-24.04
+    environment: store
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      code: ${{ steps.v.outputs.code }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: JDK 21 and NDK 27.0.12077973
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;27.0.12077973" >/dev/null
+      - name: Rust 1.99.1, the three Android targets
+        run: |
+          rustup toolchain install 1.99.1 --profile minimal --component rustfmt,clippy \
+            --target aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
+          rustup default 1.99.1
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cargo/bin/cargo-ndk
+          key: cargo-ndk-4.1.2-${{ runner.os }}-${{ runner.arch }}
+      - name: cargo-ndk 4.1.2
+        run: command -v cargo-ndk >/dev/null || cargo install cargo-ndk --version 4.1.2 --locked
+      - name: Version
+        id: v
+        run: |
+          version=$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' apps/android/app/build.gradle.kts)
+          code=$(python3 -I -c 'import sys; a, b, c = map(int, sys.argv[1].split(".")); print(100000 + a * 10000 + b * 100 + c)' "$version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+      - name: Android checks (core, unit tests, lint, the APK size budget)
+        run: tool/check.sh rust android
+      - name: Upload key (a branch run without it signs with the debug key)
+        env:
+          JKS: ${{ secrets.ANDROID_UPLOAD_JKS_BASE64 }}
+          PROPS: ${{ secrets.ANDROID_KEY_PROPERTIES }}
+        run: |
+          if [ -z "$JKS" ] || [ -z "$PROPS" ]; then
+            [ "$GITHUB_REF_TYPE" != tag ] || { echo "::error::ANDROID_UPLOAD_JKS_BASE64 or ANDROID_KEY_PROPERTIES is not set"; exit 1; }
+            echo "::warning::no upload key: this branch run signs with the debug key"
+            exit 0
+          fi
+          umask 077
+          printf '%s' "$JKS" | base64 --decode > apps/android/upload.jks
+          printf '%s\n' "$PROPS" > apps/android/key.properties
+      - name: App bundle (no secrets here)
+        id: aab
+        run: |
+          (cd apps/android && ./gradlew -q :app:bundleProdRelease)
+          aab=$(ls apps/android/app/build/outputs/bundle/prodRelease/*.aab)
+          signer=$(keytool -printcert -jarfile "$aab" | sed -n 's/^Owner: //p' | head -1)
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            case "$signer" in *"Android Debug"*|"") echo "::error::the bundle is not signed with the upload key" >&2; exit 1 ;; esac
+          fi
+          mkdir -p "$RUNNER_TEMP/out"
+          cp "$aab" "$RUNNER_TEMP/out/app.aab"
+          cp apps/android/app/build/outputs/mapping/prodRelease/mapping.txt "$RUNNER_TEMP/out/mapping.txt"
+          {
+            echo "### CTBrowser ${{ steps.v.outputs.version }} (${{ steps.v.outputs.code }}) for Play"
+            echo "bundle: $(stat -c %s "$aab") B, signed by: ${signer:-nobody}"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: CTBrowser-android-${{ steps.v.outputs.version }}-${{ steps.v.outputs.code }}
+          path: ${{ runner.temp }}/out
+          if-no-files-found: error
+      - name: Remove the upload key
+        if: always()
+        run: rm -f apps/android/upload.jks apps/android/key.properties
+
+  ios:
+    needs: guard
+    if: github.event_name == 'push' || inputs.repeat == 'ios' || inputs.repeat == 'all'
+    runs-on: macos-26
+    environment: store
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      build: ${{ steps.v.outputs.build }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: The newest released Xcode
+        run: |
+          xcode=$(printf "%s\n" /Applications/Xcode_[0-9]*.app | grep -v -i beta | sort -V | tail -1)
+          sudo xcode-select -s "$xcode"
+          xcodebuild -version | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Rust 1.99.1, iPhone and simulator targets
+        run: |
+          rustup toolchain install 1.99.1 --profile minimal --component rustfmt,clippy \
+            --target aarch64-apple-ios,aarch64-apple-ios-sim
+          rustup default 1.99.1
+      - name: XcodeGen
+        run: command -v xcodegen >/dev/null || brew install --quiet xcodegen
+      - name: Version and build number
+        id: v
+        run: |
+          version=$(sed -n 's/.*CFBundleShortVersionString: "\([^"]*\)".*/\1/p' apps/ios/project.yml | head -1)
+          build=$(sed -n 's/.*CFBundleVersion: "\([^"]*\)".*/\1/p' apps/ios/project.yml | head -1)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+      - name: iOS checks on the newest iPhone simulator (the guard checked the versions)
+        env:
+          CT_VERSION_CHECKED: "1"
+        run: |
+          pick=$(xcrun simctl list devices available -j | python3 -I -c '
+          import json, re, sys
+          found = []
+          for runtime, devices in json.load(sys.stdin)["devices"].items():
+              m = re.search(r"iOS-(\d+)-(\d+)$", runtime)
+              for d in devices if m else []:
+                  n = re.fullmatch(r"iPhone (\d+)", d["name"])
+                  if n:
+                      found.append(((int(m[1]), int(m[2])), int(n[1]), d["name"], f"{m[1]}.{m[2]}"))
+          _, _, name, os = max(found)
+          print(name)
+          print(os)')
+          CT_IOS_SIMULATOR=$(sed -n 1p <<<"$pick")
+          CT_IOS_OS=$(sed -n 2p <<<"$pick")
+          echo "simulator: $CT_IOS_SIMULATOR, iOS $CT_IOS_OS"
+          export CT_IOS_SIMULATOR CT_IOS_OS
+          tool/check.sh ios
+      - name: Release core and project (no secrets here)
+        run: |
+          tool/build_apple.sh release
+          (cd apps/ios && xcodegen generate --quiet)
+      - name: App Store key
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+        run: |
+          umask 077
+          mkdir -p ~/.appstoreconnect/private_keys
+          printf '%s\n' "$ASC_API_KEY_P8" > ~/.appstoreconnect/private_keys/"AuthKey_$ASC_KEY_ID.p8"
+      - name: Archive and export, signed in the cloud with the App Store key
+        id: ipa
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          auth=(-allowProvisioningUpdates -authenticationKeyPath ~/.appstoreconnect/private_keys/"AuthKey_$ASC_KEY_ID.p8"
+                -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          out=$RUNNER_TEMP/ios
+          cd apps/ios
+          xcodebuild archive -quiet -project CTBrowser.xcodeproj -scheme CTBrowser -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$out/CTBrowser.xcarchive" "${auth[@]}"
+          xcodebuild -exportArchive -archivePath "$out/CTBrowser.xcarchive" -exportPath "$out/export" \
+            -exportOptionsPlist ExportOptions.plist "${auth[@]}"
+          ipa=$(ls "$out"/export/*.ipa)
+          echo "path=$ipa" >> "$GITHUB_OUTPUT"
+          echo "### CTBrowser ${{ steps.v.outputs.version }} (${{ steps.v.outputs.build }}) for the App Store: $(stat -f %z "$ipa") B" >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload to App Store Connect (a tag only)
+        if: github.ref_type == 'tag'
+        env:
+          IPA: ${{ steps.ipa.outputs.path }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: python3 -I tool/asc_mac.py upload "$IPA" --platform ios --commit
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: CTBrowser-ios-${{ steps.v.outputs.version }}-${{ steps.v.outputs.build }}
+          path: ${{ steps.ipa.outputs.path }}
+          if-no-files-found: error
+      - name: Remove the App Store key
+        if: always()
+        run: rm -f ~/.appstoreconnect/private_keys/AuthKey_*.p8
+
+  publish:
+    needs: [android, ios]
+    # Both built, or the one a repeat asked for: a failed build publishes nothing.
+    if: "!cancelled() && !contains(needs.*.result, 'failure') && (needs.android.result == 'success' || needs.ios.result == 'success')"
+    runs-on: ubuntu-24.04
+    environment: store
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: needs.android.result == 'success'
+        with:
+          name: CTBrowser-android-${{ needs.android.outputs.version }}-${{ needs.android.outputs.code }}
+          path: ${{ runner.temp }}/android
+      - name: Store keys
+        env:
+          PLAY_KEY: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+        run: |
+          umask 077
+          printf '%s\n' "$PLAY_KEY" > "$RUNNER_TEMP/play.json"
+          mkdir -p ~/.appstoreconnect/private_keys
+          printf '%s\n' "$ASC_API_KEY_P8" > ~/.appstoreconnect/private_keys/"AuthKey_$ASC_KEY_ID.p8"
+      - name: Play production, completed, with the notes and the mapping (a tag only)
+        if: github.ref_type == 'tag' && needs.android.result == 'success'
+        env:
+          CT_PLAY_KEY: ${{ runner.temp }}/play.json
+          DIR: ${{ runner.temp }}/android
+        run: python3 -I tool/play.py bundle "$DIR/app.aab" --track production --status completed --notes --mapping "$DIR/mapping.txt" --commit
+      - name: Play, read only (a branch run)
+        if: github.ref_type != 'tag' && needs.android.result == 'success'
+        env:
+          CT_PLAY_KEY: ${{ runner.temp }}/play.json
+        run: python3 -I tool/play.py check
+      - name: App Store review (a tag only)
+        if: github.ref_type == 'tag' && needs.ios.result == 'success'
+        env:
+          VERSION: ${{ needs.ios.outputs.version }}
+          BUILD: ${{ needs.ios.outputs.build }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: python3 -I tool/asc_mac.py finish --platform ios --version "$VERSION" --build "$BUILD" --commit
+      - name: App Store, what review would get (a branch run)
+        if: github.ref_type != 'tag' && needs.ios.result == 'success'
+        env:
+          VERSION: ${{ needs.ios.outputs.version }}
+          BUILD: ${{ needs.ios.outputs.build }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: python3 -I tool/asc_mac.py finish --platform ios --version "$VERSION" --build "$BUILD"
+      - name: Remove the store keys
+        if: always()
+        run: rm -f "$RUNNER_TEMP/play.json" ~/.appstoreconnect/private_keys/AuthKey_*.p8

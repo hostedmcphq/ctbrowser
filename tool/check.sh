@@ -65,7 +65,9 @@ for part in "${parts[@]}"; do
       # Simulator only (owner, 4 December 2026). Prints the test counts; fails on any failure.
       python3 -I tool/make_ios_strings.py --check   # text from Android's strings.xml
       python3 -I tool/make_licenses.py --ios --check  # About › Open source licences
-      python3 -I tool/check_ios_version.py  # Android's version and build number (docs/06 §16)
+      # Android's version and build number (docs/06 §16). CT_VERSION_CHECKED: the mobile release
+      # workflow's guard checked the versions against its tag (a branch run lets iOS lag).
+      [ -n "${CT_VERSION_CHECKED:-}" ] || python3 -I tool/check_ios_version.py
       tool/build_apple.sh
       log=$(mktemp)
       (cd apps/ios && xcodegen generate --quiet && xcodebuild test -project CTBrowser.xcodeproj \
@@ -90,6 +92,7 @@ for part in "${parts[@]}"; do
       done   # Microsoft Store manifest, submission and release notes (no network), listing in 13 languages
       python3 -I tool/test_snapcraft.py   # Snap Store package (snap/snapcraft.yaml)
       python3 -I tool/test_release_workflow.py   # store jobs: owner's word, promotion, secret scope
+      python3 -I tool/test_mobile_workflow.py   # mobile store jobs: guard, both builds first, secret scope
       python3 -I tool/make_licenses.py --desktop --check
       (cd apps/desktop && npm ci --silent && npm run check --silent && npm test --silent)
       (cd apps/desktop/src-tauri && cargo fmt --check && cargo clippy --all-targets --all-features -- -D warnings && cargo test)
