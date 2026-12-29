@@ -62,7 +62,8 @@ jobs:
       - name: JDK 21 and NDK 27.0.12077973
         run: |
           echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;27.0.12077973" >/dev/null
+          # yes dies of SIGPIPE when sdkmanager is done, which pipefail would count as a failure.
+          { yes || true; } | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;27.0.12077973" >/dev/null
       - name: Rust 1.99.1, the three Android targets
         run: |
           rustup toolchain install 1.99.1 --profile minimal --component rustfmt,clippy \
