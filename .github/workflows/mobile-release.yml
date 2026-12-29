@@ -82,6 +82,11 @@ jobs:
           code=$(python3 -I -c 'import sys; a, b, c = map(int, sys.argv[1].split(".")); print(100000 + a * 10000 + b * 100 + c)' "$version")
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "code=$code" >> "$GITHUB_OUTPUT"
+      - name: The tools' venv (fonttools 4.69.1, as .venv here; make_engine_icons.py --check)
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -q fonttools==4.69.1
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
       - name: Android checks (core, unit tests, lint, the APK size budget)
         run: tool/check.sh rust android
       - name: Upload key (a branch run without it signs with the debug key)
