@@ -119,7 +119,11 @@ final class PageShotTests: XCTestCase {
                               space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
             c.draw(image, in: CGRect(x: -x, y: 0, width: image.width, height: image.height))
         }
-        return (0..<image.height).map { (Int(data[$0 * 4]), Int(data[$0 * 4 + 1]), Int(data[$0 * 4 + 2])) }
+        // Typed closure: Xcode 26.6 gave up type-checking the one-line tuple map (CI, 29 December 2026).
+        return (0..<image.height).map { (i: Int) -> (r: Int, g: Int, b: Int) in
+            let o = i * 4
+            return (r: Int(data[o]), g: Int(data[o + 1]), b: Int(data[o + 2]))
+        }
     }
 
     private func near(_ a: (r: Int, g: Int, b: Int), _ b: (r: Int, g: Int, b: Int)) -> Bool {
