@@ -828,17 +828,13 @@ fn speed(app: &AppHandle, base: &str, main: &str, work: &str) -> serde_json::Val
         opened.push(held);
         std::thread::sleep(Duration::from_millis(400));
     }
-    // The slowest but one, so a busy machine's one slow run says nothing. Smooth: within 100 ms,
-    // or within what opening three tabs takes on this machine (a VM without a GPU makes one
+    // The slowest but one, so a busy machine's one slow run says nothing. Smooth: within 100 ms
+    // (150 on a screen drawn by the CPU), or within what opening three tabs takes on this machine (a VM without a GPU makes one
     // WebView2 in about 100 ms): a switch costs about one tab, not one per tab (twelve here).
     // The windows-2025 runner's switch took 2.4 tabs (325 ms against 135, 28 December 2026).
     let mut held: Vec<u64> = runs.iter().filter_map(|r| r["stall"].as_u64()).collect();
     held.sort_unstable();
-    let mut one_tab = opened.clone();
-    one_tab.sort_unstable();
-    let budget = one_tab
-        .get(one_tab.len() / 2)
-        .map_or(100, |ms| (3 * ms).max(100));
+    let budget = budget(&opened, std::env::var_os("CT_E2E_NO_GPU").is_none());
     let smooth = held
         .get(held.len().saturating_sub(2))
         .is_some_and(|ms| *ms <= budget)
@@ -847,4 +843,33 @@ fn speed(app: &AppHandle, base: &str, main: &str, work: &str) -> serde_json::Val
             .all(|r| r["total"].as_f64().is_some_and(|ms| ms > 0.0));
     json!({"smooth": smooth, "budget": budget, "switches": runs, "two_windows": two, "both_open": both, "restored_tab": opened,
         "new_window": window.1})
+}
+
+/// What a switch may hold the main thread, in ms: three restored tabs opening (`opened`, the
+/// middle one) or 100 ms, whichever is more; 150 on a screen drawn by the CPU, where taking down
+/// and opening webviews costs more than one tab shows (owner, 28 December 2026).
+fn budget(opened: &[u64], gpu: bool) -> u64 {
+    let mut one_tab = opened.to_vec();
+    one_tab.sort_unstable();
+    let floor = if gpu { 100 } else { 150 };
+    one_tab
+        .get(one_tab.len() / 2)
+        .map_or(floor, |ms| (3 * ms).max(floor))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::budget;
+
+    #[test]
+    fn a_switch_may_take_three_tabs_or_100_ms_and_150_without_a_gpu() {
+        assert_eq!(budget(&[22, 29, 36, 68], true), 108);
+        assert_eq!(budget(&[120, 135, 140], true), 405);
+        // Nothing measured: the floor.
+        assert_eq!(budget(&[], true), 100);
+        // A screen drawn by the CPU (CT_E2E_NO_GPU): the amd64 runner's switch was 105 ms where
+        // one tab took 15 (28 December 2026).
+        assert_eq!(budget(&[26, 10, 15, 6], false), 150);
+        assert_eq!(budget(&[60, 70, 80], false), 210);
+    }
 }
