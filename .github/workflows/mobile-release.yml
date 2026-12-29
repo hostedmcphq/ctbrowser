@@ -53,6 +53,7 @@ jobs:
     needs: guard
     if: github.event_name == 'push' || inputs.repeat == 'android' || inputs.repeat == 'all'
     runs-on: ubuntu-24.04
+    timeout-minutes: 90
     environment: store
     outputs:
       version: ${{ steps.v.outputs.version }}
@@ -131,6 +132,7 @@ jobs:
     needs: guard
     if: github.event_name == 'push' || inputs.repeat == 'ios' || inputs.repeat == 'all'
     runs-on: macos-26
+    timeout-minutes: 150
     environment: store
     outputs:
       version: ${{ steps.v.outputs.version }}
@@ -157,8 +159,11 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "build=$build" >> "$GITHUB_OUTPUT"
       - name: iOS checks on the newest iPhone simulator (the guard checked the versions)
+        timeout-minutes: 90
         env:
           CT_VERSION_CHECKED: "1"
+          CT_IOS_TEST_TIMEOUT: "300"
+          CT_IOS_LOG: ${{ runner.temp }}/ios-test.log
         run: |
           pick=$(xcrun simctl list devices available -j | python3 -I -c '
           import json, re, sys
@@ -177,6 +182,13 @@ jobs:
           echo "simulator: $CT_IOS_SIMULATOR, iOS $CT_IOS_OS"
           export CT_IOS_SIMULATOR CT_IOS_OS
           tool/check.sh ios
+      - name: The iOS test log, when the checks failed
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-test-log-${{ github.run_number }}
+          path: ${{ runner.temp }}/ios-test.log
+          if-no-files-found: ignore
       - name: Release core and project (no secrets here)
         run: |
           tool/build_apple.sh release
@@ -228,6 +240,7 @@ jobs:
     # step runs when its build did, also when the other store's step failed.
     if: "!cancelled() && !contains(needs.*.result, 'failure') && (needs.android.result == 'success' || needs.ios.result == 'success')"
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     environment: store
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

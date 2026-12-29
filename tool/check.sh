@@ -69,12 +69,19 @@ for part in "${parts[@]}"; do
       # workflow's guard checked the versions against its tag (a branch run lets iOS lag).
       [ -n "${CT_VERSION_CHECKED:-}" ] || python3 -I tool/check_ios_version.py
       tool/build_apple.sh
-      log=$(mktemp)
+      # CT_IOS_LOG keeps xcodebuild's log there; CT_IOS_TEST_TIMEOUT (seconds) fails a test that
+      # runs longer (the mobile release workflow sets both).
+      log=${CT_IOS_LOG:-$(mktemp)}
+      keep=${CT_IOS_LOG:+1}
+      limit=()
+      [ -z "${CT_IOS_TEST_TIMEOUT:-}" ] || limit=(-test-timeouts-enabled YES
+        -default-test-execution-time-allowance "$CT_IOS_TEST_TIMEOUT" -maximum-test-execution-time-allowance "$CT_IOS_TEST_TIMEOUT")
       (cd apps/ios && xcodegen generate --quiet && xcodebuild test -project CTBrowser.xcodeproj \
-        -scheme CTBrowser -destination "platform=iOS Simulator,name=${CT_IOS_SIMULATOR:-iPhone 17},OS=${CT_IOS_OS:-27.2}") \
-        >"$log" 2>&1 || { grep -E '\.swift:[0-9]+: error|^Test Case .* failed|error: |\*\* TEST FAILED' "$log" | grep -v -e nw_listener -e ProcessSuspension -e 'RBS assertion' -e AXSupportCommon | head -40 >&2 || true; rm -f "$log"; exit 1; }
+        -scheme CTBrowser -destination "platform=iOS Simulator,name=${CT_IOS_SIMULATOR:-iPhone 17},OS=${CT_IOS_OS:-27.2}" \
+        ${limit[@]+"${limit[@]}"}) \
+        >"$log" 2>&1 || { grep -E '\.swift:[0-9]+: error|^Test Case .* failed|error: |\*\* TEST FAILED' "$log" | grep -v -e nw_listener -e ProcessSuspension -e 'RBS assertion' -e AXSupportCommon | head -40 >&2 || true; [ -n "$keep" ] || rm -f "$log"; exit 1; }
       grep -E "^Test Case .*(passed|failed)|Executed [0-9]+ tests?" "$log" | sort -u | tail -20
-      rm -f "$log"
+      [ -n "$keep" ] || rm -f "$log"
       ;;
     desktop)
       # Desktop app (ADR-31): its text from strings.xml, the chrome UI's types and tests, then the Rust side.

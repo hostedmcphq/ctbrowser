@@ -133,6 +133,21 @@ class Mobile(unittest.TestCase):
         self.assertIn('CT_VERSION_CHECKED: "1"', step)
         self.assertIn("CT_VERSION_CHECKED", "".join(steps("guard")) + "".join(steps("ios")))
 
+    def test_a_stuck_ios_test_fails_and_leaves_its_log(self):
+        # The first full iOS run on the runner sat in its tests for over 45 minutes with no output
+        # (29 December 2026): each test gets a time limit, and the log comes back as an artifact.
+        ios = (ROOT / "tool/check.sh").read_text().split("    ios)\n", 1)[1].split(";;", 1)[0]
+        self.assertIn("-test-timeouts-enabled YES", ios)
+        self.assertIn('log=${CT_IOS_LOG:-$(mktemp)}', ios)
+        step = with_word("ios", "tool/check.sh ios")[0]
+        self.assertIn("CT_IOS_TEST_TIMEOUT:", step)
+        self.assertIn("CT_IOS_LOG:", step)
+        logs = [s for s in steps("ios") if "upload-artifact" in s and "ios-test-log" in s]
+        self.assertEqual(len(logs), 1)
+        self.assertIn("if: failure()", logs[0])
+        for job in ("android", "ios", "publish"):
+            self.assertRegex(jobs()[job], r"(?m)^    timeout-minutes: \d+$", job)
+
 
 if __name__ == "__main__":
     unittest.main()
