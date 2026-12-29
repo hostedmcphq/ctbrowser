@@ -218,7 +218,8 @@ jobs:
 
   publish:
     needs: [android, ios]
-    # Both built, or the one a repeat asked for: a failed build publishes nothing.
+    # Both built, or the one a repeat asked for: a failed build publishes nothing. Each store's
+    # step runs when its build did, also when the other store's step failed.
     if: "!cancelled() && !contains(needs.*.result, 'failure') && (needs.android.result == 'success' || needs.ios.result == 'success')"
     runs-on: ubuntu-24.04
     environment: store
@@ -240,18 +241,18 @@ jobs:
           mkdir -p ~/.appstoreconnect/private_keys
           printf '%s\n' "$ASC_API_KEY_P8" > ~/.appstoreconnect/private_keys/"AuthKey_$ASC_KEY_ID.p8"
       - name: Play production, completed, with the notes and the mapping (a tag only)
-        if: github.ref_type == 'tag' && needs.android.result == 'success'
+        if: "!cancelled() && github.ref_type == 'tag' && needs.android.result == 'success'"
         env:
           CT_PLAY_KEY: ${{ runner.temp }}/play.json
           DIR: ${{ runner.temp }}/android
         run: python3 -I tool/play.py bundle "$DIR/app.aab" --track production --status completed --notes --mapping "$DIR/mapping.txt" --commit
       - name: Play, read only (a branch run)
-        if: github.ref_type != 'tag' && needs.android.result == 'success'
+        if: "!cancelled() && github.ref_type != 'tag' && needs.android.result == 'success'"
         env:
           CT_PLAY_KEY: ${{ runner.temp }}/play.json
         run: python3 -I tool/play.py check
       - name: App Store review (a tag only)
-        if: github.ref_type == 'tag' && needs.ios.result == 'success'
+        if: "!cancelled() && github.ref_type == 'tag' && needs.ios.result == 'success'"
         env:
           VERSION: ${{ needs.ios.outputs.version }}
           BUILD: ${{ needs.ios.outputs.build }}
@@ -259,7 +260,7 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: python3 -I tool/asc_mac.py finish --platform ios --version "$VERSION" --build "$BUILD" --commit
       - name: App Store, what review would get (a branch run)
-        if: github.ref_type != 'tag' && needs.ios.result == 'success'
+        if: "!cancelled() && github.ref_type != 'tag' && needs.ios.result == 'success'"
         env:
           VERSION: ${{ needs.ios.outputs.version }}
           BUILD: ${{ needs.ios.outputs.build }}
