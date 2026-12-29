@@ -27,7 +27,7 @@ Adres %1$@. Düzenlemek için iki kez dokunun
 Reklamlar
 Reklamlara izin verildi
 Reklamlar ve diğerleri
-Reklamlar ve izleyiciler; uBlock Origin, EasyList ve AdGuard’ın açık kaynak listeleriyle engellenir. İki seçim var, ikisi de daha sonra Ayarlar’dan değiştirilebilir.
+Reklamlar ve izleyiciler; uBlock Origin, EasyList ve AdGuard’ın açık kaynak listeleriyle engellenir. Bu seçimler daha sonra Ayarlar’dan değiştirilebilir.
 reklam ve izleyici engellendi
 Bu sayfada engellenen reklamlar ve izleyiciler
 Bu hafta engellenen reklamlar ve izleyiciler

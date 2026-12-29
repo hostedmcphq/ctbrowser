@@ -27,7 +27,7 @@ Endereço %1$@. Toque duas vezes para editar
 Anúncios
 Anúncios permitidos
 Anúncios e outros
-Anúncios e rastreadores são bloqueados com listas de código aberto do uBlock Origin, EasyList e AdGuard. Duas escolhas, ambas podem ser mudadas depois nas Configurações.
+Anúncios e rastreadores são bloqueados com listas de código aberto do uBlock Origin, EasyList e AdGuard. Essas escolhas podem ser mudadas depois nas Configurações.
 anúncios e rastreadores bloqueados
 Anúncios e rastreadores bloqueados nesta página
 Anúncios e rastreadores bloqueados nesta semana

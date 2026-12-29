@@ -27,7 +27,7 @@ Adresse %1$@. Zum Bearbeiten doppelt tippen
 Werbung
 Werbung erlaubt
 Werbung und Sonstiges
-Werbung und Tracker werden mit Open-Source-Listen von uBlock Origin, EasyList und AdGuard blockiert. Zwei Auswahlmöglichkeiten, beide später in den Einstellungen änderbar.
+Werbung und Tracker werden mit Open-Source-Listen von uBlock Origin, EasyList und AdGuard blockiert. Diese Auswahl lässt sich später in den Einstellungen ändern.
 Werbung und Tracker blockiert
 Auf dieser Seite blockierte Werbung und Tracker
 Diese Woche blockierte Werbung und Tracker

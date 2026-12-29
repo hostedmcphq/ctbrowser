@@ -27,7 +27,7 @@ Adresse %1$@. Appuyez deux fois pour modifier
 Pubs
 Pubs autorisées
 Pubs et autres
-Les pubs et les traqueurs sont bloqués grâce aux listes open source de uBlock Origin, EasyList et AdGuard. Deux choix, modifiables plus tard dans les Paramètres.
+Les pubs et les traqueurs sont bloqués grâce aux listes open source de uBlock Origin, EasyList et AdGuard. Ces choix sont modifiables plus tard dans les Paramètres.
 pubs et traqueurs bloqués
 Pubs et traqueurs bloqués sur cette page
 Pubs et traqueurs bloqués cette semaine

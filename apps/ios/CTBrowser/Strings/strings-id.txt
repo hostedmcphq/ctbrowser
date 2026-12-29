@@ -27,7 +27,7 @@ Alamat %1$@. Ketuk dua kali untuk mengedit
 Iklan
 Iklan diizinkan
 Iklan dan lainnya
-Iklan dan pelacak diblokir dengan daftar open source dari uBlock Origin, EasyList, dan AdGuard. Dua pilihan, keduanya dapat diubah nanti di Setelan.
+Iklan dan pelacak diblokir dengan daftar open source dari uBlock Origin, EasyList, dan AdGuard. Pilihan ini dapat diubah nanti di Setelan.
 iklan dan pelacak diblokir
 Iklan dan pelacak yang diblokir di halaman ini
 Iklan dan pelacak yang diblokir minggu ini

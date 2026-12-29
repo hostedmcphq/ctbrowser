@@ -27,7 +27,7 @@ Thanh địa chỉ
 Quảng cáo
 Cho phép quảng cáo
 Quảng cáo và khác
-Quảng cáo và trình theo dõi bị chặn bằng các danh sách mã nguồn mở của uBlock Origin, EasyList và AdGuard. Bạn có thể đổi cả hai lựa chọn sau trong Cài đặt.
+Quảng cáo và trình theo dõi bị chặn bằng các danh sách mã nguồn mở của uBlock Origin, EasyList và AdGuard. Bạn có thể đổi các lựa chọn này sau trong Cài đặt.
 quảng cáo và trình theo dõi đã bị chặn
 quảng cáo và trình theo dõi đã chặn trên trang này
 quảng cáo và trình theo dõi đã chặn trong tuần này

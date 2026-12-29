@@ -27,7 +27,7 @@ Address %1$@. Double tap to edit
 Ads
 Ads allowed
 Ads and other
-Ads and trackers are blocked with open source lists from uBlock Origin, EasyList and AdGuard. Two choices, both can be changed later in Settings.
+Ads and trackers are blocked with open source lists from uBlock Origin, EasyList and AdGuard. You can change these choices later in Settings.
 ads and trackers blocked
 Ads and trackers blocked on this page
 Ads and trackers blocked this week
