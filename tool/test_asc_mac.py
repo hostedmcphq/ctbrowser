@@ -13,6 +13,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import urllib.parse
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import asc_mac as m  # noqa: E402
@@ -140,6 +141,15 @@ class TagVersion(unittest.TestCase):
                 m.tag_version(tag)
 
 
+class MobileTag(unittest.TestCase):
+    def test_mobile_tag(self):
+        self.assertEqual(m.tag_version("mobile-v1.0.7", "mobile"), "1.0.7")
+        with self.assertRaises(SystemExit):
+            m.tag_version("desktop-v1.0.7", "mobile")
+        with self.assertRaises(SystemExit):
+            m.tag_version("mobile-v1.0.7")
+
+
 class UploadResult(unittest.TestCase):
     def test_success(self):
         self.assertEqual(m.upload_result("2026-12-14 Running altool...\nUPLOAD SUCCEEDED with no errors\n"), "ok")
@@ -220,28 +230,35 @@ class FakeStore:
     """App Store Connect as mac-release sees it: versions, builds, localizations, review details,
     review submissions. Records every write."""
 
-    def __init__(self, mac_versions, submissions=(), locales=("en-US",), build_state="VALID"):
+    def __init__(self, mac_versions, submissions=(), locales=("en-US",), build_state="VALID", ios_versions=None):
         self.mac_versions = list(mac_versions)  # [{"id", "versionString", "appStoreState"}]
+        # iOS as the Mac flow sees it (a rejected 1.0.0 with review details), unless a test sets its own
+        self.ios_versions = list(ios_versions) if ios_versions is not None else [
+            {"id": "IOSV", "versionString": "1.0.0", "appStoreState": "REJECTED"}]
         self.submissions = list(submissions)    # [{"id", "state", "items": [version ids]}]
         self.locales = locales
         self.build_state = build_state
         self.writes = []
+        self.reads = []
 
     def __call__(self, method, path, body=None):
         if method != "GET":
             self.writes.append((method, path, body))
-        if method == "GET" and "/appStoreVersions?" in path and "filter[platform]=MAC_OS" in path:
-            data = self.mac_versions
-            if "filter[versionString]=" in path:
-                want = path.split("filter[versionString]=")[1].split("&")[0]
-                data = [v for v in data if v["versionString"] == want]
-            return {"data": [{"id": v["id"], "attributes": {"versionString": v["versionString"], "appStoreState": v["appStoreState"],
-                              "platform": "MAC_OS"}} for v in data]}
-        if method == "GET" and "/appStoreVersions?" in path and "filter[platform]=IOS" in path:
-            return {"data": [{"id": "IOSV", "attributes": {"versionString": "1.0.0", "appStoreState": "REJECTED", "platform": "IOS"}}]}
+        else:
+            self.reads.append(path)
+        for platform, versions in (("MAC_OS", self.mac_versions), ("IOS", self.ios_versions)):
+            if method == "GET" and "/appStoreVersions?" in path and f"filter[platform]={platform}" in path:
+                data = versions
+                if "filter[versionString]=" in path:
+                    want = path.split("filter[versionString]=")[1].split("&")[0]
+                    data = [v for v in data if v["versionString"] == want]
+                if "limit=1" in path.split("?")[1].split("&"):
+                    data = data[:1]
+                return {"data": [{"id": v["id"], "attributes": {"versionString": v["versionString"],
+                                  "appStoreState": v["appStoreState"], "platform": platform}} for v in data]}
         if method == "POST" and path == "/v1/appStoreVersions":
             v = {"id": "NEWV", "versionString": body["data"]["attributes"]["versionString"], "appStoreState": "PREPARE_FOR_SUBMISSION"}
-            self.mac_versions.append(v)
+            (self.ios_versions if body["data"]["attributes"]["platform"] == "IOS" else self.mac_versions).append(v)
             return {"data": {"id": "NEWV", "attributes": {"appStoreState": v["appStoreState"]}}}
         if method == "GET" and path.startswith("/v1/builds?"):
             return {"data": [{"id": "B1", "attributes": {"processingState": self.build_state}}]}
@@ -276,7 +293,7 @@ class Release(unittest.TestCase):
         ran = []
         outputs = list(altool_outputs)
 
-        def altool(args):
+        def altool(args, kind="macos"):
             ran.append(args[0])
             return outputs.pop(0) if len(outputs) > 1 else outputs[0]
         m.asc.call, m.run_altool = store, altool
@@ -368,6 +385,62 @@ class WhatsNewRequired(Release):
                    if w[0] == "PATCH" and w[1].startswith("/v1/appStoreVersionLocalizations/")}
         self.assertEqual(patched, {"/v1/appStoreVersionLocalizations/L-en-US": "Faster tabs.",
                                    "/v1/appStoreVersionLocalizations/L-id": "Tab lebih cepat."})
+
+
+class Steps(Release):
+    """The release in two steps (docs/superpowers/specs/2026-12-29-store-release-tags-design.md): upload
+    on a macOS runner, finish (Apple's processing, the build, What's New, the submission) on any."""
+
+    def finish(self, store, platform, version="1.0.7", build="110007", listing=None):
+        saved = (m.asc.call, m.run_altool, m.subprocess.run, m.LISTING)
+
+        def no_tool(*a, **k):
+            raise AssertionError("finish ran a tool")
+        m.asc.call, m.run_altool, m.subprocess.run = store, no_tool, no_tool
+        if listing is not None:
+            m.LISTING = listing
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                m.finish(version, build, platform, commit=True, sleep=lambda s: None)
+        finally:
+            m.asc.call, m.run_altool, m.subprocess.run, m.LISTING = saved
+
+    def test_ios_finish_writes_ios_whats_new_and_keeps_its_review_notes(self):
+        store = FakeStore([], locales=("en-US", "id"), ios_versions=[
+            {"id": "OLD", "versionString": "1.0.5", "appStoreState": "READY_FOR_SALE"},
+            {"id": "IV", "versionString": "1.0.7", "appStoreState": "PREPARE_FOR_SUBMISSION"}])
+        with tempfile.TemporaryDirectory() as d:
+            for loc, text in (("en-US", "Address bar at the bottom."), ("id", "Bilah alamat di bawah.")):
+                (pathlib.Path(d) / loc).mkdir()
+                (pathlib.Path(d) / loc / "whats_new_ios.txt").write_text(text + "\n")
+                (pathlib.Path(d) / loc / "whats_new.txt").write_text("The Mac's notes.\n")
+            self.finish(store, "ios", listing=pathlib.Path(d))
+        patched = {w[1]: w[2]["data"]["attributes"]["whatsNew"] for w in store.writes
+                   if w[0] == "PATCH" and w[1].startswith("/v1/appStoreVersionLocalizations/")}
+        self.assertEqual(patched, {"/v1/appStoreVersionLocalizations/L-en-US": "Address bar at the bottom.",
+                                   "/v1/appStoreVersionLocalizations/L-id": "Bilah alamat di bawah."})
+        self.assertEqual([w for w in store.writes if "appStoreReviewDetails" in w[1]], [])
+        made = self.posts(store, "/v1/reviewSubmissions")[0][2]["data"]
+        self.assertEqual(made["attributes"], {"platform": "IOS"})
+        self.assertTrue(any("filter[preReleaseVersion.platform]=IOS" in urllib.parse.unquote(r) for r in store.reads))
+
+    def test_another_version_in_review_stops(self):
+        store = FakeStore([], ios_versions=[{"id": "V5", "versionString": "1.0.5", "appStoreState": "WAITING_FOR_REVIEW"}])
+        with self.assertRaises(SystemExit) as stop:
+            self.finish(store, "ios")
+        self.assertIn("1.0.5", str(stop.exception))
+        self.assertIn("WAITING_FOR_REVIEW", str(stop.exception))
+        self.assertEqual(store.writes, [])
+
+    def test_finish_runs_no_altool(self):
+        store = FakeStore([{"id": "V", "versionString": "1.0.7", "appStoreState": "PREPARE_FOR_SUBMISSION"}])
+        self.finish(store, "mac")
+        self.assertTrue([w for w in store.writes if w[0] == "PATCH" and w[1] == "/v1/reviewSubmissions/NEWS"])
+
+    def test_finish_twice_submits_once(self):
+        store = FakeStore([], ios_versions=[{"id": "IV", "versionString": "1.0.7", "appStoreState": "WAITING_FOR_REVIEW"}])
+        self.finish(store, "ios")
+        self.assertEqual(store.writes, [])
 
 
 class TokenRenewal(unittest.TestCase):
