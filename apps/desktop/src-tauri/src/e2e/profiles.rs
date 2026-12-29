@@ -801,9 +801,18 @@ fn speed(app: &AppHandle, base: &str, main: &str, work: &str) -> serde_json::Val
     std::thread::sleep(Duration::from_millis(800));
     let two = measure(main, "main");
     let both = on_main(app, |a| a.state::<Tabs>().windows().len()) == 2;
-    // Beside it: a tab that came back with the session, opened for the first time.
+    // Beside it: a tab that came back with the session, opened for the first time. From the window
+    // with the dozen: the focus can still be on the other one, whose one tab is awake, and then
+    // nothing was measured (windows-2025 runner, 28 December 2026).
     let mut opened = Vec::new();
-    let asleep: Vec<u32> = super::snapshot_in(app, here(app))
+    let dozen = on_main(app, |a| {
+        let tabs = a.state::<Tabs>();
+        tabs.windows()
+            .into_iter()
+            .max_by_key(|&w| tabs.snapshot(w).tabs.len())
+    })
+    .expect("a window");
+    let asleep: Vec<u32> = super::snapshot_in(app, dozen)
         .tabs
         .iter()
         .map(|t| t.id)
