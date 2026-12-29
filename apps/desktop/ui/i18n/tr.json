@@ -22,7 +22,7 @@
 "address_and_search": "Adres ve arama",
 "ads": "Reklamlar",
 "ads_allowed": "Reklamlara izin verildi",
-"ads_and_trackers_are_blocked_with": "Reklamlar ve izleyiciler; uBlock Origin, EasyList ve AdGuard’ın açık kaynak listeleriyle engellenir. İki seçim var, ikisi de daha sonra Ayarlar’dan değiştirilebilir.",
+"ads_and_trackers_are_blocked_with": "Reklamlar ve izleyiciler; uBlock Origin, EasyList ve AdGuard’ın açık kaynak listeleriyle engellenir. Bu seçimler daha sonra Ayarlar’dan değiştirilebilir.",
 "ads_and_trackers_blocked": "reklam ve izleyici engellendi",
 "ads_and_trackers_blocked_on_this": "Bu sayfada engellenen reklamlar ve izleyiciler",
 "ads_and_trackers_blocked_this_week": "Bu hafta engellenen reklamlar ve izleyiciler",

@@ -22,7 +22,7 @@
 "address_and_search": "アドレスと検索",
 "ads": "広告",
 "ads_allowed": "広告を許可",
-"ads_and_trackers_are_blocked_with": "広告とトラッカーは、uBlock Origin、EasyList、AdGuard のオープンソースのリストでブロックされます。2 つの選択は、どちらも後で設定から変更できます。",
+"ads_and_trackers_are_blocked_with": "広告とトラッカーは、uBlock Origin、EasyList、AdGuard のオープンソースのリストでブロックされます。これらの選択は後で設定から変更できます。",
 "ads_and_trackers_blocked": "件の広告とトラッカーをブロック",
 "ads_and_trackers_blocked_on_this": "このページでブロックした広告とトラッカー",
 "ads_and_trackers_blocked_this_week": "今週ブロックした広告とトラッカー",

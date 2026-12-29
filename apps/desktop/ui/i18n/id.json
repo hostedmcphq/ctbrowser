@@ -22,7 +22,7 @@
 "address_and_search": "Alamat dan penelusuran",
 "ads": "Iklan",
 "ads_allowed": "Iklan diizinkan",
-"ads_and_trackers_are_blocked_with": "Iklan dan pelacak diblokir dengan daftar open source dari uBlock Origin, EasyList, dan AdGuard. Dua pilihan, keduanya dapat diubah nanti di Setelan.",
+"ads_and_trackers_are_blocked_with": "Iklan dan pelacak diblokir dengan daftar open source dari uBlock Origin, EasyList, dan AdGuard. Pilihan ini dapat diubah nanti di Setelan.",
 "ads_and_trackers_blocked": "iklan dan pelacak diblokir",
 "ads_and_trackers_blocked_on_this": "Iklan dan pelacak yang diblokir di halaman ini",
 "ads_and_trackers_blocked_this_week": "Iklan dan pelacak yang diblokir minggu ini",

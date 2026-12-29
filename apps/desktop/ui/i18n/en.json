@@ -22,7 +22,7 @@
 "address_and_search": "Address and search",
 "ads": "Ads",
 "ads_allowed": "Ads allowed",
-"ads_and_trackers_are_blocked_with": "Ads and trackers are blocked with open source lists from uBlock Origin, EasyList and AdGuard. Two choices, both can be changed later in Settings.",
+"ads_and_trackers_are_blocked_with": "Ads and trackers are blocked with open source lists from uBlock Origin, EasyList and AdGuard. You can change these choices later in Settings.",
 "ads_and_trackers_blocked": "ads and trackers blocked",
 "ads_and_trackers_blocked_on_this": "Ads and trackers blocked on this page",
 "ads_and_trackers_blocked_this_week": "Ads and trackers blocked this week",

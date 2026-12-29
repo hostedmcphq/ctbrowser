@@ -22,7 +22,7 @@
 "address_and_search": "Dirección y búsqueda",
 "ads": "Anuncios",
 "ads_allowed": "Anuncios permitidos",
-"ads_and_trackers_are_blocked_with": "Los anuncios y rastreadores se bloquean con listas de código abierto de uBlock Origin, EasyList y AdGuard. Dos opciones, ambas se pueden cambiar luego en Configuración.",
+"ads_and_trackers_are_blocked_with": "Los anuncios y rastreadores se bloquean con listas de código abierto de uBlock Origin, EasyList y AdGuard. Puedes cambiar estas opciones luego en Configuración.",
 "ads_and_trackers_blocked": "anuncios y rastreadores bloqueados",
 "ads_and_trackers_blocked_on_this": "Anuncios y rastreadores bloqueados en esta página",
 "ads_and_trackers_blocked_this_week": "Anuncios y rastreadores bloqueados esta semana",

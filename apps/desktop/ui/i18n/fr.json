@@ -22,7 +22,7 @@
 "address_and_search": "Adresse et recherche",
 "ads": "Pubs",
 "ads_allowed": "Pubs autorisées",
-"ads_and_trackers_are_blocked_with": "Les pubs et les traqueurs sont bloqués grâce aux listes open source de uBlock Origin, EasyList et AdGuard. Deux choix, modifiables plus tard dans les Paramètres.",
+"ads_and_trackers_are_blocked_with": "Les pubs et les traqueurs sont bloqués grâce aux listes open source de uBlock Origin, EasyList et AdGuard. Ces choix sont modifiables plus tard dans les Paramètres.",
 "ads_and_trackers_blocked": "pubs et traqueurs bloqués",
 "ads_and_trackers_blocked_on_this": "Pubs et traqueurs bloqués sur cette page",
 "ads_and_trackers_blocked_this_week": "Pubs et traqueurs bloqués cette semaine",

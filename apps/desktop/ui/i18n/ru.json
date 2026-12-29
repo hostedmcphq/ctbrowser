@@ -22,7 +22,7 @@
 "address_and_search": "Адрес и поиск",
 "ads": "Реклама",
 "ads_allowed": "Реклама разрешена",
-"ads_and_trackers_are_blocked_with": "Реклама и трекеры блокируются открытыми списками от uBlock Origin, EasyList и AdGuard. Два выбора, оба можно изменить позже в настройках.",
+"ads_and_trackers_are_blocked_with": "Реклама и трекеры блокируются открытыми списками от uBlock Origin, EasyList и AdGuard. Этот выбор можно изменить позже в настройках.",
 "ads_and_trackers_blocked": "рекламы и трекеров заблокировано",
 "ads_and_trackers_blocked_on_this": "Реклама и трекеры, заблокированные на этой странице",
 "ads_and_trackers_blocked_this_week": "Реклама и трекеры, заблокированные на этой неделе",

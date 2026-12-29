@@ -22,7 +22,7 @@
 "address_and_search": "주소 및 검색",
 "ads": "광고",
 "ads_allowed": "광고 허용됨",
-"ads_and_trackers_are_blocked_with": "광고와 추적기는 uBlock Origin, EasyList, AdGuard의 오픈소스 목록으로 차단됩니다. 두 가지 선택 모두 나중에 설정에서 변경할 수 있습니다.",
+"ads_and_trackers_are_blocked_with": "광고와 추적기는 uBlock Origin, EasyList, AdGuard의 오픈소스 목록으로 차단됩니다. 이 선택은 나중에 설정에서 변경할 수 있습니다.",
 "ads_and_trackers_blocked": "개의 광고 및 추적기 차단됨",
 "ads_and_trackers_blocked_on_this": "이 페이지에서 차단한 광고 및 추적기",
 "ads_and_trackers_blocked_this_week": "이번 주에 차단한 광고 및 추적기",
