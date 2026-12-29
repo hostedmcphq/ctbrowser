@@ -272,8 +272,12 @@ def finish(version: str, build: str, platform: str, commit: bool, sleep=time.sle
     held = [v for v in every if v["attributes"]["versionString"] != version and v["attributes"]["appStoreState"] in HELD]
     if held:
         a = held[0]["attributes"]
-        sys.exit(f"{name} {a['versionString']} is {a['appStoreState']}: Apple reviews one {name} version at a time. "
-                 f"The build of {version} stays uploaded; repeat this release once {a['versionString']} is out of review.")
+        why = (f"{name} {a['versionString']} is {a['appStoreState']}: Apple reviews one {name} version at a time. "
+               f"The build of {version} stays uploaded; repeat this release once {a['versionString']} is out of review.")
+        if not commit:
+            print("would stop: " + why)
+            return
+        sys.exit(why)
     update = any(v["attributes"]["appStoreState"] in LIVE for v in every)
     if mine:
         vid = mine[0]["id"]

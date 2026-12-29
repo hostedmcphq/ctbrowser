@@ -432,6 +432,18 @@ class Steps(Release):
         self.assertIn("WAITING_FOR_REVIEW", str(stop.exception))
         self.assertEqual(store.writes, [])
 
+    def test_dry_run_reports_another_version_in_review(self):
+        store = FakeStore([], ios_versions=[{"id": "V5", "versionString": "1.0.5", "appStoreState": "WAITING_FOR_REVIEW"}])
+        saved, m.asc.call = m.asc.call, store
+        out = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(out):
+                m.finish("1.0.7", "110007", "ios", commit=False)
+        finally:
+            m.asc.call = saved
+        self.assertIn("1.0.5 is WAITING_FOR_REVIEW", out.getvalue())
+        self.assertEqual(store.writes, [])
+
     def test_finish_runs_no_altool(self):
         store = FakeStore([{"id": "V", "versionString": "1.0.7", "appStoreState": "PREPARE_FOR_SUBMISSION"}])
         self.finish(store, "mac")
