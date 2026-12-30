@@ -21,6 +21,8 @@ Notable changes per release. Dates are UTC. The format follows
 - Backup and restore in Settings: bookmarks, reading list, settings, filters, scripts and site
   settings in one file, locked with a password. A restore adds to what is there.
 - The address bar has squarer corners and a thinner ring while typing.
+- Fixed, on iOS before 27: with the data saver on, a tap on a video that the page keeps hidden
+  until it has loaded ("Loading…") now shows and plays it.
 - Fixed: importing bookmarks stopped at a page that was on the reading list. The page becomes a
   bookmark now and the rest of the file follows.
 - Smaller apps: the same features, texts and pictures, stored once or packed better.

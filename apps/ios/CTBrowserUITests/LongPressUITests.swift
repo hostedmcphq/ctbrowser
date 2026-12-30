@@ -72,9 +72,13 @@ final class LongPressUITests: XCTestCase {
         if !copy.waitForExistence(timeout: 4) { word.tap() }
         XCTAssertTrue(copy.waitForExistence(timeout: 5), app.debugDescription)
         let search = items.firstMatch
-        // The menu pages its items: look on the next pages too.
-        for _ in 0..<4 where !search.exists && app.buttons["Next Page"].exists {
-            app.buttons["Next Page"].tap()
+        // The menu pages its items: look on the next pages too. Its arrow beside the items is
+        // "Next Page" on iOS 27 and "Forward" on iOS 26 (the runner's simulator, 30 December 2026).
+        let row = copy.frame
+        let arrows = app.buttons.matching(NSPredicate(format: "label == 'Next Page' OR label == 'Forward'"))
+        for _ in 0..<4 where !search.exists {
+            guard let next = arrows.allElementsBoundByIndex.first(where: { abs($0.frame.midY - row.midY) < row.height }) else { break }
+            next.tap()
             _ = search.waitForExistence(timeout: 1)
         }
         XCTAssertTrue(search.waitForExistence(timeout: 2), app.debugDescription)

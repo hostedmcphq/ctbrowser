@@ -178,6 +178,16 @@ class Mobile(unittest.TestCase):
         for job in ("android", "ios", "publish"):
             self.assertRegex(jobs()[job], r"(?m)^    timeout-minutes: \d+$", job)
 
+    def test_a_slow_runner_gets_one_more_try_and_time(self):
+        # While macOS runners were short (30 December 2026) one launch of the app took up to 83
+        # seconds, a 30-second wait ran out and the data saver's test took 484 seconds: a failed
+        # test runs once more (a real failure fails twice), and a test gets 15 minutes.
+        ios = (ROOT / "tool/check.sh").read_text().split("    ios)\n", 1)[1].split(";;", 1)[0]
+        self.assertIn('[ -z "${CT_IOS_RETRY:-}" ] || limit+=(-retry-tests-on-failure -test-iterations 2)', ios)
+        step = with_word("ios", "tool/check.sh ios")[0]
+        self.assertIn('CT_IOS_RETRY: "1"', step)
+        self.assertGreaterEqual(int(re.search(r'CT_IOS_TEST_TIMEOUT: "(\d+)"', step).group(1)), 900)
+
 
 if __name__ == "__main__":
     unittest.main()

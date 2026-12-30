@@ -312,7 +312,14 @@
   function back(el) {
     if (!wish.has(el)) give(el);
     // Not one with sound, which would come from a place that nobody sees.
-    else if (el.muted) { if (wish.get(el) && el.isConnected) give(el); else begin(el); }
+    else if (el.muted) { if (wish.get(el) && el.isConnected) resume(el); else begin(el); }
+  }
+  // Its own autoplay starts it once it has data. WebKit before iOS 27 does not go on for an autoplay
+  // that comes back: it loads what the page's preload allows and stops, so a film that the page
+  // shows once it has data never comes. Loading anew starts it as the page made it.
+  function resume(el) {
+    give(el);
+    if (!chromium && !el.readyState && el.networkState === 1) anew(el, function () { load.call(el); });
   }
   function added(n) {
     if (n.nodeType !== 1) return;

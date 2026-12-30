@@ -70,12 +70,14 @@ for part in "${parts[@]}"; do
       [ -n "${CT_VERSION_CHECKED:-}" ] || python3 -I tool/check_ios_version.py
       tool/build_apple.sh
       # CT_IOS_LOG keeps xcodebuild's log there; CT_IOS_TEST_TIMEOUT (seconds) fails a test that
-      # runs longer (the mobile release workflow sets both).
+      # runs longer; CT_IOS_RETRY runs a failed test once more, for a slow runner (the mobile
+      # release workflow sets all three).
       log=${CT_IOS_LOG:-$(mktemp)}
       keep=${CT_IOS_LOG:+1}
       limit=()
       [ -z "${CT_IOS_TEST_TIMEOUT:-}" ] || limit=(-test-timeouts-enabled YES
         -default-test-execution-time-allowance "$CT_IOS_TEST_TIMEOUT" -maximum-test-execution-time-allowance "$CT_IOS_TEST_TIMEOUT")
+      [ -z "${CT_IOS_RETRY:-}" ] || limit+=(-retry-tests-on-failure -test-iterations 2)
       (cd apps/ios && xcodegen generate --quiet && xcodebuild test -project CTBrowser.xcodeproj \
         -scheme CTBrowser -destination "platform=iOS Simulator,name=${CT_IOS_SIMULATOR:-iPhone 17},OS=${CT_IOS_OS:-27.2}" \
         ${limit[@]+"${limit[@]}"}) \

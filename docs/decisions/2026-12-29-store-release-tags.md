@@ -57,9 +57,20 @@ Sampai 29 Desember hanya tag `desktop-v*` yang dikirim CI, dan itu pun setengah.
 - **`publish`:** belum tercapai.
 - **Run berikutnya ditolak GitHub.** Pesannya: "recent account payments have failed or your spending limit needs to be increased". Kuota Actions org `hostedmcphq` habis; macOS dihitung 10 kali. Branch dan policy sementara (id 73181606) sudah dihapus.
 
+## Terukur (30 Desember, repo public)
+
+- **Repo dibuat public** (pemilik: "kita buat public saja repo nya kan free action"). Runner standar gratis untuk repo public, dan job langsung jalan. Sebelumnya: gitleaks bersih di 155 commit remote, email commit hanya noreply, tidak ada trigger dari fork.
+- **Dry run `52645474446` (`repeat=all`):**
+  - `guard` dan `android` lolos. AAB 1.0.6 (110006) ditandatangani upload key; fingerprint SHA-256-nya sama dengan `upload.jks`.
+  - `ios`: semua tes lolos kecuali dua tes UI di simulator iOS 26.5 (Mac ini memakai 27.2):
+    - `LongPressUITests.testSelectedTextMenuHasSearch`: menu edit iOS 26 memberi label `Forward` pada panah halamannya, iOS 27 memberi label `Next Page`. Tes kini mencari keduanya di baris menu itu. Hanya tes yang diubah.
+    - `DataSaverUITests.testOneTapPlaysAFilmWhoeverTakesIt`, halaman `hidden`: **bug sungguhan di iOS sebelum 27** (target minimum iOS 17). Halamannya menyembunyikan video sampai datanya ada. Setelah tap, `give()` memulihkan `preload` dan `autoplay`, tetapi WebKit iOS 26.5 hanya memuat metadata lalu berhenti (event: `suspend` → `loadedmetadata`, networkState IDLE, tanpa `loadeddata`). Akibatnya video tidak pernah muncul. Perbaikan di `rust/src/app/video.js` (`resume`): video bisu yang autoplay-nya dipulihkan dimuat ulang dengan atribut asli halaman, hanya di WebKit (`!chromium`). Terbukti di probe CI iOS 26.5 dan di simulator 27.2.
+  - Probe lain menunjukkan runner macOS lambat saat kapasitas GitHub terbatas: satu launch app sampai 83 detik, satu tes 484 detik. Karena itu batas per tes kini 900 detik, dan tes yang gagal diulang sekali (`CT_IOS_RETRY`). Bug sungguhan tetap gagal dua kali.
+  - Archive, export, dan signing iOS belum tercapai, karena cek gagal lebih dulu.
+
 ## Menunggu pemilik
 
-1. **Billing Actions `hostedmcphq`.** Naikkan spending limit, atau tunggu kuota reset 1 Januari. Satu run mobile penuh memakan macOS 70 menit atau lebih (sekitar USD 0,062 per menit). Setelah itu dry run diulang: branch `ci/mobile-dry`, policy branch sementara, dan `repeat=all`.
+1. **Billing Actions `hostedmcphq`.** Selesai 30 Desember: repo dibuat public, dan runner standar gratis untuk repo public. Catatan lama: Naikkan spending limit, atau tunggu kuota reset 1 Januari. Satu run mobile penuh memakan macOS 70 menit atau lebih (sekitar USD 0,062 per menit). Setelah itu dry run diulang: branch `ci/mobile-dry`, policy branch sementara, dan `repeat=all`.
 2. **Tiga secret Android.** Selesai: pemilik memasangnya 30 Desember 2026 (00:18 UTC). Perintahnya, dijalankan dari root repo:
    ```
    gh secret set PLAY_SERVICE_ACCOUNT_JSON --env store -R hostedmcphq/ctbrowser < apps/android/play-service-account.json

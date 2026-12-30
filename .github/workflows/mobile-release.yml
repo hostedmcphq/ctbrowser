@@ -162,7 +162,9 @@ jobs:
         timeout-minutes: 90
         env:
           CT_VERSION_CHECKED: "1"
-          CT_IOS_TEST_TIMEOUT: "300"
+          # A slow runner (30 December 2026): a launch took up to 83 s and one test 484 s.
+          CT_IOS_TEST_TIMEOUT: "900"
+          CT_IOS_RETRY: "1"
           CT_IOS_LOG: ${{ runner.temp }}/ios-test.log
         run: |
           pick=$(xcrun simctl list devices available -j | python3 -I -c '
