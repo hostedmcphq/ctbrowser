@@ -399,9 +399,10 @@ jobs:
 
   publish:
     needs: [mas, msstore, snapstore]
-    # Every build of the tag passed (a repeat: the one it built). Each store's step runs when its
-    # build did, also when another store's step failed.
-    if: "github.ref_type == 'tag' && !cancelled() && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && (needs.mas.result == 'success' || needs.msstore.result == 'success' || needs.snapstore.result == 'success')"
+    # Every build of the tag passed (a repeat: the one it built); only success counts, as a build
+    # that never got a runner is neither failed nor cancelled to `needs`. Each store's step runs
+    # when its build did, also when another store's step failed.
+    if: "github.ref_type == 'tag' && !cancelled() && (needs.mas.result == 'success' || (github.event_name != 'push' && inputs.repeat != 'mac' && inputs.repeat != 'all')) && (needs.msstore.result == 'success' || (github.event_name != 'push' && inputs.repeat != 'windows' && inputs.repeat != 'all')) && (needs.snapstore.result == 'success' || (github.event_name != 'push' && inputs.repeat != 'snap' && inputs.repeat != 'all')) && (needs.mas.result == 'success' || needs.msstore.result == 'success' || needs.snapstore.result == 'success')"
     runs-on: ubuntu-24.04
     environment: store
     steps:

@@ -53,9 +53,12 @@ class Mobile(unittest.TestCase):
         self.assertIn("    needs: [android, ios]\n", jobs()["publish"])
         c = condition("publish")
         self.assertIn("!cancelled()", c)
-        self.assertIn("!contains(needs.*.result, 'failure')", c)
-        # A build that ran out of time is cancelled, not failed: still no half release.
-        self.assertIn("!contains(needs.*.result, 'cancelled')", c)
+        # Only success counts: an iOS build that never got a runner was neither failed nor
+        # cancelled to `needs`, and publish ran (30 December 2026). A build this run did not choose
+        # (the other app's repeat) is the only one that may be missing.
+        for job in ("android", "ios"):
+            self.assertIn(f"(needs.{job}.result == 'success' || (github.event_name != 'push' && inputs.repeat != '{job}' && inputs.repeat != 'all'))", c, job)
+        self.assertNotIn("contains(needs", c)
 
     def test_guard_checks_the_tag_and_only_warns_on_a_branch(self):
         step = with_word("guard", "mobile_release.py check")[0]

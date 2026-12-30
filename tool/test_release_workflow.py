@@ -71,9 +71,12 @@ class Release(unittest.TestCase):
         c = condition("publish")
         self.assertIn("github.ref_type == 'tag'", c)
         self.assertIn("!cancelled()", c)
-        self.assertIn("!contains(needs.*.result, 'failure')", c)
-        # A build that ran out of time is cancelled, not failed: still no half release.
-        self.assertIn("!contains(needs.*.result, 'cancelled')", c)
+        # Only success counts: a build that never got a runner is neither failed nor cancelled to
+        # `needs` (the mobile dry run, 30 December 2026). A store this run did not choose (another
+        # store's repeat) is the only one that may be missing.
+        for job, name in [("mas", "mac"), ("msstore", "windows"), ("snapstore", "snap")]:
+            self.assertIn(f"(needs.{job}.result == 'success' || (github.event_name != 'push' && inputs.repeat != '{name}' && inputs.repeat != 'all'))", c, job)
+        self.assertNotIn("contains(needs", c)
         # A repeat builds one store's package: publish sends only what this run built.
         for word, job in [("--commit-pending", "msstore"), ("snapcraft upload", "snapstore"),
                           ("asc_mac.py finish", "mas")]:

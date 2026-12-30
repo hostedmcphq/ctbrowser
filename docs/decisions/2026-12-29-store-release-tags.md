@@ -40,6 +40,7 @@ Sampai 29 Desember hanya tag `desktop-v*` yang dikirim CI, dan itu pun setengah.
   - Rerun `publish` setelah commit Microsoft Store gagal dengan "not a draft". Rerun tidak pernah menerbitkan dua kali.
   - Microsoft Store yang masih memproses submission (atau belum pernah menerbitkan) hanya menahan Windows. `msstore_submit.py` keluar dengan kode 3 tanpa menulis apa pun, job `msstore` lolos dengan `draft=busy`, Mac dan snap tetap terbit, dan `publish` merah dengan pesan untuk menjalankan tag itu lagi dengan `repeat=windows`.
   - Build yang dibatalkan, termasuk yang kehabisan waktu, juga menahan `publish`, sama seperti build yang gagal.
+  - Sejak 30 Desember `publish` hanya menghitung `success`: setiap build yang dipilih run itu harus sukses. Build yang tidak pernah dapat runner tidak dianggap `failure` maupun `cancelled` oleh `needs`, jadi daftar hitam hasil gagal tidak cukup.
 - **Secret.** Secret toko hanya ada di langkah yang tidak membangun. Satu pengecualian: langkah `xcodebuild` archive/export memegang `ASC_KEY_ID` dan `ASC_ISSUER_ID`, karena signing otomatis membutuhkannya, dan sertifikat tim menunggu di keychain sementara selama archive. Key Play hanya ada di job `publish`.
 - **Environment `store`** hanya menerima tag `desktop-v*` (id 70917128) dan `mobile-v*` (id 73181510).
 
@@ -67,6 +68,11 @@ Sampai 29 Desember hanya tag `desktop-v*` yang dikirim CI, dan itu pun setengah.
     - `DataSaverUITests.testOneTapPlaysAFilmWhoeverTakesIt`, halaman `hidden`: **bug sungguhan di iOS sebelum 27** (target minimum iOS 17). Halamannya menyembunyikan video sampai datanya ada. Setelah tap, `give()` memulihkan `preload` dan `autoplay`, tetapi WebKit iOS 26.5 hanya memuat metadata lalu berhenti (event: `suspend` → `loadedmetadata`, networkState IDLE, tanpa `loadeddata`). Akibatnya video tidak pernah muncul. Perbaikan di `rust/src/app/video.js` (`resume`): video bisu yang autoplay-nya dipulihkan dimuat ulang dengan atribut asli halaman, hanya di WebKit (`!chromium`). Terbukti di probe CI iOS 26.5 dan di simulator 27.2.
   - Probe lain menunjukkan runner macOS lambat saat kapasitas GitHub terbatas: satu launch app sampai 83 detik, satu tes 484 detik. Karena itu batas per tes kini 900 detik, dan tes yang gagal diulang sekali (`CT_IOS_RETRY`). Bug sungguhan tetap gagal dua kali.
   - Archive, export, dan signing iOS belum tercapai, karena cek gagal lebih dulu.
+- **Dry run `52666117053` (`e7e415f`):**
+  - `android` lolos lagi. `publish` di branch membaca Play: `com.ctbrowser: access ok`, empat track. Key Play di CI berfungsi.
+  - `ios` tidak pernah dapat runner ("The job was not acquired by Runner of type hosted even after multiple attempts"; GitHub: kapasitas macOS arm64 terbatas).
+  - `publish` tetap jalan. Hasil `ios` bagi `needs` ternyata bukan `failure` maupun `cancelled`, jadi kondisi lama lolos. Di tag, ini berarti Android terbit tanpa iOS. Diperbaiki di kedua workflow: setiap build yang dipilih harus `success`. Workflow desktop memakai pola yang sama dan ikut diperbaiki.
+- **Dry run desktop `52666120725` (`e7e415f`):** build Mac, Windows, dan snap amd64 + arm64 hijau. Ini termasuk e2e `savertaps datasaver` di Linux WebKitGTK untuk perubahan `video.js`.
 
 ## Menunggu pemilik
 
