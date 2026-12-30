@@ -176,11 +176,18 @@ override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest):
     if (!url.startsWith("http")) return null                 // data:, blob:, file: tidak diperiksa
     if (request.isForMainFrame) { pages[view] = url; return null }
     val tab = tabs[view] ?: return null
-    val verdict = CtCore.check(url, pages[view] ?: "", false, request.requestHeaders["Accept"], tab)
+    val accept = request.requestHeaders["Accept"]
+    val verdict = CtCore.check(url, pages[view] ?: "", false, accept, tab)
         ?: return null                                       // null = izinkan
-    return if (verdict.isEmpty()) empty() else fromDataUrl(verdict)   // "" = blokir, data: = redirect
+    return when {
+        verdict.isNotEmpty() -> fromDataUrl(verdict)         // data: = redirect
+        accept?.startsWith("text/html", ignoreCase = true) == true -> empty()   // bingkai
+        else -> failed()                                     // "" = blokir
+    }
 }
 ```
+
+**Request yang diblokir gagal sungguhan** (30 Desember 2026). Dulu dijawab `200` kosong, jadi `fetch` berhasil dan `onload` skrip iklan jalan; situs uji adblock menghitungnya "tidak diblokir" (3% di `adblock.turtlecute.org` dengan badge 99+). `failed()` memberi WebView respons yang `InputStream.available()`-nya melempar `IOException`: WebView menanyakan ukuran sebelum memakai jawabannya, lalu menggagalkan request (`net::ERR_FAILED`). Status 4xx tidak cukup, karena `fetch` `no-cors` tetap berhasil. Bingkai tetap dijawab kosong: bingkai yang gagal menampilkan halaman error WebView. Jumlah di badge dibaca lagi setelah halaman selesai dimuat, paling sering tiap 500 ms, dan saat pindah tab (`TabWebViews.onBlocked`). Instrumented: `AdblockPageTest.aBlockedRequestFailsAndCountsAfterThePageLoaded`, `whatATabBlockedInTheBackgroundShowsWhenItComesBack`.
 
 Kode ini sudah berjalan sejak Fase 2 (ADR-21) dan dipindah apa adanya; `pages` dan `tabs` diisi `TabStore`, bukan lewat hook plugin.
 

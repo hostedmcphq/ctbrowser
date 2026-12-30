@@ -23,7 +23,7 @@ Listing hanya memuat hal yang ada di app dan sudah diperiksa. Diperiksa lagi seb
 | Secure DNS | 09 §10, `SecureDns.kt` | |
 | DuckDuckGo bawaan | `SettingsStore.searchEngine` default `duckduckgo` | |
 | Tanpa akun, tanpa analitik, data tetap di ponsel | 07 §6: tanpa telemetri, tanpa SDK, `allowBackup="false"`. Saran pencarian dan Secure DNS mengirim ke layanan pilihan pengguna, bukan ke kami (Data safety B, 07 §6.1) | |
-| Request diblokir tidak diunduh | Request dijawab kosong di `shouldInterceptRequest` sebelum jaringan (01 §5.3) | |
+| Request diblokir tidak diunduh | Request digagalkan di `shouldInterceptRequest` sebelum jaringan (01 §5.3) | |
 | Fitur harian | 09 §11 (grup tab, Reading list, mode baca, Download page, print, Add to Home screen, situs desktop, ukuran teks, mode gelap situs, impor/ekspor bookmark, address bar atas/bawah) | |
 | Bahasa app | 13 bahasa listing (06 §11, `tool/locales.json`) | |
 

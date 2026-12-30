@@ -101,6 +101,52 @@ class AdblockPageTest {
     }
 
     /**
+     * A blocked request fails, as in other blockers: a page (or an ad-block test) that asks gets an
+     * error and not an empty answer that looks like success. A blocked frame stays an empty box
+     * instead of WebView's error page. What a page asks for after it loaded counts on the badge too.
+     */
+    @Test
+    fun aBlockedRequestFailsAndCountsAfterThePageLoaded() {
+        ActivityScenario.launch(BrowserActivity::class.java).use { s ->
+            waitFor(s, "the tab session") { it.graph.tabs.active != null }
+            s.onActivity { it.navigate(page, typed = true) }
+            waitFor(s, "the fixture page") { a ->
+                a.graph.tabs.active!!.let { it.url == page && !it.loading && it.progress >= 100 }
+            }
+            SystemClock.sleep(1500) // past the last look a loading page's count gets
+            var before = 0
+            s.onActivity { before = it.graph.tabs.active!!.blocked }
+
+            js(s, LATE_REQUESTS)
+            val deadline = SystemClock.uptimeMillis() + 10_000
+            while (js(s, "window.late.length") != "6" && SystemClock.uptimeMillis() < deadline) SystemClock.sleep(100)
+            assertEquals("what the page saw", "\"fetch:failed head:failed own:200 script:error image:error frame:empty\"", js(s, "window.late.join(' ')"))
+            waitFor(s, "the badge to count the 5 late requests after $before") { it.graph.tabs.active!!.blocked == before + 5 }
+        }
+    }
+
+    /** A page goes on asking behind another tab: its count is up to date when it shows again. */
+    @Test
+    fun whatATabBlockedInTheBackgroundShowsWhenItComesBack() {
+        ActivityScenario.launch(BrowserActivity::class.java).use { s ->
+            waitFor(s, "the tab session") { it.graph.tabs.active != null }
+            s.onActivity { it.navigate(page, typed = true) }
+            waitFor(s, "the fixture page") { a ->
+                a.graph.tabs.active!!.let { it.url == page && !it.loading && it.progress >= 100 }
+            }
+            SystemClock.sleep(1500)
+            var id = ""
+            var before = 0
+            s.onActivity { a -> a.graph.tabs.active!!.let { id = it.id; before = it.blocked } }
+            js(s, "setTimeout(() => { for (let i = 0; i < 3; i++) fetch('/ads/late' + i, { mode: 'no-cors' }).catch(() => {}); }, 1000)")
+            s.onActivity { it.graph.tabs.open() }
+            SystemClock.sleep(3500)
+            s.onActivity { it.graph.tabs.activate(id) }
+            waitFor(s, "the badge to count 3 more than $before") { it.graph.tabs.active!!.let { t -> t.id == id && t.blocked == before + 3 } }
+        }
+    }
+
+    /**
      * Pages through the filters (docs/09 §3.7): a tracking parameter goes before the page loads, a
      * page whose site a rule blocks waits behind "This page is blocked" (typed or reached by a
      * link), Go back returns to the page before, and Open anyway loads it.
@@ -284,6 +330,28 @@ class AdblockPageTest {
 
         /** A 1×1 GIF: served, it would load with a natural width of 1. */
         val PIXEL: ByteArray = android.util.Base64.decode("R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==", 0)
+
+        /** Five requests a rule blocks and one of the page's own; `window.late` says how each ended. */
+        val LATE_REQUESTS = """
+            window.late = [];
+            (async () => {
+              const ask = (path, options) => fetch(path, options).then(r => r.status, () => 'failed');
+              const load = (tag, src) => new Promise(done => {
+                const e = document.createElement(tag);
+                e.onload = () => done('loaded');
+                e.onerror = () => done('error');
+                e.src = src;
+                document.body.append(e);
+                if (tag === 'iframe') e.onload = () => done(e.contentDocument?.body?.innerText === '' ? 'empty' : 'error page');
+              });
+              late.push('fetch:' + await ask('/ads/late.json', { mode: 'no-cors' }));
+              late.push('head:' + await ask('/ads/late.html', { method: 'HEAD', mode: 'no-cors' }));
+              late.push('own:' + await ask('/content.js'));
+              late.push('script:' + await load('script', '/ads/late.js'));
+              late.push('image:' + await load('img', '/ads/late.gif'));
+              late.push('frame:' + await load('iframe', '/ads/frame.html'));
+            })();
+        """.trimIndent()
 
         val LIST = """
             ! Title: G2 fixture list

@@ -490,7 +490,7 @@ Status ditampilkan di Pengaturan → Ad blocking (jumlah aturan, waktu update, e
 
 | Service | Inti |
 |---|---|
-| `FastInterceptor` | 06 §8.2 — memanggil JNI `check` di thread IO WebView, mengembalikan respons kosong, redirect, atau `null` |
+| `FastInterceptor` | 06 §8.2 — memanggil JNI `check` di thread IO WebView, mengembalikan request gagal (bingkai: respons kosong), redirect, atau `null` |
 | `HostScripts` | 06 §8.3 — skrip dokumen per host, skrip cadangan, `ctGeneric` |
 | `TabStore` | 09 §2.3 — LRU tab hidup, `onTrimMemory`, sesi |
 | `ThumbnailStore` | 06 §8.5 — `PixelCopy` (API 26+) atau `View.draw`, JPEG kualitas 60, lebar 320 px, ditulis di thread latar |

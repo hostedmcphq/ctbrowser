@@ -848,8 +848,9 @@ class BrowserActivity : ComponentActivity(), TabStore.Host {
         pageShot.pageChanged()
         // Behind the HTTPS-first warning the address is the http:// one the person is asked about.
         // The bar shows for another tab, a page that starts, and whatever pins it (§5.6).
-        val started = tab.loading && !(barFor == tab.id && barLoading)
-        if (barFor != tab.id || started || barState()?.let(BarVisibility::pinned) == true) barHider?.show()
+        val switched = barFor != tab.id
+        val started = tab.loading && (switched || !barLoading)
+        if (switched || started || barState()?.let(BarVisibility::pinned) == true) barHider?.show()
         barFor = tab.id
         barLoading = tab.loading
         if (!omnibox.isEditing) omnibox.showUrl(tab.blockedPage ?: tab.httpWarning ?: tab.url, bypassed(tab))
@@ -858,7 +859,7 @@ class BrowserActivity : ComponentActivity(), TabStore.Host {
         if (!tab.loading) refresh.isRefreshing = false
         val group = tabs.group(tab.groupId)
         groupStrip.show(group, group?.let { tabs.groupTabs(it.id) } ?: emptyList(), tab.id, chromePalette())
-        if (tab.loading) pollStats(tab)
+        if (tab.loading || switched) pollStats()
         val newTab = tab.isNewTab
         // The page is read again each time a tab lands on it (top sites and counts change).
         val ntpFor = if (newTab) tab.id else null
@@ -968,10 +969,22 @@ class BrowserActivity : ComponentActivity(), TabStore.Host {
 
     private val statsPoll = Runnable { tabs.active?.let { readStats(it) } }
 
+    /** True while a request blocked since the last look waits for the next one. */
+    private val statsDue = java.util.concurrent.atomic.AtomicBoolean()
+
     /** The visible tab's block count, every 500 ms while it loads (docs/06 §4). */
-    private fun pollStats(tab: Tab) {
+    private fun pollStats() {
         main.removeCallbacks(statsPoll)
         main.postDelayed(statsPoll, 500)
+    }
+
+    /** Any thread: a page that has loaded goes on asking, so its count is read again, at most every 500 ms. */
+    private fun blockedOne() {
+        if (!statsDue.compareAndSet(false, true)) return
+        main.postDelayed({
+            statsDue.set(false)
+            tabs.active?.let(::readStats)
+        }, 500)
     }
 
     private fun readStats(tab: Tab) {
@@ -980,7 +993,7 @@ class BrowserActivity : ComponentActivity(), TabStore.Host {
             tab.blocked = n
             omnibox.setBlocked(n, tab.url == null || CtCore.isSiteEnabled(tab.url!!))
         }
-        if (tab.loading) main.postDelayed(statsPoll, 500)
+        if (tab.loading) pollStats()
     }
 
     // ---------- WebViews (TabStore.Host) ----------
@@ -1058,6 +1071,7 @@ class BrowserActivity : ComponentActivity(), TabStore.Host {
                 .opener = Opener(opener.url ?: "", opener.runtimeId)
         }
         webviews.onPopupClosed = { tab, ad -> closePopup(tab, ad) }
+        webviews.onBlocked = ::blockedOne
         webviews.onExternalAppAsked = { tab, open ->
             if (tab.id == tabs.activeId) snack(t(R.string.this_page_wants_to_open_an_app), t(R.string.open)) { open() }
         }

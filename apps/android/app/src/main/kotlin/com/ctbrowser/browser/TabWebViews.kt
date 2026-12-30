@@ -141,6 +141,8 @@ class TabWebViews(
     var proxyCredentials: ((host: String?, realm: String?, incognito: Boolean) -> Pair<String, String>?)? = null
     /** A pop-up tab is done: an ad ([ad]) or one that only opened an app. Main thread. */
     var onPopupClosed: ((tab: Tab, ad: Boolean) -> Unit)? = null
+    /** A request of some tab was blocked. WebView's IO thread. */
+    @Volatile var onBlocked: (() -> Unit)? = null
     /** A page wants another app without a tap: [open] runs if the user agrees. */
     var onExternalAppAsked: ((tab: Tab, open: () -> Unit) -> Unit)? = null
 
@@ -511,7 +513,7 @@ class TabWebViews(
                 view.post { onPopupClosed?.invoke(tab, true) }
                 return WebResourceResponse("text/plain", "utf-8", 204, "No Content", emptyMap(), java.io.ByteArrayInputStream(ByteArray(0)))
             }
-            return FastInterceptor.intercept(view, request)
+            return FastInterceptor.intercept(view, request)?.also { onBlocked?.invoke() }
         }
 
         /**

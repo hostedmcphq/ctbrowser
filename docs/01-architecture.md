@@ -260,8 +260,8 @@ sequenceDiagram
   WV->>K: shouldInterceptRequest(view, request)
   K->>J: CtCore.check(url, pageUrl, isMainFrame, accept, tabId) — JNI, thread yang sama
   J-->>K: null izinkan / "" blokir / data URL redirect
-  K-->>WV: null / respons kosong / respons redirect
-  Note over K: Penghitung blokir per tab tetap di Rust.<br/>TopBar membaca tab_stats(tabId) tab aktif tiap 500 ms selama halaman dimuat.
+  K-->>WV: null / request gagal (bingkai: respons kosong) / respons redirect
+  Note over K: Penghitung blokir per tab tetap di Rust.<br/>TopBar membaca tab_stats(tabId) tab aktif tiap 500 ms selama halaman dimuat,<br/>dan paling sering tiap 500 ms saat ada yang diblokir sesudahnya.
 ```
 
 Satu-satunya jalur di Android. Jalur lewat UI thread (tahap 1 ADR-05 di era Flutter) tidak ada lagi.

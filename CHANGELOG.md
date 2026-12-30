@@ -36,6 +36,13 @@ Notable changes per release. Dates are UTC. The format follows
 - Fixed: clearing cookies and site data, by hand or on exit, left what the background workers of
   sites had stored, and the sign-ins to sites that ask with a browser dialog.
 - Fixed: Settings did not offer to make CTBrowser the default browser on Android 11 and later.
+- Fixed: a blocked request fails now, as in other blockers. It was answered with an empty page, so
+  sites and ad-block tests took it for loaded and reported ads as not blocked.
+- Fixed: the number of blocked requests stood still once a page had loaded. It goes on counting.
+
+### iOS
+
+- Fixed: a very short sheet could go back and forth between two heights for good, and the app hung.
 
 ### Desktop (macOS, Windows, Linux)
 

@@ -7,6 +7,8 @@ import android.webkit.WebView
 import com.ctbrowser.core.CtCore
 import com.ctbrowser.core.Bench
 import java.io.ByteArrayInputStream
+import java.io.IOException
+import java.io.InputStream
 import java.net.URLDecoder
 import java.util.Collections
 import java.util.WeakHashMap
@@ -54,11 +56,28 @@ object FastInterceptor {
             val start = android.os.SystemClock.elapsedRealtimeNanos()
             CtCore.check(url, source, false, accept, tab).also { Bench.core.add(android.os.SystemClock.elapsedRealtimeNanos() - start) }
         } else CtCore.check(url, source, false, accept, tab)) ?: return null
-        return if (verdict.isEmpty()) empty() else fromDataUrl(verdict)
+        return when {
+            verdict.isNotEmpty() -> fromDataUrl(verdict)
+            // A frame that fails shows WebView's own error page; an empty one is an empty box.
+            accept?.startsWith("text/html", ignoreCase = true) == true -> empty()
+            else -> failed()
+        }
     }
 
     private fun empty() =
         WebResourceResponse("text/plain", "utf-8", 200, "OK", emptyMap(), ByteArrayInputStream(ByteArray(0)))
+
+    /**
+     * The request fails (`net::ERR_FAILED`), as in other blockers: `onerror` runs and `fetch`
+     * rejects. Any status, 4xx too, is an answer to a page that cannot read it (`no-cors`).
+     */
+    private fun failed() = WebResourceResponse("text/plain", "utf-8", Broken)
+
+    /** WebView asks for the size before it takes the answer, and gives the request up when that throws. */
+    private object Broken : InputStream() {
+        override fun available(): Int = throw IOException("blocked")
+        override fun read(): Int = throw IOException("blocked")
+    }
 
     /** `data:<mime>;base64,<payload>` from a `$redirect` resource. */
     private fun fromDataUrl(dataUrl: String): WebResourceResponse {
