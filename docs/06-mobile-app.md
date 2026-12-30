@@ -162,7 +162,7 @@ Satu `WebView` per tab hidup (≤ batas ADR-08), semuanya anak dari satu `FrameL
 | `onReceivedError` (frame utama) | Halaman status per jenis (`ProblemPage.failure`); tanpa jaringan → "You're offline" dan dimuat ulang sendiri saat online; kunjungan tidak dicatat |
 | `onReceivedHttpError` (frame utama, ≥ 400) | Status disimpan bersama URL-nya; setelah `onPageFinished`, halaman kosong (termasuk `chrome-error://`) → halaman status "Page not found" / "*host* is having a problem"; halaman error milik situs tetap tampil |
 | `onRenderProcessGone` | Halaman status "This page stopped working" + Try again |
-| `onReceivedSslError` | Halaman status sertifikat (`ProblemPage.certificate`); lanjut sekali per host per sesi (07 §4.2) |
+| `onReceivedSslError` | Halaman status sertifikat (`ProblemPage.certificate`); lanjut sekali per host per sesi (07 §4.2). Hanya untuk halaman itu sendiri: selama tidak ada navigasi yang berjalan (`FastInterceptor.navigating`), request yang gagal hanya dibatalkan (30 Desember 2026, `StatusPageTest.onlyThePageItselfGetsTheCertificateWarning`) |
 | `WebChromeClient.onCreateWindow` | Tab baru (`WebViewTransport`), hanya dari gestur pengguna. Tab itu langsung tampil sebagai halaman (`Tab.openedByPage`), bukan halaman tab baru, walau alamatnya baru diketahui di `onPageStarted` (laporan pemilik 4 Desember 2026; instrumented `AdblockPageTest.aLinkThatOpensATabShowsThePageNotTheNewTabPage`) |
 | `onCloseWindow` | Tutup tab |
 | `onRenderProcessGone` | Tab ditandai crash, tombol "Reload" (`restoring`, tanpa kunjungan baru); tidak menutup app |

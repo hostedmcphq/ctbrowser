@@ -42,6 +42,33 @@ class StatusPageTest {
         latch.await(10, TimeUnit.SECONDS)
     }
 
+    /**
+     * A bad certificate covers the page only when it is the page's own: a request of a page on
+     * screen, a tracker's for one, just fails.
+     */
+    @Test
+    fun onlyThePageItselfGetsTheCertificateWarning() {
+        SelfSignedServer().use { bad ->
+            FixtureServer { path -> if (path == "/") "text/html; charset=utf-8" to "<!doctype html><title>Home</title><p>Home".toByteArray() else null }.use { server ->
+                ActivityScenario.launch(BrowserActivity::class.java).use { s ->
+                    waitFor(s, "the tab session") { it.graph.tabs.active != null }
+                    s.onActivity { it.navigate(server.base, typed = false) }
+                    waitFor(s, "the page") { a -> a.graph.tabs.active!!.let { it.url == server.base && !it.loading && it.title == "Home" } }
+
+                    s.onActivity { a ->
+                        a.graph.tabs.active!!.web!!.evaluateJavascript(
+                            "fetch('${bad.base}x', { mode: 'no-cors' }).then(() => 'loaded', () => 'failed').then(r => document.title = r)", null)
+                    }
+                    waitFor(s, "the request to fail") { it.graph.tabs.active!!.web!!.title == "failed" }
+                    s.onActivity { assertNull("no warning over the page", it.graph.tabs.active!!.certHost) }
+
+                    s.onActivity { a -> a.graph.tabs.active!!.web!!.evaluateJavascript("location.href = '${bad.base}'", null) }
+                    waitFor(s, "the warning for the page itself") { it.graph.tabs.active!!.certHost == "localhost" }
+                }
+            }
+        }
+    }
+
     @Test
     fun failuresSayWhatHappened() {
         val html = { title: String -> "text/html; charset=utf-8" to "<!doctype html><title>$title</title><p>$title".toByteArray() }

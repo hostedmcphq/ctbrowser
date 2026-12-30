@@ -37,6 +37,9 @@ object FastInterceptor {
      */
     fun pageStarted(view: WebView): Boolean = started.remove(view)
 
+    /** True from a page's main-frame request until that page starts: [view] still shows the one before. */
+    fun navigating(view: WebView): Boolean = view in started
+
     fun intercept(view: WebView, request: WebResourceRequest): WebResourceResponse? {
         val url = request.url.toString()
         if (!url.startsWith("http")) return null // data:, blob:, file: are not checked

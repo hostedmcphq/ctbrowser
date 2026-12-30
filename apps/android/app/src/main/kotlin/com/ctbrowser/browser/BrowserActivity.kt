@@ -1085,6 +1085,7 @@ class BrowserActivity : ComponentActivity(), TabStore.Host {
         webviews.onPermission = { tab, request -> permissions.onRequest(tab, request) }
         webviews.onPermissionCanceled = { request -> permissions.onCanceled(request) }
         webviews.onGeolocation = { tab, origin, callback -> permissions.onGeolocation(tab, origin, callback) }
+        webviews.nameMissing = { host -> graph.secureDns.wasMissing(host) }
         webviews.proxyCredentials = { host, realm, incognito -> graph.secureDns.credentials(host, realm, incognito) }
         webviews.onHttpAuth = { tab, handler, host, _ ->
             // Only the tab in view may ask; a background tab gets the site's refusal page.

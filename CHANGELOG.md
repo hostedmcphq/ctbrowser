@@ -38,6 +38,10 @@ Notable changes per release. Dates are UTC. The format follows
 - Fixed: Settings did not offer to make CTBrowser the default browser on Android 11 and later.
 - Fixed: a blocked request fails now, as in other blockers. It was answered with an empty page, so
   sites and ad-block tests took it for loaded and reported ads as not blocked.
+- Fixed: with Secure DNS on, a site that does not exist showed as one without a secure connection. It
+  says that the site can't be found now.
+- Fixed: a tracker or picture with a bad certificate put "Your connection is not private" over the
+  whole page. Only that request fails now; the warning is for the page's own certificate.
 - Fixed: the number of blocked requests stood still once a page had loaded. It goes on counting.
 
 ### iOS

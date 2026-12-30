@@ -139,6 +139,8 @@ class TabWebViews(
     var onPermissionCanceled: ((android.webkit.PermissionRequest) -> Unit)? = null
     /** Secure DNS answers its own proxy's 407 here; null means the request is not the proxy's. */
     var proxyCredentials: ((host: String?, realm: String?, incognito: Boolean) -> Pair<String, String>?)? = null
+    /** True when Secure DNS's proxy failed the tunnel to this host because the name does not exist. */
+    var nameMissing: ((host: String) -> Boolean)? = null
     /** A pop-up tab is done: an ad ([ad]) or one that only opened an app. Main thread. */
     var onPopupClosed: ((tab: Tab, ad: Boolean) -> Unit)? = null
     /** A request of some tab was blocked. WebView's IO thread. */
@@ -679,11 +681,13 @@ class TabWebViews(
             if (!request.isForMainFrame) return
             failed = true
             val tried = tab.httpsTry
-            val offline = error.errorCode == ERROR_HOST_LOOKUP || "INTERNET_DISCONNECTED" in error.description.toString()
+            // Through Secure DNS every failure is a failed tunnel; a missing name is not a site without https.
+            val missing = "TUNNEL_CONNECTION_FAILED" in error.description.toString() && nameMissing?.invoke(request.url.host ?: "") == true
+            val offline = missing || error.errorCode == ERROR_HOST_LOOKUP || "INTERNET_DISCONNECTED" in error.description.toString()
             if (tried != null && request.url.scheme == "https" && sameHost(tried, request.url.toString()) && !offline) {
                 return httpsFailed(tab, view)
             }
-            tab.error = error.description?.toString() ?: t(R.string.unknown_error)
+            tab.error = if (missing) "net::ERR_NAME_NOT_RESOLVED" else error.description?.toString() ?: t(R.string.unknown_error)
             tab.loading = false
             store.pageChanged(tab)
         }
@@ -693,6 +697,9 @@ class TabWebViews(
             val host = Uri.parse(error.url).host ?: ""
             if (host in certBypass) return handler.proceed()
             handler.cancel()
+            // The warning is for the page itself. Something a page on screen asks for (a tracker with
+            // a wrong certificate) only fails; WebView does not say which of the two it is.
+            if (!FastInterceptor.navigating(view)) return
             failed = true
             // A certificate that does not fit on an https try: the site does not really do https.
             tab.httpsTry?.let { if (sameHost(it, error.url)) return httpsFailed(tab, view) }

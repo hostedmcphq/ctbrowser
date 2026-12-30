@@ -177,6 +177,9 @@ class SecureDnsProxy(private val token: String) {
     val port: Int get() = server.localPort
     private val serial = AtomicInteger()
 
+    /** Names nobody knows, until the page that asked reads why its tunnel failed; the newest 32, in memory only. */
+    private val missing = LinkedHashSet<String>()
+
     @Volatile private var open = true
 
     init {
@@ -217,7 +220,15 @@ class SecureDnsProxy(private val token: String) {
             }
             val (host, port) = target(parts[1]) ?: return reply(out, "400 Bad Request", client)
             val addresses = resolve(host, incognito = user == USER_INCOGNITO)
-            if (addresses.isEmpty()) return reply(out, "502 Bad Gateway", client)
+            if (addresses.isEmpty()) {
+                // In strict mode the resolver may be what failed: that has a page of its own.
+                if (!strict) synchronized(missing) {
+                    missing += host.lowercase()
+                    if (missing.size > 32) missing.remove(missing.first())
+                }
+                return reply(out, "502 Bad Gateway", client)
+            }
+            wasMissing(host) // it exists now: a later failure has another reason
             upstream = dial(addresses, port) ?: return reply(out, "504 Gateway Timeout", client)
             client.soTimeout = 0
             out.write("HTTP/1.1 200 Connection Established\r\n\r\n".toByteArray())
@@ -232,6 +243,11 @@ class SecureDnsProxy(private val token: String) {
             runCatching { upstream?.close() }
         }
     }
+
+    /** True once when the last tunnel to [host] failed because no DNS knows the name. */
+    fun wasMissing(host: String): Boolean = synchronized(missing) { missing.remove(host.lowercase()) }
+
+    fun forgetMissing() = synchronized(missing) { missing.clear() }
 
     private fun resolve(host: String, incognito: Boolean): List<InetAddress> {
         if (IP_LITERAL.matches(host)) return listOf(InetAddress.getByName(host.trim('[', ']')))
@@ -439,7 +455,13 @@ class SecureDns(private val main: Executor) {
         return (if (incognito) SecureDnsProxy.USER_INCOGNITO else SecureDnsProxy.USER_NORMAL) to token
     }
 
-    fun clearIncognito() = proxy?.doh?.clearIncognito()
+    /** True once when the proxy failed the tunnel to [host] because no DNS knows the name. */
+    fun wasMissing(host: String): Boolean = proxy?.wasMissing(host) == true
+
+    fun clearIncognito() {
+        proxy?.forgetMissing()
+        proxy?.doh?.clearIncognito()
+    }
 
     /**
      * The app's own https requests (search suggestions, filter lists) through the same lookups as

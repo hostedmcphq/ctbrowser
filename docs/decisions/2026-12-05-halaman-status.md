@@ -37,6 +37,7 @@ Blok teks berada sekitar 40% dari atas. Kolom maksimal 520 dp di tablet, dan hal
 | Terlalu lama | `ERR_TIMED_OUT`, `ERR_CONNECTION_TIMED_OUT` | −1001 | jam | *host* took too long to respond | Try again, + Secure DNS |
 | Ditolak | `ERR_CONNECTION_REFUSED/RESET/CLOSED/ABORTED/FAILED`, `ERR_EMPTY_RESPONSE`, `ERR_ADDRESS_UNREACHABLE` | −1004, −1005, −1014 | server | *host* refused to connect | Try again, + Secure DNS |
 | Redirect berulang | `ERR_TOO_MANY_REDIRECTS` | −1007 | putar ulang | *host* redirected you too many times | Clear cookies and try again, Go back |
+| Secure DNS, nama tidak ada (Android, 30 Desember 2026: proxy mengingat nama yang tidak dikenal DNS mana pun, kecuali di mode strict) | `ERR_TUNNEL_CONNECTION_FAILED` → `ERR_NAME_NOT_RESOLVED` | seperti nama tidak ditemukan | server | Can't find … | Try again |
 | Secure DNS gagal | `ERR_TUNNEL_CONNECTION_FAILED` | `lookup` (aturan lama) | server | This page did not load | Try again |
 | Lainnya | selain di atas | selain di atas | peringatan | This page did not load | Try again, + Secure DNS |
 | HTTP 404/410 kosong | status dari `onReceivedHttpError` | `decidePolicyFor navigationResponse` | halaman-cari | Page not found | Go to *host* (beranda situs; Try again bila sudah di beranda), Go back |
