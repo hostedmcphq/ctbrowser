@@ -4,7 +4,7 @@
 # signs them, and only when both built publishes: Android to Play production (completed, with the
 # notes and the R8 mapping), iOS to App Store review. A manual run on a branch builds and signs
 # both and sends nothing: Play is only read (play.py check) and the App Store step only says what
-# it would do. A manual run on the tag with `repeat` builds and sends one app again. Store secrets
+# it would do. A manual run on the tag with `repeat` checks, builds and sends one app. Store secrets
 # sit only in steps that build nothing, except the App Store key that xcodebuild signs with (the
 # team's certificates wait in a throwaway keychain). The tag is pushed only on the owner's word.
 name: mobile release
@@ -41,9 +41,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Versions and release notes (a branch run checks Android's version and only warns)
+        env:
+          REPEAT: ${{ inputs.repeat }}
         run: |
           if [ "$GITHUB_REF_TYPE" = tag ]; then
-            python3 -I tool/mobile_release.py check "$GITHUB_REF_NAME"
+            python3 -I tool/mobile_release.py check "$GITHUB_REF_NAME" --only "${REPEAT:-all}"
           else
             version=$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' apps/android/app/build.gradle.kts)
             python3 -I tool/mobile_release.py check "mobile-v$version" --warn

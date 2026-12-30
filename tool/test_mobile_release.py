@@ -32,11 +32,11 @@ def tree(d: pathlib.Path, android="1.0.7", ios=("1.0.7", "110007"), notes="1.0.7
 
 
 class Problems(unittest.TestCase):
-    def check(self, tag="mobile-v1.0.7", **kw):
+    def check(self, tag="mobile-v1.0.7", only="all", **kw):
         with tempfile.TemporaryDirectory() as d:
             root = tree(pathlib.Path(d), **kw)
             self.root_hook(root)
-            return m.problems(tag, root)
+            return m.problems(tag, root, only)
 
     def root_hook(self, root):
         pass
@@ -80,6 +80,28 @@ class Problems(unittest.TestCase):
         self.assertTrue(any("app-store/en-GB" in p and "whats_new_ios.txt" in p for p in found), found)
 
 
+    def test_one_app_needs_only_its_own_version_and_notes(self):
+        # A repeat on the tag sends one app: iOS may wait for its review while Android moves on.
+        def hook(root):
+            (root / "docs/marketing/app-store/en-GB").mkdir()
+        self.root_hook = hook
+        old_ios = {"ios": ("1.0.5", "110005")}
+        self.assertEqual(self.check(only="android", **old_ios), [])
+        self.assertEqual(len(self.check(only="ios", **old_ios)), 2)
+        self.assertEqual(len(self.check(only="all", **old_ios)), 2)
+
+    def test_android_alone_is_still_checked(self):
+        found = self.check(only="android", android="1.0.6", notes="1.0.6", play=("en-US", "id"))
+        self.assertTrue(any("versionName" in p for p in found), found)
+        self.assertTrue(any("mobile-notes-version.txt" in p for p in found), found)
+
+    def test_ios_alone_does_not_need_plays_notes(self):
+        def hook(root):
+            (root / "docs/marketing/play/id/release_notes.txt").unlink()
+        self.root_hook = hook
+        self.assertEqual(self.check(only="ios"), [])
+
+
 class Cli(unittest.TestCase):
     def run_cli(self, args, root):
         out = io.StringIO()
@@ -94,6 +116,14 @@ class Cli(unittest.TestCase):
             code, text = self.run_cli(["check", "mobile-v1.0.7", "--warn"], root)
             self.assertEqual(code, 0)
             self.assertIn("mobile-notes-version.txt", text)
+
+    def test_only_takes_an_app_or_all(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = tree(pathlib.Path(d), ios=("1.0.5", "110005"))
+            self.assertEqual(self.run_cli(["check", "mobile-v1.0.7", "--only", "android"], root)[0], 0)
+            self.assertEqual(self.run_cli(["check", "mobile-v1.0.7", "--only", "all"], root)[0], 1)
+            self.assertEqual(self.run_cli(["check", "mobile-v1.0.7", "--only", "mac"], root)[0], 2)
+            self.assertEqual(self.run_cli(["check", "mobile-v1.0.7", "--only"], root)[0], 2)
 
     def test_good_tag_prints_its_version(self):
         with tempfile.TemporaryDirectory() as d:

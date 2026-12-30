@@ -85,7 +85,9 @@ versionCode formula), `docs/marketing/mobile-notes-version.txt` names it, and ev
 its notes. Then both apps are checked, built and signed. Only when both built does the bundle go to
 Play production (completed, with the notes and the R8 mapping) and the iOS build to App Store review.
 A manual run on a branch builds and signs both and sends nothing; on the tag, `repeat: android` or
-`repeat: ios` builds and sends one app again.
+`repeat: ios` checks, builds and sends one app. To send only one app of a new version, tag a commit
+with `[skip ci]` in its message, so the push starts nothing, and start that run by hand:
+`gh workflow run mobile-release.yml --ref mobile-v<version> -f repeat=android`.
 
 Release checklist (the owner's word starts step 3):
 

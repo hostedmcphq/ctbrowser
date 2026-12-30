@@ -41,6 +41,9 @@ Sampai 29 Desember hanya tag `desktop-v*` yang dikirim CI, dan itu pun setengah.
   - Microsoft Store yang masih memproses submission (atau belum pernah menerbitkan) hanya menahan Windows. `msstore_submit.py` keluar dengan kode 3 tanpa menulis apa pun, job `msstore` lolos dengan `draft=busy`, Mac dan snap tetap terbit, dan `publish` merah dengan pesan untuk menjalankan tag itu lagi dengan `repeat=windows`.
   - Build yang dibatalkan, termasuk yang kehabisan waktu, juga menahan `publish`, sama seperti build yang gagal.
   - Sejak 30 Desember `publish` hanya menghitung `success`: setiap build yang dipilih run itu harus sukses. Build yang tidak pernah dapat runner tidak dianggap `failure` maupun `cancelled` oleh `needs`, jadi daftar hitam hasil gagal tidak cukup.
+- **Satu app saja** (30 Desember, pemilik: "push tag submit ke playstore", sementara iOS 1.0.5 masih menunggu review). `repeat=android` atau `repeat=ios` pada tag hanya memeriksa versi dan catatan app itu (`mobile_release.py check --only`). Push tag tetap memeriksa dan mengirim keduanya.
+  - Tag untuk satu app dipasang di commit dengan `[skip ci]` di pesannya, jadi push tag tidak memulai run. Lalu run dimulai manual di tag itu dengan `repeat`.
+  - Kalau run push tetap jalan, `guard` menghentikannya, karena versi iOS belum sama dengan tag. Tidak ada yang terkirim.
 - **Secret.** Secret toko hanya ada di langkah yang tidak membangun. Satu pengecualian: langkah `xcodebuild` archive/export memegang `ASC_KEY_ID` dan `ASC_ISSUER_ID`, karena signing otomatis membutuhkannya, dan sertifikat tim menunggu di keychain sementara selama archive. Key Play hanya ada di job `publish`.
 - **Environment `store`** hanya menerima tag `desktop-v*` (id 70917128) dan `mobile-v*` (id 73181510).
 
@@ -73,6 +76,10 @@ Sampai 29 Desember hanya tag `desktop-v*` yang dikirim CI, dan itu pun setengah.
   - `ios` tidak pernah dapat runner ("The job was not acquired by Runner of type hosted even after multiple attempts"; GitHub: kapasitas macOS arm64 terbatas).
   - `publish` tetap jalan. Hasil `ios` bagi `needs` ternyata bukan `failure` maupun `cancelled`, jadi kondisi lama lolos. Di tag, ini berarti Android terbit tanpa iOS. Diperbaiki di kedua workflow: setiap build yang dipilih harus `success`. Workflow desktop memakai pola yang sama dan ikut diperbaiki.
 - **Dry run desktop `52666120725` (`e7e415f`):** build Mac, Windows, dan snap amd64 + arm64 hijau. Ini termasuk e2e `savertaps datasaver` di Linux WebKitGTK untuk perubahan `video.js`.
+
+- **Dry run 3 (`52668677224`):** `android` lolos. `ios` berhenti di dua tes yang menggantung di iOS 26.5: `PermissionTests.testAQuestionWaitsForASheetOnItsWayOut` dan `SheetTests.testClosedWithoutAnAnswer`.
+  - **Sebab:** lembar yang sangat pendek bolak-balik antara dua tinggi tanpa henti, karena ruang bawahnya mengikuti safe area dan safe area mengikuti tingginya. Bug ini juga ada di iOS 27.2 (`testEveryHeightSettles` menggantung di kedua versi sebelum perbaikan).
+  - **Perbaikan:** di `Sheet.swift`. 12 tes terkait lolos di 26.5 dan 27.2 di Mac ini. Archive, export, dan signing iOS masih belum terbukti di CI.
 
 ## Menunggu pemilik
 

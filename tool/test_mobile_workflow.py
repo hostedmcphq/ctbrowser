@@ -64,7 +64,9 @@ class Mobile(unittest.TestCase):
         step = with_word("guard", "mobile_release.py check")[0]
         tag, branch = step.split("else", 1)
         self.assertIn('[ "$GITHUB_REF_TYPE" = tag ]', tag)
-        self.assertIn('check "$GITHUB_REF_NAME"\n', tag)
+        # A pushed tag has no `repeat`: both apps are checked. A repeat checks the app it sends.
+        self.assertIn('check "$GITHUB_REF_NAME" --only "${REPEAT:-all}"\n', tag)
+        self.assertIn("REPEAT: ${{ inputs.repeat }}", step)
         self.assertIn("--warn", branch)
         self.assertNotIn("--warn", tag)
 
