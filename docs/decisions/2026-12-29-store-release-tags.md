@@ -60,7 +60,7 @@ Sampai 29 Desember hanya tag `desktop-v*` yang dikirim CI, dan itu pun setengah.
 ## Menunggu pemilik
 
 1. **Billing Actions `hostedmcphq`.** Naikkan spending limit, atau tunggu kuota reset 1 Januari. Satu run mobile penuh memakan macOS 70 menit atau lebih (sekitar USD 0,062 per menit). Setelah itu dry run diulang: branch `ci/mobile-dry`, policy branch sementara, dan `repeat=all`.
-2. **Tiga secret Android**, dijalankan dari root repo:
+2. **Tiga secret Android.** Selesai: pemilik memasangnya 30 Desember 2026 (00:18 UTC). Perintahnya, dijalankan dari root repo:
    ```
    gh secret set PLAY_SERVICE_ACCOUNT_JSON --env store -R hostedmcphq/ctbrowser < apps/android/play-service-account.json
    base64 -i apps/android/upload.jks | gh secret set ANDROID_UPLOAD_JKS_BASE64 --env store -R hostedmcphq/ctbrowser
