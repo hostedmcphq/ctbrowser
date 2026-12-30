@@ -123,6 +123,38 @@ final class SheetTests: XCTestCase {
         try await waitUntil(5) { closed == 2 }
     }
 
+    /// A short sheet floats above the home indicator, a taller one stands on it, and the room under
+    /// the last part follows that. Whatever the height, the sheet settles (iOS 26 hung on it).
+    func testEveryHeightSettles() async throws {
+        for content in stride(from: CGFloat(32), through: 112, by: 4) {
+            let sheet = Sheet()
+            let part = UIView()
+            part.heightAnchor.constraint(equalToConstant: content).isActive = true
+            sheet.add(part)
+            host.present(sheet, animated: false)
+            _ = try await shown()
+            try await Task.sleep(for: .milliseconds(100))
+            let height = sheet.view.bounds.height
+            try await Task.sleep(for: .milliseconds(100))
+            XCTAssertEqual(sheet.view.bounds.height, height, "\(content) moves")
+            host.dismiss(animated: false)
+            try await waitUntil(5) { self.host.presentedViewController == nil }
+        }
+    }
+
+    /// A sheet of the usual height comes up on the home indicator, which is room enough under it.
+    func testAUsualSheetStandsOnTheHomeIndicator() async throws {
+        let safe = window.safeAreaInsets.bottom
+        try XCTSkipIf(safe == 0, "a phone without a home indicator")
+        let sheet = Sheet()
+        let part = UIView()
+        part.heightAnchor.constraint(equalToConstant: 200).isActive = true
+        sheet.add(part)
+        host.present(sheet, animated: true)
+        _ = try await shown()
+        try await waitUntil(5) { sheet.view.bounds.height == 26 + 200 + 4 + safe }
+    }
+
     func testPromptTrimsAndNeedsText() async throws {
         var said: [String] = []
         promptSheet(on: host, title: "Rename", placeholder: "File name", action: "Rename it", initial: " ") { said.append($0) }

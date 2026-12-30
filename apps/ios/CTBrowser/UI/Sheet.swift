@@ -32,6 +32,8 @@ class Sheet: UIViewController {
     private var fitted: CGFloat = 0
     private static let top: CGFloat = 26
     private var under: NSLayoutConstraint?
+    /// The sheet rose off the home indicator with only that one's room under its last part.
+    private var floated = false
     /// Room under the last part. The home indicator's, `safe`, is enough; without one the sheet
     /// keeps a margin of its own.
     static func bottom(safe: CGFloat) -> CGFloat { safe > 0 ? 4 : 16 }
@@ -69,8 +71,8 @@ class Sheet: UIViewController {
             scroll.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             stack.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor),
             under,
-            stack.leadingAnchor.constraint(equalTo: scroll.frameLayoutGuide.leadingAnchor),
-            stack.trailingAnchor.constraint(equalTo: scroll.frameLayoutGuide.trailingAnchor),
+            stack.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
+            stack.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
         ])
     }
 
@@ -103,7 +105,8 @@ class Sheet: UIViewController {
     /// The content's height at the sheet's width; the system adds the home indicator's room.
     private func height() -> CGFloat {
         let shown = viewIfLoaded?.window != nil ? view : presentingViewController?.view
-        let width = shown?.bounds.width ?? 390
+        let insets = shown?.safeAreaInsets ?? .zero
+        let width = (shown?.bounds.width ?? 390) - insets.left - insets.right
         if let pair {
             let widths = [pair.cancel, pair.action].map(\.intrinsicContentSize.width)
             let axis: NSLayoutConstraint.Axis = pair.stacked || sheetStacks(widths, width: width - 32, gap: 8) ? .vertical : .horizontal
@@ -114,7 +117,12 @@ class Sheet: UIViewController {
         }
         let size = stack.systemLayoutSizeFitting(CGSize(width: width, height: 0), withHorizontalFittingPriority: .required,
                                                  verticalFittingPriority: .fittingSizeLevel)
-        let room = Self.bottom(safe: shown?.safeAreaInsets.bottom ?? 0)
+        // A short sheet floats above the home indicator and a taller one stands on it, about where the
+        // two rooms differ: a sheet that stands with the larger and floats with the smaller would go
+        // back and forth for good, and the app hangs in it. Once it floated it keeps the larger. The
+        // keyboard takes the indicator's room away too, but at every height.
+        if insets.bottom == 0, under?.constant == Self.bottom(safe: 34), !fields.contains(where: \.isFirstResponder) { floated = true }
+        let room = Self.bottom(safe: floated ? 0 : insets.bottom)
         under?.constant = room
         return ceil(size.height) + Self.top + room
     }
@@ -162,7 +170,10 @@ class Sheet: UIViewController {
         let box = UIStackView(arrangedSubviews: [v])
         box.layoutMargins = .init(top: top, left: side, bottom: bottom, right: side)
         box.isLayoutMarginsRelativeArrangement = true
+        // Its height must not follow where the sheet stands: that follows its height.
+        box.insetsLayoutMarginsFromSafeArea = false
         stack.addArrangedSubview(box)
+        floated = false
     }
 
     private func label(_ text: String, _ font: UIFont, _ token: Theme.Token) -> UILabel {
