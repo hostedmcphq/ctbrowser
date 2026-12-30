@@ -23,7 +23,7 @@ Sampai 29 Desember hanya tag `desktop-v*` yang dikirim CI, dan itu pun setengah.
     - `docs/marketing/mobile-notes-version.txt` menyebut versi itu;
     - setiap locale punya catatan: Play maksimal 500 karakter, App Store maksimal 4000.
   - `android` menjalankan cek core dan Android, lalu membuat bundle yang ditandatangani upload key. Tag gagal bila key tidak ada atau bundle ditandatangani key debug (dicek dengan `keytool`).
-  - `ios` menjalankan cek iOS di simulator iPhone terbaru, lalu archive dan export. Signing otomatis memakai kunci App Store Connect (`-allowProvisioningUpdates`). Build diunggah hanya pada tag.
+  - `ios` menjalankan cek iOS di simulator iPhone terbaru, lalu archive dan export. Sertifikat tim (Apple Distribution dan Apple Development) masuk ke keychain sementara; profil diambil dengan kunci App Store Connect (`-allowProvisioningUpdates`). Build diunggah hanya pada tag.
   - `publish` jalan hanya bila tidak ada build yang gagal:
     - bundle ke Play `production`, `completed`, dengan catatan dan mapping R8;
     - build iOS ke review lewat `tool/asc_mac.py finish`.
@@ -40,7 +40,7 @@ Sampai 29 Desember hanya tag `desktop-v*` yang dikirim CI, dan itu pun setengah.
   - Rerun `publish` setelah commit Microsoft Store gagal dengan "not a draft". Rerun tidak pernah menerbitkan dua kali.
   - Microsoft Store yang masih memproses submission (atau belum pernah menerbitkan) hanya menahan Windows. `msstore_submit.py` keluar dengan kode 3 tanpa menulis apa pun, job `msstore` lolos dengan `draft=busy`, Mac dan snap tetap terbit, dan `publish` merah dengan pesan untuk menjalankan tag itu lagi dengan `repeat=windows`.
   - Build yang dibatalkan, termasuk yang kehabisan waktu, juga menahan `publish`, sama seperti build yang gagal.
-- **Secret.** Secret toko hanya ada di langkah yang tidak membangun. Satu pengecualian: langkah `xcodebuild` archive/export memegang `ASC_KEY_ID` dan `ASC_ISSUER_ID`, karena signing otomatis membutuhkannya. Key Play hanya ada di job `publish`.
+- **Secret.** Secret toko hanya ada di langkah yang tidak membangun. Satu pengecualian: langkah `xcodebuild` archive/export memegang `ASC_KEY_ID` dan `ASC_ISSUER_ID`, karena signing otomatis membutuhkannya, dan sertifikat tim menunggu di keychain sementara selama archive. Key Play hanya ada di job `publish`.
 - **Environment `store`** hanya menerima tag `desktop-v*` (id 70917128) dan `mobile-v*` (id 73181510).
 
 ## Terukur (dry run di `ci/mobile-dry`, 29 Desember)
@@ -73,4 +73,9 @@ Sampai 29 Desember hanya tag `desktop-v*` yang dikirim CI, dan itu pun setengah.
 
    Selama iOS 1.0.5 masih direview, `finish` berhenti dan menyebut versi itu. Kerja iOS pemilik yang belum di-commit tidak ikut ke build CI.
 4. **Signing iOS di CI belum terbukti.** Mac ini menandatangani dengan sertifikat "Apple Distribution" di keychain; runner tidak punya sertifikat itu. `APPLE_DIST_P12_*` adalah identitas Mac ("3rd Party Mac Developer Application") dan tidak bisa menandatangani iOS. Archive dengan `-allowProvisioningUpdates` harus membuat sertifikat development lewat kunci API (tiap runner baru bisa menambah satu sertifikat di tim 59T9LR42SG, yang juga dipakai BIShare), dan export butuh distribusi yang dikelola cloud (kunci dengan peran Admin, atau App Manager dengan akses sertifikat cloud). Archive dan export menjadi hal pertama yang dibuktikan di dry run berikutnya. Kalau gagal, cadangannya secret p12 "Apple Distribution" di keychain sementara, seperti `tool/build_mas.sh` untuk Mac.
+   - **30 Des 2026, pemilik: "kunci appstore ada di bishare project, ambil disana".** p12 BIShare hanya ada di secret GitHub BIShare, dan secret tidak bisa dibaca balik. Identitas yang sama ada di keychain login Mac ini. Dua identitas diekspor dari situ dengan password acak, dicek bisa diimpor ke keychain sementara, lalu disimpan di environment `store`:
+     - `IOS_DIST_P12_BASE64` / `IOS_DIST_P12_PASSWORD`: "Apple Distribution: PT BILLION JAYA GROUP (59T9LR42SG)", berlaku sampai 10 April 2027.
+     - `APPLE_DEV_P12_BASE64` / `APPLE_DEV_P12_PASSWORD`: "Apple Development (QZ2WK458NG)", berlaku sampai 17 Maret 2027.
+   - Job `ios` mengimpor keduanya ke keychain sementara setelah build tanpa secret dan sebelum archive, lalu menghapusnya di akhir job, apa pun hasilnya. Ini pola yang sama dengan CI BIShare. Karena identitas development sudah ada, Xcode tidak lagi membuat sertifikat baru di tiap runner. Archive dan export tetap belum terbukti sampai dry run berikutnya.
+   - Sebelum Maret 2027, perbarui sertifikat development dan ganti kedua secret `APPLE_DEV_P12_*`.
 5. **Snap belum terlihat publik.** API snap masih menjawab 404 ("No snap named 'ctbrowser' found"), walaupun rev 1 dan 2 sudah di `stable` sejak 29 Desember. Cek visibilitas di snapcraft.io/ctbrowser → Settings.

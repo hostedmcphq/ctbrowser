@@ -62,6 +62,9 @@ tests, signs, and submits. Two lines, because they have two version numbers toda
   ("3rd Party Mac Developer Application"), which cannot sign iOS. If automatic signing with the
   key fails in CI, an "Apple Distribution" p12 secret in a throwaway keychain (as
   `tool/build_mas.sh` does for the Mac) is the fallback.
+  Owner, 30 December 2026: take the key BIShare uses. The ios job now imports the team's Apple
+  Distribution and Apple Development identities (`IOS_DIST_P12_*`, `APPLE_DEV_P12_*`, exported
+  from this Mac's login keychain) into a throwaway keychain, as BIShare's CI does.
 
 ## Approaches
 

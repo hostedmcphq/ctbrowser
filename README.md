@@ -98,9 +98,12 @@ Release checklist (the owner's word starts step 3):
    Review".
 
 Secrets in the `store` environment: `PLAY_SERVICE_ACCOUNT_JSON`, `ANDROID_UPLOAD_JKS_BASE64`,
-`ANDROID_KEY_PROPERTIES`, and the App Store Connect key of the Mac release (`ASC_KEY_ID`,
-`ASC_ISSUER_ID`, `ASC_API_KEY_P8`), with which `xcodebuild` signs automatically
-(`-allowProvisioningUpdates`). Results and what is still open: docs/decisions/2026-12-29-store-release-tags.md.
+`ANDROID_KEY_PROPERTIES`, the App Store Connect key of the Mac release (`ASC_KEY_ID`,
+`ASC_ISSUER_ID`, `ASC_API_KEY_P8`), which fetches the profiles (`-allowProvisioningUpdates`), and
+the team's iOS identities in a throwaway keychain: `IOS_DIST_P12_BASE64` and
+`IOS_DIST_P12_PASSWORD` (Apple Distribution, until 10 April 2027), `APPLE_DEV_P12_BASE64` and
+`APPLE_DEV_P12_PASSWORD` (Apple Development, until 17 March 2027). Results and what is still open:
+docs/decisions/2026-12-29-store-release-tags.md.
 
 ### Desktop
 

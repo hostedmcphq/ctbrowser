@@ -101,6 +101,28 @@ class Mobile(unittest.TestCase):
         self.assertEqual(len(signs), 1)
         self.assertEqual(set(re.findall(r"secrets\.(\w+)", signs[0])), {"ASC_KEY_ID", "ASC_ISSUER_ID"})
 
+    def test_ios_signs_with_the_teams_certificates_in_a_throwaway_keychain(self):
+        # Automatic signing with the App Store key alone mints a new development certificate on
+        # every runner, whose private key dies with it; BIShare saw four in one afternoon. The
+        # team's own Apple Distribution and Apple Development identities come in as p12 secrets
+        # (30 December 2026), after the build that needs no secrets and before the archive.
+        kc = with_word("ios", "security create-keychain")
+        self.assertEqual(len(kc), 1)
+        self.assertEqual(
+            set(re.findall(r"secrets\.(\w+)", kc[0])),
+            {"IOS_DIST_P12_BASE64", "IOS_DIST_P12_PASSWORD", "APPLE_DEV_P12_BASE64", "APPLE_DEV_P12_PASSWORD"},
+        )
+        self.assertIn('"Apple Distribution: .* (59T9LR42SG)"', kc[0])
+        self.assertIn('"Apple Development: ', kc[0])
+        self.assertIn('rm -f "$RUNNER_TEMP/dist.p12" "$RUNNER_TEMP/dev.p12"', kc[0])
+        names = steps("ios")
+        build = with_word("ios", "tool/build_apple.sh release")[0]
+        archive = with_word("ios", "xcodebuild archive")[0]
+        self.assertLess(names.index(build), names.index(kc[0]))
+        self.assertLess(names.index(kc[0]), names.index(archive))
+        gone = [s for s in names if step_if(s) == "always()" and "security delete-keychain" in s]
+        self.assertEqual(len(gone), 1)
+
     def test_the_play_key_reaches_only_the_publish_job(self):
         for job in jobs():
             if job != "publish":
