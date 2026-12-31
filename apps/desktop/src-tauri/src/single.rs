@@ -139,6 +139,21 @@ pub fn hand_over(data: &Path, urls: &[String]) -> bool {
     }
 }
 
+/// Ends a start that handed over. On Linux at once: GTK's threads run by now, and the exit handlers
+/// that `std::process::exit` runs beside them can crash the process.
+pub fn leave() -> ! {
+    #[cfg(target_os = "linux")]
+    {
+        unsafe extern "C" {
+            fn _exit(status: std::ffi::c_int) -> !;
+        }
+        // SAFETY: `_exit` takes any status and never returns; nothing here is left to be written.
+        unsafe { _exit(0) }
+    }
+    #[cfg(not(target_os = "linux"))]
+    std::process::exit(0)
+}
+
 /// The first app serves later starts on a thread of its own: their addresses open as new tabs,
 /// then its window comes to the front.
 pub fn listen(app: &AppHandle, data: &Path) {

@@ -401,7 +401,7 @@ fn main() {
                 &data,
                 &opened::from_args(&std::env::args().collect::<Vec<_>>()),
             ) {
-                std::process::exit(0);
+                single::leave();
             }
             single::listen(app.handle(), &data);
             app.state::<tabs::Tabs>()
