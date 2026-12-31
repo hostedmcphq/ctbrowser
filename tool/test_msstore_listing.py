@@ -4,6 +4,7 @@ tool/msstore_listing.py, which fills a listing CSV exported from Partner Center.
 
 import csv
 import io
+import json
 import pathlib
 import sys
 import tempfile
@@ -53,8 +54,8 @@ class Csv(unittest.TestCase):
             src, dst = pathlib.Path(tmp, "in.csv"), pathlib.Path(tmp, "out.csv")
             # Bytes, not write_text: on Windows text mode turns the export's \r\n into \r\r\n.
             src.write_bytes(self.export().encode("utf-8-sig"))
-            version = __import__("json").loads((m.LISTING / "whats-new.json").read_text(encoding="utf-8"))["version"]
-            m.build(src, dst, version)
+            whats_new = json.loads((m.LISTING / "whats-new.json").read_text(encoding="utf-8"))
+            m.build(src, dst, whats_new["version"])
             with open(dst, encoding="utf-8-sig", newline="") as fh:
                 rows = {r[0]: r for r in csv.reader(fh)}
             head = rows["Field"]
@@ -66,7 +67,9 @@ class Csv(unittest.TestCase):
             self.assertEqual(rows["SearchTerm1"][col["ar"]], m.read(m.LISTING / "ar")["keywords"][0])
             self.assertEqual(rows["ShortDescription"][col["es-mx"]],
                              m.read(m.LISTING / "es-419")["short"])
-            self.assertTrue(rows["ReleaseNotes"][col["en-us"]].startswith("The first CTBrowser for Windows"))
+            for lang in ("en-us", "ar"):
+                self.assertTrue(whats_new["notes"][lang])
+                self.assertEqual(rows["ReleaseNotes"][col[lang]], whats_new["notes"][lang])
             self.assertEqual(rows["DesktopScreenshot1"][col["en-us"]], "keep")
             self.assertEqual(rows["CopyrightTrademarkInformation"][col["ar"]], "keep")
 
