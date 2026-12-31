@@ -253,6 +253,18 @@ pub fn devtools(
     windows::devtools(webview, method, params, |_, _| {})
 }
 
+/// What a `$redirect` rule puts in a request's place: the type and the body of the core's
+/// `data:<type>;base64,<body>`. WebKit's rules have no replacements.
+#[cfg(any(windows, test))]
+fn replacement(data_url: &str) -> Option<(&str, Vec<u8>)> {
+    use base64::Engine as _;
+    let (kind, body) = data_url.strip_prefix("data:")?.split_once(";base64,")?;
+    let body = base64::engine::general_purpose::STANDARD
+        .decode(body)
+        .ok()?;
+    Some((kind, body))
+}
+
 /// The context that called and its message in DevTools' Runtime.bindingCalled event, when a
 /// page called the binding the pages post through (pagekit::BINDING).
 #[cfg(any(windows, test))]
@@ -279,7 +291,21 @@ fn devtools_value(ok: bool, json: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{binding_payload, devtools_value};
+    use super::{binding_payload, devtools_value, replacement};
+
+    #[test]
+    fn a_replacement_is_the_type_and_the_body_of_its_address() {
+        assert_eq!(
+            replacement("data:application/javascript;base64,KGZ1bmN0aW9uKCl7fSkoKQ=="),
+            Some(("application/javascript", b"(function(){})()".to_vec()))
+        );
+        assert_eq!(
+            replacement("data:text/plain;base64,"),
+            Some(("text/plain", vec![]))
+        );
+        assert_eq!(replacement("data:text/plain,hello"), None);
+        assert_eq!(replacement("https://a.example/ad.js"), None);
+    }
 
     #[test]
     fn binding_calls_read_as_page_messages() {

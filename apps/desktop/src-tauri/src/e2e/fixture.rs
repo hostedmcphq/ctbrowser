@@ -508,6 +508,8 @@ pub fn serve() -> (u16, Log) {
                     // Its title is its query (profiles: a strip of tabs to tell apart).
                     "/titled.html" => ("200 OK", "text/html", "", b"<!doctype html><title></title><link rel=icon href=/ok.png><script>document.title = location.search.slice(1)</script>titled".to_vec()),
                     "/page.html" => ("200 OK", "text/html", "", br#"<!doctype html><title>Page</title><img src="/ok.png"><img src="/ads728x90.png">"#.to_vec()),
+                    // A script that a rule replaces (shield): this one says that it is the site's own.
+                    "/e2e-swap.js" => ("200 OK", "text/javascript", "Access-Control-Allow-Origin: *\r\n", b"window.ctReal = 'real'".to_vec()),
                     "/ok.png" | "/ads728x90.png" => ("200 OK", "image/png", "", PNG.to_vec()),
                     "/ipc.html" => ("200 OK", "text/html", "", IPC_HTML.as_bytes().to_vec()),
                     "/fp.html" => ("200 OK", "text/html", "", FP_HTML.as_bytes().to_vec()),

@@ -57,6 +57,7 @@ use webview2_com::{
     ServerCertificateErrorDetectedEventHandler, WebResourceRequestedEventHandler, take_pwstr,
 };
 use windows::Win32::Foundation::HWND;
+use windows::Win32::UI::Shell::SHCreateMemStream;
 use windows_core::{BOOL, HSTRING, Interface, PCWSTR, PWSTR};
 
 use super::Engine;
@@ -1283,6 +1284,21 @@ impl Engine for WinEngine {
                         )?;
                         args.SetResponse(&response)
                     };
+                    let replace = |kind: &str, body: &[u8]| {
+                        let reason = HSTRING::from("OK");
+                        // Google's own tag asks for its script with `crossorigin`: without the
+                        // second line the page would not get the replacement.
+                        let headers = HSTRING::from(format!(
+                            "Content-Type: {kind}\r\nAccess-Control-Allow-Origin: *"
+                        ));
+                        let response = environment.CreateWebResourceResponse(
+                            SHCreateMemStream(Some(body)).as_ref(),
+                            200,
+                            PCWSTR(reason.as_ptr()),
+                            PCWSTR(headers.as_ptr()),
+                        )?;
+                        args.SetResponse(&response)
+                    };
                     let mut uri = PWSTR::null();
                     args.Request()?.Uri(&mut uri)?;
                     let url = take_pwstr(uri);
@@ -1315,13 +1331,17 @@ impl Engine for WinEngine {
                         accept: accept(context),
                         tab_id: tab.id,
                     };
-                    if matches!(
-                        ct_core::api::adblock::check_request(request),
-                        Verdict::Block
-                    ) {
-                        refuse()?;
-                        tab.counted();
+                    match ct_core::api::adblock::check_request(request) {
+                        Verdict::Block => refuse()?,
+                        // The lists replace the common ad scripts, so that a page which waits for
+                        // one goes on (docs/09 §3).
+                        Verdict::Redirect { data_url } => match super::replacement(&data_url) {
+                            Some((kind, body)) => replace(kind, &body)?,
+                            None => refuse()?,
+                        },
+                        Verdict::Allow | Verdict::Rewrite { .. } => return Ok(()),
                     }
+                    tab.counted();
                     Ok(())
                 }));
                 if let Err(e) = core.add_WebResourceRequested(&handler, &mut token) {

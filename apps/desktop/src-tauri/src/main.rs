@@ -242,6 +242,7 @@ fn start(app: &AppHandle, locale: &str, utc_offset_minutes: i32) -> Result<(), S
     if std::env::var("CT_DESKTOP_CHECK").is_ok() {
         let rules = [
             "/ads728x90.",
+            "/e2e-swap.js$script,redirect=noop.js",
             "##.ct-e2e-generic",
             "127.0.0.1##.ct-e2e-host",
             "127.0.0.1##+js(set-constant, ctE2E, 7)",

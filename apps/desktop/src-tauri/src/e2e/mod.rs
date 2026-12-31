@@ -2234,10 +2234,32 @@ pub fn run(app: AppHandle, mode: String) {
                 };
                 let late = poll(|| title() == ("failed answered".into(), blocked + 1));
                 let never_asked = seen(&log, "/ads728x90.png?late") == 0;
-                let pass = blocked >= 1 && badge == format!("\"{blocked}\"") && late && never_asked;
+                // A rule with a replacement (`$redirect`, as the lists have for the common ad
+                // scripts): the page gets that one, also when it asks with `crossorigin`, and the
+                // site is not asked. WebKit's rules have no replacements.
+                let swapped = !cfg!(windows)
+                    || {
+                        let from = base.replace("127.0.0.1", "localhost");
+                        tab_eval(
+                            &app,
+                            id,
+                            format!(
+                                "(() => {{ const s = document.createElement('script'); s.crossOrigin = 'anonymous'; s.src = '{from}/e2e-swap.js'; \
+                             s.onload = () => {{ document.title = 'loaded ' + (window.ctReal ?? 'replaced') }}; \
+                             s.onerror = () => {{ document.title = 'failed' }}; document.head.append(s); return 1 }})()"
+                            ),
+                        );
+                        poll(|| title() == ("loaded replaced".into(), blocked + 2))
+                            && seen(&log, "/e2e-swap.js") == 0
+                    };
+                let pass = blocked >= 1
+                    && badge == format!("\"{blocked}\"")
+                    && late
+                    && never_asked
+                    && swapped;
                 report(
                     json!({"check": "shield", "pass": pass, "blocked": blocked, "badge": badge,
-                    "late": late, "never_asked": never_asked, "after": title()}),
+                    "late": late, "never_asked": never_asked, "swapped": swapped, "after": title()}),
                 );
                 pass
             }
