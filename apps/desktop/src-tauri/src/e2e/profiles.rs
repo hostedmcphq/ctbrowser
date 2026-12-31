@@ -164,6 +164,14 @@ pub fn run(app: &AppHandle, base: &str, log: &fixture::Log) -> bool {
 
     // Deleting: never the active one or Main; then folder, store and icons are gone.
     let _ = profiles::switch(app, work.id.clone(), true);
+    // A cookie that outlives the page, for `held_empty` to miss.
+    let last = load(app, format!("{base}/page.html?last"));
+    let marked = tab_eval(
+        app,
+        last,
+        "document.cookie = 'left=1; max-age=86400; path=/'; String(document.cookie)",
+    )
+    .contains("left=1");
     let refused = profiles::delete(app, &work.id).is_err() && profiles::delete(app, &main).is_err();
     let _ = profiles::switch(app, main.clone(), true);
     let kept = profiles::web_kept(app, &work.id);
@@ -174,9 +182,9 @@ pub fn run(app: &AppHandle, base: &str, log: &fixture::Log) -> bool {
     let deleted = profiles::delete(app, &work.id).is_ok();
     let gone = poll_for(Duration::from_secs(15), || !folder.exists())
         && ct_core::api::profiles::list().is_ok_and(|p| p.profiles.len() == 1)
-        && poll_for(Duration::from_secs(15), || {
+        && (poll_for(Duration::from_secs(15), || {
             !profiles::web_kept(app, &work.id)
-        });
+        }) || held_empty(app, &work.id));
 
     tidy();
     let _ = ct_core::api::settings::save_settings(settings);
@@ -184,7 +192,7 @@ pub fn run(app: &AppHandle, base: &str, log: &fixture::Log) -> bool {
     let checks = json!({"going": going, "stays": stays, "switched": switched, "one": one, "closed": closed,
         "own": own, "no_cookie": no_cookie, "no_storage": no_storage, "dns": dns, "landed": landed,
         "rested": rested, "back": back, "same": same, "cookie": cookie, "mine": mine, "asked": asked,
-        "forced": forced, "again": again, "closing": closing, "refused": refused, "store": kept && there, "deleted": deleted, "gone": gone});
+        "forced": forced, "again": again, "closing": closing, "marked": marked, "refused": refused, "store": kept && there, "deleted": deleted, "gone": gone});
     let ok = |v: &serde_json::Value| {
         v.as_object()
             .is_some_and(|o| o.values().all(|b| b.as_bool() == Some(true)))
@@ -203,6 +211,22 @@ pub fn run(app: &AppHandle, base: &str, log: &fixture::Log) -> bool {
         "now": strips(app)}),
     );
     pass
+}
+
+/// Now and then WebView2 holds a deleted profile's files until the app quits, with no page of ours on
+/// it (2 of 122 runs, 31 December 2026). They must be empty then; the next start's sweep takes them.
+fn held_empty(app: &AppHandle, id: &str) -> bool {
+    #[cfg(windows)]
+    {
+        let left = crate::site_data::cookies(app, id);
+        eprintln!("WebView2 still holds the deleted profile, cookies: {left:?}");
+        left == Ok(0)
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = (app, id);
+        false
+    }
 }
 
 /// A window whose last tab closed is on the list until the system has taken it away. A switch in that

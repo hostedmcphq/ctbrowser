@@ -27,6 +27,17 @@ pub fn clear_all(app: &AppHandle, cookies: bool, cache: bool) -> Result<(), Stri
     clear_in(app, None, None, cookies, cache)
 }
 
+/// How many cookies `profile` still has.
+#[cfg(all(windows, feature = "e2e"))]
+pub fn cookies(app: &AppHandle, profile: &str) -> Result<usize, String> {
+    let count = std::cell::Cell::new(0);
+    view::with(app, profile, |v| {
+        count.set(v.cookies().map_err(|e| e.to_string())?.len());
+        Ok(())
+    })?;
+    Ok(count.get())
+}
+
 /// `of`: one profile, or every one.
 fn clear_in(
     app: &AppHandle,
