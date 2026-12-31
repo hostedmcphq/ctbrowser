@@ -540,6 +540,13 @@ fn page_menu_images(app: &AppHandle, base: &str, w: u32, a: u32) -> (bool, serde
                     && d.local_uri.as_deref() == Some(dir.join("ok.png").to_string_lossy().as_ref())
             })
     }) && std::fs::read(dir.join("ok.png")).ok().as_deref() == Some(fixture::PNG);
+    if !downloaded {
+        let rows = ct_core::api::downloads::list_downloads(None).unwrap_or_default();
+        eprintln!("download image: into {dir:?}, now {:?}", rows.first());
+        for f in std::fs::read_dir(&dir).into_iter().flatten().flatten() {
+            eprintln!("  {:?} {:?}", f.file_name(), f.metadata().map(|m| m.len()));
+        }
+    }
     page_action(app, w, a, Action::CopyImage);
     let copied = poll(|| {
         super::recorded("clipboard-image")
