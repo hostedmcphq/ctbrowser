@@ -49,7 +49,7 @@ API = "https://api.appstoreconnect.apple.com"
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 LISTING = ROOT / "docs" / "marketing" / "app-store"
 APP = "6844143599"  # made by the owner in App Store Connect on 7 December 2026
-VERSION = "1.0.0"   # CFBundleShortVersionString in apps/ios/project.yml
+VERSION = "1.0.0"   # of a new macOS version until its tag names it
 COPYRIGHT = "2026 PT Billion Jaya Group"
 CATEGORIES = ("UTILITIES", "PRODUCTIVITY")  # docs/marketing/app-store-listing.md §3
 # Screenshot folders of tool/make_store_shots.py --ios per App Store display type.
@@ -193,7 +193,7 @@ def texts(locale: str, platform: str = "IOS") -> dict:
 
 def editable_version(commit: bool, platform: str = "IOS") -> str | None:
     """The editable version's id. The macOS one is made on commit when the app has no macOS version
-    yet (None in a dry run), and its version string is left alone: mac-release names it per tag."""
+    yet (None in a dry run). Its version string is left alone: the release tag names it (asc_mac.py)."""
     vers = call("GET", f"/v1/apps/{APP}/appStoreVersions?filter[platform]={platform}&limit=10")["data"]
     ver = next((v for v in vers if v["attributes"]["appStoreState"] in EDITABLE), None)
     if ver is None and platform == "MAC_OS" and not vers:
@@ -205,18 +205,11 @@ def editable_version(commit: bool, platform: str = "IOS") -> str | None:
             "relationships": {"app": {"data": {"type": "apps", "id": APP}}}}})["data"]["id"]
     if ver is None:
         sys.exit(f"no editable {platform} version in App Store Connect")
-    if platform == "MAC_OS":
-        if ver["attributes"].get("copyright") != COPYRIGHT:
-            print(f"copyright {COPYRIGHT}" + ("" if commit else "; dry run"))
-            if commit:
-                call("PATCH", f"/v1/appStoreVersions/{ver['id']}", {"data": {"type": "appStoreVersions", "id": ver["id"],
-                     "attributes": {"copyright": COPYRIGHT}}})
-        return ver["id"]
-    if ver["attributes"]["versionString"] != VERSION or ver["attributes"].get("copyright") != COPYRIGHT:
-        print(f"version {ver['attributes']['versionString']} -> {VERSION}, copyright {COPYRIGHT}" + ("" if commit else "; dry run"))
+    if ver["attributes"].get("copyright") != COPYRIGHT:
+        print(f"copyright {COPYRIGHT}" + ("" if commit else "; dry run"))
         if commit:
             call("PATCH", f"/v1/appStoreVersions/{ver['id']}", {"data": {"type": "appStoreVersions", "id": ver["id"],
-                 "attributes": {"versionString": VERSION, "copyright": COPYRIGHT}}})
+                 "attributes": {"copyright": COPYRIGHT}}})
     return ver["id"]
 
 
