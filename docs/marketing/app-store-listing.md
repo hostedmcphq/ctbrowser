@@ -1,6 +1,6 @@
 # Listing App Store · CTBrowser
 
-Versi 1.0 · 7 Desember 2026 · dibuat atas permintaan pemilik ("skrg prepare di ios", "buat screenshoot, header search dll seperti bishare", "kita buat locale jg di ios", "pastikan listingan aso nya kuat"). Record app dibuat pemilik di App Store Connect pada 7 Desember 2026 (Apple ID `6844143599`, nama sementara "ctbrowser adblocker"). Belum diunggah: unggahan ke toko hanya atas kata pemilik.
+Versi 1.1 · 31 Desember 2026 · butir hemat data di 14 locale, iPhone dan Mac (§1), belum diunggah. Versi 1.0 (7 Desember 2026): dibuat atas permintaan pemilik ("skrg prepare di ios", "buat screenshoot, header search dll seperti bishare", "kita buat locale jg di ios", "pastikan listingan aso nya kuat"). Record app dibuat pemilik di App Store Connect pada 7 Desember 2026 (Apple ID `6844143599`, nama sementara "ctbrowser adblocker"). Belum diunggah: unggahan ke toko hanya atas kata pemilik.
 
 14 locale: 13 bahasa listing Play ditambah `en-GB` (§2). Teks `es-419` memakai locale App Store `es-MX`, dan `ar` memakai `ar-SA`.
 
@@ -18,9 +18,10 @@ Deskripsi diturunkan dari deskripsi Play bahasa yang sama (`docs/marketing/play/
 | "Removes tracking parameters such as fbclid" | Dihapus | `removeparam` hanya ada di jalur Android (`rust/src/platform/android/hot.rs`); content rule list WebKit tidak bisa menulis ulang alamat |
 | Kunci incognito dengan sidik jari, wajah, atau kunci layar | Face ID, Touch ID, atau kode sandi | `NSFaceIDUsageDescription`, tes `IncognitoLockTests` |
 | "dark mode for sites" | Dihapus | Belum ada di iOS |
+| Hemat data "from 68 MB to 2 MB" | "from 72 MB to 3 MB"; di teks Mac "from 45 MB to 3 MB", "click" bukan "tap" | Terukur per platform 19 Desember 2026: iOS 72,4 → 2,6 MB (simulator), macOS 44,7 → 2,8 MB (docs/superpowers/specs/2026-12-19-data-saver-design.md) |
 | "add a site to your Home screen" | Dihapus | Belum ada di iOS |
 
-`tool/check_listing.py` menolak kata "Android", "Google Play", "WebView", dan "fbclid" di semua teks App Store. Jumlah butir setiap bahasa harus sama dengan en-US (16).
+`tool/check_listing.py` menolak kata "Android", "Google Play", "WebView", dan "fbclid" di semua teks App Store. Jumlah butir setiap bahasa harus sama dengan en-US (17 untuk iPhone, 16 untuk Mac).
 
 ## 2. Nama, subjudul, kata kunci
 

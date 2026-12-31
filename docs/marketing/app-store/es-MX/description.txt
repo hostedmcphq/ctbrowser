@@ -20,6 +20,7 @@ Navegador privado
 • Sin cuenta y sin analíticas. Tu historial, tus marcadores y tu configuración se quedan en tu celular
 
 Navegación diaria
+• Ahorro de datos: si lo activas, las imágenes y los videos esperan a que los toques. En nuestra prueba, una página de foro llena de videos pasó de 72 MB a 3 MB
 • Pestañas y grupos de pestañas en cuadrícula
 • Marcadores con importación y exportación en HTML, historial y lista de lectura
 • Vista simplificada para leer, buscar en la página, versión de escritorio, tamaño del texto

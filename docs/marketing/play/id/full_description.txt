@@ -21,6 +21,7 @@ Browsing pribadi
 • Tanpa akun dan tanpa analitik. Histori, bookmark dan pengaturan tetap di ponsel Anda
 
 Browsing sehari-hari
+• Hemat data: jika dinyalakan, gambar dan video menunggu sampai Anda mengetuknya. Di uji kami, halaman forum penuh video turun dari 68 MB menjadi 2 MB
 • Tab dan grup tab dalam grid
 • Bookmark dengan impor dan ekspor HTML, histori, dan daftar bacaan
 • Tampilan sederhana untuk membaca, cari di halaman, situs desktop, ukuran teks, mode gelap untuk situs

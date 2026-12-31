@@ -20,6 +20,7 @@ Trình duyệt ẩn danh
 • Không cần tài khoản, không có công cụ phân tích. Lịch sử, dấu trang và cài đặt nằm trên điện thoại của bạn
 
 Duyệt web hằng ngày
+• Tiết kiệm dữ liệu: khi bật, hình ảnh và video chờ đến khi bạn chạm vào. Trong thử nghiệm của chúng tôi, một trang diễn đàn đầy video giảm từ 72 MB xuống 3 MB
 • Tab và nhóm tab dạng lưới
 • Dấu trang có nhập và xuất HTML, lịch sử và danh sách đọc
 • Chế độ xem đơn giản để đọc, tìm trong trang, trang web cho máy tính, cỡ chữ

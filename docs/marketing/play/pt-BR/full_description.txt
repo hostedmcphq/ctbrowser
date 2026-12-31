@@ -21,6 +21,7 @@ Navegador privado
 • Sem conta e sem análises. Seu histórico, favoritos e configurações ficam no seu celular
 
 Navegação do dia a dia
+• Economia de dados: quando ativada, imagens e vídeos esperam até você tocar neles. Em nosso teste, uma página de fórum cheia de vídeos caiu de 68 MB para 2 MB
 • Abas e grupos de abas em grade
 • Favoritos com importação e exportação em HTML, histórico e lista de leitura
 • Visualização simplificada para leitura, localizar na página, versão para computador, tamanho do texto, modo escuro para sites

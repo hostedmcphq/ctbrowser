@@ -21,6 +21,7 @@ Privater Browser
 • Kein Konto und keine Analysedienste. Verlauf, Lesezeichen und Einstellungen bleiben auf deinem Handy
 
 Für jeden Tag
+• Datensparmodus: Ist er eingeschaltet, warten Bilder und Videos, bis du sie antippst. In unserem Test brauchte eine Forenseite voller Videos 2 MB statt 68 MB
 • Tabs und Tabgruppen im Raster
 • Lesezeichen mit HTML-Import und -Export, Verlauf und Leseliste
 • Vereinfachte Ansicht zum Lesen, Suche auf der Seite, Desktopversion, Textgröße, dunkler Modus für Websites

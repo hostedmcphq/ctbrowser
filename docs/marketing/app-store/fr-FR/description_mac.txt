@@ -20,6 +20,7 @@ Navigateur privé
 • Pas de compte ni d'outil d'analyse. Votre historique, vos favoris et vos réglages restent sur votre Mac
 
 Au quotidien
+• Économiseur de données : une fois activé, les images et les vidéos attendent que vous cliquiez dessus. Dans notre test, une page de forum pleine de vidéos est passée de 45 Mo à 3 Mo
 • Onglets, groupes d'onglets et recherche d'onglets
 • Favoris avec import et export HTML, historique et liste de lecture
 • Vue simplifiée pour la lecture, recherche dans la page, zoom

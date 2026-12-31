@@ -6,7 +6,7 @@ and the App Store in docs/marketing/app-store/<locale>/ (docs/marketing/app-stor
 
 The folders follow the fastlane `supply` metadata layout (title.txt, short_description.txt,
 full_description.txt). Checked per locale: Play's length limits, the "<phrase>: CTBrowser" title,
-the same 17 bullets as the English source, the support address, no em dash, and no words that
+the same bullets as the English source, the support address, no em dash, and no words that
 Play's metadata policy or docs/marketing/play-listing.md §1 rule out. The App Store folders follow
 the fastlane `deliver` layout (name.txt, subtitle.txt, keywords.txt, promotional_text.txt,
 description.txt): Apple's limits, the same name rule, keywords without spaces, repeats of the name

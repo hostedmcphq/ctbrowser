@@ -20,6 +20,7 @@ Navigateur privé
 • Pas de compte ni d'outil d'analyse. Votre historique, vos favoris et vos réglages restent sur votre téléphone
 
 Au quotidien
+• Économiseur de données : une fois activé, les images et les vidéos attendent que vous les touchiez. Dans notre test, une page de forum pleine de vidéos est passée de 72 Mo à 3 Mo
 • Onglets et groupes d'onglets en grille
 • Favoris avec import et export HTML, historique et liste de lecture
 • Vue simplifiée pour la lecture, recherche dans la page, version pour ordinateur, taille du texte

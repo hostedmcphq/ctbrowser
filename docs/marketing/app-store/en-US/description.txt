@@ -20,6 +20,7 @@ Private browser
 • A privacy browser with no account and no analytics. Your history, bookmarks and settings stay on your phone
 
 Everyday browsing
+• Data saver: turn it on, and images and videos wait until you tap them. In our test a forum page full of videos went from 72 MB to 3 MB
 • Tabs and tab groups in a grid
 • Bookmarks with HTML import and export, history and a reading list
 • Simplified view for reading, find in page, desktop site, text size

@@ -20,6 +20,7 @@ Gizli tarayıcı
 • Hesap yok, analiz yok. Geçmişiniz, yer işaretleriniz ve ayarlarınız telefonunuzda kalır
 
 Günlük kullanım
+• Veri tasarrufu: açtığınızda görseller ve videolar siz dokunana kadar bekler. Testimizde video dolu bir forum sayfası 72 MB yerine 3 MB indirdi
 • Izgara görünümünde sekmeler ve sekme grupları
 • HTML içe ve dışa aktarmalı yer işaretleri, geçmiş ve okuma listesi
 • Okumak için sade görünüm, sayfada bul, masaüstü sitesi, metin boyutu

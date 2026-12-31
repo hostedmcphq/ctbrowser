@@ -1,6 +1,6 @@
 # Listing Google Play · CTBrowser
 
-Versi 1.4 · 7 Desember 2026 · nama CTBrowser untuk app baru `com.ctbrowser` (docs/decisions/2026-12-07-rebrand-ctbrowser.md §6): judul dan deskripsi 13 bahasa, grafis dibuat ulang. Diunggah ke Play Console 7 Desember 2026 atas kata pemilik ("lengkapi data listing di play console"): teks 13 bahasa, ikon, 5 screenshot, feature graphic (`tool/play.py images web/store --with-listing --commit`), email kontak dan situs (`tool/play.py details`). AAB 1.0.0 (versionCode 110000, commit c80872c) diunggah ke jalur Production sebagai rilis draft dengan catatan rilis 13 bahasa pada 7 Desember 2026 (pemilik: "jika semua ok submit play console"); app baru hanya menerima rilis draft lewat API, jadi "Kirim untuk review" ditekan pemilik di Console. Belum diisi lewat API: kategori, App content (kebijakan privasi, iklan, akses app, rating konten, target audiens, Data safety), yang hanya bisa di Console. Versi 1.3 (6 Desember 2026) adalah revisi ASO §2.1 dari riset `docs/marketing/research/2026-12-04/`
+Versi 1.5 · 31 Desember 2026 · butir hemat data di 13 bahasa (§1), belum diunggah. Versi 1.4 (7 Desember 2026): nama CTBrowser untuk app baru `com.ctbrowser` (docs/decisions/2026-12-07-rebrand-ctbrowser.md §6): judul dan deskripsi 13 bahasa, grafis dibuat ulang. Diunggah ke Play Console 7 Desember 2026 atas kata pemilik ("lengkapi data listing di play console"): teks 13 bahasa, ikon, 5 screenshot, feature graphic (`tool/play.py images web/store --with-listing --commit`), email kontak dan situs (`tool/play.py details`). AAB 1.0.0 (versionCode 110000, commit c80872c) diunggah ke jalur Production sebagai rilis draft dengan catatan rilis 13 bahasa pada 7 Desember 2026 (pemilik: "jika semua ok submit play console"); app baru hanya menerima rilis draft lewat API, jadi "Kirim untuk review" ditekan pemilik di Console. Belum diisi lewat API: kategori, App content (kebijakan privasi, iklan, akses app, rating konten, target audiens, Data safety), yang hanya bisa di Console. Versi 1.3 (6 Desember 2026) adalah revisi ASO §2.1 dari riset `docs/marketing/research/2026-12-04/`
 
 Bahasa sumber: English. Teks setiap bahasa ada di `docs/marketing/play/<locale>/` dengan susunan metadata fastlane `supply` (`title.txt`, `short_description.txt`, `full_description.txt`), jadi folder itu bisa dipakai langsung sebagai `metadata_path` saat unggah. Batas Play: judul 30 karakter, deskripsi pendek 80, deskripsi penuh 4 000. Diperiksa oleh `tool/check_listing.py` (bagian `docs` di `tool/check.sh`). Frasa pencarian dan volumenya: 08 §1.1 dan `docs/marketing/research/2026-12-04/keywords.csv`.
 
@@ -26,8 +26,9 @@ Listing hanya memuat hal yang ada di app dan sudah diperiksa. Diperiksa lagi seb
 | Request diblokir tidak diunduh | Request digagalkan di `shouldInterceptRequest` sebelum jaringan (01 §5.3) | |
 | Fitur harian | 09 §11 (grup tab, Reading list, mode baca, Download page, print, Add to Home screen, situs desktop, ukuran teks, mode gelap situs, impor/ekspor bookmark, address bar atas/bawah) | |
 | Bahasa app | 13 bahasa listing (06 §11, `tool/locales.json`) | |
+| Hemat data: "68 MB menjadi 2 MB" untuk halaman forum penuh video (31 Desember 2026) | Terukur 19 Desember 2026, 68,4 → 2,1 MB di Android, blokir iklan menyala di kedua angka (docs/superpowers/specs/2026-12-19-data-saver-design.md, "Measured"). Itu halaman dengan selisih terbesar dari 16 halaman; halaman tengahnya −53%, jadi butirnya menyebut jenis halaman dan "di uji kami". Fiturnya mati secara bawaan, dan butirnya bilang begitu. Situsnya tidak disebut namanya | Belum diunggah. Unggah bersama versi yang sudah memuat gambar per ketukan (setelah 1.0.7) |
 
-Tidak diklaim: kecepatan muat (G5 hanya menjamin ON tidak lebih lambat dari OFF, ADR-28; belum diukur di Redmi Note 8), hemat baterai, jumlah kuota yang dihemat, perlindungan malware (list Keamanan tidak aktif di preset).
+Tidak diklaim: kecepatan muat (G5 hanya menjamin ON tidak lebih lambat dari OFF, ADR-28; belum diukur di Redmi Note 8), hemat baterai, jumlah kuota yang dihemat secara umum (hanya satu halaman terukur di atas), perlindungan malware (list Keamanan tidak aktif di preset).
 
 Tidak disebut: nama browser atau app pemblokir iklan lain (kebijakan metadata Play), merek AdBlock/Adblock Plus, kata peringkat ("best", "#1", dan padanannya) dan "free" di judul. Nama layanan DNS tidak disebut supaya tidak terbaca sebagai rujukan ke app lain. Semua dicek oleh `tool/check_listing.py`.
 
@@ -51,7 +52,7 @@ Tidak disebut: nama browser atau app pemblokir iklan lain (kebijakan metadata Pl
 | `vi` | Chặn quảng cáo: CTBrowser | 25 | chặn quảng cáo (`vn`) | 6 600 | - | ABPVN | |
 | `ar` | مانع الإعلانات: CTBrowser | 25 | مانع الاعلانات (`eg`) | 2 400 | - | Liste AR | Judul memakai ejaan baku (hamzah); data dicari tanpa hamzah |
 
-Isi setiap bahasa sama dengan sumber English: dua paragraf pembuka, tiga bagian dengan 17 butir, baris kontak. Bedanya:
+Isi setiap bahasa sama dengan sumber English: dua paragraf pembuka, tiga bagian dengan 18 butir, baris kontak. Bedanya:
 
 - Butir list regional menyebut list untuk bahasa itu (kolom di atas).
 - Nama preset ditulis seperti di app: Standard dan Maximum (Standar dan Maksimal di `id`, karena UI-nya berbahasa Indonesia).

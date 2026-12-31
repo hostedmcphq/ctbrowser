@@ -20,6 +20,7 @@ Gizli tarayıcı
 • Hesap yok, analiz yok. Geçmişiniz, yer işaretleriniz ve ayarlarınız Mac'inizde kalır
 
 Günlük kullanım
+• Veri tasarrufu: açtığınızda görseller ve videolar siz tıklayana kadar bekler. Testimizde video dolu bir forum sayfası 45 MB yerine 3 MB indirdi
 • Sekmeler, sekme grupları ve sekme arama
 • HTML içe ve dışa aktarmalı yer işaretleri, geçmiş ve okuma listesi
 • Okumak için sade görünüm, sayfada bul, yakınlaştırma

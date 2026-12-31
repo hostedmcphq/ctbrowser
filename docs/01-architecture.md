@@ -181,7 +181,7 @@ Bentuk sejak minggu 13 (4 Desember 2026), setelah kode Flutter dihapus. Pohon in
     ├── build_apple.sh                # ct_core.xcframework (ios-arm64 + simulator) dari rust/, debug atau release
     ├── check_l10n.py                 # kunci, placeholder dan kategori plural values-*/strings.xml; bahasa sama di semua konfigurasi
     ├── locales.json                  # 13 bahasa UI: tag BCP 47, folder values-*, kategori plural CLDR
-    ├── check_listing.py              # listing Play: batas karakter, 17 butir per bahasa, kata terlarang
+    ├── check_listing.py              # listing Play: batas karakter, jumlah butir sama per bahasa, kata terlarang
     ├── play.py                       # Play Developer API: check, listing 13 bahasa, bundle ke track (dry run tanpa --commit)
     ├── build_release.sh              # build APK/AAB release + laporan ukuran
     ├── size_report.py                # rincian ukuran per ABI (libct_core, dex, resource, font)

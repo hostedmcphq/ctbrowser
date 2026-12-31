@@ -20,6 +20,7 @@ Private browser
 • A privacy browser with no account and no analytics. Your history, bookmarks and settings stay on your Mac
 
 Everyday browsing
+• Data saver: turn it on, and images and videos wait until you click them. In our test a forum page full of videos went from 45 MB to 3 MB
 • Tabs, tab groups and tab search
 • Bookmarks with HTML import and export, history and a reading list
 • Simplified view for reading, find in page, zoom

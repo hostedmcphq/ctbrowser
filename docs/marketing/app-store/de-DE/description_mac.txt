@@ -20,6 +20,7 @@ Privater Browser
 • Kein Konto und keine Analysedienste. Verlauf, Lesezeichen und Einstellungen bleiben auf deinem Mac
 
 Für jeden Tag
+• Datensparmodus: Ist er eingeschaltet, warten Bilder und Videos, bis du sie anklickst. In unserem Test brauchte eine Forenseite voller Videos 3 MB statt 45 MB
 • Tabs, Tabgruppen und Tabsuche
 • Lesezeichen mit HTML-Import und -Export, Verlauf und Leseliste
 • Vereinfachte Ansicht zum Lesen, Suche auf der Seite, Zoom
