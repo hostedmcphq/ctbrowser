@@ -1,2 +1,3 @@
-• Corrigido: sites de teste de bloqueadores mostravam como não bloqueados anúncios que tinham sido bloqueados. Uma solicitação bloqueada agora falha, como em outros bloqueadores.
-• Corrigido: o número de solicitações bloqueadas parava de subir depois que a página carregava.
+• Economia de dados: cada imagem retida agora é uma caixa no lugar dela. Toque em uma para carregar só aquela imagem.
+• "Mostrar tudo neste site", no menu, carrega um site por completo enquanto a economia de dados continua ativada.
+• "Informar site com problema", no menu, monta um relatório. Nada é enviado até você compartilhar.

@@ -69,8 +69,8 @@ targets:
         CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [en, id, es-419, pt-BR, de, fr, ru, tr, ja, ko, hi, vi, ar]
         # Android's versionName and versionCode (docs/06 §16), checked by tool/check_ios_version.py.
-        CFBundleShortVersionString: "1.0.5"
-        CFBundleVersion: "110005"
+        CFBundleShortVersionString: "1.0.8"
+        CFBundleVersion: "110008"
         # The mark without a tile on the theme's paper (DESIGN.md §7, tool/make_icons.py --splash).
         UILaunchScreen:
           UIColorName: LaunchPaper
@@ -144,8 +144,8 @@ targets:
         CFBundleDisplayName: CTBrowser
         CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [en, id, es-419, pt-BR, de, fr, ru, tr, ja, ko, hi, vi, ar]
-        CFBundleShortVersionString: "1.0.5"
-        CFBundleVersion: "110005"
+        CFBundleShortVersionString: "1.0.8"
+        CFBundleVersion: "110008"
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
   CTBrowserTests:

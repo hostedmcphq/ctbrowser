@@ -1,2 +1,3 @@
-• Đã sửa: các trang kiểm tra trình chặn quảng cáo báo quảng cáo đã bị chặn là chưa bị chặn. Yêu cầu bị chặn nay sẽ thất bại, giống như ở các trình chặn khác.
-• Đã sửa: số yêu cầu bị chặn ngừng tăng sau khi trang tải xong.
+• Tiết kiệm dữ liệu: mỗi hình ảnh bị giữ lại nay là một khung ở đúng vị trí của nó. Chạm vào khung để chỉ tải hình đó.
+• "Hiện mọi thứ trên trang web này" trong menu tải đầy đủ một trang web trong khi vẫn bật tiết kiệm dữ liệu.
+• "Báo cáo trang web bị lỗi" trong menu tạo một báo cáo. Không có gì được gửi cho đến khi bạn chia sẻ.

@@ -1,2 +1,3 @@
-• Behoben: Werbeblocker-Testseiten meldeten blockierte Werbung als nicht blockiert. Eine blockierte Anfrage schlägt jetzt fehl, wie bei anderen Blockern.
-• Behoben: Die Zahl der blockierten Anfragen blieb stehen, sobald eine Seite geladen war.
+• Datensparmodus: Jedes zurückgehaltene Bild ist jetzt ein Feld an seinem Platz. Tippe auf eines, um nur dieses Bild zu laden.
+• „Alles auf dieser Website anzeigen“ im Menü lädt eine Website vollständig, während der Datensparmodus an bleibt.
+• „Defekte Website melden“ im Menü stellt einen Bericht zusammen. Gesendet wird erst etwas, wenn du ihn teilst.

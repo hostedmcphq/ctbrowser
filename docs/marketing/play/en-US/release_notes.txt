@@ -1,2 +1,3 @@
-• Fixed: ad-block test sites reported blocked ads as not blocked. A blocked request now fails, as in other blockers.
-• Fixed: the number of blocked requests stood still once a page had loaded.
+• Data saver: each image it holds back is now a box in its place. Tap one to load just that image.
+• "Show everything on this site" in the menu lets one site load in full while the data saver stays on.
+• "Report a broken site" in the menu puts together a report. Nothing is sent until you share it.

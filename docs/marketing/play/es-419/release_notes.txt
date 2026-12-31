@@ -1,2 +1,3 @@
-• Corregido: los sitios que prueban bloqueadores mostraban como no bloqueados los anuncios que sí se bloqueaban. Una solicitud bloqueada ahora falla, como en otros bloqueadores.
-• Corregido: el número de solicitudes bloqueadas dejaba de subir cuando la página terminaba de cargar.
+• Ahorro de datos: cada imagen retenida ahora es un recuadro en su lugar. Toca uno para cargar solo esa imagen.
+• "Mostrar todo en este sitio", en el menú, carga un sitio completo mientras el ahorro de datos sigue activo.
+• "Informar de un sitio que falla", en el menú, prepara un informe. No se envía nada hasta que lo compartes.

@@ -1,2 +1,3 @@
-• Düzeltildi: reklam engelleyici test siteleri, engellenen reklamları engellenmemiş gösteriyordu. Engellenen istek artık diğer engelleyicilerdeki gibi başarısız oluyor.
-• Düzeltildi: sayfa yüklendikten sonra engellenen istek sayısı artmıyordu.
+• Veri tasarrufu: bekletilen her görsel artık yerinde bir kutu olarak görünüyor. Yalnızca o görseli yüklemek için kutuya dokunun.
+• Menüdeki "Bu sitede her şeyi göster", veri tasarrufu açık kalırken tek bir siteyi eksiksiz yükler.
+• Menüdeki "Bozuk siteyi bildir" bir rapor hazırlar. Siz paylaşana kadar hiçbir şey gönderilmez.

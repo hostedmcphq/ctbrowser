@@ -1,0 +1,3 @@
+• Tiết kiệm dữ liệu: mỗi hình ảnh bị giữ lại nay là một khung ở đúng vị trí của nó. Chạm vào khung để chỉ tải hình đó.
+• "Hiện mọi thứ trên trang web này" trong menu tải đầy đủ một trang web trong khi vẫn bật tiết kiệm dữ liệu.
+• "Báo cáo trang web bị lỗi" trong menu tạo một báo cáo. Không có gì được gửi cho đến khi bạn chia sẻ.

@@ -1,2 +1,3 @@
-• Perbaikan: situs uji pemblokir iklan mengira iklan yang diblokir tidak diblokir. Permintaan yang diblokir kini gagal, seperti di pemblokir lain.
-• Perbaikan: jumlah permintaan yang diblokir berhenti bertambah setelah halaman selesai dimuat.
+• Hemat data: setiap gambar yang ditahan kini tampil sebagai kotak di tempatnya. Ketuk satu kotak untuk memuat gambar itu saja.
+• "Tampilkan semua di situs ini" di menu memuat satu situs secara penuh, sementara hemat data tetap menyala.
+• "Laporkan situs rusak" di menu menyusun laporan. Tidak ada yang dikirim sampai Anda membagikannya.
