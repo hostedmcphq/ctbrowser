@@ -54,10 +54,15 @@ for m in $MODES; do
   line=$(CT_DESKTOP_CHECK=$m CT_DESKTOP_DATA=$d CT_DESKTOP_DOWNLOADS=$d/downloads \
     timeout 300 snap run ctbrowser 2>>"$LOGS/$m.log" | grep CT_DESKTOP | tail -1)
   echo "$m: $line"
+  ok=1
   case "$m" in
-    quit) [ -n "$line" ] || fail=1 ;;
-    *) echo "$line" | grep -q '"pass":true' || fail=1 ;;
+    quit) [ -n "$line" ] || ok=0 ;;
+    *) echo "$line" | grep -q '"pass":true' || ok=0 ;;
   esac
+  if [ $ok = 0 ]; then
+    fail=1
+    echo "--- $m, the end of its log"; grep -v 'e2e: offline' "$LOGS/$m.log" | tail -n 25; echo "---"
+  fi
 done
 echo SMOKE_DONE
 exit $fail
