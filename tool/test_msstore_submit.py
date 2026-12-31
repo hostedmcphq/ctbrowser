@@ -66,6 +66,18 @@ class Notes(unittest.TestCase):
         with self.assertRaises(SystemExit):
             m.pending_to_commit(app, "PendingCommit", packages, "1.0.1")
 
+    def test_a_draft_names_its_new_package_by_file_only(self):
+        # What Partner Center answered for desktop-v1.0.1 (31 December 2026): it reads a package's
+        # version when the draft is committed, not before.
+        app = {"pendingApplicationSubmission": {"id": "42"}}
+        old = {"version": "1.0.0.0", "fileName": "CTBrowser-1.0.0-x64-store.msix", "fileStatus": "PendingDelete"}
+        new = {"version": None, "fileName": "CTBrowser-1.0.1-x64-store.msix", "fileStatus": "PendingUpload"}
+        self.assertEqual(m.pending_to_commit(app, "PendingCommit", [old, new], "1.0.1"), "42")
+        for packages, version in (([old, new], "1.0.0"), ([old, new], "1.0.10"), ([old], "1.0.1"),
+                                  ([dict(new, fileStatus="PendingDelete")], "1.0.1")):
+            with self.assertRaises(SystemExit):
+                m.pending_to_commit(app, "PendingCommit", packages, version)
+
     def test_the_store_not_ready_for_a_new_draft(self):
         # Windows 1.0.0 was in certification when the two-tag release was built (29 December
         # 2026): a busy Store holds back Windows only, with its own exit code, not every store.

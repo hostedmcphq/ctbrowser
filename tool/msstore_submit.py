@@ -100,14 +100,17 @@ def put_texts(listings: dict) -> list[str]:
 
 def pending_to_commit(app: dict, status: str | None, packages: list[dict], version: str) -> str:
     """The draft submission to commit for `version`: there is one, the Store is not working on
-    it, and it holds this version's package (x.y.z.0). Exits otherwise."""
+    it, and it holds this version's package (x.y.z.0). Exits otherwise. The Store reads a new
+    package's version when the draft is committed: until then only its file name says it."""
     pending = app.get("pendingApplicationSubmission")
     if not pending:
         sys.exit("no draft submission to commit: push the tag first")
     if busy(status) or status != "PendingCommit":
         sys.exit(f"submission {pending['id']} is {status}, not a draft")
-    if not any(p.get("version") == f"{version}.0" for p in packages):
-        sys.exit(f"the draft holds no {version}.0 package: {[p.get('version') for p in packages]}")
+    kept = [p for p in packages if p.get("fileStatus") != "PendingDelete"]
+    if not any(p["version"] == f"{version}.0" if p.get("version")
+               else str(p.get("fileName")).startswith(f"CTBrowser-{version}-") for p in kept):
+        sys.exit(f"the draft holds no {version}.0 package: {[p.get('version') or p.get('fileName') for p in kept]}")
     return pending["id"]
 
 
