@@ -549,7 +549,7 @@ Pemangkasan sesudah tangkapan layar (20 Desember 2026, permintaan pemilik), tanp
 
 Logo enam mesin pencari (20 Desember 2026, permintaan pemilik) di Welcome dan Settings semua platform: vektor dari `tool/engines/*.svg`, ditulis `tool/make_engine_icons.py` sebagai jalur relatif berbilangan bulat di kisi 512 (2,6 KB gzip untuk keenamnya). Unduhan APK arm64 3.021.459 B (+5.346 B, termasuk baris lisensinya).
 
-Hemat data lanjutan (31 Desember 2026: kotak gambar tertahan, Show everything on this site, laporan situs rusak, hitungan mingguan), 1.0.7 → sesudahnya di mesin CI yang sama: unduhan APK arm64 3.058.922 → 3.073.689 B (+14.767 B, +0,5%).
+Hemat data lanjutan (31 Desember 2026: kotak gambar tertahan, Show everything on this site, laporan situs rusak, hitungan mingguan), 1.0.7 → sesudahnya di mesin CI yang sama: unduhan APK arm64 3.058.922 → 3.073.689 B (+14.767 B, +0,5%); IPA 3.965.243 → 3.999.057 B (+33.814 B, +0,9%), tanpa `Symbols` yang tidak sampai ke pengguna 2.471.891 → 2.491.999 B (+20.108 B, +0,8%).
 
 ---
 
