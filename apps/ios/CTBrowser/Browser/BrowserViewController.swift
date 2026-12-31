@@ -1209,7 +1209,14 @@ final class BrowserViewController: UIViewController, ScreenHost {
                                state: tab.desktop ? .on : .off) { [weak self] _ in
             self?.browser.setDesktop(!tab.desktop, for: tab)
         }
-        var pageItems: [UIMenuElement] = [
+        var pageItems: [UIMenuElement] = []
+        // Only while the data saver holds this page back (docs/superpowers/specs/2026-12-31-show-everything-design.md).
+        if page, tab.url.hasPrefix("http"), browser.webViews.savesData(on: URL(string: tab.url)) {
+            pageItems.append(UIAction(title: L("show_everything_on_this_site"), image: UIImage(systemName: "photo")) { [weak self] _ in
+                self?.showEverything(tab.url)
+            })
+        }
+        pageItems += [
             UIAction(title: L("find_in_page"), image: UIImage(systemName: "doc.text.magnifyingglass"),
                      attributes: page ? [] : .disabled) { [weak self] _ in self?.findInPage() },
             UIAction(title: L("view_page_source"), image: UIImage(systemName: "chevron.left.forwardslash.chevron.right"),
@@ -1246,6 +1253,22 @@ final class BrowserViewController: UIViewController, ScreenHost {
             UIAction(title: L("settings"), image: UIImage(systemName: "gearshape")) { [weak self] _ in self?.show(.settings) },
         ])
         return [row, tabs, UIMenu(title: "", options: .displayInline, children: pageItems), screens]
+    }
+
+    /// Lets the site of `url` through the data saver for good, its images and videos; its pages load again.
+    private func showEverything(_ url: String) {
+        guard let site = try? CtCore.call("sites.getSiteSettings", ["url_or_host": url]) as? [String: Any],
+              let host = site["host"] as? String else { return }
+        let choose = { [weak self] (state: String) in
+            guard (try? CtCore.call("sites.setSitePermission",
+                                    ["url_or_host": url, "permission": "Images", "state": state])) != nil else { return false }
+            self?.browser.siteSettingsChanged(host)
+            return true
+        }
+        guard choose("Allow") else { return }
+        showSnack(L("x_shows_everything_now", host), action: L("undo")) {
+            _ = choose(site["images"] as? String ?? "Default")
+        }
     }
 
     /// Menu › Full-page screenshot: the whole page as one picture in Downloads, named as the page is now.

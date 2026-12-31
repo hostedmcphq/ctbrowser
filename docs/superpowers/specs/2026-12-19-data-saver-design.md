@@ -12,8 +12,9 @@ Data Mode, a metered Wi-Fi).
 
 While it holds things back:
 
-1. Images from the network do not load. A site set to Images › Allow still shows them, so one site
-   can be let through from its site settings. `data:` images stay. Site settings › Images says
+1. Images from the network do not load. A site set to Images › Allow is let through, its videos too:
+   the menu's "Show everything on this site" sets that (2026-12-31-show-everything-design.md).
+   `data:` images stay. Site settings › Images says
    "Held back by Data saver", because "Always" would look broken there.
 2. Videos do not start by themselves, muted ones included, and do not load ahead. A tap plays them
    as always.
@@ -34,10 +35,12 @@ It never compresses pages through a server: pages go from the site to the device
   never` or `data_saver = always` blocks; else `images = wifi` or `data_saver = mobile` stays
   `Default`, which every platform already settles from the network.
 - **Core, one rule for the rest:** `Settings::saves_data(metered)`, over the bridge
-  `settings.savesData {metered}`. The platform only says whether the network costs money.
+  `settings.savesData {metered, url?}`. The platform only says whether the network costs money. With
+  a page's address it is false when its site is let through.
 - **Core, lists:** `filters.planUpdate {force, metered?}`. While the saver holds, a run that nobody
   asked for plans only the lists that were never fetched.
-- **Core, videos:** one script, `rust/src/app/video.js`, over the bridge `settings.videoScript`.
+- **Core, videos:** one script, `rust/src/app/video.js`, over the bridge `settings.videoScript`. It
+  names the sites let through and does nothing on their pages, so it changes only with them.
   `rust/build.rs` takes its comments out, so the apps carry 13.5 KB of it (4.6 KB compressed). Every
   frame gets it before the page's own scripts, from the next page on:
   Android `addDocumentStartJavaScript`, iOS and macOS `WKUserScript`, Linux and Windows with their
@@ -51,7 +54,8 @@ It never compresses pages through a server: pages go from the site to the device
 
 ## How videos wait
 
-The script runs in the page's world, has no channel to the app and holds no secret.
+The script runs in the page's world and has no channel to the app. The sites let through are the one
+thing in it that a page must not learn: no function a page could have changed ever gets them.
 
 - An element that the page adds, or gives an address, loses `autoplay` and gets `preload="none"`.
   The page's own values come back later, exactly. What the page has already (a `blob:` or `data:`

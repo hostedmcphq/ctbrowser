@@ -6,7 +6,7 @@ mod common;
 use std::sync::Arc;
 
 use common::{context, TempDir};
-use ct_core::api::settings::video_script;
+use ct_core::app::settings::video_script;
 use ct_core::domain::error::DomainError;
 use ct_core::domain::model::{PermissionState, Settings, SitePermission};
 use ct_core::domain::ports::SettingsRepo;
@@ -199,12 +199,16 @@ fn list_updates_wait_but_a_missing_list_comes() {
 /// The page script is a program of its own: platforms hand it to the page as it is.
 #[test]
 fn the_video_script_stands_alone() {
-    let js = video_script();
+    let js = video_script(&[]);
     assert!(
         js.trim_start().starts_with("(function"),
         "no globals of its own"
     );
-    assert!(js.trim_end().ends_with("})();"));
+    assert!(js.trim_end().ends_with("})([]);"));
+    let through = video_script(&["news.example".into(), "forum.example".into()]);
+    assert!(through
+        .trim_end()
+        .ends_with(r#"})(["news.example","forum.example"]);"#));
     assert!(
         js.is_ascii(),
         "no encoding to get wrong on the way to a page"
@@ -214,7 +218,8 @@ fn the_video_script_stands_alone() {
 /// Its comments stay in the repo: every frame of every page would get them, and the apps carry them.
 #[test]
 fn the_video_script_goes_out_without_its_comments() {
-    let out: Vec<&str> = video_script().lines().collect();
+    let script = video_script(&[]);
+    let out: Vec<&str> = script.lines().collect();
     let code: Vec<&str> = include_str!("../src/app/video.js")
         .lines()
         .map(str::trim)

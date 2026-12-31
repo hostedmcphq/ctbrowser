@@ -182,6 +182,36 @@ fn every_method_routes_and_answers_json() {
     ok("settings.saveSettings", json!({ "settings": s }));
     assert_eq!((saves(false), saves(true)), (json!(true), json!(true)));
     assert_eq!(ok("sites.sitePermission", images), "Block");
+    // Show everything on this site: a site whose own Images is Allow is let through, videos too.
+    let choose = |state: &str| {
+        ok(
+            "sites.setSitePermission",
+            json!({ "url_or_host": "https://news.example/", "permission": "Images", "state": state }),
+        )
+    };
+    let on = |url: &str| {
+        ok(
+            "settings.savesData",
+            json!({ "metered": false, "url": url }),
+        )
+    };
+    assert_eq!(on("https://news.example/a"), true);
+    choose("Allow");
+    assert_eq!(on("https://www.news.example/b"), false, "the whole site");
+    assert_eq!(on("https://other.example/"), true, "only that site");
+    assert_eq!(on("about:blank"), true, "no site");
+    assert_eq!(saves(false), true, "lists wait as before");
+    let named = || {
+        let script = ok("settings.videoScript", json!({}));
+        let script = script.as_str().unwrap().trim_end().to_string();
+        script.ends_with(r#"})(["news.example"]);"#)
+    };
+    assert!(named(), "the script knows the site");
+    choose("Block");
+    assert_eq!(on("https://news.example/a"), true);
+    assert!(!named());
+    choose("Default");
+    assert_eq!(on("https://news.example/a"), true);
     assert!(ok("settings.videoScript", json!({}))
         .as_str()
         .unwrap()

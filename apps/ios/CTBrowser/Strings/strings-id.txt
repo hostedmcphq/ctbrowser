@@ -559,6 +559,7 @@ Bagikan gambar
 Bagikan link
 Pintasan ini sudah ditambahkan
 Lihat
+Tampilkan semua di situs ini
 Tampilkan tampilan sederhana
 Tampilkan tab
 Menampilkan 2 MB pertama
@@ -717,6 +718,7 @@ Bungkus baris
 
 
 %1$@ mengirim pesan kesalahan, bukan halaman ini.
+%1$@ kini menampilkan semuanya
 %1$@ terlalu lama merespons
 %1$@, belum dibaca
 %1$@ terpakai dari %2$@

@@ -85,18 +85,71 @@ class DataSaverTest {
                 waitJs(s, "the tapped video", "!v.paused && v.currentTime > 0")
                 assertTrue(!web.asked("/held-ahead.mp4"))
 
-                // One site let through: its images come, its videos still wait.
-                app.graph.core.call("sites.setSitePermission",
-                    JSONObject().put("url_or_host", web.base).put("permission", "Images").put("state", "Allow"))
-                open(s, web, "/allowed")
-                waitJs(s, "the allowed image", "p.naturalWidth > 0")
-                assertTrue(!web.asked("/allowed.mp4"))
-                app.graph.core.call("sites.resetSiteSettings", JSONObject().put("url_or_host", web.base))
-
                 set("data_saver", "off")
                 open(s, web, "/after")
                 waitJs(s, "the page as before", "!v.paused && p.naturalWidth > 0")
                 s.onActivity { it.graph.tabs.closeAll(incognito = false) }
+            }
+        }
+    }
+
+    /** Menu › Show everything on this site: images and videos, now and on the next visit, until Undo. */
+    @Test
+    fun oneSiteCanShowEverything() {
+        server().use { web ->
+            try {
+                ActivityScenario.launch(BrowserActivity::class.java).use { s ->
+                    waitFor(s, "the tab session") { it.graph.tabs.active != null }
+                    val row = R.string.show_everything_on_this_site
+                    fun menuHasRow(): Boolean {
+                        s.onActivity { a -> find(a.window.decorView) { it.contentDescription == a.getString(R.string.menu) }!!.performClick() }
+                        waitFor(s, "the menu") { a -> shown(a, R.string.desktop_site) != null }
+                        var there = false
+                        s.onActivity { a -> there = shown(a, row) != null }
+                        return there
+                    }
+                    fun closeMenu() {
+                        s.onActivity { it.back() }
+                        waitFor(s, "the closed menu") { a -> shown(a, R.string.desktop_site) == null }
+                    }
+                    open(s, web, "/free")
+                    assertTrue("nothing is held", !menuHasRow())
+                    closeMenu()
+
+                    set("data_saver", "always")
+                    open(s, web, "/one")
+                    SystemClock.sleep(1500)
+                    assertTrue(!web.asked("/one.png") && !web.asked("/one.mp4"))
+                    assertTrue("the page is held", menuHasRow())
+                    s.onActivity { a -> click(shown(a, row)!!) }
+                    waitJs(s, "the page in full", "!v.paused && v.currentTime > 0 && p.naturalWidth > 0")
+                    assertTrue(web.asked("/one-ahead.mp4"))
+                    waitFor(s, "the message") { a -> shown(a, R.string.undo) != null }
+
+                    s.onActivity { a -> click(shown(a, R.string.undo)!!) }
+                    waitJs(s, "the page held again", "v.paused && p.naturalWidth === 0 && document.readyState === 'complete'")
+                    assertTrue("held again", menuHasRow())
+                    s.onActivity { a -> click(shown(a, row)!!) }
+                    waitJs(s, "the page in full again", "!v.paused && p.naturalWidth > 0")
+
+                    open(s, web, "/two")
+                    waitJs(s, "the next visit", "!v.paused && v.currentTime > 0 && p.naturalWidth > 0")
+                    assertTrue("nothing is held here now", !menuHasRow())
+                    closeMenu()
+
+                    // A link from there to another site, which is held as before.
+                    js(s, "location.href = '${web.base.replace("localhost", "127.0.0.1")}other'")
+                    waitJs(s, "the other site", "location.pathname === '/other' && document.readyState === 'complete'")
+                    SystemClock.sleep(1500)
+                    assertTrue(!web.asked("/other.png") && !web.asked("/other.mp4") && !web.asked("/other-ahead.mp4"))
+                    assertTrue("the other site is held", menuHasRow())
+                    closeMenu()
+                    js(s, "history.back()")
+                    waitJs(s, "the first site again", "location.pathname === '/two' && !v.paused && v.currentTime > 0")
+                    s.onActivity { it.graph.tabs.closeAll(incognito = false) }
+                }
+            } finally {
+                app.graph.core.call("sites.resetSiteSettings", JSONObject().put("url_or_host", web.base))
             }
         }
     }

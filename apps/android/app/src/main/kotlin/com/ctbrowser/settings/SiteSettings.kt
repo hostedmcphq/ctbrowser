@@ -69,13 +69,15 @@ object SitePolicy {
     fun allSites(p: SitePermission): PermissionState =
         PermissionState.entries.getOrElse(CtCore.sitePermission("", p.ordinal)) { PermissionState.Default }
 
-    /** The site's user agent choice, `""` for the default; read from the core's memory, no I/O. */
-    fun userAgent(url: String?): String {
-        if (url == null || !url.startsWith("http")) return ""
+    /** The site's user agent choice, `""` for the default. */
+    fun userAgent(url: String?): String = own(url)?.userAgent.orEmpty()
+
+    /** The site's own row, its defaults when it has none; read from the core's memory, no I/O. */
+    fun own(url: String?): SiteSettings? {
+        if (url == null || !url.startsWith("http")) return null
         return runCatching {
-            (Core.unwrap(CtCore.call("sites.getSiteSettings", JSONObject().put("url_or_host", url).toString())) as JSONObject)
-                .optString("user_agent")
-        }.getOrDefault("")
+            SiteSettings.of(Core.unwrap(CtCore.call("sites.getSiteSettings", JSONObject().put("url_or_host", url).toString())) as JSONObject)
+        }.getOrNull()
     }
 
     /** The core's iPhone and Android strings (`sites.userAgentPresets`). */

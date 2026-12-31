@@ -2249,10 +2249,30 @@ impl Tabs {
                 .map(|t| t.id)
                 .collect()
         };
-        for id in ids {
-            // A tab whose page was never loaded has nothing to load again.
-            let _ = self.reload(app, id);
+        let again = move |a: &AppHandle| {
+            for id in &ids {
+                // A tab whose page was never loaded has nothing to load again.
+                let _ = tabs(a).reload(a, *id);
+            }
+        };
+        // Windows: the data saver's script names the sites it lets through, and a new one takes a
+        // moment to be in.
+        #[cfg(windows)]
+        {
+            self.privacy_changed(app);
+            let app = app.clone();
+            std::thread::spawn(move || {
+                for _ in 0..100 {
+                    if app.state::<crate::Shell>().engine.scripts_settled() {
+                        break;
+                    }
+                    std::thread::sleep(std::time::Duration::from_millis(10));
+                }
+                on_app(again);
+            });
         }
+        #[cfg(not(windows))]
+        again(app);
     }
 
     /// Every page webview (Secure DNS sets their proxy on Linux).

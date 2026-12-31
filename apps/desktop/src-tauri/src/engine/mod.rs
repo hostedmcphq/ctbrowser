@@ -79,7 +79,7 @@ pub trait Engine: Send + Sync {
     fn privacy_changed(&self, _webview: &tauri::Webview, _tab: u32) {}
     /// Whether every tab has the scripts `privacy_changed` asked for. Windows adds them some time
     /// after it is asked to: a page that starts before then has the ones before.
-    #[cfg_attr(not(feature = "e2e"), allow(dead_code))] // e2e waits on it.
+    #[cfg_attr(not(any(windows, feature = "e2e")), allow(dead_code))]
     fn scripts_settled(&self) -> bool {
         true
     }

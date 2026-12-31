@@ -364,7 +364,7 @@ fn route(method: &str, a: &Value) -> Result<Value, CtError> {
 
         "settings.getSettings" => out(settings::get_settings()?),
         "settings.saveSettings" => out(settings::save_settings(arg(a, "settings")?)?),
-        "settings.savesData" => out(settings::saves_data(arg(a, "metered")?)),
+        "settings.savesData" => out(settings::saves_data(arg(a, "metered")?, arg(a, "url")?)),
         "settings.videoScript" => out(settings::video_script()),
         "settings.saveSession" => out(settings::save_session(
             arg(a, "session")?,

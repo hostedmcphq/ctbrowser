@@ -114,7 +114,7 @@ unsafe fn set_frame_scripts(core: &ICoreWebView2, id: u32) {
     let saver = crate::privacy::saver(&settings, crate::network_cost::expensive());
     unsafe {
         hold(core, (id, Asker::Privacy), &privacy);
-        hold(core, (id, Asker::Saver), saver.unwrap_or_default());
+        hold(core, (id, Asker::Saver), &saver.unwrap_or_default());
     }
 }
 

@@ -695,6 +695,8 @@
     <string name="data_saver_explained">Images do not load and videos do not start on their own. Filter lists update only when you ask. To see the images of a site, allow them in its site settings.</string>
     <string name="on_mobile_data">On mobile data</string>
     <string name="held_by_data_saver">Held back by Data saver</string>
+    <string name="show_everything_on_this_site">Show everything on this site</string>
+    <string name="x_shows_everything_now">%1$s shows everything now</string>
     <string name="full_page_screenshot">Full-page screenshot</string>
     <string name="taking_full_page_screenshot">Taking a full-page screenshot…</string>
     <string name="downloaded_x_without_its_end">Downloaded %1$s. The page is very long, so its end is missing</string>

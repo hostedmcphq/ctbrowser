@@ -683,6 +683,8 @@
     <string name="data_saver_explained">Hình ảnh không tải và video không tự phát. Danh sách bộ lọc chỉ cập nhật khi bạn yêu cầu. Để xem hình ảnh của một trang web, hãy cho phép trong cài đặt của trang đó.</string>
     <string name="on_mobile_data">Khi dùng dữ liệu di động</string>
     <string name="held_by_data_saver">Bị Tiết kiệm dữ liệu giữ lại</string>
+    <string name="show_everything_on_this_site">Hiện mọi thứ trên trang web này</string>
+    <string name="x_shows_everything_now">%1$s giờ hiện mọi thứ</string>
     <string name="full_page_screenshot">Chụp toàn bộ trang</string>
     <string name="taking_full_page_screenshot">Đang chụp toàn bộ trang…</string>
     <string name="downloaded_x_without_its_end">Đã tải xuống %1$s. Trang rất dài nên thiếu phần cuối</string>

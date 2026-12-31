@@ -32,6 +32,9 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.ctbrowser.CtApp
 import com.ctbrowser.R
 import com.ctbrowser.settings.ClearOnExit
+import com.ctbrowser.settings.PermissionState
+import com.ctbrowser.settings.SitePermission
+import com.ctbrowser.settings.SitePolicy
 import com.ctbrowser.core.CtCore
 import com.ctbrowser.core.DeviceInfo
 import com.ctbrowser.onboarding.WelcomeScreen
@@ -1887,6 +1890,10 @@ class BrowserActivity : ComponentActivity(), TabStore.Host {
         menu.item(R.drawable.ic_download, t(R.string.downloads)) { openScreen("downloads") }
         menu.item(R.drawable.ic_tab, t(R.string.recent_tabs), enabled = tabs.closed.isNotEmpty()) { openScreen("recent") }
         menu.divider()
+        // Only while the data saver holds this page back (docs/superpowers/specs/2026-12-31-show-everything-design.md).
+        if (page != null && page.startsWith("http") && webviews.savesData(page)) {
+            menu.item(R.drawable.ic_image, t(R.string.show_everything_on_this_site)) { showEverything(tab, page) }
+        }
         menu.item(R.drawable.ic_find_in_page, t(R.string.find_in_page), enabled = page != null) { findInPage() }
         menu.item(R.drawable.ic_code, t(R.string.view_page_source), enabled = page != null && page.startsWith("http")) { openViewSource(page!!) }
         // Incognito pages stay out of saved lists (docs/07 §3).
@@ -1922,6 +1929,24 @@ class BrowserActivity : ComponentActivity(), TabStore.Host {
         // Clear data on exit (docs/decisions/2026-12-07-setelan-via.md §5.3).
         if (graph.settings.clearOnExit) menu.item(R.drawable.ic_delete_sweep, t(R.string.exit)) { exitAndClear() }
         menu.show()
+    }
+
+    /** Lets the site of [url] through the data saver for good, its images and videos, and loads the page again. */
+    private fun showEverything(tab: Tab, url: String) {
+        val site = SitePolicy.own(url) ?: return
+        fun choose(state: PermissionState, then: () -> Unit) {
+            val args = JSONObject().put("url_or_host", url).put("permission", SitePermission.Images.name).put("state", state.name)
+            graph.core.executor.run({ graph.core.call("sites.setSitePermission", args) }) { r ->
+                if (r.isFailure) return@run
+                webviews.reload(tab)
+                then()
+            }
+        }
+        choose(PermissionState.Allow) {
+            snack(t(R.string.x_shows_everything_now, site.host), t(R.string.undo)) {
+                choose(site.states[SitePermission.Images] ?: PermissionState.Default) {}
+            }
+        }
     }
 
     companion object {

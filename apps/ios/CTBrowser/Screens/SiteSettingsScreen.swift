@@ -46,7 +46,7 @@ final class SiteSettingsScreen: ListScreen {
                  }))
         let images = s["images"] as? String ?? "always"
         // The data saver goes before this choice: said here, or "Always" would look broken.
-        let held = images != "never" && host?.browser.webViews.savesData == true
+        let held = images != "never" && host?.browser.webViews.savesData() == true
         add(Tile(icon: "photo", title: L("images"), subtitle: held ? L("held_by_data_saver") : nil,
                  value: imageChoices.first { $0.0 == images }?.1) { [weak self] in
             guard let self else { return }

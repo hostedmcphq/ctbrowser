@@ -114,7 +114,13 @@ pub const DATA_SAVER: [&str; 3] = ["off", "mobile", "always"];
 /// start, in every frame, while the data saver is on. `play()` answers as a browser that wants a
 /// tap does (`NotAllowedError`), so players show their button; after a tap the element is the
 /// page's again. From `video.js` next to this file, without its comments (`build.rs`).
-pub const VIDEO_SCRIPT: &str = include_str!(concat!(env!("OUT_DIR"), "/video.js"));
+const VIDEO_SCRIPT: &str = include_str!(concat!(env!("OUT_DIR"), "/video.js"));
+
+/// The script for the pages of every site but those of `through`, which it names at its end.
+pub fn video_script(through: &[String]) -> String {
+    let code = VIDEO_SCRIPT.trim_end().trim_end_matches("[]);");
+    format!("{code}{});\n", serde_json::json!(through))
+}
 
 /// A comma list of [`CLEAR_ON_EXIT_TYPES`]; empty is allowed.
 fn clear_types_ok(types: &str) -> bool {

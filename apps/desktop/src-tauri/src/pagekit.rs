@@ -219,11 +219,7 @@ pub fn frame_scripts_for(
     if cfg!(target_os = "macos") && !policy.sound {
         out.push(MUTE.into());
     }
-    out.extend(
-        crate::privacy::scripts(settings, metered)
-            .into_iter()
-            .map(String::from),
-    );
+    out.extend(crate::privacy::scripts(settings, metered));
     out
 }
 

@@ -1,5 +1,6 @@
 use super::dto::{ctx, CtError};
-use crate::domain::model::{Settings, TabSession};
+use crate::domain::model::{PermissionState, Settings, SitePermission, TabSession};
+use crate::domain::url::registrable_domain;
 
 pub fn get_settings() -> Result<Settings, CtError> {
     Ok(ctx()?.settings.get())
@@ -13,13 +14,29 @@ pub fn save_settings(settings: Settings) -> Result<(), CtError> {
 }
 
 /// Whether the data saver holds things back now; `metered` is the platform's word on the network.
-pub fn saves_data(metered: bool) -> bool {
-    ctx().is_ok_and(|c| c.settings.get().saves_data(metered))
+/// With the address of a page, false when its site is let through: Images › Allow for that site,
+/// which "Show everything on this site" sets.
+pub fn saves_data(metered: bool, url: Option<String>) -> bool {
+    ctx().is_ok_and(|c| {
+        c.settings.get().saves_data(metered)
+            && !url
+                .as_deref()
+                .and_then(registrable_domain)
+                .is_some_and(|site| {
+                    c.profile().sites.get(&site).get(SitePermission::Images)
+                        == PermissionState::Allow
+                })
+    })
 }
 
-/// What the page gets at document start, in every frame, while [`saves_data`].
-pub fn video_script() -> &'static str {
-    crate::app::settings::VIDEO_SCRIPT
+/// What every page gets at document start, in every frame, while the data saver holds (`saves_data`
+/// without an address). On the pages of the sites let through it does nothing, so it can stay in
+/// from page to page; it changes with those sites.
+pub fn video_script() -> String {
+    let mut sites = ctx().map_or(Vec::new(), |c| c.profile().sites.list());
+    sites.retain(|s| s.images == PermissionState::Allow);
+    let through: Vec<String> = sites.into_iter().map(|s| s.host).collect();
+    crate::app::settings::video_script(&through)
 }
 
 /// Normal tabs only: open ones, up to 10 recently closed, and groups. Replaces the saved session.

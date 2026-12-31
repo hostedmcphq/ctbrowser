@@ -683,6 +683,8 @@
     <string name="data_saver_explained">이미지를 불러오지 않고 동영상이 저절로 시작되지 않습니다. 필터 목록은 직접 요청할 때만 업데이트됩니다. 특정 사이트의 이미지를 보려면 해당 사이트 설정에서 허용하세요.</string>
     <string name="on_mobile_data">모바일 데이터 사용 시</string>
     <string name="held_by_data_saver">데이터 절약으로 보류됨</string>
+    <string name="show_everything_on_this_site">이 사이트에서 모두 표시</string>
+    <string name="x_shows_everything_now">이제 %1$s에서 모두 표시합니다</string>
     <string name="full_page_screenshot">전체 페이지 스크린샷</string>
     <string name="taking_full_page_screenshot">전체 페이지를 캡처하는 중…</string>
     <string name="downloaded_x_without_its_end">%1$s 다운로드됨. 페이지가 매우 길어 끝부분은 빠져 있습니다</string>

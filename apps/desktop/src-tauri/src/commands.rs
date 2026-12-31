@@ -793,7 +793,7 @@ pub async fn secure_dns_info() -> SecureDnsInfo {
 /// (Site settings says so next to Images).
 #[tauri::command]
 pub async fn data_saver_holds() -> bool {
-    ct_core::api::settings::saves_data(crate::network_cost::expensive())
+    ct_core::api::settings::saves_data(crate::network_cost::expensive(), None)
 }
 
 /// Settings' Make CTBrowser your default row.

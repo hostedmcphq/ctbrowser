@@ -52,7 +52,7 @@ pub fn switches(s: &Settings) -> Vec<&'static str> {
 
 /// The script that makes videos wait for a tap, for every frame of a page while the data saver
 /// holds (`metered`: the network costs money).
-pub fn saver(s: &Settings, metered: bool) -> Option<&'static str> {
+pub fn saver(s: &Settings, metered: bool) -> Option<String> {
     s.saves_data(metered)
         .then(ct_core::api::settings::video_script)
 }
@@ -60,8 +60,8 @@ pub fn saver(s: &Settings, metered: bool) -> Option<&'static str> {
 /// Both: what the engines put into every frame of a page. Windows keeps the two apart, because
 /// only the data saver's follows the network.
 #[cfg_attr(windows, allow(dead_code))]
-pub fn scripts(s: &Settings, metered: bool) -> Vec<&'static str> {
-    let mut out = switches(s);
+pub fn scripts(s: &Settings, metered: bool) -> Vec<String> {
+    let mut out: Vec<String> = switches(s).into_iter().map(String::from).collect();
     out.extend(saver(s, metered));
     out
 }

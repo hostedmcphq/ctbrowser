@@ -1,7 +1,19 @@
-(function () {
+(function (through) {
   'use strict';
   var M = window.HTMLMediaElement, V = window.HTMLVideoElement;
   if (!M) return;
+  // through: the sites let through (menu › Show everything on this site), which the core names. The
+  // page's own address counts, not a frame's. Only `===` sees a name: a page may have changed any
+  // function, and those names are none of its business.
+  function letThrough() {
+    var above = location.ancestorOrigins, host = '';
+    try { host = new URL(above && above.length ? above[above.length - 1] : location.href).hostname; } catch (e) { return false; }
+    for (; host; host = host.indexOf('.') < 0 ? '' : host.slice(host.indexOf('.') + 1)) {
+      for (var i = 0; i < through.length; i++) if (host === through[i]) return true;
+    }
+    return false;
+  }
+  if (letThrough()) return;
   var P = M.prototype, play = P.play, load = P.load, attach = Element.prototype.attachShadow, address = URL.createObjectURL;
   var now = performance.now.bind(performance), up = window.parent, chromium = 'InputDeviceCapabilities' in window;
   // What takes a tap itself: a video inside or under it does not.
@@ -413,4 +425,4 @@
   };
   watch(document);
   if (up !== window) up.postMessage(ASK, '*');
-})();
+})([]);

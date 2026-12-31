@@ -559,6 +559,7 @@ Compartilhar imagem
 Compartilhar link
 Este atalho já foi adicionado
 Mostrar
+Mostrar tudo neste site
 Mostrar visualização simplificada
 Mostrar guias
 Mostrando os primeiros 2 MB
@@ -717,6 +718,7 @@ há %1$@ min
 
 
 %1$@ enviou um erro em vez desta página.
+%1$@ agora mostra tudo
 %1$@ demorou demais para responder
 %1$@, não lida
 %1$@ usados de %2$@

@@ -33,9 +33,11 @@ that way, in every tab. A short message says so and offers Undo.
 - **Core:** `settings.savesData {metered, url?}`. With an address it is false when the site's own
   Images setting is Allow; without one it is the rule for all sites, as before (filter lists, Site
   settings). The same rule as a Rust function for the desktop.
-- **Each platform** asks with the address where it already prepares a navigation, so the video script
-  is left out for such a site: Android `applySite`, iOS `PrivacyScripts.current`, macOS and Linux
-  `pagekit::frame_scripts`, Windows `set_frame_scripts`.
+- **Videos:** the video script itself names the sites let through and does nothing on their pages (the
+  top page's address counts). Leaving the script out per page, the first plan, came too late where a
+  script stays with the view: on Windows for every page after such a site, on Android after Back.
+- **Each platform** asks for the script where it already did. Android, iOS, macOS and Linux do so at
+  each navigation. On Windows a changed script takes a moment to be in, so the reload waits for it.
 - **The row** calls the existing `sites.setSitePermission` (Images, Allow) and loads the page again.
   Undo puts the earlier value back and loads again.
 - **Texts:** two new strings in 13 languages: `show_everything_on_this_site`, and

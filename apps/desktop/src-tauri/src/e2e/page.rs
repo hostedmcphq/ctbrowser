@@ -1757,14 +1757,13 @@ fn sitemedia(app: &AppHandle, base: &str) -> bool {
 
 /// The data saver (docs/superpowers/specs/2026-12-19-data-saver-design.md). Off, a page asks for its
 /// image and its videos; on, for none of them, whoever starts them, until the person plays one,
-/// and then for that one alone. A site set to show images shows them; On metered networks follows
-/// the network. Simplified view holds the same back, its video never starts by itself, and it
-/// shows though the network changed since its page. Settings saves the choice, and Site settings
-/// says who holds the images.
+/// and then for that one alone. ⋮ › Show everything on this site lets one site through, from then on
+/// and until Undo, and no other; On metered networks follows the network. Simplified view holds the
+/// same back, its video never starts by itself, and it shows though the network changed since its
+/// page. Settings saves the choice, and Site settings says who holds the images.
 fn datasaver(app: &AppHandle, base: &str, log: &fixture::Log) -> bool {
-    use crate::i18n::tr;
+    use crate::i18n::{tr, tr_args};
     use ct_core::api::{settings, sites};
-    use ct_core::domain::model::{PermissionState as State, SitePermission as Permission};
     const OWN: &str = "String(window.__own)";
     let a = reset(app);
     let w = first(app);
@@ -1774,6 +1773,7 @@ fn datasaver(app: &AppHandle, base: &str, log: &fixture::Log) -> bool {
             .and_then(|mut s| {
                 s.images = "always".into();
                 s.data_saver = choice.into();
+                s.https_first = false; // The fixture's other host, localhost, has no https.
                 settings::save_settings(s)
             })
             .is_ok();
@@ -1857,11 +1857,35 @@ fn datasaver(app: &AppHandle, base: &str, log: &fixture::Log) -> bool {
             ) == "true"
         });
 
-    let site = sites::set_site_permission(here.clone(), Permission::Images, State::Allow).is_ok()
-        && go("site")
-        && poll(|| asked("site")[0]);
+    // ⋮ › Show everything on this site: the row is there while the page is held.
+    let row = || {
+        on_main(app, move |x| {
+            let menu = crate::menu::page_menu(x, x.state::<Tabs>().tab(a).as_ref(), false);
+            menu.is_ok_and(|m| m.get("show-everything").is_some())
+        })
+    };
+    let own = |said: &str| poll(|| tab_eval(app, a, OWN) == format!("\"{said}\""));
+    let offered = go("site") && own("NotAllowedError") && row();
     settled();
-    let site = site && asked("site") == [true, false, false, false, false];
+    let offered = offered && asked("site") == [false; 5];
+    menu(app, "show-everything");
+    let everything = offered && poll(|| asked("site") == [true; 5]) && own("plays") && !row();
+    let host = sites::get_site_settings(here.clone()).map_or(String::new(), |s| s.host);
+    let says_so = tr_args("x_shows_everything_now", &[&host]);
+    let told_so = everything && poll(|| note_text(app) == format!("{says_so}|{}", tr("undo")));
+    chrome_eval(
+        app,
+        "document.querySelector('ct-toolbar .note-action')?.click(); 1",
+    );
+    let undone = told_so && own("NotAllowedError") && row();
+    menu(app, "show-everything");
+    let stays = undone && own("plays") && go("stays") && poll(|| asked("stays") == [true; 5]);
+    // A link from there to another site, which is held as before.
+    let other = here.replace("127.0.0.1", "localhost");
+    tab_eval(app, a, format!("location.href = '{other}?other'; 1"));
+    let another = stays && loaded(app, a, "?other") && own("NotAllowedError") && row();
+    settled();
+    let site = another && asked("other") == [false; 5];
     let _ = sites::reset_site_settings(here.clone());
 
     super::network(app, Some(true));
@@ -1956,7 +1980,8 @@ fn datasaver(app: &AppHandle, base: &str, log: &fixture::Log) -> bool {
         && restored;
     report(json!({
         "mode": "datasaver", "pass": pass, "off": off, "held": held, "alone": alone,
-        "pieces": pieces, "fed": fed, "waited": waited, "site": site,
+        "pieces": pieces, "fed": fed, "waited": waited, "site": site, "offered": offered, "everything": everything,
+        "told_so": told_so, "undone": undone, "stays": stays, "another": another,
         "metered": metered, "free": free, "reader": reader, "reader_held": reader_held,
         "moved": moved, "picked": picked, "told": told, "untold": untold, "lists": lists, "restored": restored,
         "asked": { "off": asked("off"), "on": asked("on"), "site": asked("site"), "costs": asked("costs"), "free": asked("free") },

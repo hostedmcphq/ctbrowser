@@ -28,7 +28,7 @@ final class DataSaverTests: XCTestCase {
         AppSettings.set("images", "always")
         AppSettings.set("data_saver", "off")
         var routes: [String: LocalServer.Response] = [:]
-        for name in ["before", "held", "allowed", "after", "wifi", "cell", "framed"] {
+        for name in ["before", "held", "allowed", "after", "other", "wifi", "cell", "framed"] {
             routes["/\(name)"] = Self.page(name)
             routes["/\(name).png"] = .png
             routes["/\(name).mp4"] = .clip
@@ -207,13 +207,49 @@ final class DataSaverTests: XCTestCase {
         try await assertHeld("framed")
     }
 
-    /// One site let through: its images come, its videos still wait.
-    func testASiteWithImagesAllowedShowsThem() async throws {
+    /// Menu › Show everything on this site: images and videos, now and on the next visit, until Undo.
+    func testOneSiteCanShowEverything() async throws {
+        let (vc, _) = try screen()
+        await vc.browser.webViews.imageListReady?.value
+        func row() -> UIAction? {
+            vc.menuElements().flatMap { ($0 as? UIMenu)?.children ?? [$0] }.compactMap { $0 as? UIAction }
+                .first { $0.title == L("show_everything_on_this_site") }
+        }
+        func tapRow() throws {
+            try XCTUnwrap(row(), "the page is held").perform(NSSelectorFromString("performWithSender:target:"), with: nil, with: nil)
+        }
+        func visit(_ name: String) async throws -> WKWebView {
+            vc.browser.open(base + "/\(name)")
+            let tab = try XCTUnwrap(vc.browser.active)
+            try await waitUntil(20) { tab.web?.title == name && tab.web?.isLoading == false }
+            return try XCTUnwrap(tab.web)
+        }
+        _ = try await visit("before")
+        XCTAssertNil(row(), "nothing is held")
+
         AppSettings.set("data_saver", "always")
-        _ = try CtCore.call("sites.setSitePermission", ["url_or_host": base, "permission": "Images", "state": "Allow"])
-        _ = try await open("/allowed", in: try await browser())
-        try await waitUntil { self.asked("/allowed.png") }
-        try await assertHeld("allowed", ["/allowed.mp4", "/allowed-ahead.mp4"])
+        vc.browser.webViews.refreshRules()
+        let web = try await visit("allowed")
+        try await assertHeld("allowed")
+        try tapRow()
+        try await waitJs(web, "the page in full", "!v.paused && v.currentTime > 0 && p.naturalWidth > 0")
+        XCTAssertTrue(asked("/allowed-ahead.mp4"))
+        XCTAssertNil(row(), "nothing is held here now")
+        XCTAssertEqual(vc.snackButton.configuration?.title, L("undo"))
+
+        vc.snackButton.sendActions(for: .touchUpInside)
+        try await waitJs(web, "the page held again", "document.readyState === 'complete' && v.paused && p.naturalWidth === 0")
+        try tapRow()
+        try await waitJs(web, "the page in full again", "!v.paused && p.naturalWidth > 0")
+
+        let next = try await visit("after")
+        try await waitJs(next, "the next visit", "!v.paused && v.currentTime > 0 && p.naturalWidth > 0")
+
+        // A link from there to another site, which is held as before.
+        _ = try await js(next, "location.href = '\(base.replacingOccurrences(of: "localhost", with: "127.0.0.1"))/other'")
+        try await waitJs(next, "the other site", "location.pathname === '/other' && document.readyState === 'complete'")
+        try await assertHeld("other")
+        XCTAssertNotNil(row(), "the other site is held")
     }
 
     func testOnMobileDataItFollowsTheNetwork() async throws {

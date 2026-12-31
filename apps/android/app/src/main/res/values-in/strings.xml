@@ -680,6 +680,8 @@
     <string name="data_saver_explained">Gambar tidak dimuat dan video tidak mulai sendiri. Daftar filter diperbarui hanya jika Anda memintanya. Untuk melihat gambar di sebuah situs, izinkan di setelan situs tersebut.</string>
     <string name="on_mobile_data">Saat memakai data seluler</string>
     <string name="held_by_data_saver">Ditahan oleh Hemat data</string>
+    <string name="show_everything_on_this_site">Tampilkan semua di situs ini</string>
+    <string name="x_shows_everything_now">%1$s kini menampilkan semuanya</string>
     <string name="full_page_screenshot">Screenshot satu halaman penuh</string>
     <string name="taking_full_page_screenshot">Mengambil screenshot satu halaman penuh…</string>
     <string name="downloaded_x_without_its_end">%1$s selesai didownload. Halaman sangat panjang, jadi bagian akhirnya tidak ikut</string>

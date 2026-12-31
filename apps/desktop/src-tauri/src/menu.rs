@@ -66,6 +66,8 @@ pub enum Action {
     Share,
     DownloadPage,
     FullPageScreenshot,
+    /// ⋮ › Show everything on this site, while the data saver holds the page back.
+    ShowEverything,
     ViewSource,
     ShowReader,
     CloseReader,
@@ -177,6 +179,7 @@ pub const IDS: &[&str] = &[
     "share",
     "download-page",
     "full-page-screenshot",
+    "show-everything",
     "view-source",
     "show-reader",
     "close-reader",
@@ -239,6 +242,7 @@ pub fn action(id: &str) -> Option<Action> {
         "share" => Share,
         "download-page" => DownloadPage,
         "full-page-screenshot" => FullPageScreenshot,
+        "show-everything" => ShowEverything,
         "view-source" => ViewSource,
         "show-reader" => ShowReader,
         "close-reader" => CloseReader,
@@ -466,6 +470,22 @@ pub fn page_menu(
         .iter()
         .map(|i| i as &dyn tauri::menu::IsMenuItem<Wry>)
         .collect();
+    // Only while the data saver holds this page back (docs/superpowers/specs/2026-12-31-show-everything-design.md).
+    let held = tab.filter(|t| web && t.problem.is_none()).is_some_and(|t| {
+        ct_core::api::settings::saves_data(crate::network_cost::expensive(), Some(t.url.clone()))
+    });
+    let everything = match held {
+        true => Some(plain(
+            app,
+            "show-everything",
+            &tr("show_everything_on_this_site"),
+        )?),
+        false => None,
+    };
+    let everything: Vec<&dyn tauri::menu::IsMenuItem<Wry>> = everything
+        .iter()
+        .map(|i| i as &dyn tauri::menu::IsMenuItem<Wry>)
+        .collect();
     let menu = MenuBuilder::new(app)
         .item(&plain(app, "new-tab", &tr("new_tab"))?)
         .item(&plain(app, "new-incognito-tab", &tr("new_incognito_tab"))?)
@@ -498,6 +518,7 @@ pub fn page_menu(
             },
         )?)
         .separator()
+        .items(&everything)
         .item(
             &MenuItemBuilder::with_id("find", tr("find_in_page"))
                 .enabled(web)
@@ -738,6 +759,29 @@ pub fn note_undo(app: &AppHandle, n: u32, text: String, rule: String) {
         "note",
         serde_json::json!({ "text": text, "undo": rule }),
     );
+}
+
+/// Lets the site of tab `id` through the data saver for good, its images and videos; its pages load
+/// again. Undo on the note puts the site's earlier choice back (ui/src/main.ts).
+fn show_everything(app: &AppHandle, n: u32, id: u32) -> Result<(), String> {
+    use ct_core::api::sites;
+    use ct_core::domain::model::{PermissionState, SitePermission};
+    let tabs = app.state::<Tabs>();
+    let url = tabs.tab(id).ok_or("no such tab")?.url;
+    let site = sites::get_site_settings(url.clone()).map_err(|e| e.to_string())?;
+    sites::set_site_permission(url, SitePermission::Images, PermissionState::Allow)
+        .map_err(|e| e.to_string())?;
+    tabs.reload_site(app, Some(&site.host));
+    let _ = app.emit_to(
+        EventTarget::webview(window::chrome(n)),
+        "note",
+        serde_json::json!({
+            "text": tr_args("x_shows_everything_now", &[&site.host]),
+            "site": site.host,
+            "images": site.images,
+        }),
+    );
+    Ok(())
 }
 
 /// A note with Switch, which shows tab `tab` (a tab opened behind).
@@ -1345,6 +1389,7 @@ pub fn run(app: &AppHandle, id: &str) {
             crate::page_shot::save(app, id);
             Ok(())
         }),
+        ShowEverything => on_active(&|id| show_everything(app, w, id)),
         ViewSource => on_active(&|id| tabs.open_source(app, id).map(|_| ())),
         ShowReader => on_active(&|id| tabs.show_reader(app, id)),
         BlockElement => on_active(&|id| crate::picker::start(app, id)),

@@ -47,8 +47,8 @@ final class TabWebViews: NSObject, WKNavigationDelegate, WKUIDelegate {
     /// The network costs money (metered or Low Data Mode): "Only on Wi-Fi" and the data saver hold
     /// things back on it.
     var expensive: () -> Bool = { NetworkCost.shared.expensive }
-    /// The data saver holds images and videos back now.
-    var savesData: Bool { DataSaver.holds(metered: expensive()) }
+    /// The data saver holds images and videos back now, on the page at `url` when given.
+    func savesData(on url: URL? = nil) -> Bool { DataSaver.holds(metered: expensive(), on: url) }
     private var tabs: [ObjectIdentifier: Tab] = [:]
     private var observers: [ObjectIdentifier: [NSKeyValueObservation]] = [:]
     /// Hosts opened through "Open anyway" while the app runs.

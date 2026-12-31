@@ -266,6 +266,7 @@ class TabWebViews(
     private val gpc = java.util.WeakHashMap<WebView, androidx.webkit.ScriptHandler?>()
     private val noWebrtc = java.util.WeakHashMap<WebView, androidx.webkit.ScriptHandler?>()
     private val heldVideo = java.util.WeakHashMap<WebView, androidx.webkit.ScriptHandler?>()
+    private val heldVideoJs = java.util.WeakHashMap<WebView, String>()
 
     /**
      * Settings for every page (docs/09 §11.3, §11.4): text size, zoom on sites that turn it off,
@@ -284,16 +285,27 @@ class TabWebViews(
         // In every frame (§5.4): the GPC signal, and no WebRTC when the person chose so.
         startScript(gpc, web, GPC_JS, prefs.gpc)
         startScript(noWebrtc, web, noWebrtcJs, prefs.blockWebrtc)
-        val saves = savesData()
-        startScript(heldVideo, web, if (saves) videoJs else "", saves)
+        holdVideos(web)
     }
 
-    /** The data saver holds things back now; the rule is the core's, and off costs nothing. */
-    fun savesData(): Boolean = prefs.dataSaver != "off" &&
-        ask("settings.savesData", JSONObject().put("metered", metered())) == true
+    /**
+     * Videos wait for a tap from the next page on (WebView alone lets muted ones start), or start
+     * as always. The core's script names the sites let through, so it changes with them.
+     */
+    private fun holdVideos(web: WebView) {
+        val js = if (savesData()) ask("settings.videoScript") as? String ?: "" else ""
+        if (js == heldVideoJs[web].orEmpty()) return
+        heldVideoJs[web] = js
+        startScript(heldVideo, web, "", on = false)
+        startScript(heldVideo, web, js, on = js.isNotEmpty())
+    }
 
-    /** Videos wait for a tap: WebView alone lets muted ones start. */
-    private val videoJs by lazy { ask("settings.videoScript") as? String ?: "" }
+    /**
+     * The data saver holds things back now, on the page at [url] when given: a site can be let
+     * through (menu › Show everything on this site). The rule is the core's, and off costs nothing.
+     */
+    fun savesData(url: String? = null): Boolean = prefs.dataSaver != "off" &&
+        ask("settings.savesData", JSONObject().put("metered", metered()).put("url", url ?: JSONObject.NULL)) == true
 
     /** Answered from the core's memory, no I/O. */
     private fun ask(method: String, args: JSONObject = JSONObject()): Any? =
@@ -448,6 +460,7 @@ class TabWebViews(
             WebViewCompat.setAudioMuted(web, SitePolicy.state(url, SitePermission.Sound) == PermissionState.Block)
         }
         applyImages(web, url)
+        holdVideos(web)
         return uaChanged
     }
 

@@ -1,6 +1,6 @@
 // CTBrowser desktop chrome (ADR-31): tab strip and toolbar over the page webviews. The core starts
 // with the system's language and time zone (boot), then the first tab opens.
-import { call, listen } from "./ipc.js";
+import { call, core, listen } from "./ipc.js";
 import { h, icon } from "./dom.js";
 import { setStrings, t } from "./i18n.js";
 // Side-effect imports define <ct-tabstrip>, <ct-toolbar>, <ct-problem> and <ct-incognito>; the
@@ -209,8 +209,16 @@ async function start(): Promise<void> {
   // `tab`: a tab opened behind; Switch shows it.
   // `undo`: a rule Block element stored; Undo takes it out again.
   // `closed`: the person closed tabs; Undo brings them back.
-  await listen<{ text: string; tab?: number; undo?: string; closed?: boolean }>("note", (e) => {
-    const { tab, undo } = e;
+  // `site`: the data saver lets it through now; Undo puts its earlier choice for Images back.
+  await listen<{ text: string; tab?: number; undo?: string; closed?: boolean; site?: string; images?: string }>("note", (e) => {
+    const { tab, undo, site, images } = e;
+    if (site !== undefined) {
+      const back = async () => {
+        await core("sites.setSitePermission", { url_or_host: site, permission: "Images", state: images });
+        await call("site_changed", { site });
+      };
+      return bar.note(e.text, { label: t("undo"), run: () => void back() });
+    }
     if (e.closed) return bar.note(e.text, { label: t("undo"), run: () => void call("tab_undo_close") });
     if (undo !== undefined) return bar.note(e.text, { label: t("undo"), run: () => void call("filter_undo", { rule: undo }) });
     bar.note(e.text, tab === undefined ? undefined : { label: t("switch_to_tab"), run: () => void call("tab_activate", { id: tab }) });

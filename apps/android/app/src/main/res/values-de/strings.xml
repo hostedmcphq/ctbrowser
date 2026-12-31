@@ -696,6 +696,8 @@
     <string name="data_saver_explained">Bilder werden nicht geladen und Videos starten nicht von selbst. Filterlisten werden nur aktualisiert, wenn Sie es verlangen. Um die Bilder einer Website zu sehen, erlauben Sie sie in deren Website-Einstellungen.</string>
     <string name="on_mobile_data">Bei mobilen Daten</string>
     <string name="held_by_data_saver">Vom Datensparmodus zurückgehalten</string>
+    <string name="show_everything_on_this_site">Alles auf dieser Website anzeigen</string>
+    <string name="x_shows_everything_now">%1$s zeigt jetzt alles</string>
     <string name="full_page_screenshot">Screenshot der ganzen Seite</string>
     <string name="taking_full_page_screenshot">Screenshot der ganzen Seite wird erstellt…</string>
     <string name="downloaded_x_without_its_end">%1$s heruntergeladen. Die Seite ist sehr lang, daher fehlt ihr Ende</string>

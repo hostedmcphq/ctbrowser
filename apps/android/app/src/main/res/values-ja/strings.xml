@@ -683,6 +683,8 @@
     <string name="data_saver_explained">画像は読み込まれず、動画は自動で始まりません。フィルタリストは指示したときだけ更新されます。サイトの画像を見るには、そのサイトの設定で許可してください。</string>
     <string name="on_mobile_data">モバイルデータ使用時</string>
     <string name="held_by_data_saver">データセーバーにより保留中</string>
+    <string name="show_everything_on_this_site">このサイトではすべて表示</string>
+    <string name="x_shows_everything_now">%1$s ですべて表示します</string>
     <string name="full_page_screenshot">ページ全体のスクリーンショット</string>
     <string name="taking_full_page_screenshot">ページ全体を撮影しています…</string>
     <string name="downloaded_x_without_its_end">%1$s をダウンロードしました。ページが長いため、最後の部分は含まれていません</string>

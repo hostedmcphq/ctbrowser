@@ -710,6 +710,8 @@
     <string name="data_saver_explained">Las imágenes no se cargan y los videos no empiezan solos. Las listas de filtros se actualizan solo cuando lo pides. Para ver las imágenes de un sitio, permítelas en su configuración.</string>
     <string name="on_mobile_data">Con datos móviles</string>
     <string name="held_by_data_saver">Retenidas por Ahorro de datos</string>
+    <string name="show_everything_on_this_site">Mostrar todo en este sitio</string>
+    <string name="x_shows_everything_now">%1$s ahora muestra todo</string>
     <string name="full_page_screenshot">Captura de la página completa</string>
     <string name="taking_full_page_screenshot">Capturando la página completa…</string>
     <string name="downloaded_x_without_its_end">Se descargó %1$s. La página es muy larga, así que falta el final</string>
