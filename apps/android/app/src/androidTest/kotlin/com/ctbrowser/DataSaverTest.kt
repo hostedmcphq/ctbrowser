@@ -181,11 +181,15 @@ class DataSaverTest {
                 until(s, "the boxes", "[a, b, g].every(box) && lost === 0")
                 SystemClock.sleep(1500)
                 for (file in listOf("/a.png", "/b.png", "/gone.png")) assertTrue("$file stays on the server", !web.asked(file))
-                waitFor(s, "their count") { heldThisWeek() == before + 3 }
+                val counted = SystemClock.uptimeMillis() + 20_000
+                while (heldThisWeek() != before + 3 && SystemClock.uptimeMillis() < counted) SystemClock.sleep(100)
+                assertEquals("their count", before + 3, heldThisWeek())
                 s.onActivity { it.openScreen("adblock") }
                 val line = app.getString(R.string.images_and_videos_held_this_week, com.ctbrowser.core.Format.digits(before + 3))
                 waitFor(s, "the week's line") { a -> find(a.window.decorView) { it is TextView && it.text.toString() == line } != null }
                 s.onActivity { it.navigator.pop() }
+                // The screen takes 150 ms to leave, and a tap in that time is its own.
+                waitFor(s, "the page without the screen") { a -> find(a.window.decorView) { it is TextView && it.text.toString() == line } == null }
                 assertEquals("\"300 × 150\"", js(s, "a.getBoundingClientRect().width + ' × ' + a.getBoundingClientRect().height"))
                 until(s, "its description", "decodeURIComponent(a.style.content).includes('Boats &amp; &lt;gulls>')")
 
@@ -194,14 +198,15 @@ class DataSaverTest {
                 assertTrue(!web.asked("/b.png"))
 
                 // The box in the link: a long press, then its row.
-                s.onActivity { a -> press(a, 100f, 200f) }
+                val (x, y) = middle(s, "b")
+                s.onActivity { a -> press(a, x, y) }
                 waitFor(s, "the image's menu") { a -> shown(a, R.string.load_image) != null && shown(a, R.string.open_in_new_tab) != null }
                 s.onActivity { a -> click(shown(a, R.string.load_image)!!) }
                 until(s, "the image in the link", "b.naturalWidth > 0 && !box(b)")
                 assertTrue(!web.asked("/gone.png"))
                 waitFor(s, "the closed menu") { a -> shown(a, R.string.open_in_new_tab) == null }
 
-                tap(s, 100f, 300f)
+                middle(s, "g").let { (x, y) -> tap(s, x, y) }
                 until(s, "an image that is not there", "lost === 1 && !box(g)")
 
                 // On Wi-Fi all that wait come at once; the next page waits for nothing.
@@ -375,17 +380,26 @@ class DataSaverTest {
         instrumentation.sendPointerSync(MotionEvent.obtain(down, down + 50, MotionEvent.ACTION_UP, x, y, 0))
     }
 
-    private fun js(s: ActivityScenario<BrowserActivity>, source: String): String {
+    /** The middle of element [id] on the page: an image that came may have moved the ones below it. */
+    private fun middle(s: ActivityScenario<BrowserActivity>, id: String): Pair<Float, Float> {
+        val (x, y) = js(s, "(r => [r.x + r.width / 2, r.y + r.height / 2].join())($id.getBoundingClientRect())").trim('"').split(',').map { it.toFloat() }
+        return x to y
+    }
+
+    private fun js(s: ActivityScenario<BrowserActivity>, source: String): String =
+        checkNotNull(answer(s, source, 10)) { "no answer for $source" }
+
+    /** Null without an answer: a page that goes while it is asked takes the question with it. */
+    private fun answer(s: ActivityScenario<BrowserActivity>, source: String, seconds: Long): String? {
         val latch = CountDownLatch(1)
-        var result = ""
+        var result: String? = null
         s.onActivity { a -> a.graph.tabs.active!!.web!!.evaluateJavascript(source) { result = it; latch.countDown() } }
-        check(latch.await(10, TimeUnit.SECONDS)) { "no answer for $source" }
-        return result
+        return if (latch.await(seconds, TimeUnit.SECONDS)) result else null
     }
 
     private fun waitJs(s: ActivityScenario<BrowserActivity>, what: String, source: String) {
         val deadline = SystemClock.uptimeMillis() + 20_000
-        while (js(s, source) != "true") {
+        while (answer(s, source, 3) != "true") {
             check(SystemClock.uptimeMillis() < deadline) { "timed out waiting for $what: " + js(s, "v.paused + ' ' + v.currentTime + ' ' + v.readyState + ' ' + p.naturalWidth") }
             SystemClock.sleep(150)
         }
@@ -393,7 +407,7 @@ class DataSaverTest {
 
     private fun until(s: ActivityScenario<BrowserActivity>, what: String, source: String) {
         val deadline = SystemClock.uptimeMillis() + 20_000
-        while (js(s, source) != "true") {
+        while (answer(s, source, 3) != "true") {
             check(SystemClock.uptimeMillis() < deadline) { "timed out waiting for $what: " + js(s, "[...document.images].map(i => i.outerHTML.slice(0, 160)).join()") }
             SystemClock.sleep(150)
         }
