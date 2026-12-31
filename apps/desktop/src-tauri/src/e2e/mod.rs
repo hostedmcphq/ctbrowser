@@ -574,7 +574,7 @@ pub fn run(app: AppHandle, mode: String) {
                     poll(|| heading(&app) == format!("{:?}", crate::i18n::tr("ad_blocking")));
                 let label = chrome_eval(
                     &app,
-                    "document.querySelector('ct-screen .stat-label')?.textContent ?? ''",
+                    "document.querySelector('ct-screen .stat-label')?.firstChild.textContent ?? ''",
                 );
                 let stats = label
                     == format!("{:?}", crate::i18n::tr("nothing_blocked_yet_this_week"))
