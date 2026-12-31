@@ -34,6 +34,9 @@ Sampai 29 Desember hanya tag `desktop-v*` yang dikirim CI, dan itu pun setengah.
     - Mac ke review;
     - commit draf Microsoft Store;
     - snap ke `edge` dan `stable`.
+- **Catatan rilis dulu, baru tag** (31 Desember, pemilik: "catatan rilis harus selalu di buat jadi push tag sudah siap dan submit"). Catatan ditulis bersama kenaikan versi, untuk semua toko dan bahasa.
+  - Tag desktop berhenti di langkah pertama tiap job toko bila catatan versinya belum ada (`asc_mac.py tag-version`): `msstore/whats-new.json`, `app-store/<locale>/whats_new.txt`, dan `mac-notes-version.txt`. Tag mobile sudah diperiksa `guard`.
+  - Deskripsi Microsoft Store dan snap ikut tag. Deskripsi App Store (`tool/asc.py listing`) dan Play (`tool/play.py listing`) dikirim terpisah, sebelum tag.
 - **Pengulangan.** `repeat` pada tag membangun dan mengirim satu toko lagi. Di `publish`, langkah tiap toko jalan bila build toko itu jalan, walaupun langkah toko lain gagal.
   - `finish` yang diulang setelah submit berhasil tidak mengirim dua kali.
   - Versi lain yang sedang menunggu review atau sedang direview menghentikan `finish`, dan namanya disebut.

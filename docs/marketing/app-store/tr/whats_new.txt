@@ -1,0 +1,3 @@
+• Veri tasarrufu: bekletilen her görsel artık yerinde bir kutu olarak görünüyor. Yalnızca o görseli yüklemek için kutuya tıklayın.
+• Menüdeki "Bu sitede her şeyi göster", veri tasarrufu açık kalırken tek bir siteyi eksiksiz yükler.
+• Menüdeki "Bozuk siteyi bildir" bir rapor hazırlar. Siz paylaşana kadar hiçbir şey gönderilmez.

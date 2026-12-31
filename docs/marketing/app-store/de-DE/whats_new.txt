@@ -1,0 +1,3 @@
+• Datensparmodus: Jedes zurückgehaltene Bild ist jetzt ein Feld an seinem Platz. Klicke auf eines, um nur dieses Bild zu laden.
+• „Alles auf dieser Website anzeigen“ im Menü lädt eine Website vollständig, während der Datensparmodus an bleibt.
+• „Defekte Website melden“ im Menü stellt einen Bericht zusammen. Gesendet wird erst etwas, wenn du ihn teilst.

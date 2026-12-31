@@ -141,6 +141,29 @@ class TagVersion(unittest.TestCase):
                 m.tag_version(tag)
 
 
+class DesktopNotes(unittest.TestCase):
+    """A tag submits by itself, so notes that are missing stop it before anything is built."""
+
+    def test_the_repository_has_the_notes_of_one_version_for_every_store(self):
+        version = (m.LISTING.parent / "mac-notes-version.txt").read_text(encoding="utf-8").strip()
+        self.assertEqual(m.desktop_notes_missing(version), [])
+
+    def test_each_store_without_notes_for_the_version_is_named(self):
+        found = " | ".join(m.desktop_notes_missing("9.9.9"))
+        self.assertIn("whats-new.json", found)
+        self.assertIn("mac-notes-version.txt", found)
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d) / "marketing"
+            (root / "msstore").mkdir(parents=True)
+            (root / "msstore/whats-new.json").write_text('{"version": "9.9.9"}')
+            (root / "mac-notes-version.txt").write_text("9.9.9\n")
+            for loc, text in (("en-US", "Faster tabs."), ("id", " ")):
+                (root / "app-store" / loc).mkdir(parents=True)
+                (root / "app-store" / loc / "whats_new.txt").write_text(text)
+            (root / "app-store" / "ja").mkdir()
+            self.assertEqual(m.desktop_notes_missing("9.9.9", root), ["app-store/id/whats_new.txt", "app-store/ja/whats_new.txt"])
+
+
 class MobileTag(unittest.TestCase):
     def test_mobile_tag(self):
         self.assertEqual(m.tag_version("mobile-v1.0.7", "mobile"), "1.0.7")

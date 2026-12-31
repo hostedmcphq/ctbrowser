@@ -11,6 +11,8 @@
         # the macOS version, altool validate and upload, Apple's processing, the build on the
         # version, "What's New", the iOS review notes, then the review submission (the release
         # workflow runs it for a tag desktop-v<version>; a rerun never submits twice)
+    python3 -I tool/asc_mac.py tag-version desktop-v1.0.1
+        # the tag's version; for a desktop tag it stops when a store has no release notes for it
 
 Signing files live in ~/.appstoreconnect/ctbrowser-mas/ (CT_MAS_DIR), outside the repository:
 <kind>.key, .csr, .cer, .pem, .p12 and .p12.password, 0600. The account (team 59T9LR42SG) and the
@@ -21,6 +23,7 @@ a key or a password. The key and the token come from tool/asc.py.
 import argparse
 import base64
 import datetime
+import json
 import os
 import pathlib
 import re
@@ -155,6 +158,32 @@ def tag_version(tag: str, line: str = "desktop") -> str:
     if not found:
         sys.exit(f"{tag!r} is not a {line} release tag ({line}-v<major>.<minor>.<patch>)")
     return found.group(1)
+
+
+def desktop_notes_missing(version: str, root: pathlib.Path | None = None) -> list[str]:
+    """The release notes a desktop tag needs and the repository does not have (docs/marketing)."""
+    root = root or LISTING.parent
+    found = []
+    windows = json.loads((root / "msstore/whats-new.json").read_text(encoding="utf-8"))["version"]
+    if windows != version:
+        found.append(f"msstore/whats-new.json is for {windows}")
+    marker = root / "mac-notes-version.txt"
+    mac = marker.read_text(encoding="utf-8").strip() if marker.is_file() else "missing"
+    if mac != version:
+        found.append(f"mac-notes-version.txt says {mac}")
+    for folder in sorted(p for p in (root / "app-store").iterdir() if p.is_dir()):
+        file = folder / "whats_new.txt"
+        if not file.is_file() or not file.read_text(encoding="utf-8").strip():
+            found.append(f"app-store/{folder.name}/whats_new.txt")
+    return found
+
+
+def cmd_tag_version(args) -> None:
+    version = tag_version(args.tag, args.line)
+    missing = desktop_notes_missing(version) if args.line == "desktop" else []
+    if missing:
+        sys.exit(f"write the release notes of {version} first (docs/marketing): " + "; ".join(missing))
+    print(version)
 
 
 def upload_result(output: str) -> str:
@@ -359,7 +388,7 @@ def main() -> None:
     t = sub.add_parser("tag-version")
     t.add_argument("tag")
     t.add_argument("--line", default="desktop", choices=sorted(TAGS))
-    t.set_defaults(run=lambda a: print(tag_version(a.tag, a.line)))
+    t.set_defaults(run=cmd_tag_version)
     args = p.parse_args()
     args.run(args)
 

@@ -1,0 +1,3 @@
+• Économiseur de données : chaque image retenue est désormais un cadre à sa place. Cliquez sur l’un d’eux pour charger uniquement cette image.
+• « Tout afficher sur ce site », dans le menu, charge un site en entier pendant que l’économiseur de données reste activé.
+• « Signaler un site défaillant », dans le menu, prépare un rapport. Rien n’est envoyé tant que vous ne le partagez pas.
