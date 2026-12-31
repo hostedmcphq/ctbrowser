@@ -130,7 +130,9 @@ object FastInterceptor {
         override fun read(): Int = throw IOException("blocked")
     }
 
-    /** `data:<mime>;base64,<payload>` from a `$redirect` resource. */
+    private val OPEN = mapOf("Access-Control-Allow-Origin" to "*")
+
+    /** `data:<mime>;base64,<payload>` from a `$redirect` resource; readable for a tag with `crossorigin`. */
     private fun fromDataUrl(dataUrl: String): WebResourceResponse {
         val comma = dataUrl.indexOf(',')
         if (!dataUrl.startsWith("data:") || comma < 0) return empty()
@@ -138,6 +140,6 @@ object FastInterceptor {
         val payload = dataUrl.substring(comma + 1)
         val bytes = if (meta.endsWith(";base64")) Base64.decode(payload, Base64.DEFAULT)
         else URLDecoder.decode(payload, "UTF-8").toByteArray()
-        return WebResourceResponse(meta.substringBefore(';'), "utf-8", 200, "OK", emptyMap(), ByteArrayInputStream(bytes))
+        return WebResourceResponse(meta.substringBefore(';'), "utf-8", 200, "OK", OPEN, ByteArrayInputStream(bytes))
     }
 }

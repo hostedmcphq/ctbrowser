@@ -47,6 +47,8 @@ Notable changes per release. Dates are UTC. The format follows
 - Fixed: a tracker or picture with a bad certificate put "Your connection is not private" over the
   whole page. Only that request fails now; the warning is for the page's own certificate.
 - Fixed: the number of blocked requests stood still once a page had loaded. It goes on counting.
+- Fixed: the empty script that takes the place of an ad script failed on pages that ask for it with
+  `crossorigin`, as Google's own ad snippet does, and such a page took that for an ad blocker.
 
 ### iOS
 

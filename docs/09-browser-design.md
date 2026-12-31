@@ -202,7 +202,7 @@ Aturan `adblock` dengan opsi tipe (`$script`, `$image`) kadang meleset karena te
 | Tipe | Respons |
 |---|---|
 | Semua di MVP | `200 OK`, `text/plain`, body kosong (06 §8.2) |
-| Dengan redirect resource (Fase 2) | Body resource (`noop.js` → `(function(){})()`, gambar 1×1 transparan, `noop.json` → `{}`) dengan `contentType` sesuai |
+| Dengan redirect resource (Fase 2) | Body resource (`noop.js` → `(function(){})()`, gambar 1×1 transparan, `noop.json` → `{}`) dengan `contentType` sesuai dan `Access-Control-Allow-Origin: *` (31 Desember 2026), supaya tag skrip dengan `crossorigin` juga menerimanya |
 | `Subdocument` (iframe iklan) | Body kosong; ruang iframe disembunyikan oleh aturan kosmetik bila ada |
 
 ### 3.5 Kosmetik

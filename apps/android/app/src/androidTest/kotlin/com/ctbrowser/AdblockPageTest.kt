@@ -125,6 +125,25 @@ class AdblockPageTest {
         }
     }
 
+    /**
+     * A script a list replaces loads for a tag that asks with `crossorigin` too, as Google's own ad
+     * snippet does: without the header the page would get an error and take it for an ad blocker.
+     */
+    @Test
+    fun aReplacedScriptLoadsFromAnotherSite() {
+        ActivityScenario.launch(BrowserActivity::class.java).use { s ->
+            waitFor(s, "the tab session") { it.graph.tabs.active != null }
+            s.onActivity { it.navigate(page, typed = true) }
+            waitFor(s, "the fixture page") { a ->
+                a.graph.tabs.active!!.let { it.url == page && !it.loading && it.progress >= 100 }
+            }
+            js(s, SWAPPED)
+            val deadline = SystemClock.uptimeMillis() + 10_000
+            while (js(s, "window.swaps.length") != "2" && SystemClock.uptimeMillis() < deadline) SystemClock.sleep(100)
+            assertEquals("\"plain:loaded crossorigin:loaded\"", js(s, "window.swaps.join(' ')"))
+        }
+    }
+
     /** A page goes on asking behind another tab: its count is up to date when it shows again. */
     @Test
     fun whatATabBlockedInTheBackgroundShowsWhenItComesBack() {
@@ -353,6 +372,21 @@ class AdblockPageTest {
             })();
         """.trimIndent()
 
+        /** The script the list replaces, asked for with and without `crossorigin`. */
+        val SWAPPED = """
+            window.swaps = [];
+            (async () => {
+              for (const cors of [null, 'anonymous']) await new Promise(done => {
+                const e = document.createElement('script');
+                e.crossOrigin = cors;
+                e.onload = () => done(swaps.push((cors ? 'crossorigin' : 'plain') + ':loaded'));
+                e.onerror = () => done(swaps.push((cors ? 'crossorigin' : 'plain') + ':error'));
+                e.src = 'https://swapped-ad.example/ads-lib.js?' + cors;
+                document.body.append(e);
+              });
+            })();
+        """.trimIndent()
+
         val LIST = """
             ! Title: G2 fixture list
             /ads/*
@@ -362,6 +396,7 @@ class AdblockPageTest {
             ||127.0.0.1^
             ${'$'}removeparam=bi_track
             ||pop-ad.example^${'$'}popup
+            ||swapped-ad.example^${'$'}script,redirect=noop.js
         """.trimIndent()
 
         /** A page that is one big link opening [href] in a new tab. */
