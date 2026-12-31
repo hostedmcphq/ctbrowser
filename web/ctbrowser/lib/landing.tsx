@@ -191,7 +191,7 @@ export function Landing({ lang }: { lang: Lang }) {
         <div className="panel">
           <Path lang={lang} page="/download" />
           <p className="number" aria-hidden="true">
-            <span id="kb" data-n="2926">
+            <span id="kb" data-n={c.size.number.replace(",", ".")}>
               {c.size.number}
             </span>
             <span className="unit">{c.size.unit}</span>

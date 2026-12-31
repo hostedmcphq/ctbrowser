@@ -11,9 +11,10 @@ export const LANGS: Record<Lang, { prefix: string; name: string; htmlLang: strin
 
 export const SITE = "https://ctbrowser.com";
 export const SUPPORT = "support@billiongroup.net";
-/** The stores that are live: Google Play since 14 December 2026, Microsoft Store since 31 December 2026. */
+/** The stores that are live: Google Play since 14 December 2026, Microsoft Store and Snap Store since 31 December 2026. */
 export const PLAY = "https://play.google.com/store/apps/details?id=com.ctbrowser";
 export const MSSTORE = "https://apps.microsoft.com/detail/9n46zg35f32t";
+export const SNAP = "https://snapcraft.io/ctbrowser";
 
 type Def = { term: string; text: string };
 type SecRow = { kind: "https" | "dns" | "ip" | "lock" | "gpc"; title: string; text: string };
@@ -34,8 +35,8 @@ export type Copy = {
 
 /**
  * The home page. Claims: the Play listing, the privacy policy, app strings (lib/copy-topics.ts
- * names the files), and two measurements: 2,926 KB (tool/size_report.py --download, 7 December
- * 2026) and the 10 requests the app counted on the demo page (docs/marketing/store-shots.md).
+ * names the files), and two measurements: 2.2 MB (what Google Play shows for 1.0.8, and its own APKs measured,
+ * docs/09 §8.4; 31 December 2026) and the 10 requests the app counted on the demo page (docs/marketing/store-shots.md).
  */
 export const COPY: Record<Lang, Copy> = {
   en: {
@@ -50,7 +51,7 @@ export const COPY: Record<Lang, Copy> = {
       lead: "CTBrowser is a private browser with the ad blocker built in. Ads, trackers and pop-ups are stopped before they load, so they never reach your screen or use your data.",
       cta: "Download CTBrowser",
       how: "See how it works",
-      facts: ["Under 3 MB on Android", "No account", "No analytics"],
+      facts: ["2.2 MB on Android", "No account", "No analytics"],
       scroll: "Scroll",
     },
     ads: {
@@ -91,11 +92,11 @@ export const COPY: Record<Lang, Copy> = {
       more: "All security settings",
     },
     size: {
-      number: "2,926",
-      unit: "KB",
+      number: "2.2",
+      unit: "MB",
       title: "Small, because your device already has the engine",
       text: "On Android, pages are drawn by Android System WebView, which is already on your phone and is updated through Google Play. CTBrowser adds the ad blocker, written in Rust and run on your device, and the browser around it.",
-      source: "Download size on Android for a 64-bit ARM phone, measured on 7 December 2026.",
+      source: "Download size on Google Play for a 64-bit ARM phone, version 1.0.8, measured on 31 December 2026.",
       more: "The engine on each platform",
     },
     privacy: {
@@ -119,7 +120,7 @@ export const COPY: Record<Lang, Copy> = {
         { href: "/private-browsing#search", title: "Trending searches", text: "Only your country code is sent." },
       ],
       closing: "One browser, on every device.",
-      closingSub: "Android is on Google Play and Windows on Microsoft Store. iOS, macOS and Linux are on the way.",
+      closingSub: "Android is on Google Play, Windows on Microsoft Store and Linux on Snap Store. iOS and macOS are on the way.",
       cta: "Go to downloads",
     },
     notFound: { title: "This page does not exist", text: "The address may be mistyped, or the page has moved.", home: "Go to the CTBrowser home page" },
@@ -136,7 +137,7 @@ export const COPY: Record<Lang, Copy> = {
       lead: "CTBrowser adalah browser pribadi dengan pemblokir iklan bawaan. Iklan, pelacak dan pop-up dihentikan sebelum dimuat, jadi tidak muncul di layar dan tidak memakai kuota Anda.",
       cta: "Unduh CTBrowser",
       how: "Lihat cara kerjanya",
-      facts: ["Unduhan Android di bawah 3 MB", "Tanpa akun", "Tanpa analitik"],
+      facts: ["Unduhan Android 2,2 MB", "Tanpa akun", "Tanpa analitik"],
       scroll: "Gulir",
     },
     ads: {
@@ -177,11 +178,11 @@ export const COPY: Record<Lang, Copy> = {
       more: "Semua pengaturan keamanan",
     },
     size: {
-      number: "2.926",
-      unit: "KB",
+      number: "2,2",
+      unit: "MB",
       title: "Kecil, karena perangkat Anda sudah punya mesinnya",
       text: "Di Android, halaman ditampilkan oleh Android System WebView, yang sudah ada di ponsel Anda dan diperbarui lewat Google Play. CTBrowser menambahkan pemblokir iklan, ditulis dengan Rust dan berjalan di perangkat Anda, serta browser di sekelilingnya.",
-      source: "Ukuran unduhan Android untuk ponsel ARM 64-bit, diukur 7 Desember 2026.",
+      source: "Ukuran unduhan di Google Play untuk ponsel ARM 64-bit, versi 1.0.8, diukur 31 Desember 2026.",
       more: "Mesin halaman di tiap platform",
     },
     privacy: {
@@ -205,7 +206,7 @@ export const COPY: Record<Lang, Copy> = {
         { href: "/private-browsing#search", title: "Penelusuran trending", text: "Hanya kode negara Anda yang dikirim." },
       ],
       closing: "Satu browser, di setiap perangkat Anda.",
-      closingSub: "Android sudah ada di Google Play dan Windows di Microsoft Store. iOS, macOS dan Linux menyusul.",
+      closingSub: "Android sudah ada di Google Play, Windows di Microsoft Store dan Linux di Snap Store. iOS dan macOS menyusul.",
       cta: "Ke halaman unduh",
     },
     notFound: { title: "Halaman ini tidak ada", text: "Alamatnya mungkin salah ketik, atau halamannya sudah pindah.", home: "Ke beranda CTBrowser" },

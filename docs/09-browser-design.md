@@ -551,6 +551,8 @@ Logo enam mesin pencari (20 Desember 2026, permintaan pemilik) di Welcome dan Se
 
 Hemat data lanjutan (31 Desember 2026: kotak gambar tertahan, Show everything on this site, laporan situs rusak, hitungan mingguan), 1.0.7 → sesudahnya di mesin CI yang sama: unduhan APK arm64 3.058.922 → 3.073.689 B (+14.767 B, +0,5%); IPA 3.965.243 → 3.999.057 B (+33.814 B, +0,9%), tanpa `Symbols` yang tidak sampai ke pengguna 2.471.891 → 2.491.999 B (+20.108 B, +0,8%).
 
+Ukuran di Google Play (1.0.8, 31 Desember 2026): ponsel pemilik menampilkan 2,2 MB. APK buatan Play untuk arm64 (`generatedApks`, varian 3: master 1.850.359 B + arm64 4.169.951 B) menjadi 2.166.044 B dengan `brotli -q 11` dan 2.707.203 B dengan `gzip -9`. `tool/size_report.py --download` (3.073.689 B) lebih besar karena menghitung `resources.arsc` tanpa kompresi dan sisanya dengan deflate: angka itu untuk membandingkan build, bukan ukuran yang dilihat pengguna.
+
 ---
 
 ### 8.5 Ukuran desktop (ADR-31)

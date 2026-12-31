@@ -53,10 +53,10 @@ export function mount(canvas: HTMLCanvasElement, { lang, tier }: MountOpts): () 
   let counted = false, lastSide = "";
   const countUp = () => {
     counted = true;
-    const n = Number(kb.dataset.n), fmt = new Intl.NumberFormat(lang === "id" ? "id-ID" : "en-US"), t0 = performance.now();
+    const n = Number(kb.dataset.n), fmt = new Intl.NumberFormat(lang === "id" ? "id-ID" : "en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 }), t0 = performance.now();
     const step = (t: number) => {
       const u = clamp((t - t0) / 1400), e = 1 - Math.pow(1 - u, 3);
-      kb.textContent = fmt.format(Math.round(n * e));
+      kb.textContent = fmt.format(n * e);
       if (u < 1) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
