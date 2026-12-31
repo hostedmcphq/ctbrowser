@@ -46,6 +46,9 @@ if [ -n "${CT_E2E_SANDBOX:-}" ]; then
   bin="$app/Contents/MacOS/ctbrowser"
 fi
 d=$(mktemp -d); fail=0
+# Windows: the downloads folder as the system writes it. Git Bash would hand over C:/.../downloads, and
+# WebView2 fails a download whose path has forward slashes; the app's own folder never has them.
+downloads=$d/downloads; command -v cygpath >/dev/null && downloads="$(cygpath -wl "$d")\\downloads"
 # Linux: the app's and WebKitGTK's own folders follow XDG; this run keeps them in its data folder.
 xdg=(); [ "$(uname)" = Linux ] && xdg=(XDG_DATA_HOME="$d/xdg/data" XDG_CACHE_HOME="$d/xdg/cache" XDG_CONFIG_HOME="$d/xdg/config")
 # A server with a certificate nobody trusts, for `status` (CT_E2E_TLS, its port); where openssl is.
@@ -60,7 +63,7 @@ esac
 for m in "$@"; do
   loc=""; [ "$m" = i18n ] && loc=id-ID
   err=/dev/null; [ -n "${CT_E2E_LOGS:-}" ] && mkdir -p "$CT_E2E_LOGS" && err="$CT_E2E_LOGS/$m.log"
-  line=$(env ${xdg[@]+"${xdg[@]}"} CT_DESKTOP_LOCALE=$loc CT_DESKTOP_CHECK=$m CT_DESKTOP_DATA=$d CT_DESKTOP_DOWNLOADS=$d/downloads timeout 300 ${run[@]+"${run[@]}"} "$bin" 2>>"$err" | grep CT_DESKTOP | tail -1)
+  line=$(env ${xdg[@]+"${xdg[@]}"} CT_DESKTOP_LOCALE=$loc CT_DESKTOP_CHECK=$m CT_DESKTOP_DATA=$d CT_DESKTOP_DOWNLOADS="$downloads" timeout 300 ${run[@]+"${run[@]}"} "$bin" 2>>"$err" | grep CT_DESKTOP | tail -1)
   echo "$m: $line"
   case "$m" in
     quit) [ -n "$line" ] || fail=1 ;;
