@@ -541,6 +541,7 @@ fn securedns(app: &AppHandle, base: &str, log: &fixture::Log) -> bool {
     let strict_tab = super::open(app, "https://ct-e2e-strict.invalid/".into());
     let explained = poll(|| kind(strict_tab) == Some(crate::problem::Kind::SecureDns));
     let strict_kind = format!("{:?}", kind(strict_tab));
+    let strict_page = tab(app, strict_tab).map(|t| (t.title, t.url, t.loading));
     let served = super::seen(log, "/dns-page");
     let nx = super::open(app, format!("http://nx.e2e.test:{port}/dns-page?nx"));
     std::thread::sleep(std::time::Duration::from_secs(5));
@@ -586,7 +587,7 @@ fn securedns(app: &AppHandle, base: &str, log: &fixture::Log) -> bool {
         && restored;
     report(
         json!({"check": "securedns", "pass": pass, "on": on, "resolved": resolved,
-        "missing": missing, "missing_kind": missing_kind, "explained": explained, "strict_kind": strict_kind,
+        "missing": missing, "missing_kind": missing_kind, "explained": explained, "strict_kind": strict_kind, "strict_page": strict_page,
         "tunnelled": tunnelled, "app_tunnel": app_tunnel, "strict": strict, "blocked": blocked, "off": off, "direct": direct,
         "shown": shown, "rows": row(app), "restored": restored,
         "page_tab": tab(app, page).map(|t| (t.title, t.url, t.loading, t.problem.map(|p| format!("{:?} {:?}", p.kind, p.code)))),

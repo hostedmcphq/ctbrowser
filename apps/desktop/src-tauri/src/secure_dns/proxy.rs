@@ -93,7 +93,7 @@ fn handle(
     let addresses = resolve(&host, user == USER_INCOGNITO);
     if addresses.is_empty() {
         super::note_unfound(&host);
-        return reply(client, "502 Bad Gateway");
+        return refuse(client, "502 Bad Gateway");
     }
     let Some(upstream) = dial(
         &addresses,
@@ -101,7 +101,7 @@ fn handle(
         Duration::from_secs(1),
         Duration::from_secs(10),
     ) else {
-        return reply(client, "504 Gateway Timeout");
+        return refuse(client, "504 Gateway Timeout");
     };
     counted.fetch_add(1, Ordering::Relaxed);
     client.set_read_timeout(None)?;
@@ -115,6 +115,16 @@ fn reply(mut client: TcpStream, status: &str) -> io::Result<()> {
     );
     let _ = client.shutdown(Shutdown::Both);
     Ok(())
+}
+
+/// No tunnel to the site. libsoup (Linux) gives the page a refused CONNECT's status as the site's own
+/// answer, with nothing in it, so no error page shows; a connection closed without an answer is a
+/// failed load there.
+fn refuse(client: TcpStream, status: &str) -> io::Result<()> {
+    if cfg!(target_os = "linux") {
+        return client.shutdown(Shutdown::Both);
+    }
+    reply(client, status)
 }
 
 /// The request head up to the blank line, byte by byte so nothing of the tunnel is read; None at
@@ -378,7 +388,7 @@ mod tests {
     }
 
     #[test]
-    fn strict_without_answer_is_502() {
+    fn strict_without_answer_opens_no_tunnel() {
         let p = proxy(Vec::new());
         let mut s = connect(&p);
         write!(
@@ -387,7 +397,12 @@ mod tests {
             basic("incognito", TOKEN)
         )
         .unwrap();
-        assert_eq!(status(&mut s), "HTTP/1.1 502 Bad Gateway");
+        let want = if cfg!(target_os = "linux") {
+            "" // closed: the page's load fails (`refuse`)
+        } else {
+            "HTTP/1.1 502 Bad Gateway"
+        };
+        assert_eq!(status(&mut s), want);
     }
 
     #[test]
