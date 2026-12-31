@@ -47,6 +47,8 @@ Notable changes per release. Dates are UTC. The format follows
 ### iOS
 
 - Fixed: a very short sheet could go back and forth between two heights for good, and the app hung.
+- Fixed: with Secure DNS on, a site that does not exist showed as one without a secure connection,
+  and a site whose server is down as a failure of Secure DNS. Each says what is wrong now.
 
 ### Desktop (macOS, Windows, Linux)
 
@@ -68,6 +70,10 @@ Notable changes per release. Dates are UTC. The format follows
   for web links in Default apps. Store listing in 13 languages.
 - Linux: Snap Store packaging (core24, strict confinement, amd64 and arm64); camera and microphone
   are plugs to connect in the Software app.
+- Fixed, on Windows: a blocked request fails now, as in other blockers. It was answered, so sites
+  and ad-block tests took it for loaded and reported ads as not blocked.
+- Fixed: with Secure DNS on, a site that does not exist showed as one without a secure connection.
+  It says that the site can't be found now, and without a network that you are offline.
 
 ## [1.0.0] - 2026-12-14
 

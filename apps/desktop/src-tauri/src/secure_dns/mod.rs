@@ -114,35 +114,50 @@ pub fn apply(choice: &str, strict: bool) -> Option<u16> {
     proxy().map(Proxy::port)
 }
 
-/// Names the proxy could not look up, and when (the status page's Secure DNS kind).
-static FAILED: std::sync::Mutex<Vec<(String, std::time::Instant)>> =
+/// Why the proxy had no address for a name.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Unfound {
+    /// Neither the resolver nor the system's DNS knows it: the site does not exist.
+    Missing,
+    /// Only use Secure DNS is on and the resolver gave no address: the resolver may be what failed.
+    Unanswered,
+}
+
+/// Names the proxy could not look up, why, and when (the status page's kind).
+static FAILED: std::sync::Mutex<Vec<(String, Unfound, std::time::Instant)>> =
     std::sync::Mutex::new(Vec::new());
 const FAILED_FOR: std::time::Duration = std::time::Duration::from_secs(30);
 
-fn note_failed_at(host: &str, at: std::time::Instant) {
+fn note_unfound_at(host: &str, why: Unfound, at: std::time::Instant) {
     let host = host.to_ascii_lowercase();
     let mut failed = FAILED.lock().unwrap();
-    failed.retain(|(h, t)| *h != host && at.saturating_duration_since(*t) < FAILED_FOR);
-    failed.push((host, at));
+    failed.retain(|(h, _, t)| *h != host && at.saturating_duration_since(*t) < FAILED_FOR);
+    failed.push((host, why, at));
 }
 
-fn failed_within(host: &str, now: std::time::Instant) -> bool {
+fn unfound_within(host: &str, now: std::time::Instant) -> Option<Unfound> {
     let host = host.to_ascii_lowercase();
     FAILED
         .lock()
         .unwrap()
         .iter()
-        .any(|(h, t)| *h == host && now.saturating_duration_since(*t) < FAILED_FOR)
+        .find(|(h, _, t)| *h == host && now.saturating_duration_since(*t) < FAILED_FOR)
+        .map(|(_, why, _)| *why)
 }
 
 /// The proxy found no address for `host`.
-pub fn note_failed(host: &str) {
-    note_failed_at(host, std::time::Instant::now());
+pub fn note_unfound(host: &str) {
+    let why = if STATE.read().unwrap().strict {
+        Unfound::Unanswered
+    } else {
+        Unfound::Missing
+    };
+    note_unfound_at(host, why, std::time::Instant::now());
 }
 
-/// The proxy's lookup for `host` failed in the last 30 s.
-pub fn lookup_failed(host: &str) -> bool {
-    failed_within(host, std::time::Instant::now())
+/// Why the proxy's lookup for `host` failed in the last 30 s.
+pub fn unfound(host: &str) -> Option<Unfound> {
+    unfound_within(host, std::time::Instant::now())
 }
 
 /// Whether pages are looked up over DNS over HTTPS now.
@@ -170,6 +185,7 @@ pub fn connections() -> u64 {
 
 /// The last incognito tab closed: the incognito lookups go too.
 pub fn clear_incognito() {
+    FAILED.lock().unwrap().clear();
     if let Some(doh) = &STATE.read().unwrap().doh {
         doh.clear_incognito();
     }
@@ -294,19 +310,24 @@ mod tests {
     #[test]
     fn lookup_failures_are_remembered_for_30_seconds() {
         let now = std::time::Instant::now();
-        note_failed_at("failed.example", now);
-        assert!(failed_within(
-            "failed.example",
-            now + std::time::Duration::from_secs(29)
-        ));
-        assert!(!failed_within(
-            "failed.example",
-            now + std::time::Duration::from_secs(31)
-        ));
-        assert!(!failed_within("other.example", now));
-        assert!(
-            lookup_failed("FAILED.example"),
+        let later = |s| now + std::time::Duration::from_secs(s);
+        note_unfound_at("failed.example", Unfound::Unanswered, now);
+        assert_eq!(
+            unfound_within("failed.example", later(29)),
+            Some(Unfound::Unanswered)
+        );
+        assert_eq!(unfound_within("failed.example", later(31)), None);
+        assert_eq!(unfound_within("other.example", now), None);
+        assert_eq!(
+            unfound("FAILED.example"),
+            Some(Unfound::Unanswered),
             "names are compared without case"
+        );
+        note_unfound_at("failed.example", Unfound::Missing, later(1));
+        assert_eq!(
+            unfound_within("failed.example", later(2)),
+            Some(Unfound::Missing),
+            "the last reason counts"
         );
     }
 

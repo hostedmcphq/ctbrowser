@@ -45,6 +45,15 @@ test("secure_dns_is_offered_only_when_off_and_the_kind_allows_it", () => {
   assert.equal(problemSpec(p("notFound"), off).secondary.label, "turn_on_secure_dns({1})");
 });
 
+test("without_a_network_a_page_that_could_not_be_reached_says_offline", () => {
+  const gone = { secureDnsOff: true, offline: true };
+  for (const kind of ["notFound", "timedOut", "refused", "secureDns", "other"]) {
+    assert.deepEqual(words(problemSpec(p(kind), gone)), ["you_re_offline({1})", "connect_to_wi_fi_or_mobile_data({1})", "retry", null], kind);
+  }
+  assert.equal(problemSpec(p("httpNotFound"), gone).title, "page_not_found({1})");
+  assert.equal(problemSpec(p("crashed"), gone).title, "this_page_stopped_working({1})");
+});
+
 test("home_only_off_the_home_page", () => {
   assert.equal(home("https://a.example/x?y"), "https://a.example/");
   assert.equal(home("http://127.0.0.1:8080/missing"), "http://127.0.0.1:8080/");

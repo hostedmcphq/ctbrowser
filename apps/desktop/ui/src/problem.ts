@@ -62,9 +62,13 @@ export function home(url: string): string | null {
   return `${u.protocol}//${u.host}/`;
 }
 
+/** The kinds that a computer without a network causes as well: through Secure DNS the engines do not
+ * say that there is none (iOS `PageProblem.offline`). */
+const UNREACHED: Kind[] = ["notFound", "timedOut", "refused", "secureDns", "other"];
+
 /** What the page says and offers for `p`. With Secure DNS off, a failure a DNS block could cause
- * offers to turn it on. */
-export function problemSpec(p: Problem, opts: { secureDnsOff: boolean }): ProblemSpec {
+ * offers to turn it on. `offline`: the computer has no network. */
+export function problemSpec(p: Problem, opts: { secureDnsOff: boolean; offline?: boolean }): ProblemSpec {
   const host = siteHost(p.url);
   const retry: ProblemAction = { label: t("try_again"), action: "retry" };
   const back: ProblemAction = { label: t("go_back"), action: "back" };
@@ -78,7 +82,7 @@ export function problemSpec(p: Problem, opts: { secureDnsOff: boolean }): Proble
     primary,
     ...(secondary ? { secondary } : {}),
   });
-  switch (p.kind) {
+  switch (opts.offline && UNREACHED.includes(p.kind) ? "offline" : p.kind) {
     case "offline":
       return spec("wifi-off", t("you_re_offline"), t("connect_to_wi_fi_or_mobile_data"), retry);
     case "notFound":
@@ -139,7 +143,7 @@ export class ProblemPage extends HTMLElement {
   private async draw(id: number, p: Problem, key: string): Promise<void> {
     const secureDnsOff = await getSettings().then((s) => s.secure_dns === "off", () => false);
     if (this.shown !== key) return;
-    const spec = problemSpec(p, { secureDnsOff });
+    const spec = problemSpec(p, { secureDnsOff, offline: !navigator.onLine });
     const button = (a: ProblemAction, primary: boolean) =>
       h("button", { class: primary ? "button primary" : a.alert ? "button alert" : "button", type: "button", onclick: () => void call("tab_problem_action", { id, action: a.action }) }, a.label);
     const first = button(spec.primary, true);

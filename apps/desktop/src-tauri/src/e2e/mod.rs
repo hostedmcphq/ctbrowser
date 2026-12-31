@@ -2216,9 +2216,28 @@ pub fn run(app: AppHandle, mode: String) {
                     &app,
                     "document.querySelector('ct-toolbar .shield-button .badge:not([hidden])')?.textContent ?? ''",
                 );
-                let pass = blocked >= 1 && badge == format!("\"{blocked}\"");
+                // Ad block test pages ask with `no-cors`, where any answer counts as "not blocked": a
+                // blocked request must fail. It is asked long after the load, and still counts.
+                tab_eval(
+                    &app,
+                    id,
+                    "(() => { const ask = (u) => fetch(u, { mode: 'no-cors' }).then(() => 'answered', () => 'failed'); \
+                     ask('/ads728x90.png?late').then(async (ad) => { document.title = ad + ' ' + await ask('/ok.png?late') }); return 1 })()",
+                );
+                let title = || {
+                    snapshot(&app)
+                        .tabs
+                        .iter()
+                        .find(|t| t.id == id)
+                        .map(|t| (t.title.clone(), t.blocked))
+                        .unwrap_or_default()
+                };
+                let late = poll(|| title() == ("failed answered".into(), blocked + 1));
+                let never_asked = seen(&log, "/ads728x90.png?late") == 0;
+                let pass = blocked >= 1 && badge == format!("\"{blocked}\"") && late && never_asked;
                 report(
-                    json!({"check": "shield", "pass": pass, "blocked": blocked, "badge": badge}),
+                    json!({"check": "shield", "pass": pass, "blocked": blocked, "badge": badge,
+                    "late": late, "never_asked": never_asked, "after": title()}),
                 );
                 pass
             }

@@ -252,6 +252,7 @@ Pemblokiran desktop minggu 32 (rencana `docs/superpowers/plans/2026-12-08-deskto
 - **Windows:**
   - `NavigationStarting` (frame utama) diteruskan ke `decide`, dan `FrameNavigationStarting` ke aturan frame.
   - Setiap request, termasuk dokumen iframe, diperiksa lewat `WebResourceRequested` dengan `tab_id` tab. Perisai menghitung request nyata dan diperbarui paling sering tiap 500 ms.
+  - Request yang diblokir dijawab `302` ke `data:,` (31 Desember 2026). WebView2 tidak punya panggilan untuk membatalkan request, dan bagi halaman jawaban apa pun, juga `403`, adalah request yang berhasil: `fetch` dengan `no-cors`, cara situs uji pemblokir iklan bertanya, menganggapnya lolos. Pengalihan ke `data:` adalah network error menurut standar Fetch, tanpa menyentuh jaringan. Diukur di WebView2 158: `fetch`, XHR, worker, EventSource, gambar, skrip, CSS dan video semuanya gagal. Dokumen frame tetap `403` kosong, karena kotaknya menampilkan apa yang diberikan mesin.
   - Skrip dipasang sekali per tab dan dibungkus agar hanya berjalan di frame atas. Karena itu CSS dan scriptlet host datang lewat `fallback.js`, sedikit setelah halaman mulai.
   - Pesan halaman juga sampai ke handler IPC Tauri, yang menolaknya karena halaman web tidak punya izin.
 - **Halaman diblokir** ditampilkan oleh chrome (`<ct-blocked>`), bukan oleh halaman web. Untuk tab itu chrome mengisi jendela dan menawarkan "Go back" serta "Open anyway". "Open anyway" membuka host tanpa list selama app hidup.
@@ -757,7 +758,7 @@ Belum: uji di 3 jaringan seluler + 1 Wi-Fi (syarat §10.2) menunggu ponsel; pemi
 | Pemasangan | `WKWebsiteDataStore.proxyConfigurations` (iOS 17, `httpCONNECTProxy`) di store default dan store incognito, kredensial `tab`/`incognito` lewat `applyCredential`; `localhost`, `127.0.0.1`, `::1` dikecualikan |
 | Permintaan app sendiri | Satu `URLSession` ephemeral (`SecureDns.appSession`) untuk saran pencarian, filter list dan gambar, memakai proxy yang sama selama Secure DNS aktif |
 | `http://` | Lewat proxy juga (CONNECT ke port 80 oleh WebKit); kegagalan spike tidak terulang dan situs http nyata termuat (tabel di bawah) |
-| Strict tanpa jawaban | Proxy menjawab 502; WebKit melaporkan `NSURLErrorNetworkConnectionLost` (-1005), halaman status berkata "Secure DNS couldn't look up this site…" |
+| Nama tanpa alamat | Proxy menjawab 502, dan WebKit melaporkan `NSURLErrorNetworkConnectionLost` (-1005) untuk setiap tunnel yang gagal, juga untuk situs mati (504). Karena itu proxy mengingat alasannya per nama (32 terbaru, hanya di memori): strict tanpa jawaban → "Secure DNS couldn't look up this site…"; tidak strict dan DNS sistem juga tidak mengenalnya → situs tidak ditemukan. Situs mati bukan kegagalan Secure DNS (31 Desember 2026; desktop sama, alasan diingat 30 detik) |
 | Siklus hidup | Listener yang ditutup iOS dibuat ulang saat app kembali ke depan, dan konfigurasi dipasang lagi dengan port baru (diuji dengan menutup listener paksa; perangkat nyata belum) |
 
 Terukur di simulator iPhone 17 (iOS 27.2) di Mac, jaringan uji yang sama (DNS jaringan menjawab `duckduckgo.com` dengan alias `trustpositif.moratelindo.io`). Tiap muatan di store incognito baru (cache HTTP dingin), tanpa pemblokiran iklan, waktu sampai halaman selesai dimuat, median 3 kali (`MeasureTests`, `TEST_RUNNER_BI_MEASURE=1`):

@@ -502,6 +502,15 @@ fn accept(context: COREWEBVIEW2_WEB_RESOURCE_CONTEXT) -> Option<String> {
     Some(a.into())
 }
 
+/// The status, reason and headers that refuse a request of this type (the handler says why).
+fn refusal(context: COREWEBVIEW2_WEB_RESOURCE_CONTEXT) -> (i32, &'static str, &'static str) {
+    if context == COREWEBVIEW2_WEB_RESOURCE_CONTEXT_DOCUMENT {
+        (403, "Blocked", "")
+    } else {
+        (302, "Blocked", "Location: data:,")
+    }
+}
+
 unsafe fn kind(args: &ICoreWebView2NavigationStartingEventArgs) -> NavKind {
     unsafe {
         if let Ok(a3) = args.cast::<ICoreWebView2NavigationStartingEventArgs3>() {
@@ -1233,12 +1242,17 @@ impl Engine for WinEngine {
                     if !held && !rules {
                         return Ok(());
                     }
+                    // WebView2 has no call that cancels a request, and for a page any answer, a 403
+                    // too, is a request that worked (`fetch` with `no-cors`, as ad block test pages
+                    // ask). A redirect to a data: address is a network error by the Fetch standard.
+                    // A frame keeps the empty 403: its box shows what the engine puts there.
                     let refuse = || {
-                        let reason = HSTRING::from("Blocked");
-                        let headers = HSTRING::from("");
+                        let (status, reason, headers) = refusal(context);
+                        let reason = HSTRING::from(reason);
+                        let headers = HSTRING::from(headers);
                         let response = environment.CreateWebResourceResponse(
                             None,
-                            403,
+                            status,
                             PCWSTR(reason.as_ptr()),
                             PCWSTR(headers.as_ptr()),
                         )?;
@@ -1292,6 +1306,19 @@ impl Engine for WinEngine {
 mod tests {
     use super::*;
     use crate::engine::Engine;
+
+    #[test]
+    fn only_a_frame_gets_an_answer_when_refused() {
+        assert_eq!(refusal(COREWEBVIEW2_WEB_RESOURCE_CONTEXT_DOCUMENT).0, 403);
+        for context in [
+            COREWEBVIEW2_WEB_RESOURCE_CONTEXT_FETCH,
+            COREWEBVIEW2_WEB_RESOURCE_CONTEXT_XML_HTTP_REQUEST,
+            COREWEBVIEW2_WEB_RESOURCE_CONTEXT_IMAGE,
+            COREWEBVIEW2_WEB_RESOURCE_CONTEXT_STYLESHEET,
+        ] {
+            assert_eq!(refusal(context), (302, "Blocked", "Location: data:,"));
+        }
+    }
 
     #[test]
     fn a_load_waits_for_the_end_of_the_one_it_replaces() {

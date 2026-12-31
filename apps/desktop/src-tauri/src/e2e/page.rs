@@ -741,6 +741,8 @@ fn status(app: &AppHandle, base: &str) -> bool {
     let downloaded = stays_clear(app, a);
     let after_download = format!("{:?}", tab(app, a).map(|t| (t.loading, t.url, t.problem)));
 
+    // Before the check that trusts 127.0.0.1 for this run.
+    let wrong = wrong_certificates(app, base, a);
     let certificate = certificate_warning(app, base, a);
 
     if let Some(s) = saved {
@@ -761,9 +763,10 @@ fn status(app: &AppHandle, base: &str) -> bool {
         && stopped
         && back_loading
         && downloaded
+        && wrong
         && certificate;
     report(
-        json!({"check": "status", "pass": pass, "not_found": not_found, "shown": shown, "home": home, "own": own,
+        json!({"check": "status", "pass": pass, "wrong_certificates": wrong, "not_found": not_found, "shown": shown, "home": home, "own": own,
         "server": server, "back": back, "redirects": redirects, "looped": looped, "refused": refused, "reload_retries": reload_retries,
         "opened": opened, "retried": retried, "unknown": unknown, "dns_off": dns_off,
         "stopped": stopped, "downloaded": downloaded, "certificate": certificate, "after_stop": after_stop,
@@ -771,6 +774,38 @@ fn status(app: &AppHandle, base: &str) -> bool {
         "after_download": after_download, "problem": problem_of(app, a).map(|p| format!("{p:?}"))}),
     );
     pass
+}
+
+/// A certificate that did not check out: the warning for the page itself; the same server asked for
+/// by a page (a frame, a fetch) only fails, and the page stays. The server is tool/desktop_e2e.sh's
+/// (`CT_E2E_TLS`, its port); without it there is nothing to check.
+fn wrong_certificates(app: &AppHandle, base: &str, a: u32) -> bool {
+    use crate::problem::Kind;
+    let Ok(port) = std::env::var("CT_E2E_TLS") else {
+        return true;
+    };
+    let bad = format!("https://127.0.0.1:{port}/");
+    navigate(app, a, format!("{base}/page.html"));
+    if !loaded(app, a, "/page.html") {
+        return false;
+    }
+    tab_eval(
+        app,
+        a,
+        format!(
+            "(() => {{ const f = document.createElement('iframe'); f.src = '{bad}'; document.body.append(f); \
+             fetch('{bad}', {{ mode: 'no-cors' }}).then(() => {{ document.title = 'answered' }}, () => {{ document.title = 'failed' }}); return 1 }})()"
+        ),
+    );
+    let inside = poll(|| tab(app, a).is_some_and(|t| t.title == "failed")) && stays_clear(app, a);
+    navigate(app, a, bad);
+    let page = poll(|| problem_of(app, a).is_some_and(|(k, _)| k == Kind::Certificate));
+    navigate(app, a, format!("{base}/page.html"));
+    let left = loaded(app, a, "/page.html") && stays_clear(app, a);
+    if !(inside && page && left) {
+        eprintln!("wrong_certificates: inside {inside}, page {page}, left {left}");
+    }
+    inside && page && left
 }
 
 /// P2 Task 5: the certificate warning's words and its Continue button, which trusts the host for

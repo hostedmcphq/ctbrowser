@@ -380,9 +380,15 @@ pub fn blocked(id: u32, url: String) {
     on_app(move |a| tabs(a).problem(a, id, Problem::new(Kind::Blocked, url, None)));
 }
 
+/// `kind` of a failure at `url`, or what Secure DNS's proxy knows about it.
+fn explained(kind: Kind, url: &str) -> Kind {
+    let host = crate::web_host(url).filter(|_| crate::secure_dns::active());
+    problem::with_secure_dns(kind, host.and_then(|h| crate::secure_dns::unfound(&h)))
+}
+
 /// The page tab `id` was loading failed (any thread): its status page, for `url` (else the
 /// address the tab shows); `reason`, a failed certificate's (problem::reason_text). While Secure
-/// DNS is on, a lookup it could not do explains the failure.
+/// DNS is on every engine reports a failed tunnel; a name its proxy found no address for explains it.
 pub fn failed(
     id: u32,
     kind: Kind,
@@ -393,6 +399,8 @@ pub fn failed(
     if kind != Kind::Crashed && problem::just_downloaded(id) {
         return;
     }
+    // Before the https try is judged: a name that does not exist is not a site without https.
+    let kind = url.as_deref().map_or(kind, |u| explained(kind, u));
     // The tab's https try failed (Always use secure connections): the warning for the http
     // address. Asked here, before the engine's next event can end the try.
     let tried = url
@@ -407,9 +415,7 @@ pub fn failed(
         let Some(url) = url.or_else(|| tabs.tab(id).map(|t| t.url)) else {
             return;
         };
-        let lookup = crate::web_host(&url).is_some_and(|h| crate::secure_dns::lookup_failed(&h));
-        let kind = problem::with_secure_dns(kind, crate::secure_dns::active(), lookup);
-        let mut p = Problem::new(kind, url, code);
+        let mut p = Problem::new(explained(kind, &url), url, code);
         p.reason = reason.map(problem::reason_text);
         tabs.problem(a, id, p);
     });

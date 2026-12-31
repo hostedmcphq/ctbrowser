@@ -4,6 +4,8 @@
 //! `ProblemPage` does (ui/src/problem.ts).
 use serde::Serialize;
 
+use crate::secure_dns::Unfound;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub enum Kind {
@@ -185,12 +187,13 @@ pub fn from_http(status: u16) -> Kind {
 
 /// While Secure DNS is on, a lookup it could not do explains a failure better than the failure
 /// itself (Android ADR-20, ADR-22).
-pub fn with_secure_dns(kind: Kind, secure_dns_on: bool, lookup_failed: bool) -> Kind {
-    match kind {
-        Kind::NotFound | Kind::Refused | Kind::Other if secure_dns_on && lookup_failed => {
+pub fn with_secure_dns(kind: Kind, unfound: Option<Unfound>) -> Kind {
+    match (kind, unfound) {
+        (Kind::NotFound | Kind::Refused | Kind::Other, Some(Unfound::Missing)) => Kind::NotFound,
+        (Kind::NotFound | Kind::Refused | Kind::Other, Some(Unfound::Unanswered)) => {
             Kind::SecureDns
         }
-        k => k,
+        (k, _) => k,
     }
 }
 
@@ -535,12 +538,16 @@ mod tests {
 
     #[test]
     fn secure_dns_explains_a_failed_lookup() {
-        assert_eq!(with_secure_dns(NotFound, true, true), SecureDns);
-        assert_eq!(with_secure_dns(Refused, true, true), SecureDns);
-        assert_eq!(with_secure_dns(Other, true, true), SecureDns);
-        assert_eq!(with_secure_dns(TimedOut, true, true), TimedOut);
-        assert_eq!(with_secure_dns(NotFound, false, true), NotFound);
-        assert_eq!(with_secure_dns(NotFound, true, false), NotFound);
+        for kind in [NotFound, Refused, Other] {
+            assert_eq!(with_secure_dns(kind, Some(Unfound::Missing)), NotFound);
+            assert_eq!(with_secure_dns(kind, Some(Unfound::Unanswered)), SecureDns);
+            assert_eq!(with_secure_dns(kind, None), kind);
+        }
+        assert_eq!(with_secure_dns(TimedOut, Some(Unfound::Missing)), TimedOut);
+        assert_eq!(
+            with_secure_dns(Certificate, Some(Unfound::Unanswered)),
+            Certificate
+        );
     }
 
     #[test]

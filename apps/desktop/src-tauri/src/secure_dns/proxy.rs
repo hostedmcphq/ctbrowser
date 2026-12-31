@@ -92,7 +92,7 @@ fn handle(
     };
     let addresses = resolve(&host, user == USER_INCOGNITO);
     if addresses.is_empty() {
-        super::note_failed(&host);
+        super::note_unfound(&host);
         return reply(client, "502 Bad Gateway");
     }
     let Some(upstream) = dial(

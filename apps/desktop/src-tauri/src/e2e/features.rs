@@ -530,8 +530,17 @@ fn securedns(app: &AppHandle, base: &str, log: &fixture::Log) -> bool {
         std::time::Duration::from_secs(3),
     );
     let app_tunnel = crate::secure_dns::connections() > app_before;
-    // Strict with a resolver that fails: nothing reaches the site.
+    // A name no DNS knows is a missing site, not a failure of Secure DNS; and it says nothing about
+    // the site's https (Always use secure connections tries https first here).
+    let kind = |id: u32| tab(app, id).and_then(|t| t.problem).map(|p| p.kind);
+    let missing_tab = super::open(app, "http://ct-e2e-missing.invalid/".into());
+    let missing = poll(|| kind(missing_tab) == Some(crate::problem::Kind::NotFound));
+    let missing_kind = format!("{:?}", kind(missing_tab));
+    // Strict with a resolver that fails: nothing reaches the site, and the page says why.
     let strict = set_secure_dns(app, "https://e2e.test/dns-fail", true);
+    let strict_tab = super::open(app, "https://ct-e2e-strict.invalid/".into());
+    let explained = poll(|| kind(strict_tab) == Some(crate::problem::Kind::SecureDns));
+    let strict_kind = format!("{:?}", kind(strict_tab));
     let served = super::seen(log, "/dns-page");
     let nx = super::open(app, format!("http://nx.e2e.test:{port}/dns-page?nx"));
     std::thread::sleep(std::time::Duration::from_secs(5));
@@ -564,10 +573,20 @@ fn securedns(app: &AppHandle, base: &str, log: &fixture::Log) -> bool {
         .unwrap_or_default();
     let shown = poll(|| row(app).contains(&want));
     let restored = set_secure_dns(app, "off", false);
-    let pass =
-        on && resolved && tunnelled && strict && blocked && off && direct && shown && restored;
+    let pass = on
+        && resolved
+        && tunnelled
+        && missing
+        && strict
+        && explained
+        && blocked
+        && off
+        && direct
+        && shown
+        && restored;
     report(
         json!({"check": "securedns", "pass": pass, "on": on, "resolved": resolved,
+        "missing": missing, "missing_kind": missing_kind, "explained": explained, "strict_kind": strict_kind,
         "tunnelled": tunnelled, "app_tunnel": app_tunnel, "strict": strict, "blocked": blocked, "off": off, "direct": direct,
         "shown": shown, "rows": row(app), "restored": restored,
         "page_tab": tab(app, page).map(|t| (t.title, t.url, t.loading, t.problem.map(|p| format!("{:?} {:?}", p.kind, p.code)))),

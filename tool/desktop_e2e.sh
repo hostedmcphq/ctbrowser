@@ -48,6 +48,15 @@ fi
 d=$(mktemp -d); fail=0
 # Linux: the app's and WebKitGTK's own folders follow XDG; this run keeps them in its data folder.
 xdg=(); [ "$(uname)" = Linux ] && xdg=(XDG_DATA_HOME="$d/xdg/data" XDG_CACHE_HOME="$d/xdg/cache" XDG_CONFIG_HOME="$d/xdg/config")
+# A server with a certificate nobody trusts, for `status` (CT_E2E_TLS, its port); where openssl is.
+case " $* " in *" status "*)
+  port=$("$(command -v python3 || command -v python)" -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')
+  if openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj /CN=e2e -keyout "$d/tls.key" -out "$d/tls.pem" >/dev/null 2>&1; then
+    openssl s_server -accept "$port" -www -quiet -key "$d/tls.key" -cert "$d/tls.pem" </dev/null >/dev/null 2>&1 &
+    trap "kill $! 2>/dev/null" EXIT
+    export CT_E2E_TLS=$port
+  fi ;;
+esac
 for m in "$@"; do
   loc=""; [ "$m" = i18n ] && loc=id-ID
   err=/dev/null; [ -n "${CT_E2E_LOGS:-}" ] && mkdir -p "$CT_E2E_LOGS" && err="$CT_E2E_LOGS/$m.log"
