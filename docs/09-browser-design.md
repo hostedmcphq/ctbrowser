@@ -253,6 +253,7 @@ Pemblokiran desktop minggu 32 (rencana `docs/superpowers/plans/2026-12-08-deskto
   - `NavigationStarting` (frame utama) diteruskan ke `decide`, dan `FrameNavigationStarting` ke aturan frame.
   - Setiap request, termasuk dokumen iframe, diperiksa lewat `WebResourceRequested` dengan `tab_id` tab. Perisai menghitung request nyata dan diperbarui paling sering tiap 500 ms.
   - Request yang diblokir dijawab `302` ke `data:,` (31 Desember 2026). WebView2 tidak punya panggilan untuk membatalkan request, dan bagi halaman jawaban apa pun, juga `403`, adalah request yang berhasil: `fetch` dengan `no-cors`, cara situs uji pemblokir iklan bertanya, menganggapnya lolos. Pengalihan ke `data:` adalah network error menurut standar Fetch, tanpa menyentuh jaringan. Diukur di WebView2 158: `fetch`, XHR, worker, EventSource, gambar, skrip, CSS dan video semuanya gagal. Dokumen frame tetap `403` kosong, karena kotaknya menampilkan apa yang diberikan mesin.
+  - Skrip dengan aturan `$redirect` (`adsbygoogle.js`, `gpt.js`, `analytics.js`, `gtm.js` dan lainnya) dijawab skrip penggantinya dari core, status `200` dengan `Access-Control-Allow-Origin: *` (31 Desember 2026). Sebelumnya, sampai desktop 1.0.0, skrip aslinya dibiarkan dimuat. Situs uji yang menganggap jawaban apa pun sebagai lolos tetap menghitung host itu tidak diblokir, padahal tidak ada request yang keluar.
   - Skrip dipasang sekali per tab dan dibungkus agar hanya berjalan di frame atas. Karena itu CSS dan scriptlet host datang lewat `fallback.js`, sedikit setelah halaman mulai.
   - Pesan halaman juga sampai ke handler IPC Tauri, yang menolaknya karena halaman web tidak punya izin.
 - **Halaman diblokir** ditampilkan oleh chrome (`<ct-blocked>`), bukan oleh halaman web. Untuk tab itu chrome mengisi jendela dan menawarkan "Go back" serta "Open anyway". "Open anyway" membuka host tanpa list selama app hidup.
@@ -548,6 +549,8 @@ Pemangkasan sesudah tangkapan layar (20 Desember 2026, permintaan pemilik), tanp
 
 Logo enam mesin pencari (20 Desember 2026, permintaan pemilik) di Welcome dan Settings semua platform: vektor dari `tool/engines/*.svg`, ditulis `tool/make_engine_icons.py` sebagai jalur relatif berbilangan bulat di kisi 512 (2,6 KB gzip untuk keenamnya). Unduhan APK arm64 3.021.459 B (+5.346 B, termasuk baris lisensinya).
 
+Hemat data lanjutan (31 Desember 2026: kotak gambar tertahan, Show everything on this site, laporan situs rusak, hitungan mingguan), 1.0.7 → sesudahnya di mesin CI yang sama: unduhan APK arm64 3.058.922 → 3.073.689 B (+14.767 B, +0,5%).
+
 ---
 
 ### 8.5 Ukuran desktop (ADR-31)
@@ -674,6 +677,8 @@ Profil dan dialog bergaya lembar (19 Desember 2026), lalu hemat data dan tangkap
 - biner `ctbrowser` 7,76 MB (7.757.104 B), +232.384 B (+3,1%) dari lima fitur untuk ketiganya bersama; tangkapan layar +33.344 B.
 
 Pemangkasan (20 Desember 2026, §8.4): lisensi dan Readability yang sama, dan `frontendDist` kini `build/ui`, yang dibuat `ui/ship.mjs` dari berkas yang memang dipakai. Sebelumnya Tauri menanam seluruh folder `ui`, termasuk 57 sumber TypeScript dan 43 tes. Teks 13 bahasa menjadi daftar di samping satu `keys.json`. Berkas yang ditanam turun dari ± 490 KB ke 266 KB (brotli): DMG ULMO 3.147.001 → 2.909.753 B (−237.248 B, −7,5%), UDZO 4.168.520 → 3.928.123 B, biner 7.757.104 → 7.509.440 B.
+
+Hemat data lanjutan (31 Desember 2026, §8.4), mesin CI yang sama, tanpa crate baru: DMG ULMO 2.942.777 → 2.951.133 B (+8.356 B, +0,3%), 1.048.867 B di bawah anggaran; biner 7.575.760 → 7.592.320 B (+16.560 B).
 
 - **Anggaran:** DMG macOS ≤ 4 MB, diukur pada DMG ULMO dari `tool/build_dmg.sh` sejak 19 Desember 2026 (ADR-34; sebelumnya UDZO). Bila terlampaui, perlu ADR baru atau pemangkasan. Biner `ctbrowser` dan DMG UDZO tetap dicatat per fitur.
 - **Linux dan Windows:** `.deb` dan MSI diukur saat pengujian di VM, setelah fitur macOS lengkap (urutan pemilik, 8 Desember 2026). Acuan spike: `.deb` 6,1 MB tanpa LTO.

@@ -78,6 +78,10 @@ Notable changes per release. Dates are UTC. The format follows
   and ad-block tests took it for loaded and reported ads as not blocked.
 - Fixed: with Secure DNS on, a site that does not exist showed as one without a secure connection.
   It says that the site can't be found now, and without a network that you are offline.
+- Fixed, on Windows: some ad and tracking scripts, Google's among them, still loaded. Filter lists
+  replace these with an empty script so that sites keep working, and the page gets that script now.
+- Fixed: changing the profile while a window was closing could close the app, or leave the profile's
+  tabs behind.
 
 ## [1.0.0] - 2026-12-14
 
