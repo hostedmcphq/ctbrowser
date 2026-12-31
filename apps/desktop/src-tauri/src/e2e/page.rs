@@ -2188,7 +2188,7 @@ fn imagebox(app: &AppHandle, base: &str, log: &fixture::Log) -> bool {
         } else {
             load("#a")
         };
-    let tapped = tapped && is("there('a') && e('a').getAttribute('style') === 'top:20px'");
+    let tapped = tapped && is("there('a') && e('a').style.cssText === 'top: 20px;'");
     settled();
     let alone = tapped && asked("on") == "a";
     let shadow = !clicks

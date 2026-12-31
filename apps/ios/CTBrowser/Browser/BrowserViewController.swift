@@ -1261,8 +1261,10 @@ final class BrowserViewController: UIViewController, ScreenHost {
         guard let site = try? CtCore.call("sites.getSiteSettings", ["url_or_host": url]) as? [String: Any],
               let host = site["host"] as? String else { return }
         let choose = { [weak self] (state: String) in
-            guard (try? CtCore.call("sites.setSitePermission",
-                                    ["url_or_host": url, "permission": "Images", "state": state])) != nil else { return false }
+            // The core answers with nothing, which `try?` cannot tell from a failure.
+            do {
+                _ = try CtCore.call("sites.setSitePermission", ["url_or_host": url, "permission": "Images", "state": state])
+            } catch { return false }
             self?.browser.siteSettingsChanged(host)
             return true
         }

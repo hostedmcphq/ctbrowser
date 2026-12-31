@@ -33,5 +33,8 @@ const IMAGES: &str = "  // images.js: the boxes for held images. build.rs puts i
 fn source(name: &str) -> String {
     let path = format!("src/app/{name}");
     println!("cargo:rerun-if-changed={path}");
-    std::fs::read_to_string(&path).expect(name)
+    // git on Windows writes CRLF, and IMAGES has to be found there too.
+    std::fs::read_to_string(&path)
+        .expect(name)
+        .replace("\r\n", "\n")
 }
