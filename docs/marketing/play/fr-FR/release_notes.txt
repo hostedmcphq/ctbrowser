@@ -1,2 +1,2 @@
-• La barre d’adresse peut être en haut ou en bas : choisissez sur l’écran d’accueil, avec une image de chaque choix, ou dans les Paramètres.
-• Paramètres se trouve maintenant à côté de Partager, en haut du menu.
+• Corrigé : les sites de test des bloqueurs indiquaient comme non bloquées des publicités pourtant bloquées. Une requête bloquée échoue désormais, comme avec les autres bloqueurs.
+• Corrigé : le nombre de requêtes bloquées n’augmentait plus une fois la page chargée.

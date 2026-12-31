@@ -1,2 +1,2 @@
-• Kolom alamat bisa di atas atau di bawah: pilih di layar sambutan, lengkap dengan gambar tiap pilihan, atau di Setelan.
-• Setelan kini ada di samping Bagikan, di bagian atas menu.
+• Perbaikan: situs uji pemblokir iklan mengira iklan yang diblokir tidak diblokir. Permintaan yang diblokir kini gagal, seperti di pemblokir lain.
+• Perbaikan: jumlah permintaan yang diblokir berhenti bertambah setelah halaman selesai dimuat.

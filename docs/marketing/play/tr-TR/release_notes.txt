@@ -1,2 +1,2 @@
-• Adres çubuğu üstte ya da altta olabilir: hoş geldiniz ekranında her seçeneğin resmine bakarak ya da Ayarlar'da seçin.
-• Ayarlar artık menünün üstünde, Paylaş'ın yanında.
+• Düzeltildi: reklam engelleyici test siteleri, engellenen reklamları engellenmemiş gösteriyordu. Engellenen istek artık diğer engelleyicilerdeki gibi başarısız oluyor.
+• Düzeltildi: sayfa yüklendikten sonra engellenen istek sayısı artmıyordu.

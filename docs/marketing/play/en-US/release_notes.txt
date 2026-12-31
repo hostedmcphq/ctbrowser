@@ -1,2 +1,2 @@
-• The address bar can sit at the top or the bottom: pick it on the welcome screen, with a picture of each, or in Settings.
-• Settings now sits beside Share at the top of the menu.
+• Fixed: ad-block test sites reported blocked ads as not blocked. A blocked request now fails, as in other blockers.
+• Fixed: the number of blocked requests stood still once a page had loaded.

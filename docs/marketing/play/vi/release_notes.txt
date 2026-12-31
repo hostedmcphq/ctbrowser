@@ -1,2 +1,2 @@
-• Thanh địa chỉ có thể ở trên cùng hoặc dưới cùng: chọn ở màn hình chào mừng, kèm hình minh họa cho mỗi lựa chọn, hoặc trong Cài đặt.
-• Cài đặt giờ nằm cạnh Chia sẻ, ở đầu trình đơn.
+• Đã sửa: các trang kiểm tra trình chặn quảng cáo báo quảng cáo đã bị chặn là chưa bị chặn. Yêu cầu bị chặn nay sẽ thất bại, giống như ở các trình chặn khác.
+• Đã sửa: số yêu cầu bị chặn ngừng tăng sau khi trang tải xong.

@@ -1,2 +1,2 @@
-• La barra de direcciones puede ir arriba o abajo: elígelo en la pantalla de bienvenida, con una imagen de cada opción, o en Configuración.
-• Configuración ahora está junto a Compartir, en la parte superior del menú.
+• Corregido: los sitios que prueban bloqueadores mostraban como no bloqueados los anuncios que sí se bloqueaban. Una solicitud bloqueada ahora falla, como en otros bloqueadores.
+• Corregido: el número de solicitudes bloqueadas dejaba de subir cuando la página terminaba de cargar.

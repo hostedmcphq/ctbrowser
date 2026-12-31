@@ -1,2 +1,2 @@
-• A barra de endereço pode ficar em cima ou embaixo: escolha na tela de boas-vindas, com uma imagem de cada opção, ou em Configurações.
-• Configurações agora fica ao lado de Compartilhar, no topo do menu.
+• Corrigido: sites de teste de bloqueadores mostravam como não bloqueados anúncios que tinham sido bloqueados. Uma solicitação bloqueada agora falha, como em outros bloqueadores.
+• Corrigido: o número de solicitações bloqueadas parava de subir depois que a página carregava.

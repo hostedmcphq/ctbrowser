@@ -1,2 +1,2 @@
-• Die Adressleiste kann oben oder unten stehen: Wählen Sie es im Begrüßungsbildschirm, mit einem Bild zu jeder Wahl, oder in den Einstellungen.
-• Einstellungen stehen jetzt neben Teilen oben im Menü.
+• Behoben: Werbeblocker-Testseiten meldeten blockierte Werbung als nicht blockiert. Eine blockierte Anfrage schlägt jetzt fehl, wie bei anderen Blockern.
+• Behoben: Die Zahl der blockierten Anfragen blieb stehen, sobald eine Seite geladen war.

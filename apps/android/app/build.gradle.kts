@@ -19,7 +19,7 @@ android {
         applicationId = "com.ctbrowser"
         minSdk = 24
         targetSdk = 36
-        versionName = "1.0.6"
+        versionName = "1.0.7"
         // docs/06 §16: 100000 + major×10000 + minor×100 + patch (1.0.0 → 110000). Above every
         // Flutter build and the size-check bundles 11001–11002 already in Play.
         versionCode = versionName!!.split(".").map(String::toInt).let { (major, minor, patch) ->
