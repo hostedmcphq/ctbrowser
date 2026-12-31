@@ -296,6 +296,7 @@ Kural nasıl yazılır
 Resim
 Resim kopyalandı
 Resimler
+Bu hafta bekletilen görsel ve videolar: %1$@
 Yer işaretlerini içe aktar
 .user.js dosyasını içe aktar
 %ld yer işareti içe aktarıldı
@@ -304,6 +305,7 @@ Yer işaretlerini içe aktar
 %ld yer işareti içe aktarıldı
 
 
+Tam adresi ekle
 Gizli modda yanıtınız kaydedilmez.
 Gizli mod için daha yeni bir Android System WebView gerekir
 Gizli sekme
@@ -495,6 +497,8 @@ Listeden kaldır
 Yeniden adlandır
 Kapatılan sekmeyi yeniden aç
 Başlangıçta sekmeleri yeniden aç
+Bozuk siteyi bildir
+Siz paylaşana kadar hiçbir şey gönderilmez, yalnızca seçtiğiniz uygulamaya gider. Rapor siteyi belirtir; tam adresi yalnızca siz açarsanız içerir.
 %1$ld istek
 
 

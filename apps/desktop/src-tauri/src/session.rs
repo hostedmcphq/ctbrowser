@@ -23,12 +23,14 @@ pub struct RestoreWindow {
     pub groups: Vec<(TabGroup, Vec<usize>)>,
 }
 
-/// An address the session keeps: a web page or a screen. A privacy report is neither kept nor
-/// reopened: it is a snapshot of a page that was open (report.rs).
+/// An address the session keeps: a web page or a screen. A privacy report and a site's report are
+/// neither kept nor reopened: they are of a page that was open (report.rs, diagnostics.rs).
 pub fn kept_url(url: &str) -> bool {
     url.starts_with("http://")
         || url.starts_with("https://")
-        || crate::screens::parse(url).is_some_and(|(root, _)| root != "privacy")
+        || crate::screens::parse(url).is_some_and(|(root, sub)| {
+            root != "privacy" && !(root == "about" && sub.starts_with("report/"))
+        })
 }
 
 /// A tab the session keeps: not incognito, not blank.
@@ -256,6 +258,8 @@ mod tests {
     #[test]
     fn a_privacy_report_is_not_kept() {
         assert!(!kept_url("ctbrowser://privacy/https://a.example/"));
+        assert!(!kept_url("ctbrowser://about/report/1"));
+        assert!(kept_url("ctbrowser://about/diagnostics"));
         assert!(kept_url("ctbrowser://source/https://a.example/"));
         assert!(kept_url("ctbrowser://settings"));
     }

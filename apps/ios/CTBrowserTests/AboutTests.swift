@@ -62,6 +62,29 @@ final class AboutTests: XCTestCase {
         XCTAssertEqual(list.titles.last, L("starter_list_credit"))
     }
 
+    /// ⋯ › Report a broken site: the site alone until the switch is on.
+    func testASiteReportHasTheWholeAddressOnlyWhenAsked() throws {
+        let (vc, nav) = screen()
+        vc.browser.open("https://news.example/private/story?id=7")
+        vc.show(.siteReport)
+        let screen = try XCTUnwrap(nav.topViewController as? DiagnosticsScreen)
+        screen.loadViewIfNeeded()
+        XCTAssertEqual(screen.title, L("report_a_broken_site"))
+        XCTAssertEqual(screen.titles.first, L("report_note"))
+        let site = screen.report
+        XCTAssertTrue(site.hasPrefix("Page https://news.example/…\n  blocked 0, ad blocking here on, data saver here off\n\nCTBrowser "), site)
+        XCTAssertFalse(site.contains("private"))
+        screen.tile(L("include_the_full_address"))?.onSwitch?(true)
+        XCTAssertTrue(screen.report.hasPrefix("Page https://news.example/private/story?id=7\n"), screen.report)
+        XCTAssertEqual(screen.tile(L("include_the_full_address"))?.isOn, true)
+        screen.tile(L("include_the_full_address"))?.onSwitch?(false)
+        XCTAssertEqual(screen.report, site)
+
+        let page = Diagnostics.Page(url: "https://me:secret@news.example:8443?q=it's", blocked: 3, adblock: false, dataSaver: true)
+        XCTAssertEqual(page.lines(full: false), "Page https://news.example:8443/…\n  blocked 3, ad blocking here off, data saver here on")
+        XCTAssertTrue(page.lines(full: true).hasPrefix("Page https://news.example:8443?q=it's\n"))
+    }
+
     /// The report has versions, settings, lists and errors, never history or open pages.
     func testDiagnosticsKeepPagesOut() throws {
         let saved = AppSettings.all

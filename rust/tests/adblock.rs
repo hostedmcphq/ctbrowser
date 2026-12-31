@@ -207,6 +207,15 @@ fn stats_count_per_tab() {
     s.stats.flush().unwrap();
     let days = s.stats.summary(1).unwrap();
     assert_eq!(days.iter().map(|d| d.requests_blocked).sum::<u32>(), 4);
+    assert_eq!(days[0].held, 0);
+
+    // What the data saver held counts beside it, also when nothing else was blocked since.
+    s.stats.count_held(12);
+    s.stats.flush().unwrap();
+    s.stats.count_held(3);
+    s.stats.count_held(4_000_000_000);
+    let days = s.stats.summary(1).unwrap();
+    assert_eq!((days[0].requests_blocked, days[0].held), (4, 1015));
 }
 
 #[test]

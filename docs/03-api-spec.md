@@ -1,6 +1,6 @@
 # 03 · API Spec
 
-Versi 1.16 · 31 Desember 2026 · berjalan (§6.8 hemat data per situs: `saves_data(metered, url)`, `video_script` menamai situs yang diloloskan; versi 1.15 — §6.13 `api::capture`; versi 1.14 — §6.8 hemat data: `Settings.data_saver`, `saves_data`, `video_script`, `plan_update(force, metered)`; versi 1.13 — §6.12 `api::profiles`, `profile` opsional di panggilan unduhan dan `saveSession`; versi 1.12 — jendela desktop di sesi tab: `TabSnapshot.window`, `WindowState`, `TabSession.windows`; versi 1.11 — setelan ala Via, docs/decisions/2026-12-07-setelan-via.md: Filter saya `adblock.*MyFilter*`, `SiteSettings.user_agent`/`images`, `SitePermission::Images`, field `Settings` baru; versi 1.10 — rebrand CTBrowser, docs/decisions/2026-12-07-rebrand-ctbrowser.md: `CtCore`, `CtError`, C ABI `ct_*`, kanal halaman `ct*`; versi 1.9 — `tab_requests` untuk laporan privasi, log request per tab di `check_request`; versi 1.8 — `check_navigation` minggu 17; versi 1.7 — Reading list dan `search_url` terpasang minggu 16; versi 1.6 — `save_session`/`load_session` terpasang, Reading list dibuat saat pertama dipakai; versi 1.5 — `api::sites` terpasang dengan `reset_all_site_settings` dan JNI `sitePermission`; versi 1.4 — history satu baris per halaman per hari, FRB dihapus; versi 1.3 — bridge JNI + dispatcher JSON menggantikan FRB, ADR-25; `api::sites`, reading list, sesi dengan grup dan tab tertutup, field `Settings` minggu 14–16; versi 1.2 — Fase 1 selesai; versi 1.1 — Fase 0; versi 1.0 — draf)
+Versi 1.17 · 31 Desember 2026 · berjalan (§5: `count_held`, `DailyStat.held`; versi 1.16 — §6.8 hemat data per situs: `saves_data(metered, url)`, `video_script` menamai situs yang diloloskan; versi 1.15 — §6.13 `api::capture`; versi 1.14 — §6.8 hemat data: `Settings.data_saver`, `saves_data`, `video_script`, `plan_update(force, metered)`; versi 1.13 — §6.12 `api::profiles`, `profile` opsional di panggilan unduhan dan `saveSession`; versi 1.12 — jendela desktop di sesi tab: `TabSnapshot.window`, `WindowState`, `TabSession.windows`; versi 1.11 — setelan ala Via, docs/decisions/2026-12-07-setelan-via.md: Filter saya `adblock.*MyFilter*`, `SiteSettings.user_agent`/`images`, `SitePermission::Images`, field `Settings` baru; versi 1.10 — rebrand CTBrowser, docs/decisions/2026-12-07-rebrand-ctbrowser.md: `CtCore`, `CtError`, C ABI `ct_*`, kanal halaman `ct*`; versi 1.9 — `tab_requests` untuk laporan privasi, log request per tab di `check_request`; versi 1.8 — `check_navigation` minggu 17; versi 1.7 — Reading list dan `search_url` terpasang minggu 16; versi 1.6 — `save_session`/`load_session` terpasang, Reading list dibuat saat pertama dipakai; versi 1.5 — `api::sites` terpasang dengan `reset_all_site_settings` dan JNI `sitePermission`; versi 1.4 — history satu baris per halaman per hari, FRB dihapus; versi 1.3 — bridge JNI + dispatcher JSON menggantikan FRB, ADR-25; `api::sites`, reading list, sesi dengan grup dan tab tertutup, field `Settings` minggu 14–16; versi 1.2 — Fase 1 selesai; versi 1.1 — Fase 0; versi 1.0 — draf)
 
 CTBrowser tidak punya backend. "API" di dokumen ini adalah tiga kontrak:
 
@@ -99,7 +99,7 @@ pub enum EngineStatus { Empty, Starter { rules: u32 }, Loading, Ready { rules: u
 pub struct TabStats { pub blocked: u32, pub trackers: u32 }
 pub struct TabRequests { pub page_site: String, pub sites: Vec<SiteRequests>, pub overflow: u32 }
 pub struct SiteRequests { pub site: String, pub allowed: u32, pub blocked: u32, pub tracker_like: u32, pub third_party: bool }
-pub struct DailyStat { pub day: u32, pub requests_blocked: u32, pub trackers_blocked: u32, pub bytes_saved_est: u64 }
+pub struct DailyStat { pub day: u32, pub requests_blocked: u32, pub trackers_blocked: u32, pub bytes_saved_est: u64, pub held: u32 }
 
 pub fn load_engine() -> Result<EngineStatus, CtError>;          // engine.dat → memori; rebuild dari list; fallback starter
 pub fn engine_status() -> EngineStatus;
@@ -115,6 +115,7 @@ pub fn reset_tab_stats(tab_id: u32);                             // JNI (CtCore.
 pub fn set_site_enabled(url_or_host: String, enabled: bool) -> Result<(), CtError>;
 pub fn is_site_enabled(url_or_host: String) -> bool;               // JNI (CtCore.isSiteEnabled), sebelum lembar shield/info situs terbuka
 pub fn stats_summary(days: u32) -> Result<Vec<DailyStat>, CtError>;
+pub fn count_held(count: u32);                                    // dispatcher `adblock.countHeld {count}`: hitungan skrip hemat data, paling banyak 1000 per pesan
 // Filter saya (7 Desember 2026, docs/decisions/2026-12-07-setelan-via.md §5.1); dispatcher
 // adblock.myFilters, adblock.setMyFilters {text}, adblock.addMyFilter {rule}, adblock.removeMyFilter {rule}.
 pub struct MyFilters { pub text: String, pub rules: u32 }

@@ -17,7 +17,8 @@ enum DataSaver {
     static var videoScript: String { (try? CtCore.call("settings.videoScript")) as? String ?? "" }
 }
 
-/// `ctImage` of one tab: a tap on the box of a held image (`images.js` in the core), with its address.
+/// `ctImage` of one tab, from the data saver's script in the core: a tap on the box of a held image,
+/// with its address, or how many things more were held (`+3`, for the week's summary).
 @MainActor
 final class ImageTaps: NSObject, WKScriptMessageHandler {
     private let show: (String) -> Void
@@ -25,7 +26,11 @@ final class ImageTaps: NSObject, WKScriptMessageHandler {
     init(show: @escaping (String) -> Void) { self.show = show }
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
-        guard message.frameInfo.isMainFrame, let src = message.body as? String, src.count <= 4096, src.hasPrefix("http") else { return }
-        show(src)
+        guard message.frameInfo.isMainFrame, let said = message.body as? String, said.count <= 4096 else { return }
+        if said.hasPrefix("+"), let more = Int(said.dropFirst()), more > 0 {
+            _ = try? CtCore.call("adblock.countHeld", ["count": min(more, 1000)])
+        } else if said.hasPrefix("http") {
+            show(said)
+        }
     }
 }

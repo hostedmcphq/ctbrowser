@@ -1926,6 +1926,8 @@ class BrowserActivity : ComponentActivity(), TabStore.Host {
             picker.start(tab)
         }
         menu.item(R.drawable.ic_shield, t(R.string.ad_blocking)) { openScreen("adblock") }
+        // Also for a page that does not load (docs/superpowers/specs/2026-12-31-site-report-and-week-design.md).
+        menu.item(R.drawable.ic_bug_report, t(R.string.report_a_broken_site), enabled = page != null && page.startsWith("http")) { openScreen("report") }
         // Clear data on exit (docs/decisions/2026-12-07-setelan-via.md §5.3).
         if (graph.settings.clearOnExit) menu.item(R.drawable.ic_delete_sweep, t(R.string.exit)) { exitAndClear() }
         menu.show()

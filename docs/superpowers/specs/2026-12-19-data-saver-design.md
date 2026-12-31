@@ -42,7 +42,7 @@ It never compresses pages through a server: pages go from the site to the device
   asked for plans only the lists that were never fetched.
 - **Core, videos:** one script, `rust/src/app/video.js`, over the bridge `settings.videoScript`. It
   names the sites let through and does nothing on their pages, so it changes only with them.
-  `rust/build.rs` takes its comments out, so the apps carry 19.5 KB of it (6.8 KB compressed). Every
+  `rust/build.rs` takes its comments out, so the apps carry 19.7 KB of it (6.8 KB compressed). Every
   frame gets it before the page's own scripts, from the next page on:
   Android `addDocumentStartJavaScript`, iOS and macOS `WKUserScript`, Linux and Windows with their
   other page scripts. The engines' own autoplay setting is not enough: muted videos start whatever
@@ -56,8 +56,9 @@ It never compresses pages through a server: pages go from the site to the device
 ## How videos wait
 
 The script runs in the page's world. All it ever tells the app is the address of a held image that
-was tapped. The sites let through are the one
-thing in it that a page must not learn: no function a page could have changed ever gets them.
+was tapped, and how many things more it held (2026-12-31-site-report-and-week-design.md). The sites
+let through are the one thing in it that a page must not learn: no function a page could have changed
+ever gets them.
 
 - An element that the page adds, or gives an address, loses `autoplay` and gets `preload="none"`.
   The page's own values come back later, exactly. What the page has already (a `blob:` or `data:`

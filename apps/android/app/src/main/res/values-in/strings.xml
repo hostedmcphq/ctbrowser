@@ -14,6 +14,7 @@
     <string name="you_changed_single_lists_so_neither">Anda mengubah daftar satu per satu, jadi tidak ada tingkat yang berlaku. Pilih salah satu untuk mengaturnya ulang.</string>
     <string name="nothing_blocked_yet_this_week">Belum ada yang diblokir minggu ini</string>
     <string name="ads_and_trackers_blocked_this_week">Iklan dan pelacak yang diblokir minggu ini</string>
+    <string name="images_and_videos_held_this_week">Gambar dan video yang ditahan minggu ini: %1$s</string>
     <string name="x_on_x_did_not_update">%1$s aktif, %2$s gagal diperbarui</string>
     <string name="x_on_from_ublock_origin_easylist">%1$s aktif, dari uBlock Origin, EasyList, AdGuard, dan lainnya</string>
     <string name="updating_lists">Memperbarui daftar…</string>
@@ -584,6 +585,9 @@
     <string name="share_diagnostics">Bagikan diagnostik</string>
     <string name="share_diagnostics_explained">Versi dan log galat, saat Anda meminta bantuan</string>
     <string name="diagnostics_note">Inilah semua yang akan dibagikan: versi, setelan, dan galat. Tidak ada riwayat atau apa pun yang Anda ketik, dan alamat di dalam galat hanya menampilkan situsnya.</string>
+    <string name="report_a_broken_site">Laporkan situs rusak</string>
+    <string name="include_the_full_address">Sertakan alamat lengkap</string>
+    <string name="report_note">Tidak ada yang dikirim sampai Anda membagikannya, dan hanya ke aplikasi yang Anda pilih. Laporan menyebut situsnya, dan alamat lengkap hanya jika Anda menyalakannya.</string>
     <string name="diagnostics_subject">Diagnostik CTBrowser</string>
     <string name="open_source">Sumber terbuka</string>
     <string name="open_source_licences">Lisensi sumber terbuka</string>

@@ -296,6 +296,7 @@ How to write rules
 Image
 Image copied
 Images
+Images and videos held back this week: %1$@
 Import bookmarks
 Import .user.js file
 Imported %ld bookmarks
@@ -304,6 +305,7 @@ Imported %ld bookmarks
 Imported 1 bookmark
 
 
+Include the full address
 In incognito your answer is not saved.
 Incognito needs a newer Android System WebView
 Incognito tab
@@ -495,6 +497,8 @@ Remove “%1$@” shortcut?
 Rename
 Reopen closed tab
 Reopen tabs on start
+Report a broken site
+Nothing is sent until you share it, and only to the app you pick. The report names the site, and the full address only if you turn that on.
 %1$ld requests
 
 

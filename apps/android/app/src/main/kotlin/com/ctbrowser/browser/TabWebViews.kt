@@ -204,9 +204,15 @@ class TabWebViews(
             WebViewCompat.addWebMessageListener(web, "ctPicker", setOf("*")) { view, message, _, mainFrame, _ ->
                 message.data?.let { onPickerMessage?.invoke(view, it, mainFrame) }
             }
-            // A tap on the box of a held image (`images.js` in the core), with its address.
+            // From the data saver's script in the core: a tap on the box of a held image, with its
+            // address, or how many things more were held (`+3`, for the week's summary).
             WebViewCompat.addWebMessageListener(web, "ctImage", setOf("*")) { _, message, _, mainFrame, _ ->
-                message.data?.takeIf { mainFrame && it.length <= 4096 && it.startsWith("http") }?.let { showImage(tab, it) }
+                val said = message.data?.takeIf { mainFrame && it.length <= 4096 } ?: return@addWebMessageListener
+                val more = if (said.startsWith("+")) said.drop(1).toIntOrNull() ?: 0 else 0
+                when {
+                    more > 0 -> CtCore.call("adblock.countHeld", "{\"count\":$more}")
+                    said.startsWith("http") -> showImage(tab, said)
+                }
             }
         }
         if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {

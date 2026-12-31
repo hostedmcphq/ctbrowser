@@ -143,3 +143,10 @@ pub fn is_site_enabled(url_or_host: String) -> bool {
 pub fn stats_summary(days: u32) -> Result<Vec<DailyStat>, CtError> {
     Ok(ctx()?.stats.summary(days.clamp(1, 365))?)
 }
+
+/// The data saver held `count` images and videos more on a page: its script says so.
+pub fn count_held(count: u32) {
+    if let Ok(c) = ctx() {
+        c.stats.count_held(count);
+    }
+}

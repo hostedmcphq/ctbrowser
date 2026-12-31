@@ -296,6 +296,7 @@ Cara menulis aturan
 Gambar
 Gambar disalin
 Gambar
+Gambar dan video yang ditahan minggu ini: %1$@
 Impor bookmark
 Impor file .user.js
 %ld bookmark diimpor
@@ -304,6 +305,7 @@ Impor file .user.js
 
 
 
+Sertakan alamat lengkap
 Di tab samaran jawaban Anda tidak disimpan.
 Mode samaran memerlukan Android System WebView yang lebih baru
 Tab samaran
@@ -495,6 +497,8 @@ Hapus pintasan “%1$@”?
 Ganti nama
 Buka lagi tab yang ditutup
 Buka lagi tab saat mulai
+Laporkan situs rusak
+Tidak ada yang dikirim sampai Anda membagikannya, dan hanya ke aplikasi yang Anda pilih. Laporan menyebut situsnya, dan alamat lengkap hanya jika Anda menyalakannya.
 %1$ld request
 
 

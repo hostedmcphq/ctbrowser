@@ -18,6 +18,7 @@ import com.ctbrowser.BuildConfig
 import com.ctbrowser.R
 import com.ctbrowser.browser.BrowserActivity
 import com.ctbrowser.browser.primaryButton
+import com.ctbrowser.core.CtCore
 import com.ctbrowser.core.DeviceInfo
 import com.ctbrowser.ui.ListScreen
 import com.ctbrowser.ui.Palette
@@ -201,15 +202,25 @@ class ListCreditsScreen(private val browser: BrowserActivity) :
     }
 }
 
-/** "Share diagnostics": shows the whole report first, then hands it to the share sheet. */
-class DiagnosticsScreen(private val browser: BrowserActivity) :
-    ListScreen(browser, browser.palette, t(R.string.share_diagnostics), { browser.navigator.pop() }) {
+/**
+ * "Share diagnostics": shows the whole report first, then hands it to the share sheet. With a
+ * [page] it is "Report a broken site": the page's lines stand on top, and a switch, off each time,
+ * puts the whole address there. What is shared is always the text on the screen.
+ */
+class DiagnosticsScreen(private val browser: BrowserActivity, page: Diagnostics.Page? = null) :
+    ListScreen(browser, browser.palette, t(if (page == null) R.string.share_diagnostics else R.string.report_a_broken_site), { browser.navigator.pop() }) {
     init {
-        note(t(R.string.diagnostics_note))
+        note(t(if (page == null) R.string.diagnostics_note else R.string.report_note))
         val head = Diagnostics.head(browser)
         browser.graph.core.executor.run({ head + "\n\n" + Diagnostics.rest(browser) }) { r ->
-            val report = r.getOrNull() ?: return@run
-            body.addView(text(activity, report, 12f, p.ink).apply {
+            val rest = r.getOrNull() ?: return@run
+            var report = if (page == null) rest else page.lines(full = false) + "\n\n" + rest
+            val shown = text(activity, report, 12f, p.ink)
+            if (page != null) tile(R.drawable.ic_link, t(R.string.include_the_full_address), checked = false, onSwitch = { on ->
+                report = page.lines(full = on) + "\n\n" + rest
+                shown.text = report
+            })
+            body.addView(shown.apply {
                 typeface = Typeface.MONOSPACE
                 setTextIsSelectable(true)
                 setLineSpacing(0f, 1.25f)
@@ -232,6 +243,27 @@ object Diagnostics {
     private val URL_REST = Regex("""([A-Za-z][A-Za-z0-9+.\-]*://[^/\s?#"'<>]+)[/?#][^\s"'<>]*""")
 
     fun withoutPaths(text: String) = URL_REST.replace(text) { "${it.groupValues[1]}/…" }
+
+    /** The page a report is about: its address, its blocked requests, and what holds on it. */
+    class Page(private val url: String, private val blocked: Int, private val adblock: Boolean, private val dataSaver: Boolean) {
+        /** The site alone, or the [full] address; never a name or password in it. */
+        fun lines(full: Boolean): String {
+            val at = url.indexOf("://") + 3
+            val end = url.indexOfAny(charArrayOf('/', '?', '#'), at).let { if (it < 0) url.length else it }
+            val site = url.substring(0, at) + url.substring(at, end).substringAfterLast('@')
+            return "Page $site${if (full) url.substring(end) else "/…"}\n" +
+                "  blocked $blocked, ad blocking here ${onOff(adblock)}, data saver here ${onOff(dataSaver)}"
+        }
+
+        companion object {
+            /** The page of the active tab; null on the new tab page. */
+            fun of(browser: BrowserActivity): Page? {
+                val tab = browser.graph.tabs.active ?: return null
+                val url = tab.url?.takeIf { !tab.isNewTab && it.startsWith("http") } ?: return null
+                return Page(url, (CtCore.tabStats(tab.runtimeId) ushr 32).toInt(), CtCore.isSiteEnabled(url), browser.webviews.savesData(url))
+            }
+        }
+    }
 
     /** Versions and settings, on the main thread (the tab list lives there). */
     fun head(browser: BrowserActivity): String {

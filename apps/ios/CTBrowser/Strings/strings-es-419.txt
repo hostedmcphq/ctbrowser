@@ -296,6 +296,7 @@ Cómo escribir reglas
 Imagen
 Imagen copiada
 Imágenes
+Imágenes y vídeos retenidos esta semana: %1$@
 Importar favoritos
 Importar archivo .user.js
 Se importaron %ld favoritos
@@ -304,6 +305,7 @@ Se importaron %ld favoritos
 Se importó %ld favorito
 
 
+Incluir la dirección completa
 En incógnito, tu respuesta no se guarda.
 El modo incógnito necesita una versión más nueva de Android System WebView
 Pestaña de incógnito
@@ -495,6 +497,8 @@ Quitar de la lista
 Cambiar nombre
 Volver a abrir pestaña cerrada
 Volver a abrir pestañas al iniciar
+Informar de un sitio que falla
+No se envía nada hasta que lo compartas, y solo a la app que elijas. El informe nombra el sitio, y la dirección completa solo si lo activas.
 %1$ld solicitudes
 
 %1$ld solicitudes

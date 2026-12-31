@@ -296,6 +296,7 @@ how_to_write_rules
 image
 image_copied
 images
+images_and_videos_held_this_week
 import_bookmarks
 import_user_js
 imported_bookmarks
@@ -304,6 +305,7 @@ imported_bookmarks.many
 imported_bookmarks.one
 imported_bookmarks.two
 imported_bookmarks.zero
+include_the_full_address
 incognito_answer_not_saved
 incognito_needs_a_newer_webview
 incognito_tab
@@ -495,6 +497,8 @@ remove_shortcut_question
 rename
 reopen_closed_tab
 reopen_tabs_on_start
+report_a_broken_site
+report_note
 requests_count
 requests_count.few
 requests_count.many

@@ -15,6 +15,7 @@
     <string name="you_changed_single_lists_so_neither">リストを個別に変更したため、どのレベルも適用されていません。リセットするにはレベルを選んでください。</string>
     <string name="nothing_blocked_yet_this_week">今週はまだ何もブロックしていません</string>
     <string name="ads_and_trackers_blocked_this_week">今週ブロックした広告とトラッカー</string>
+    <string name="images_and_videos_held_this_week">今週保留した画像と動画: %1$s</string>
     <string name="x_on_x_did_not_update">%1$s 件オン、%2$s 件は未更新</string>
     <string name="x_on_from_ublock_origin_easylist">%1$s 件オン（uBlock Origin、EasyList、AdGuard ほか）</string>
     <string name="updating_lists">リストを更新しています…</string>
@@ -587,6 +588,9 @@
     <string name="share_diagnostics">診断情報を共有</string>
     <string name="share_diagnostics_explained">サポートを依頼するときのバージョンとエラーログ</string>
     <string name="diagnostics_note">共有されるのは、バージョン、設定、エラーだけです。履歴や入力した内容は含まれず、エラー内のアドレスはサイト名だけが表示されます。</string>
+    <string name="report_a_broken_site">表示が崩れるサイトを報告</string>
+    <string name="include_the_full_address">完全なアドレスを含める</string>
+    <string name="report_note">共有するまで何も送信されず、送信先は選んだアプリだけです。レポートにはサイト名が載り、完全なアドレスはオンにしたときだけ載ります。</string>
     <string name="diagnostics_subject">CTBrowser の診断情報</string>
     <string name="open_source">オープンソース</string>
     <string name="open_source_licences">オープンソース ライセンス</string>

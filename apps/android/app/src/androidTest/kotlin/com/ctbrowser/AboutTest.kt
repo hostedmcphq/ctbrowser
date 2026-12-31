@@ -94,6 +94,38 @@ class AboutTest {
         }
     }
 
+    /** ⋮ › Report a broken site: the site alone until the switch is on, and only on the screen. */
+    @Test
+    fun aSiteReportHasTheWholeAddressOnlyWhenAsked() {
+        FixtureServer { "text/html; charset=utf-8" to "<title>story</title>".toByteArray() }.use { web ->
+            ActivityScenario.launch(BrowserActivity::class.java).use { s ->
+                waitFor(s, "the tab session") { it.graph.tabs.active != null }
+                val url = web.base + "private/story?id=7"
+                s.onActivity { it.navigate(url, typed = true) }
+                waitFor(s, "the page") { a -> a.graph.tabs.active!!.let { it.title == "story" && !it.loading } }
+                s.onActivity { a -> a.openScreen("report") }
+                fun shown(a: BrowserActivity) =
+                    (find(a.window.decorView) { it is TextView && it.text.startsWith("Page http") } as? TextView)?.text?.toString()
+                waitFor(s, "the report") { a -> shown(a) != null }
+                s.onActivity { a ->
+                    val site = shown(a)!!
+                    assertTrue(site, site.startsWith("Page ${web.base}…\n  blocked 0, ad blocking here on, data saver here off\n\nCTBrowser "))
+                    assertFalse(site, site.contains("private"))
+                    val full = shownWith(a, a.getString(R.string.include_the_full_address))!!
+                    click(full)
+                    assertTrue(shown(a), shown(a)!!.startsWith("Page $url\n"))
+                    click(full)
+                    assertEquals(site, shown(a))
+                    a.navigator.pop()
+                    a.graph.tabs.closeAll(incognito = false)
+                }
+            }
+        }
+        val page = com.ctbrowser.settings.Diagnostics.Page("https://me:secret@news.example:8443?q=it's", 3, false, true)
+        assertEquals("Page https://news.example:8443/…\n  blocked 3, ad blocking here off, data saver here on", page.lines(full = false))
+        assertTrue(page.lines(full = true).startsWith("Page https://news.example:8443?q=it's\n"))
+    }
+
     @Test
     fun theNewTabPageAsksForARatingOnlyWhenDue() {
         ActivityScenario.launch(BrowserActivity::class.java).use { s ->

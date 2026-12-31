@@ -15,6 +15,7 @@
     <string name="you_changed_single_lists_so_neither">Sie haben einzelne Listen geändert, daher gilt keine Stufe. Wählen Sie eine, um sie zurückzusetzen.</string>
     <string name="nothing_blocked_yet_this_week">Diese Woche noch nichts blockiert</string>
     <string name="ads_and_trackers_blocked_this_week">Diese Woche blockierte Werbung und Tracker</string>
+    <string name="images_and_videos_held_this_week">Diese Woche zurückgehaltene Bilder und Videos: %1$s</string>
     <string name="x_on_x_did_not_update">%1$s an, %2$s nicht aktualisiert</string>
     <string name="x_on_from_ublock_origin_easylist">%1$s an, von uBlock Origin, EasyList, AdGuard und anderen</string>
     <string name="updating_lists">Listen werden aktualisiert…</string>
@@ -600,6 +601,9 @@
     <string name="share_diagnostics">Diagnosedaten teilen</string>
     <string name="share_diagnostics_explained">Versionen und Fehlerprotokoll, wenn Sie um Hilfe bitten</string>
     <string name="diagnostics_note">Das ist alles, was geteilt wird: Versionen, Einstellungen und Fehler. Es enthält keinen Verlauf und nichts, was Sie eingegeben haben, und eine Adresse in einem Fehler zeigt nur ihre Website.</string>
+    <string name="report_a_broken_site">Defekte Website melden</string>
+    <string name="include_the_full_address">Vollständige Adresse einfügen</string>
+    <string name="report_note">Nichts wird gesendet, bis Sie es teilen, und dann nur an die App, die Sie wählen. Der Bericht nennt die Website, die vollständige Adresse nur, wenn Sie das einschalten.</string>
     <string name="diagnostics_subject">CTBrowser-Diagnose</string>
     <string name="open_source">Open Source</string>
     <string name="open_source_licences">Open-Source-Lizenzen</string>

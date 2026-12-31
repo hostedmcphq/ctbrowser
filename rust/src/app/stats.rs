@@ -38,6 +38,7 @@ pub struct StatsService {
     blocked: AtomicU32,
     trackers: AtomicU32,
     bytes: AtomicU64,
+    held: AtomicU32,
 }
 
 impl StatsService {
@@ -49,6 +50,7 @@ impl StatsService {
             blocked: AtomicU32::new(0),
             trackers: AtomicU32::new(0),
             bytes: AtomicU64::new(0),
+            held: AtomicU32::new(0),
         }
     }
 
@@ -93,6 +95,11 @@ impl StatsService {
         }
     }
 
+    /// `n` images and videos more that the data saver held back on a page, by the page's own count.
+    pub fn count_held(&self, n: u32) {
+        self.held.fetch_add(n.min(1000), Ordering::Relaxed);
+    }
+
     pub fn tab(&self, tab_id: u32) -> TabStats {
         self.tabs
             .lock()
@@ -124,17 +131,24 @@ impl StatsService {
         let blocked = self.blocked.swap(0, Ordering::Relaxed);
         let trackers = self.trackers.swap(0, Ordering::Relaxed);
         let bytes = self.bytes.swap(0, Ordering::Relaxed);
-        if blocked == 0 {
+        let held = self.held.swap(0, Ordering::Relaxed);
+        if blocked == 0 && held == 0 {
             return Ok(());
         }
-        let day = day_key(now_ms(), self.utc_offset_minutes);
         self.repo
-            .add(day, blocked, trackers, bytes)
+            .add(&DailyStat {
+                day: day_key(now_ms(), self.utc_offset_minutes),
+                requests_blocked: blocked,
+                trackers_blocked: trackers,
+                bytes_saved_est: bytes,
+                held,
+            })
             .inspect_err(|_| {
                 // Keep the counts for the next attempt.
                 self.blocked.fetch_add(blocked, Ordering::Relaxed);
                 self.trackers.fetch_add(trackers, Ordering::Relaxed);
                 self.bytes.fetch_add(bytes, Ordering::Relaxed);
+                self.held.fetch_add(held, Ordering::Relaxed);
             })
     }
 

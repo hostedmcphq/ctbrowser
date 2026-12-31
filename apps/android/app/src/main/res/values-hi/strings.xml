@@ -15,6 +15,7 @@
     <string name="you_changed_single_lists_so_neither">आपने सूचियां अलग-अलग बदली हैं, इसलिए कोई स्तर लागू नहीं है। रीसेट करने के लिए कोई स्तर चुनें।</string>
     <string name="nothing_blocked_yet_this_week">इस हफ़्ते अभी तक कुछ ब्लॉक नहीं हुआ</string>
     <string name="ads_and_trackers_blocked_this_week">इस हफ़्ते ब्लॉक किए गए विज्ञापन और ट्रैकर</string>
+    <string name="images_and_videos_held_this_week">इस हफ़्ते रोकी गई इमेज और वीडियो: %1$s</string>
     <string name="x_on_x_did_not_update">%1$s चालू, %2$s अपडेट नहीं हुईं</string>
     <string name="x_on_from_ublock_origin_easylist">%1$s चालू, uBlock Origin, EasyList, AdGuard और दूसरों से</string>
     <string name="updating_lists">सूचियां अपडेट हो रही हैं…</string>
@@ -600,6 +601,9 @@
     <string name="share_diagnostics">डायग्नोस्टिक्स शेयर करें</string>
     <string name="share_diagnostics_explained">मदद मांगते समय वर्शन और गड़बड़ी का लॉग</string>
     <string name="diagnostics_note">सिर्फ़ वर्शन, सेटिंग और गड़बड़ियां शेयर होती हैं। इतिहास या आपका लिखा हुआ शामिल नहीं होता; गड़बड़ियों में पते सिर्फ़ साइट का नाम दिखाते हैं।</string>
+    <string name="report_a_broken_site">खराब साइट की रिपोर्ट करें</string>
+    <string name="include_the_full_address">पूरा पता शामिल करें</string>
+    <string name="report_note">जब तक आप शेयर नहीं करते, कुछ नहीं भेजा जाता, और सिर्फ़ आपके चुने हुए ऐप को जाता है। रिपोर्ट में साइट का नाम होता है, और पूरा पता तभी जब आप उसे चालू करें।</string>
     <string name="diagnostics_subject">CTBrowser डायग्नोस्टिक्स</string>
     <string name="open_source">ओपन सोर्स</string>
     <string name="open_source_licences">ओपन सोर्स लाइसेंस</string>

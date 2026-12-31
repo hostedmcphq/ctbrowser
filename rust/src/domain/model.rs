@@ -203,6 +203,8 @@ pub struct DailyStat {
     pub requests_blocked: u32,
     pub trackers_blocked: u32,
     pub bytes_saved_est: u64,
+    /// Images and videos the data saver held back.
+    pub held: u32,
 }
 
 // ---------- filters ----------

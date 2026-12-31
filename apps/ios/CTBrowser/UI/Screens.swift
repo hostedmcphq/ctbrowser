@@ -6,6 +6,8 @@ enum Screen {
     case settingsGroup(String)
     case settings, profiles, adblock, filterLists, myFilters, myScripts, siteSettings, site(String), bookmarks(folder: Int64?), readingList
     case history, recentTabs, clearData, downloads, about, licences, licence(group: Int, index: Int), listAuthors, diagnostics
+    /// Report a broken site: the diagnostics with the active page on top.
+    case siteReport
     case reader(Article, url: String, incognito: Bool)
     /// The active page's privacy report; `cookies` scrolls to its cookies (from page info).
     case privacyReport(cookies: Bool)

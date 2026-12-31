@@ -16,6 +16,7 @@
     <string name="you_changed_single_lists_so_neither">لقد غيّرت قوائم بعينها، لذا لا ينطبق أي مستوى. اختر مستوى لإعادة الضبط.</string>
     <string name="nothing_blocked_yet_this_week">لم يُحظر أي شيء بعد هذا الأسبوع</string>
     <string name="ads_and_trackers_blocked_this_week">الإعلانات وأدوات التتبُّع المحظورة هذا الأسبوع</string>
+    <string name="images_and_videos_held_this_week">الصور والفيديوهات المؤجَّلة هذا الأسبوع: %1$s</string>
     <string name="x_on_x_did_not_update">مفعّلة: %1$s، لم تُحدَّث: %2$s</string>
     <string name="x_on_from_ublock_origin_easylist">مفعّلة: %1$s، من uBlock Origin وEasyList وAdGuard وغيرها</string>
     <string name="updating_lists">جارٍ تحديث القوائم…</string>
@@ -653,6 +654,9 @@
     <string name="share_diagnostics">مشاركة بيانات التشخيص</string>
     <string name="share_diagnostics_explained">الإصدار وسجلّ الأخطاء عند طلب المساعدة</string>
     <string name="diagnostics_note">تتم مشاركة الإصدار والإعدادات والأخطاء فقط. لا يُضمَّن السجلّ ولا ما تكتبه؛ وفي الأخطاء تُظهر العناوين اسم الموقع فقط.</string>
+    <string name="report_a_broken_site">الإبلاغ عن موقع لا يعمل جيدًا</string>
+    <string name="include_the_full_address">تضمين العنوان الكامل</string>
+    <string name="report_note">لا يُرسَل أي شيء حتى تشاركه، وإلى التطبيق الذي تختاره فقط. يذكر التقرير الموقع، ولا يذكر العنوان الكامل إلا إذا فعّلت ذلك.</string>
     <string name="diagnostics_subject">تشخيص CTBrowser</string>
     <string name="open_source">مفتوح المصدر</string>
     <string name="open_source_licences">تراخيص البرامج مفتوحة المصدر</string>

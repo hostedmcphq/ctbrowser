@@ -9,6 +9,7 @@ final class AdblockScreen: ListScreen {
     private let header = UIStackView()
     private let weekLabel = UILabel()
     private let weekCount = UILabel()
+    private let held = UILabel()
     private let statusTitle = UILabel()
     private let statusDetail = UILabel()
     private let updateButton = UIButton(type: .system)
@@ -91,6 +92,10 @@ final class AdblockScreen: ListScreen {
         let top = UIStackView(arrangedSubviews: [weekLabel, weekCount])
         top.alignment = .lastBaseline
         top.spacing = 12
+        held.font = Theme.font(.caption)
+        held.textColor = Theme.color(.inkMuted)
+        held.numberOfLines = 0
+        held.isHidden = true
         let line = UIView()
         line.backgroundColor = Theme.color(.line)
         line.heightAnchor.constraint(equalToConstant: 1).isActive = true
@@ -119,6 +124,8 @@ final class AdblockScreen: ListScreen {
         header.axis = .vertical
         header.spacing = 14
         header.addArrangedSubview(top)
+        header.addArrangedSubview(held)
+        header.setCustomSpacing(4, after: top)
         header.addArrangedSubview(line)
         header.addArrangedSubview(bottom)
         header.isLayoutMarginsRelativeArrangement = true
@@ -158,10 +165,13 @@ final class AdblockScreen: ListScreen {
         if a.updating { spinner.startAnimating() } else { spinner.stopAnimating() }
     }
 
-    /// Requests blocked in the last 7 days (`adblock.statsSummary`).
+    /// Requests blocked in the last 7 days, and what the data saver held (`adblock.statsSummary`).
     private func week() {
         let days = (try? CtCore.call("adblock.statsSummary", ["days": 7]) as? [[String: Any]]) ?? []
         let n = days.reduce(0) { $0 + ($1["requests_blocked"] as? Int ?? 0) }
+        let waiting = days.reduce(0) { $0 + ($1["held"] as? Int ?? 0) }
+        held.text = L("images_and_videos_held_this_week", Format.digits(waiting))
+        held.isHidden = waiting == 0
         weekLabel.text = n == 0 ? L("nothing_blocked_yet_this_week") : L("ads_and_trackers_blocked_this_week")
         weekCount.text = Format.digits(n)
         weekCount.isHidden = n == 0

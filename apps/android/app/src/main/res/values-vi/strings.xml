@@ -15,6 +15,7 @@
     <string name="you_changed_single_lists_so_neither">Bạn đã thay đổi từng danh sách nên không mức nào được áp dụng. Chọn một mức để đặt lại.</string>
     <string name="nothing_blocked_yet_this_week">Tuần này chưa chặn mục nào</string>
     <string name="ads_and_trackers_blocked_this_week">quảng cáo và trình theo dõi đã chặn trong tuần này</string>
+    <string name="images_and_videos_held_this_week">Hình ảnh và video được giữ lại tuần này: %1$s</string>
     <string name="x_on_x_did_not_update">%1$s đang bật, %2$s chưa cập nhật</string>
     <string name="x_on_from_ublock_origin_easylist">%1$s đang bật, từ uBlock Origin, EasyList, AdGuard và các nguồn khác</string>
     <string name="updating_lists">Đang cập nhật danh sách…</string>
@@ -587,6 +588,9 @@
     <string name="share_diagnostics">Chia sẻ thông tin chẩn đoán</string>
     <string name="share_diagnostics_explained">Phiên bản và nhật ký lỗi khi bạn cần trợ giúp</string>
     <string name="diagnostics_note">Chỉ chia sẻ phiên bản, cài đặt và lỗi. Không bao gồm lịch sử hay nội dung bạn nhập; địa chỉ trong lỗi chỉ hiện tên trang web.</string>
+    <string name="report_a_broken_site">Báo cáo trang web bị lỗi</string>
+    <string name="include_the_full_address">Kèm địa chỉ đầy đủ</string>
+    <string name="report_note">Không có gì được gửi cho đến khi bạn chia sẻ, và chỉ gửi đến ứng dụng bạn chọn. Báo cáo nêu tên trang web, chỉ kèm địa chỉ đầy đủ nếu bạn bật.</string>
     <string name="diagnostics_subject">Thông tin chẩn đoán CTBrowser</string>
     <string name="open_source">Mã nguồn mở</string>
     <string name="open_source_licences">Giấy phép nguồn mở</string>

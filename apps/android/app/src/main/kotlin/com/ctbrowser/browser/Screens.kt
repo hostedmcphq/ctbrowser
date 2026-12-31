@@ -32,6 +32,8 @@ object Screens {
             "licences" -> com.ctbrowser.settings.LicencesScreen(activity)
             "list_credits" -> com.ctbrowser.settings.ListCreditsScreen(activity)
             "diagnostics" -> com.ctbrowser.settings.DiagnosticsScreen(activity)
+            // About the page of the active tab (⋮ › Report a broken site).
+            "report" -> com.ctbrowser.settings.DiagnosticsScreen(activity, com.ctbrowser.settings.Diagnostics.Page.of(activity))
             else -> when {
                 name.startsWith("site:") -> com.ctbrowser.settings.SiteDetailScreen(activity, name.removePrefix("site:"))
                 name.startsWith("settings:") -> SettingsScreen(activity, name.removePrefix("settings:"))

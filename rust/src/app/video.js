@@ -43,7 +43,20 @@
   var pressed = null, acting = null, busy = false, met = new WeakSet(), curtain = null;
   // What a tap brings back: sounds, and videos that are not on the page. inside: the frames to tell.
   var sounds = new Set(), apart = new Set(), inside = new Set();
+  // For the week's summary (Ad blocking): what was held, each once, and how many the app has not heard of.
+  var counted = new WeakSet(), more = 0;
 
+  // To the app: the address of a held image that was tapped, or how many things more were held (`+3`).
+  function say(s) {
+    var here = window.ctImage || (window.webkit && webkit.messageHandlers && webkit.messageHandlers.ctImage);
+    if (window.__ctPost) window.__ctPost(JSON.stringify({ k: 'image', s: s }));
+    else if (here) here.postMessage(s);
+  }
+  function count(el) {
+    if (up !== window || counted.has(el)) return;
+    counted.add(el);
+    if (!more++) setTimeout(function () { say('+' + more); more = 0; }, 1000);
+  }
   // A component may keep its field to itself: then only the component is seen.
   function writes(el) { return el.isContentEditable || /^(INPUT|TEXTAREA)$|-/.test(el.tagName); }
   function visible(el) { return !el.checkVisibility || el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }); }
@@ -186,6 +199,7 @@
     }
     // What the page has already, as a file from the person, costs nothing.
     if (preload !== 'none' && (source || http)) { was.set(el, preload); el.setAttribute('preload', 'none'); }
+    if ((source || http) && waiting(el)) count(el);
     // WebKit loads what the parser adds before a script can hear of it: from the start again, now
     // without loading ahead. Three times per address, so that no page goes around in circles.
     var again = early.get(el);

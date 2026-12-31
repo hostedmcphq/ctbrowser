@@ -69,6 +69,11 @@ class DataSaverTest {
 
     private fun FixtureServer.asked(path: String) = headersOf(path).isNotEmpty()
 
+    /** Images and videos the data saver held in the last 7 days, as Ad blocking counts them. */
+    private fun heldThisWeek(): Int =
+        (app.graph.core.call("adblock.statsSummary", JSONObject().put("days", 7)) as org.json.JSONArray)
+            .let { a -> (0 until a.length()).sumOf { a.getJSONObject(it).getInt("held") } }
+
     @Test
     fun imagesAndVideosWaitUntilAllowedOrTapped() {
         server().use { web ->
@@ -171,10 +176,16 @@ class DataSaverTest {
                 waitFor(s, "the tab session") { it.graph.tabs.active != null }
                 fun network(metered: Boolean) = s.onActivity { it.webviews.metered = { metered }; it.webviews.networkChanged() }
                 network(metered = true)
+                val before = heldThisWeek()
                 open(s, web, "/boxes")
                 until(s, "the boxes", "[a, b, g].every(box) && lost === 0")
                 SystemClock.sleep(1500)
                 for (file in listOf("/a.png", "/b.png", "/gone.png")) assertTrue("$file stays on the server", !web.asked(file))
+                waitFor(s, "their count") { heldThisWeek() == before + 3 }
+                s.onActivity { it.openScreen("adblock") }
+                val line = app.getString(R.string.images_and_videos_held_this_week, com.ctbrowser.core.Format.digits(before + 3))
+                waitFor(s, "the week's line") { a -> find(a.window.decorView) { it is TextView && it.text.toString() == line } != null }
+                s.onActivity { it.navigator.pop() }
                 assertEquals("\"300 × 150\"", js(s, "a.getBoundingClientRect().width + ' × ' + a.getBoundingClientRect().height"))
                 until(s, "its description", "decodeURIComponent(a.style.content).includes('Boats &amp; &lt;gulls>')")
 

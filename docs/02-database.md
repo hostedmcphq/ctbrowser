@@ -1,6 +1,6 @@
 # 02 · Database
 
-Versi 1.10 · 19 Desember 2026 · berjalan (profil, docs/superpowers/specs/2026-12-19-profiles-design.md: migrasi `0008_profiles`, skema versi 8, satu database per profil; versi 1.9 — jendela desktop di sesi tab: migrasi `0006_tab_windows`, skema versi 6; versi 1.8 — setelan ala Via, docs/decisions/2026-12-07-setelan-via.md: migrasi `0005_site_ua_images`, file `filters/my-filters.txt`, field `Settings` baru; versi 1.7 — rebrand CTBrowser, docs/decisions/2026-12-07-rebrand-ctbrowser.md: nama dan crate `ct_core`; versi 1.6 — folder Reading list terpasang minggu 16; versi 1.5 — migrasi `0003_tabs_reading_list` terpasang, skema versi 3, folder Reading list dibuat saat pertama dipakai; versi 1.4 — migrasi `0002_site_settings` terpasang, skema versi 2; versi 1.3 — pemilik file klien pindah ke Kotlin, ADR-24; migrasi 0002 dan 0003 direncanakan §2.3; versi 1.2 — Fase 1 selesai; versi 1.1 — Fase 0; versi 1.0 — draf)
+Versi 1.11 · 31 Desember 2026 · berjalan (yang ditahan hemat data per hari: migrasi `0009_held`, skema versi 9; versi 1.10 — profil, docs/superpowers/specs/2026-12-19-profiles-design.md: migrasi `0008_profiles`, skema versi 8, satu database per profil; versi 1.9 — jendela desktop di sesi tab: migrasi `0006_tab_windows`, skema versi 6; versi 1.8 — setelan ala Via, docs/decisions/2026-12-07-setelan-via.md: migrasi `0005_site_ua_images`, file `filters/my-filters.txt`, field `Settings` baru; versi 1.7 — rebrand CTBrowser, docs/decisions/2026-12-07-rebrand-ctbrowser.md: nama dan crate `ct_core`; versi 1.6 — folder Reading list terpasang minggu 16; versi 1.5 — migrasi `0003_tabs_reading_list` terpasang, skema versi 3, folder Reading list dibuat saat pertama dipakai; versi 1.4 — migrasi `0002_site_settings` terpasang, skema versi 2; versi 1.3 — pemilik file klien pindah ke Kotlin, ADR-24; migrasi 0002 dan 0003 direncanakan §2.3; versi 1.2 — Fase 1 selesai; versi 1.1 — Fase 0; versi 1.0 — draf)
 
 Semua data persisten CTBrowser dikelola oleh Rust (`ct_core::infra`). UI (Kotlin) tidak membuka file DB (ADR-03). Migrasi UI ke native tidak mengubah skema atau lokasi file, jadi data build Flutter terbaca langsung oleh app native (06 §19.1).
 
@@ -162,6 +162,7 @@ CREATE TABLE stats_daily (
   trackers_blocked INTEGER NOT NULL DEFAULT 0,
   bytes_saved_est  INTEGER NOT NULL DEFAULT 0  -- estimasi: rata-rata ukuran per tipe request
 );
+-- 31 Desember 2026: migrasi 0009 menambah held (gambar dan video yang ditahan hemat data); isi di §2.3.
 
 -- Pengaturan aplikasi
 CREATE TABLE settings (
@@ -259,6 +260,8 @@ CREATE TABLE profiles (
 ```
 
 Daftar profil hidup di `ct.db` utama. Database profil lain punya tabel yang sama karena memakai migrasi yang sama, tetapi tidak membacanya. Pengaturan, statistik, filter list, dan skrip pengguna tetap dibaca dari `ct.db` utama untuk semua profil. Di desktop data web profil selain Utama ada di luar database ini: macOS mengelolanya per id, Windows di `EBWebView\WV2Profile_<id heksadesimal>`, Linux di `profiles/<id>/web`. Saat start, folder di `profiles/` tanpa baris dihapus, dan profil aktif yang databasenya hilang atau rusak kembali ke Utama (`rust/tests/profiles.rs`).
+
+`0009_held.sql` (docs/superpowers/specs/2026-12-31-site-report-and-week-design.md) — 31 Desember 2026 (`SCHEMA_VERSION = 9`): `ALTER TABLE stats_daily ADD COLUMN held INTEGER NOT NULL DEFAULT 0;`, jumlah gambar dan video yang ditahan hemat data hari itu.
 
 `0003_tabs_reading_list.sql` (minggu 15; kolom grup dan `unread` mulai dipakai minggu 16; 03 §6.5 dan §6.8, 09 §11) — terpasang 4 Desember 2026 (`SCHEMA_VERSION = 3`):
 

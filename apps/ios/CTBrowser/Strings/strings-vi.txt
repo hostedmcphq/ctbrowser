@@ -296,6 +296,7 @@ Cách viết quy tắc
 Hình ảnh
 Đã sao chép hình ảnh
 Hình ảnh
+Hình ảnh và video được giữ lại tuần này: %1$@
 Nhập dấu trang
 Nhập tệp .user.js
 Đã nhập %ld dấu trang
@@ -304,6 +305,7 @@ Nhập tệp .user.js
 
 
 
+Kèm địa chỉ đầy đủ
 Ở chế độ ẩn danh, câu trả lời của bạn không được lưu.
 Chế độ ẩn danh cần phiên bản Android System WebView mới hơn
 Thẻ ẩn danh
@@ -495,6 +497,8 @@ Xóa lối tắt “%1$@”?
 Đổi tên
 Mở lại thẻ đã đóng
 Mở lại thẻ khi khởi động
+Báo cáo trang web bị lỗi
+Không có gì được gửi cho đến khi bạn chia sẻ, và chỉ gửi đến ứng dụng bạn chọn. Báo cáo nêu tên trang web, chỉ kèm địa chỉ đầy đủ nếu bạn bật.
 %1$ld yêu cầu
 
 

@@ -14,6 +14,7 @@
     <string name="you_changed_single_lists_so_neither">You changed single lists, so neither level applies. Pick one to reset them.</string>
     <string name="nothing_blocked_yet_this_week">Nothing blocked yet this week</string>
     <string name="ads_and_trackers_blocked_this_week">Ads and trackers blocked this week</string>
+    <string name="images_and_videos_held_this_week">Images and videos held back this week: %1$s</string>
     <string name="x_on_x_did_not_update">%1$s on, %2$s did not update</string>
     <string name="x_on_from_ublock_origin_easylist">%1$s on, from uBlock Origin, EasyList, AdGuard and others</string>
     <string name="updating_lists">Updating lists…</string>
@@ -599,6 +600,9 @@
     <string name="share_diagnostics">Share diagnostics</string>
     <string name="share_diagnostics_explained">Versions and the error log, for when you ask for help</string>
     <string name="diagnostics_note">This is everything that will be shared: versions, settings and errors. It has no history or anything you typed, and an address inside an error shows only its site.</string>
+    <string name="report_a_broken_site">Report a broken site</string>
+    <string name="include_the_full_address">Include the full address</string>
+    <string name="report_note">Nothing is sent until you share it, and only to the app you pick. The report names the site, and the full address only if you turn that on.</string>
     <string name="diagnostics_subject">CTBrowser diagnostics</string>
     <string name="open_source">Open source</string>
     <string name="open_source_licences">Open source licences</string>

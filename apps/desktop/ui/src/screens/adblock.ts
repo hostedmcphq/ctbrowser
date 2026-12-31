@@ -76,11 +76,12 @@ export async function renderAdblockMain(host: HTMLElement): Promise<void> {
   const [s, status, week, filters, updating] = await Promise.all([
     getSettings(),
     core<EngineStatus>("adblock.engineStatus"),
-    core<{ requests_blocked: number }[]>("adblock.statsSummary", { days: 7 }),
+    core<{ requests_blocked: number; held: number }[]>("adblock.statsSummary", { days: 7 }),
     core<FilterListInfo[]>("filters.listFilters"),
     call<boolean>("filters_updating"),
   ]);
   const blocked = week.reduce((n, d) => n + d.requests_blocked, 0);
+  const held = week.reduce((n, d) => n + d.held, 0);
   const engine = engineText(status);
   const on = filters.filter((f) => f.enabled).length;
   const failed = filters.filter((f) => f.enabled && f.last_error !== null).length;
@@ -120,7 +121,12 @@ export async function renderAdblockMain(host: HTMLElement): Promise<void> {
       h(
         "div",
         { class: "stat" },
-        h("span", { class: "stat-label" }, blocked === 0 ? t("nothing_blocked_yet_this_week") : t("ads_and_trackers_blocked_this_week")),
+        h(
+          "span",
+          { class: "stat-label" },
+          blocked === 0 ? t("nothing_blocked_yet_this_week") : t("ads_and_trackers_blocked_this_week"),
+          held === 0 ? null : h("span", { class: "stat-more" }, t("images_and_videos_held_this_week", digits(held))),
+        ),
         blocked === 0 ? null : h("span", { class: "stat-count" }, digits(blocked)),
       ),
       status_(engine, updating),

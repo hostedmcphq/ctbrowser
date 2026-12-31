@@ -15,6 +15,7 @@
     <string name="you_changed_single_lists_so_neither">Vous avez modifié des listes une par une, aucun niveau ne s’applique. Choisissez-en un pour les réinitialiser.</string>
     <string name="nothing_blocked_yet_this_week">Rien de bloqué cette semaine</string>
     <string name="ads_and_trackers_blocked_this_week">Pubs et traqueurs bloqués cette semaine</string>
+    <string name="images_and_videos_held_this_week">Images et vidéos retenues cette semaine : %1$s</string>
     <string name="x_on_x_did_not_update">%1$s activées, %2$s non mises à jour</string>
     <string name="x_on_from_ublock_origin_easylist">%1$s activées, de uBlock Origin, EasyList, AdGuard et d’autres</string>
     <string name="updating_lists">Mise à jour des listes…</string>
@@ -613,6 +614,9 @@
     <string name="share_diagnostics">Partager les diagnostics</string>
     <string name="share_diagnostics_explained">Versions et journal d’erreurs, pour quand vous demandez de l’aide</string>
     <string name="diagnostics_note">Voici tout ce qui sera partagé : versions, paramètres et erreurs. Aucun historique ni rien de ce que vous avez saisi, et une adresse dans une erreur ne montre que son site.</string>
+    <string name="report_a_broken_site">Signaler un site défaillant</string>
+    <string name="include_the_full_address">Inclure l’adresse complète</string>
+    <string name="report_note">Rien n’est envoyé tant que vous ne le partagez pas, et seulement à l’application choisie. Le rapport nomme le site, et l’adresse complète seulement si vous l’activez.</string>
     <string name="diagnostics_subject">Diagnostics CTBrowser</string>
     <string name="open_source">Open source</string>
     <string name="open_source_licences">Licences open source</string>

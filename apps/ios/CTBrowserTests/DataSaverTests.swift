@@ -135,6 +135,12 @@ final class DataSaverTests: XCTestCase {
         }
     }
 
+    /// Images and videos the data saver held in the last 7 days, as Ad blocking counts them.
+    private func heldThisWeek() -> Int {
+        let days = (try? CtCore.call("adblock.statsSummary", ["days": 7]) as? [[String: Any]]) ?? []
+        return days.reduce(0) { $0 + ($1["held"] as? Int ?? 0) }
+    }
+
     private func assertHeld(_ name: String, _ files: [String]? = nil, line: UInt = #line) async throws {
         try await Task.sleep(for: .milliseconds(1500))
         for file in files ?? ["/\(name).png", "/\(name).mp4", "/\(name)-ahead.mp4", "/\(name)-sound.mp4"] {
@@ -214,8 +220,10 @@ final class DataSaverTests: XCTestCase {
     func testAHeldImageIsABoxUntilItIsLetThrough() async throws {
         AppSettings.set("data_saver", "always")
         let browser = try await browser()
+        let counted = heldThisWeek()
         let web = try await open("/boxes", in: browser)
         try await assertHeld("boxes", ["/boxes-a.png", "/boxes-b.png", "/gone.png"])
+        try await waitUntil { self.heldThisWeek() == counted + 3 }
         let isBox = "(i => i.style.content.startsWith('url(\"data:image/svg+xml'))"
         try await waitJs(web, "the boxes", "[a, b, g].every\(isBox)")
         let shape = try await js(web, "const r = a.getBoundingClientRect(); return r.width + ' × ' + r.height") as? String

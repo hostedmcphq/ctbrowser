@@ -77,6 +77,7 @@ pub const METHODS: &[&str] = &[
     "adblock.setSiteEnabled",
     "adblock.isSiteEnabled",
     "adblock.statsSummary",
+    "adblock.countHeld",
     "adblock.contentRules",
     "adblock.myFilters",
     "adblock.setMyFilters",
@@ -197,6 +198,10 @@ fn route(method: &str, a: &Value) -> Result<Value, CtError> {
         )?),
         "adblock.isSiteEnabled" => out(adblock::is_site_enabled(arg(a, "url_or_host")?)),
         "adblock.statsSummary" => out(adblock::stats_summary(arg(a, "days")?)?),
+        "adblock.countHeld" => {
+            adblock::count_held(arg(a, "count")?);
+            out(())
+        }
         "adblock.myFilters" => out(adblock::my_filters()?),
         "adblock.setMyFilters" => out(adblock::set_my_filters(arg(a, "text")?)?),
         "adblock.addMyFilter" => out(adblock::add_my_filter(arg(a, "rule")?)?),

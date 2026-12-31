@@ -156,7 +156,8 @@ pub trait ScriptRepo: Send + Sync {
 }
 
 pub trait StatsRepo: Send + Sync {
-    fn add(&self, day: u32, blocked: u32, trackers: u32, bytes: u64) -> Result<()>;
+    /// Adds the counts of `s` to its day.
+    fn add(&self, s: &DailyStat) -> Result<()>;
     fn since(&self, day: u32) -> Result<Vec<DailyStat>>;
 }
 

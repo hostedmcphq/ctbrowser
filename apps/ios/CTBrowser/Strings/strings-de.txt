@@ -296,6 +296,7 @@ So schreiben Sie Regeln
 Bild
 Bild kopiert
 Bilder
+Diese Woche zurückgehaltene Bilder und Videos: %1$@
 Lesezeichen importieren
 .user.js-Datei importieren
 %ld Lesezeichen importiert
@@ -304,6 +305,7 @@ Lesezeichen importieren
 1 Lesezeichen importiert
 
 
+Vollständige Adresse einfügen
 Im Inkognitomodus wird Ihre Antwort nicht gespeichert.
 Der Inkognitomodus braucht ein neueres Android System WebView
 Inkognito-Tab
@@ -495,6 +497,8 @@ Verknüpfung „%1$@“ entfernen?
 Umbenennen
 Geschlossenen Tab wieder öffnen
 Tabs beim Start wieder öffnen
+Defekte Website melden
+Nichts wird gesendet, bis Sie es teilen, und dann nur an die App, die Sie wählen. Der Bericht nennt die Website, die vollständige Adresse nur, wenn Sie das einschalten.
 %1$ld Anfragen
 
 

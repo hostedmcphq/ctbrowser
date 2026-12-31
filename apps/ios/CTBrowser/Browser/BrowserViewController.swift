@@ -1072,6 +1072,7 @@ final class BrowserViewController: UIViewController, ScreenHost {
         case .licence(let group, let index): LicenceScreen(host: self, group: group, index: index)
         case .listAuthors: ListCreditsScreen(host: self)
         case .diagnostics: DiagnosticsScreen(host: self)
+        case .siteReport: DiagnosticsScreen(host: self, page: browser.active.flatMap(reportedPage))
         case .reader(let article, let url, let incognito):
             ReaderScreen(article: article, url: url, incognito: incognito,
                          store: incognito ? browser.webViews.incognitoStore : nil,
@@ -1252,8 +1253,18 @@ final class BrowserViewController: UIViewController, ScreenHost {
             UIAction(title: L("block_element"), image: UIImage(systemName: "xmark.shield"),
                      attributes: page && tab.url.hasPrefix("http") ? [] : .disabled) { [weak self] _ in self?.picker.start(tab) },
             UIAction(title: L("ad_blocking"), image: UIImage(systemName: "shield")) { [weak self] _ in self?.show(.adblock) },
+            // Also for a page that does not load (docs/superpowers/specs/2026-12-31-site-report-and-week-design.md).
+            UIAction(title: L("report_a_broken_site"), image: UIImage(systemName: "ladybug"),
+                     attributes: reportedPage(tab) != nil ? [] : .disabled) { [weak self] _ in self?.show(.siteReport) },
         ])
         return [row, tabs, UIMenu(title: "", options: .displayInline, children: pageItems), screens]
+    }
+
+    /// What Report a broken site says about the page of `tab`; nil on the new tab page.
+    private func reportedPage(_ tab: Tab) -> Diagnostics.Page? {
+        guard !tab.isNewTabPage, tab.url.hasPrefix("http"), let url = URL(string: tab.url) else { return nil }
+        return Diagnostics.Page(url: tab.url, blocked: tab.blocked, adblock: browser.webViews.blockingOn(for: url),
+                                dataSaver: browser.webViews.savesData(on: url))
     }
 
     /// Lets the site of `url` through the data saver for good, its images and videos; its pages load again.

@@ -75,6 +75,8 @@ pub enum Action {
     ReaderLarger,
     /// ⋮ › Block element (P3 Task 7): the picker in the active page.
     BlockElement,
+    /// ⋮ › Report a broken site: the diagnostics with the active page on top.
+    ReportSite,
     /// ⋮ › Close all tabs (incognito tabs in an incognito window), P4 Task 1.
     CloseAll,
     /// The tab menu's Close all tabs: the menu tab's window.
@@ -186,6 +188,7 @@ pub const IDS: &[&str] = &[
     "reader-smaller",
     "reader-larger",
     "block-element",
+    "report-site",
     "close-all",
     "tab-close-all",
     "search-tabs",
@@ -249,6 +252,7 @@ pub fn action(id: &str) -> Option<Action> {
         "reader-smaller" => ReaderSmaller,
         "reader-larger" => ReaderLarger,
         "block-element" => BlockElement,
+        "report-site" => ReportSite,
         "close-all" => CloseAll,
         "tab-close-all" => TabCloseAll,
         "search-tabs" => SearchTabs,
@@ -559,6 +563,12 @@ pub fn page_menu(
                 .build(app)?,
         )
         .item(&plain(app, "adblock", &tr("ad_blocking"))?)
+        // Also for a page that does not load (docs/superpowers/specs/2026-12-31-site-report-and-week-design.md).
+        .item(
+            &MenuItemBuilder::with_id("report-site", tr("report_a_broken_site"))
+                .enabled(web)
+                .build(app)?,
+        )
         .item(&plain(app, "settings", &tr("settings"))?);
     // Windows and Linux have no menu bar: Zoom and Quit are here, as in Chrome there.
     #[cfg(not(target_os = "macos"))]
@@ -1397,6 +1407,10 @@ pub fn run(app: &AppHandle, id: &str) {
         ViewSource => on_active(&|id| tabs.open_source(app, id).map(|_| ())),
         ShowReader => on_active(&|id| tabs.show_reader(app, id)),
         BlockElement => on_active(&|id| crate::picker::start(app, id)),
+        ReportSite => on_active(&|id| {
+            let url = crate::diagnostics::report_page(app, id).ok_or("no page to report")?;
+            tabs.open_screen(app, w, &url).map(|_| ())
+        }),
         CloseReader => on_active(&|id| tabs.close_reader(app, id)),
         ReaderSmaller | ReaderLarger => {
             on_active(&|id| tabs.reader_text(app, id, if act == ReaderLarger { 1 } else { -1 }))

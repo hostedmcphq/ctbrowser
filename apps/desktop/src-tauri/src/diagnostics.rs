@@ -2,8 +2,72 @@
 //! settings that change how pages load, the health of each filter list and the core's error log.
 //! No web address, history, bookmark or anything typed; an address inside an error keeps its site.
 use std::path::Path;
+use std::sync::Mutex;
 
 use tauri::{AppHandle, Manager};
+
+/// The page of Report a broken site (docs/superpowers/specs/2026-12-31-site-report-and-week-design.md):
+/// its address, its blocked requests, and what holds on it.
+struct Page {
+    url: tauri::Url,
+    blocked: u32,
+    adblock: bool,
+    data_saver: bool,
+}
+
+/// The last reported page and its number, in memory only. The screen's own address has the number
+/// alone, so the session and the omnibox never show the page's.
+static REPORTED: Mutex<(u32, Option<Page>)> = Mutex::new((0, None));
+
+/// Takes the page of tab `id` for a report: the address of the screen that shows it. None without a
+/// web page.
+pub fn report_page(app: &AppHandle, id: u32) -> Option<String> {
+    let tab = app.state::<crate::tabs::Tabs>().tab(id)?;
+    let url = tauri::Url::parse(&tab.url).ok()?;
+    crate::web_host(&tab.url)?;
+    let page = Page {
+        blocked: ct_core::api::adblock::tab_stats(id).blocked,
+        adblock: ct_core::api::adblock::is_site_enabled(tab.url.clone()),
+        data_saver: ct_core::api::settings::saves_data(
+            crate::network_cost::expensive(),
+            Some(tab.url),
+        ),
+        url,
+    };
+    let mut last = REPORTED.lock().unwrap();
+    *last = (last.0 + 1, Some(page));
+    Some(format!("ctbrowser://about/report/{}", last.0))
+}
+
+/// The lines of reported page `n`, its address `full` or its site alone; None once another took its
+/// place or the app was started again.
+pub fn page_lines(n: u32, full: bool) -> Option<String> {
+    let last = REPORTED.lock().unwrap();
+    last.1
+        .as_ref()
+        .filter(|_| last.0 == n)
+        .map(|p| p.lines(full))
+}
+
+impl Page {
+    /// Never a name or password in the address.
+    fn lines(&self, full: bool) -> String {
+        let mut url = self.url.clone();
+        let _ = url.set_username("");
+        let _ = url.set_password(None);
+        let address = if full {
+            url.to_string()
+        } else {
+            format!("{}/…", url.origin().ascii_serialization())
+        };
+        format!(
+            "Page {address}\n  blocked {}, ad blocking here {}, data saver here {}",
+            self.blocked,
+            on_off(self.adblock),
+            on_off(self.data_saver)
+        )
+    }
+}
 
 /// Android's `URL_REST`, `([A-Za-z][A-Za-z0-9+.\-]*://[^/\s?#"'<>]+)[/?#][^\s"'<>]*` → `$1/…`:
 /// `scheme://host` stays, the path, query and fragment after it become `/…`.
@@ -229,7 +293,27 @@ pub fn report(app: &AppHandle) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{day, last_lines, without_paths};
+    use super::{Page, day, last_lines, without_paths};
+
+    #[test]
+    fn a_reported_page_shows_its_site_and_the_whole_address_only_when_asked() {
+        let page = Page {
+            url: "https://me:secret@news.example:8443/it's/story?id=7#a"
+                .parse()
+                .unwrap(),
+            blocked: 12,
+            adblock: true,
+            data_saver: false,
+        };
+        assert_eq!(
+            page.lines(false),
+            "Page https://news.example:8443/…\n  blocked 12, ad blocking here on, data saver here off"
+        );
+        assert!(
+            page.lines(true)
+                .starts_with("Page https://news.example:8443/it's/story?id=7#a\n")
+        );
+    }
 
     #[test]
     fn addresses_keep_only_their_site() {

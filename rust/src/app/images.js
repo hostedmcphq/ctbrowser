@@ -84,6 +84,7 @@ var images = up !== window ? function () {} : (function () {
     boxes.set(el, { url: url, was: {}, styled: el.hasAttribute('style'), on: false, w: 0, h: 0 });
     draw(el);
     near.observe(el);
+    count(el);
   }
   function came(e) { clear(e.target); }
 
@@ -96,11 +97,6 @@ var images = up !== window ? function () {} : (function () {
     el.loading = 'eager';
     el.setAttribute(name, el.getAttribute(name));
   }
-  function ask(url) {
-    var here = window.webkit && webkit.messageHandlers && webkit.messageHandlers.ctImage;
-    if (window.__ctPost) window.__ctPost(JSON.stringify({ k: 'image', s: url }));
-    else (window.ctImage || here).postMessage(url);
-  }
   function each(run) {
     roots = roots.filter(function (r) { return r.deref(); });
     roots.forEach(function (r) {
@@ -112,7 +108,7 @@ var images = up !== window ? function () {} : (function () {
     if (!box || !e.isTrusted || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || !free(el)) return;
     e.preventDefault();
     e.stopImmediatePropagation();
-    if (!box.on) ask(box.url);
+    if (!box.on) say(box.url);
   }, true);
   // The app let an address through, or all of them ('*').
   addEventListener('ct-image', function (e) {

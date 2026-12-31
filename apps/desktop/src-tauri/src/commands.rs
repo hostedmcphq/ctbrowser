@@ -225,12 +225,23 @@ pub async fn copy_text(app: AppHandle, text: String) -> Result<(), String> {
     on_main(&app, move |_| crate::clipboard::set_text(&text))
 }
 
-/// The Share diagnostics report (P4 Task 15). Reads the core and files, so off the main thread.
+/// The Share diagnostics report (P4 Task 15), with report `page` of Report a broken site on top when
+/// given, its address `full` or its site alone. Reads the core and files, so off the main thread.
 #[tauri::command]
-pub async fn diagnostics_report(app: AppHandle) -> Result<String, String> {
-    tauri::async_runtime::spawn_blocking(move || crate::diagnostics::report(&app))
-        .await
-        .map_err(|e| e.to_string())
+pub async fn diagnostics_report(
+    app: AppHandle,
+    page: Option<u32>,
+    full: bool,
+) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let rest = crate::diagnostics::report(&app);
+        match page.and_then(|n| crate::diagnostics::page_lines(n, full)) {
+            Some(lines) => format!("{lines}\n\n{rest}"),
+            None => rest,
+        }
+    })
+    .await
+    .map_err(|e| e.to_string())
 }
 
 /// Shares the report the screen shows, as text.

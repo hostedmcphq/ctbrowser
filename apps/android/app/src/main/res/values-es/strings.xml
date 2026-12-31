@@ -16,6 +16,7 @@
     <string name="you_changed_single_lists_so_neither">Cambiaste listas sueltas, así que no se aplica ningún nivel. Elige uno para restablecerlas.</string>
     <string name="nothing_blocked_yet_this_week">Nada bloqueado esta semana</string>
     <string name="ads_and_trackers_blocked_this_week">Anuncios y rastreadores bloqueados esta semana</string>
+    <string name="images_and_videos_held_this_week">Imágenes y vídeos retenidos esta semana: %1$s</string>
     <string name="x_on_x_did_not_update">%1$s activadas, %2$s sin actualizar</string>
     <string name="x_on_from_ublock_origin_easylist">%1$s activadas, de uBlock Origin, EasyList, AdGuard y otros</string>
     <string name="updating_lists">Actualizando listas…</string>
@@ -614,6 +615,9 @@
     <string name="share_diagnostics">Compartir diagnóstico</string>
     <string name="share_diagnostics_explained">Versiones y registro de errores, para cuando pidas ayuda</string>
     <string name="diagnostics_note">Esto es todo lo que se compartirá: versiones, configuración y errores. No incluye historial ni nada que hayas escrito, y una dirección dentro de un error solo muestra su sitio.</string>
+    <string name="report_a_broken_site">Informar de un sitio que falla</string>
+    <string name="include_the_full_address">Incluir la dirección completa</string>
+    <string name="report_note">No se envía nada hasta que lo compartas, y solo a la app que elijas. El informe nombra el sitio, y la dirección completa solo si lo activas.</string>
     <string name="diagnostics_subject">Diagnóstico de CTBrowser</string>
     <string name="open_source">Código abierto</string>
     <string name="open_source_licences">Licencias de código abierto</string>

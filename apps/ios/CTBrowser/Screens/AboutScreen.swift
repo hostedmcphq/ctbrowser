@@ -210,20 +210,34 @@ private func textBlock(_ text: String, mono: Bool) -> UIView {
     return box
 }
 
-/// "Share diagnostics": the whole report first, then the share sheet.
+/// "Share diagnostics": the whole report first, then the share sheet. With a page it is "Report a
+/// broken site": the page's lines stand on top, and a switch puts the whole address there.
 @MainActor
 final class DiagnosticsScreen: ListScreen {
     private weak var host: ScreenHost?
-    let report: String
+    private let page: Diagnostics.Page?
+    private let rest: String
+    /// The whole address is in the report; off each time the screen opens.
+    private var full = false
 
-    init(host: ScreenHost) {
+    /// What is on the screen, and so what is shared.
+    var report: String { page.map { $0.lines(full: full) + "\n\n" + rest } ?? rest }
+
+    init(host: ScreenHost, page: Diagnostics.Page? = nil) {
         self.host = host
-        report = Diagnostics.report(tabs: host.browser.store.tabs.filter { !$0.incognito }.count)
-        super.init(title: L("share_diagnostics"))
+        self.page = page
+        rest = Diagnostics.report(tabs: host.browser.store.tabs.filter { !$0.incognito }.count)
+        super.init(title: L(page == nil ? "share_diagnostics" : "report_a_broken_site"))
     }
 
     override func build() {
-        note(L("diagnostics_note"))
+        note(L(page == nil ? "diagnostics_note" : "report_note"))
+        if page != nil {
+            add(Tile(icon: "link", title: L("include_the_full_address"), isOn: full, onSwitch: { [weak self] on in
+                self?.full = on
+                self?.reload()
+            }))
+        }
         add(textBlock(report, mono: true))
         var config = UIButton.Configuration.filled()
         config.title = L("share")
@@ -283,6 +297,26 @@ enum Diagnostics {
 
     static func withoutPaths(_ text: String) -> String {
         urlRest.stringByReplacingMatches(in: text, range: NSRange(text.startIndex..., in: text), withTemplate: "$1/…")
+    }
+
+    /// The page a report is about: its address, its blocked requests, and what holds on it.
+    struct Page {
+        var url: String
+        var blocked: Int
+        var adblock: Bool
+        var dataSaver: Bool
+
+        /// The site alone, or the `full` address; never a name or password in it.
+        func lines(full: Bool) -> String {
+            let start = url.range(of: "://")?.upperBound ?? url.startIndex
+            let end = url[start...].firstIndex { "/?#".contains($0) } ?? url.endIndex
+            let host = url[start..<end].split(separator: "@", omittingEmptySubsequences: false).last ?? ""
+            func on(_ value: Bool) -> String { value ? "on" : "off" }
+            return """
+            Page \(url[..<start])\(host)\(full ? String(url[end...]) : "/…")
+              blocked \(blocked), ad blocking here \(on(adblock)), data saver here \(on(dataSaver))
+            """
+        }
     }
 
     static func report(tabs: Int) -> String {

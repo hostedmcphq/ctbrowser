@@ -151,6 +151,8 @@ fn menus(app: &AppHandle, base: &str) -> bool {
         "reader-larger",
         // Block element: the ⋮ menu only, as on Android (P3 Task 7).
         "block-element",
+        // Report a broken site: the ⋮ menu only, as on the phones.
+        "report-site",
         // Full-page screenshot: the ⋮ menu only, where the row is off when there is no page to take.
         "full-page-screenshot",
         // Show everything on this site: the ⋮ menu only, while the data saver holds the page back.
@@ -3140,10 +3142,42 @@ fn diagnostics(app: &AppHandle, base: &str) -> bool {
                     .is_some_and(|s| s.contains("Error log"))
         })
     };
-    let pass = report_ok && no_history && copy && share;
+    // ⋮ › Report a broken site: the page's site on top, its whole address only while the switch is on,
+    // and never in the screen's own address. A second page gets a report of its own.
+    let switch = || {
+        chrome_eval(
+            app,
+            "(() => { document.querySelector('ct-screen:not([hidden]) [role=switch]').click(); return 1 })()",
+        )
+    };
+    let site = format!("Page {base}/…\n  blocked ");
+    let of_page = |b: u32, query: &str| {
+        let full = format!("{base}/page.html?{query}");
+        if !(navigate(app, b, full.clone()) && loaded(app, b, &format!("?{query}"))) {
+            return false;
+        }
+        menu(app, "report-site");
+        let short = poll(|| text().starts_with(&site) && text().contains("Error log"))
+            && !text().contains(query);
+        switch();
+        let whole = poll(|| text().starts_with(&format!("Page {full}\n")));
+        switch();
+        let again = poll(|| text().starts_with(&site)) && !text().contains(query);
+        let own = snapshot(app)
+            .tabs
+            .iter()
+            .any(|t| t.url.starts_with("ctbrowser://about/report/") && !t.url.contains(query));
+        short && whole && again && own
+    };
+    let site_report = of_page(reset(app), "first-story")
+        && on_main(app, |x| {
+            x.state::<Tabs>().open(x, super::first(x), "", false)
+        })
+        .is_ok_and(|b| of_page(b, "second-story"));
+    let pass = report_ok && no_history && copy && share && site_report;
     report(
-        json!({"check": "diagnostics", "pass": pass, "report": report_ok,
-        "no_history": no_history, "copy": copy, "share": share}),
+        json!({"check": "diagnostics", "pass": pass, "report": report_ok, "no_history": no_history,
+        "copy": copy, "share": share, "site_report": site_report}),
     );
     pass
 }

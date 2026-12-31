@@ -11,6 +11,9 @@ Notable changes per release. Dates are UTC. The format follows
   asked for wait, always or only on mobile data. A tap plays a video as before. A held image is a box
   in its shape with its description, and a tap loads that one. "Show everything on this site" in the
   menu lets one site through, for good or until Undo.
+- Ad blocking also says how many images and videos the data saver held back this week.
+- Report a broken site in the menu: the diagnostics with the site on top, to share with whom you
+  like. The whole address is in it only if you turn that on, and nothing is sent by itself.
 - Full-page screenshot in the menu: the whole page as one picture in Downloads.
 - Profiles: up to five, each with its own sign-ins, tabs, history, bookmarks and site settings.
 - One new look for every question, choice and form.

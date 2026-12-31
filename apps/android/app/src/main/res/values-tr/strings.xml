@@ -15,6 +15,7 @@
     <string name="you_changed_single_lists_so_neither">Bazı listeleri kendiniz değiştirdiniz, bu yüzden hiçbir düzey geçerli değil. Sıfırlamak için birini seçin.</string>
     <string name="nothing_blocked_yet_this_week">Bu hafta henüz hiçbir şey engellenmedi</string>
     <string name="ads_and_trackers_blocked_this_week">Bu hafta engellenen reklamlar ve izleyiciler</string>
+    <string name="images_and_videos_held_this_week">Bu hafta bekletilen görsel ve videolar: %1$s</string>
     <string name="x_on_x_did_not_update">%1$s açık, %2$s güncellenmedi</string>
     <string name="x_on_from_ublock_origin_easylist">%1$s açık; uBlock Origin, EasyList, AdGuard ve diğerlerinden</string>
     <string name="updating_lists">Listeler güncelleniyor…</string>
@@ -600,6 +601,9 @@
     <string name="share_diagnostics">Tanılama bilgilerini paylaş</string>
     <string name="share_diagnostics_explained">Yardım istediğinizde sürümler ve hata günlüğü</string>
     <string name="diagnostics_note">Paylaşılacak her şey bu: sürümler, ayarlar ve hatalar. Geçmiş veya yazdığınız bir şey yoktur; bir hatadaki adres yalnızca sitesini gösterir.</string>
+    <string name="report_a_broken_site">Bozuk siteyi bildir</string>
+    <string name="include_the_full_address">Tam adresi ekle</string>
+    <string name="report_note">Siz paylaşana kadar hiçbir şey gönderilmez, yalnızca seçtiğiniz uygulamaya gider. Rapor siteyi belirtir; tam adresi yalnızca siz açarsanız içerir.</string>
     <string name="diagnostics_subject">CTBrowser tanılama bilgileri</string>
     <string name="open_source">Açık kaynak</string>
     <string name="open_source_licences">Açık kaynak lisansları</string>

@@ -133,6 +133,11 @@ fn web_address(url: String) -> Option<String> {
     (web && url.len() <= MAX_URL).then_some(url)
 }
 
+/// The other message of the data saver's script (`video.js`): `+3`, three things more were held.
+fn held(s: &str) -> Option<u32> {
+    s.strip_prefix('+')?.parse().ok()
+}
+
 /// Tells the page's data saver script that the image at `url` may load now (`images.js`).
 pub fn image_event(url: &str) -> String {
     format!(
@@ -590,7 +595,14 @@ pub fn on_message(tab_id: u32, body: &str) -> Option<Reply> {
         "audible" => msg.a.map(Reply::Audible),
         "guard" => Some(Reply::Guarded),
         "menu" => menu(msg).map(Reply::Menu),
-        "image" => web_address(msg.s?).map(Reply::Image),
+        "image" => {
+            let s = msg.s?;
+            if let Some(n) = held(&s) {
+                adblock::count_held(n);
+                return None;
+            }
+            web_address(s).map(Reply::Image)
+        }
         "picker" => Some(Reply::Picked {
             token: msg.token?,
             selector: msg.selector?,
@@ -777,6 +789,12 @@ mod tests {
             None
         );
         assert_eq!(on_message(1, r#"{"k":"image"}"#), None);
+        // How many things more were held comes the same way (`video.js`), for the week's summary.
+        assert_eq!((held("+3"), held("+"), held("3")), (Some(3), None, None));
+        assert_eq!(
+            (held("+-3"), held("+99999999999"), held(url)),
+            (None, None, None)
+        );
         assert!(image_event(url).ends_with(r#"{detail:"https://a.example/i.png?a='b'"}))"#));
     }
 

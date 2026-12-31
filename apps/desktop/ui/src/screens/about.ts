@@ -38,6 +38,7 @@ registerScreen("about", async (sub, host) => {
   if (sub === "licences") return licencesPage(host);
   if (sub === "lists") return listsPage(host);
   if (sub === "diagnostics") return diagnosticsPage(host, HOME);
+  if (sub.startsWith("report/")) return diagnosticsPage(host, HOME, Number(sub.slice(7)));
   const { version } = await call<{ version: string }>("about_info");
   const body = page(t("about_ctbrowser"));
   host.append(body);

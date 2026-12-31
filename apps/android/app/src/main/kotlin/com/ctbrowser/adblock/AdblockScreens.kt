@@ -35,6 +35,7 @@ class AdblockSettingsScreen(private val browser: BrowserActivity) :
     private val g = browser.graph
     private val week = text(activity, "", 16f, p.inkMuted)
     private val weekCount = text(activity, "", 44f, p.accent, bold = true).apply { fontFeatureSettings = "tnum" }
+    private val held = text(activity, "", 13f, p.inkMuted).apply { visibility = View.GONE }
     private val statusTitle = text(activity, "", 16f, p.ink, bold = true)
     private val statusDetail = text(activity, "", 13f, p.inkMuted)
     private val updateBtn = iconButton(activity, p, R.drawable.ic_refresh, t(R.string.update_lists_now), color = p.accent) { g.adblock.update(force = true) }
@@ -52,6 +53,7 @@ class AdblockSettingsScreen(private val browser: BrowserActivity) :
                 addView(week, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
                 addView(weekCount, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = activity.dp(12); marginEnd = activity.dp(8) })
             })
+            addView(held.apply { setPadding(0, activity.dp(4), activity.dp(8), 0) })
             addView(View(activity).apply { setBackgroundColor(p.line) }, LinearLayout.LayoutParams(MATCH_PARENT, 1).apply { topMargin = activity.dp(14); bottomMargin = activity.dp(4) })
             addView(LinearLayout(activity).apply {
                 gravity = Gravity.CENTER_VERTICAL
@@ -98,12 +100,14 @@ class AdblockSettingsScreen(private val browser: BrowserActivity) :
         levelRender()
         g.core.executor.run({
             val week = (g.core.call("adblock.statsSummary", JSONObject().put("days", 7)) as? JSONArray ?: JSONArray()).let { a ->
-                (0 until a.length()).sumOf { a.getJSONObject(it).optInt("requests_blocked") }
+                (0 until a.length()).map { a.getJSONObject(it) }
             }
             val lists = g.core.call("filters.listFilters") as? JSONArray ?: JSONArray()
-            week to lists
+            Triple(week.sumOf { it.optInt("requests_blocked") }, week.sumOf { it.optInt("held") }, lists)
         }) { r ->
-            val (n, lists) = r.getOrNull() ?: return@run
+            val (n, waiting, lists) = r.getOrNull() ?: return@run
+            held.visibility = if (waiting == 0) View.GONE else View.VISIBLE
+            held.text = t(R.string.images_and_videos_held_this_week, Format.digits(waiting))
             week.text = if (n == 0) t(R.string.nothing_blocked_yet_this_week) else t(R.string.ads_and_trackers_blocked_this_week)
             weekCount.visibility = if (n == 0) View.GONE else View.VISIBLE
             weekCount.text = Format.digits(n)

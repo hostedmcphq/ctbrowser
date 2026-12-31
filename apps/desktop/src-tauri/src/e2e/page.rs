@@ -2173,9 +2173,16 @@ fn imagebox(app: &AppHandle, base: &str, log: &fixture::Log) -> bool {
         && poll(|| asked("off") == "algswd")
         && is("!all().some(box) && window.__lost === 1");
 
+    let counted = || -> u32 {
+        ct_core::api::adblock::stats_summary(7).map_or(0, |days| days.iter().map(|d| d.held).sum())
+    };
+    let before_on = counted();
     let on = save("always") && go("on") && is("all().every(box) && window.__lost === 0");
     settled();
     let held = on && asked("on").is_empty();
+    // Each of the six held images counts once, for Ad blocking's week.
+    let count = held && poll(|| counted() == before_on + 6);
+    let held_images = counted() - before_on;
     let shape = is(
         "[e('a'), e('w')].map((i) => i.getBoundingClientRect()).map((r) => r.width + 'x' + r.height).join() === '300x200,200x100'",
     );
@@ -2216,9 +2223,29 @@ fn imagebox(app: &AppHandle, base: &str, log: &fixture::Log) -> bool {
     let restored = settings::save_settings(before).is_ok();
     super::applied(app);
     super::network(app, None);
-    let pass = off && held && shape && words && alone && shadow && link && site && restored;
+    menu(app, "adblock");
+    let line = crate::i18n::tr("images_and_videos_held_this_week").replace("{1}", "");
+    let week = poll(|| {
+        serde_json::from_str::<String>(&chrome_eval(
+            app,
+            "document.querySelector('ct-screen:not([hidden]) .stat-more')?.textContent ?? ''",
+        ))
+        .is_ok_and(|text| text.starts_with(line.trim_end()) && text != line)
+    });
+    let pass = off
+        && held
+        && count
+        && shape
+        && words
+        && alone
+        && shadow
+        && link
+        && site
+        && week
+        && restored;
     report(json!({
         "mode": "imagebox", "pass": pass, "clicks": clicks, "off": off, "on": on, "held": held,
+        "count": count, "held_images": held_images, "week": week,
         "shape": shape, "words": words, "tapped": tapped, "alone": alone, "shadow": shadow,
         "link": link, "row": row, "once": once, "gone": gone, "source": source, "site": site,
         "restored": restored,

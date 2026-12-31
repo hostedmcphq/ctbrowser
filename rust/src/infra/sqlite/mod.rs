@@ -26,9 +26,10 @@ const MIGRATIONS: &[(u32, &str)] = &[
     (6, include_str!("migrations/0006_tab_windows.sql")),
     (7, include_str!("migrations/0007_user_scripts.sql")),
     (8, include_str!("migrations/0008_profiles.sql")),
+    (9, include_str!("migrations/0009_held.sql")),
 ];
 
-pub const SCHEMA_VERSION: u32 = 8;
+pub const SCHEMA_VERSION: u32 = 9;
 
 impl From<rusqlite::Error> for DomainError {
     fn from(e: rusqlite::Error) -> Self {

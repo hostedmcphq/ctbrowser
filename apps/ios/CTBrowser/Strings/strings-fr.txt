@@ -296,6 +296,7 @@ Comment écrire des règles
 Image
 Image copiée
 Images
+Images et vidéos retenues cette semaine : %1$@
 Importer des favoris
 Importer un fichier .user.js
 %ld favoris importés
@@ -304,6 +305,7 @@ Importer un fichier .user.js
 %ld favori importé
 
 
+Inclure l’adresse complète
 En navigation privée, votre réponse n’est pas enregistrée.
 La navigation privée nécessite une version plus récente d’Android System WebView
 Onglet de navigation privée
@@ -495,6 +497,8 @@ Supprimer le raccourci « %1$@ » ?
 Renommer
 Rouvrir l’onglet fermé
 Rouvrir les onglets au démarrage
+Signaler un site défaillant
+Rien n’est envoyé tant que vous ne le partagez pas, et seulement à l’application choisie. Le rapport nomme le site, et l’adresse complète seulement si vous l’activez.
 %1$ld requêtes
 
 %1$ld requêtes

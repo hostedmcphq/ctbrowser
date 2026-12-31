@@ -296,6 +296,7 @@ Como escrever regras
 Imagem
 Imagem copiada
 Imagens
+Imagens e vídeos retidos nesta semana: %1$@
 Importar favoritos
 Importar arquivo .user.js
 %ld favoritos importados
@@ -304,6 +305,7 @@ Importar arquivo .user.js
 %ld favorito importado
 
 
+Incluir o endereço completo
 No modo anônimo, sua resposta não é salva.
 O modo anônimo precisa de um Android System WebView mais recente
 Guia anônima
@@ -495,6 +497,8 @@ Remover o atalho “%1$@”?
 Renomear
 Reabrir guia fechada
 Reabrir guias ao iniciar
+Informar site com problema
+Nada é enviado até você compartilhar, e só para o app que você escolher. O relatório cita o site, e o endereço completo só se você ativar isso.
 %1$ld solicitações
 
 %1$ld solicitações

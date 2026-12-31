@@ -15,6 +15,7 @@
     <string name="you_changed_single_lists_so_neither">Вы изменили отдельные списки, поэтому ни один уровень не действует. Выберите уровень, чтобы сбросить их.</string>
     <string name="nothing_blocked_yet_this_week">На этой неделе ничего не заблокировано</string>
     <string name="ads_and_trackers_blocked_this_week">Реклама и трекеры, заблокированные на этой неделе</string>
+    <string name="images_and_videos_held_this_week">Изображений и видео задержано за неделю: %1$s</string>
     <string name="x_on_x_did_not_update">Включено: %1$s, не обновлено: %2$s</string>
     <string name="x_on_from_ublock_origin_easylist">Включено: %1$s, от uBlock Origin, EasyList, AdGuard и других</string>
     <string name="updating_lists">Обновление списков…</string>
@@ -626,6 +627,9 @@
     <string name="share_diagnostics">Поделиться диагностикой</string>
     <string name="share_diagnostics_explained">Версии и журнал ошибок, если вы просите о помощи</string>
     <string name="diagnostics_note">Вот всё, что будет отправлено: версии, настройки и ошибки. Без истории и того, что вы вводили, а адрес внутри ошибки показывает только сайт.</string>
+    <string name="report_a_broken_site">Сообщить о проблеме с сайтом</string>
+    <string name="include_the_full_address">Включить полный адрес</string>
+    <string name="report_note">Ничего не отправляется, пока вы не поделитесь, и только в выбранное приложение. В отчёте указан сайт, а полный адрес — только если вы это включите.</string>
     <string name="diagnostics_subject">Диагностика CTBrowser</string>
     <string name="open_source">Открытый код</string>
     <string name="open_source_licences">Лицензии открытого ПО</string>
