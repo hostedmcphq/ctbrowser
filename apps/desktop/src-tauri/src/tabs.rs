@@ -59,6 +59,8 @@ pub struct Tabs {
     menu_tabs: Mutex<Vec<u32>>,
     /// The window that last had the focus: menu items and shortcuts act on it.
     focused: Mutex<Option<u32>>,
+    /// Windows on their way out: on the list until the system has taken them away.
+    closing: Mutex<std::collections::HashSet<u32>>,
     /// Each window's place as last reported: a closed window can no longer say.
     bounds: Mutex<HashMap<u32, WindowState>>,
     /// The session changed since it was last saved.
@@ -582,9 +584,17 @@ impl Tabs {
         *self.focused.lock().unwrap() = Some(window);
     }
 
+    /// The windows that stay: without those that are closing.
+    fn staying(&self) -> Vec<u32> {
+        let closing = self.closing.lock().unwrap();
+        let mut windows = self.windows();
+        windows.retain(|w| !closing.contains(w));
+        windows
+    }
+
     /// The window menu items act on: the last focused one while it is open, else the newest.
     pub fn focused(&self) -> Option<u32> {
-        let windows = self.windows();
+        let windows = self.staying();
         self.focused
             .lock()
             .unwrap()
@@ -665,6 +675,7 @@ impl Tabs {
             self.freeze();
         }
         let gone = self.list.lock().unwrap().remove_window(n);
+        self.closing.lock().unwrap().remove(&n);
         let shell = app.state::<Shell>();
         for id in gone {
             shell.engine.forget(id);
@@ -2100,6 +2111,7 @@ impl Tabs {
         self.release_incognito();
         match closed {
             Some((w, None)) => {
+                self.closing.lock().unwrap().insert(w);
                 if let Some(window) = app.get_window(&window::label(w)) {
                     window.close().map_err(|e| e.to_string())?;
                 }
@@ -2355,7 +2367,7 @@ impl Tabs {
     /// one) at its old index.
     fn reopen_entry(&self, app: &AppHandle, c: Closed) -> Result<u32, String> {
         self.closed_changed(app);
-        let windows = self.windows();
+        let windows = self.staying();
         let w = match c
             .window
             .filter(|w| windows.contains(w))

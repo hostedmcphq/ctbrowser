@@ -262,6 +262,7 @@ impl Tabs {
     /// Window `n` is about to close: what still downloads in it goes on in another window.
     /// Without one it is lost (`lost_with_window`).
     pub fn window_closing(&self, app: &AppHandle, n: u32) {
+        self.closing.lock().unwrap().insert(n);
         let tabs = self.list.lock().unwrap().list(n);
         for t in tabs {
             if crate::downloads::running_in(t.id) {
@@ -270,7 +271,7 @@ impl Tabs {
             }
         }
         let own = window::label(n);
-        if let Some(home) = self.windows().into_iter().find(|w| *w != n) {
+        if let Some(home) = self.staying().first().copied() {
             self.rest(app, |w| w == own, home);
         }
     }

@@ -158,6 +158,7 @@ pub fn run(app: &AppHandle, base: &str, log: &fixture::Log) -> bool {
             "*/page.html?work".to_string(),
         ]];
 
+    let closing = switch_while_closing(app, &main, &work.id);
     let ui = ui(app, &main, &work.id);
     let speed = speed(app, base, &main, &work.id);
 
@@ -183,7 +184,7 @@ pub fn run(app: &AppHandle, base: &str, log: &fixture::Log) -> bool {
     let checks = json!({"going": going, "stays": stays, "switched": switched, "one": one, "closed": closed,
         "own": own, "no_cookie": no_cookie, "no_storage": no_storage, "dns": dns, "landed": landed,
         "rested": rested, "back": back, "same": same, "cookie": cookie, "mine": mine, "asked": asked,
-        "forced": forced, "again": again, "refused": refused, "store": kept && there, "deleted": deleted, "gone": gone});
+        "forced": forced, "again": again, "closing": closing, "refused": refused, "store": kept && there, "deleted": deleted, "gone": gone});
     let ok = |v: &serde_json::Value| {
         v.as_object()
             .is_some_and(|o| o.values().all(|b| b.as_bool() == Some(true)))
@@ -202,6 +203,33 @@ pub fn run(app: &AppHandle, base: &str, log: &fixture::Log) -> bool {
         "now": strips(app)}),
     );
     pass
+}
+
+/// A window whose last tab closed is on the list until the system has taken it away. A switch in that
+/// moment keeps a window that stays: with the closing one, every window went and the app quit (Linux
+/// and Windows, 31 December 2026). Starts and ends in `work`.
+fn switch_while_closing(app: &AppHandle, main: &str, work: &str) -> bool {
+    let has_tab =
+        |w: u32| poll(|| on_main(app, move |a| !a.state::<Tabs>().snapshot(w).tabs.is_empty()));
+    let stays = here(app);
+    let goes = on_main(app, |a| a.state::<Tabs>().new_window(a, None)).expect("window");
+    let filled = has_tab(goes);
+    let to = main.to_string();
+    let went = on_main(app, move |a| {
+        let tabs = a.state::<Tabs>();
+        tabs.set_focused(goes);
+        for t in tabs.snapshot(goes).tabs {
+            let _ = tabs.close(a, t.id);
+        }
+        tabs.switch_profile(a, &to).is_ok()
+    });
+    let there = poll(|| !app.windows().contains_key(&crate::window::label(goes)))
+        && app.windows().contains_key(&crate::window::label(stays))
+        && windows(app) == [stays]
+        && active(main);
+    // Main's other window, which `profiles::switch` would have opened.
+    while on_main(app, |a| a.state::<Tabs>().open_next_window(a)) {}
+    filled && went && there && profiles::switch(app, work.into(), true) == Ok(true)
 }
 
 /// What goes on, or must not, for a profile that was left (review of 19 December 2026): its
