@@ -702,13 +702,18 @@ fn status(app: &AppHandle, base: &str) -> bool {
             }
         });
     }
-    chrome_eval(
-        app,
-        "(() => { const b = document.querySelector('ct-problem .button.primary'); if (b) b.click(); return 1 })()",
-    );
+    // The page draws its button a moment after it shows.
+    let clicked = poll(|| {
+        chrome_eval(
+            app,
+            "(() => { const b = document.querySelector('ct-problem .button.primary'); if (b) b.click(); return b ? 1 : 0 })()",
+        ) == "1"
+    });
     // The click's load has begun once the status page is gone (the tab already shows /later).
-    let retried =
-        poll(|| problem_of(app, a).is_none()) && loaded(app, a, "/later") && stays_clear(app, a);
+    let retried = clicked
+        && poll(|| problem_of(app, a).is_none())
+        && loaded(app, a, "/later")
+        && stays_clear(app, a);
 
     // A host that does not exist (the system's DNS while Secure DNS is off).
     navigate(app, a, "http://ct-e2e.invalid/".into());
