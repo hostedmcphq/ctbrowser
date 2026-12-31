@@ -6,7 +6,8 @@ platform draws its own interface on the system's web engine.
 
 - Website: https://ctbrowser.com
 - Android: [Google Play](https://play.google.com/store/apps/details?id=com.ctbrowser)
-- iOS, Mac App Store, Microsoft Store, Snap Store: in preparation
+- Windows: [Microsoft Store](https://apps.microsoft.com/detail/9n46zg35f32t)
+- iOS, Mac App Store, Snap Store: in preparation
 
 ## What it does
 

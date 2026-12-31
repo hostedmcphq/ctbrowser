@@ -11,8 +11,9 @@ export const LANGS: Record<Lang, { prefix: string; name: string; htmlLang: strin
 
 export const SITE = "https://ctbrowser.com";
 export const SUPPORT = "support@billiongroup.net";
-/** Android is live on Google Play since 14 December 2026; the other stores are not yet. */
+/** The stores that are live: Google Play since 14 December 2026, Microsoft Store since 31 December 2026. */
 export const PLAY = "https://play.google.com/store/apps/details?id=com.ctbrowser";
+export const MSSTORE = "https://apps.microsoft.com/detail/9n46zg35f32t";
 
 type Def = { term: string; text: string };
 type SecRow = { kind: "https" | "dns" | "ip" | "lock" | "gpc"; title: string; text: string };
@@ -118,7 +119,7 @@ export const COPY: Record<Lang, Copy> = {
         { href: "/private-browsing#search", title: "Trending searches", text: "Only your country code is sent." },
       ],
       closing: "One browser, on every device.",
-      closingSub: "Android is on Google Play now. iOS, macOS, Windows and Linux are on the way.",
+      closingSub: "Android is on Google Play and Windows on Microsoft Store. iOS, macOS and Linux are on the way.",
       cta: "Go to downloads",
     },
     notFound: { title: "This page does not exist", text: "The address may be mistyped, or the page has moved.", home: "Go to the CTBrowser home page" },
@@ -204,7 +205,7 @@ export const COPY: Record<Lang, Copy> = {
         { href: "/private-browsing#search", title: "Penelusuran trending", text: "Hanya kode negara Anda yang dikirim." },
       ],
       closing: "Satu browser, di setiap perangkat Anda.",
-      closingSub: "Android sudah ada di Google Play. iOS, macOS, Windows dan Linux menyusul.",
+      closingSub: "Android sudah ada di Google Play dan Windows di Microsoft Store. iOS, macOS dan Linux menyusul.",
       cta: "Ke halaman unduh",
     },
     notFound: { title: "Halaman ini tidak ada", text: "Alamatnya mungkin salah ketik, atau halamannya sudah pindah.", home: "Ke beranda CTBrowser" },

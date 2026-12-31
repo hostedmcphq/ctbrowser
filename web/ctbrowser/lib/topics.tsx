@@ -65,10 +65,10 @@ function BlockView({ b, lang }: { b: Block; lang: Lang }) {
             <p className="status">
               <span>{b.labels.status}</span>
               {/* A store link once the version is live; until then a status, not a button.
-                  TODO(owner): add url for iOS, macOS, Windows and Linux as each store goes live. */}
+                  TODO(owner): add url for iOS, macOS and Linux as each store goes live. */}
               {p.url ? (
                 <a className="btn small" href={p.url}>
-                  {b.labels.live}
+                  {b.labels.live} {p.store}
                 </a>
               ) : (
                 <b>{b.labels.soon}</b>

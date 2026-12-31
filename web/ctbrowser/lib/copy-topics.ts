@@ -5,10 +5,10 @@
  * what only those show. Platform notes follow docs/09-browser-design.md §11. Minimum versions come
  * from the build files (apps/android/app/build.gradle.kts minSdk 24, apps/ios/project.yml 17.0,
  * apps/desktop/src-tauri/tauri.conf.json macOS 14.0, docs/decisions/2026-12-07-desktop-tauri.md for
- * Windows and Linux). Android is on Google Play (PLAY in lib/copy.ts, live 14 December 2026); the
+ * Windows and Linux). Android and Windows link to their stores (PLAY, MSSTORE in lib/copy.ts); the
  * other platforms say "Coming soon" until their store is live. No em dashes.
  */
-import { PLAY, type Lang, type PageId } from "./copy";
+import { MSSTORE, PLAY, type Lang, type PageId } from "./copy";
 
 export type Row = { label: string; sub?: string; toggle?: "on" | "off"; value?: string; go?: boolean; check?: boolean };
 export type Ui =
@@ -379,7 +379,7 @@ const en: Record<PageId, TopicCopy> = {
       before: "One browser, ",
       accent: "on every device",
       after: ".",
-      lead: "CTBrowser is made for Android, iOS, macOS, Windows and Linux. Android is on Google Play now. This page will link to the others as they go live.",
+      lead: "CTBrowser is made for Android, iOS, macOS, Windows and Linux. Android is on Google Play and Windows on Microsoft Store. This page will link to the others as they go live.",
       facts: ["No account", "13 languages", "Under 3 MB on Android"],
     },
     blocks: [
@@ -388,12 +388,12 @@ const en: Record<PageId, TopicCopy> = {
         id: "platforms",
         title: "Pick your device",
         intro: "Each version uses the page engine your system already has, so CTBrowser itself stays small.",
-        labels: { store: "Store", needs: "Needs", engine: "Page engine", status: "Status", soon: "Coming soon", live: "Get it on Google Play" },
+        labels: { store: "Store", needs: "Needs", engine: "Page engine", status: "Status", soon: "Coming soon", live: "Get it on" },
         items: [
           { os: "Android", big: true, store: "Google Play", needs: "Android 7.0 or later", engine: "Android System WebView", note: "2,926 KB to download on a 64-bit ARM phone, measured on 7 December 2026.", url: PLAY },
           { os: "iOS", big: true, store: "App Store", needs: "iOS 17 or later, iPhone", engine: "WKWebView" },
           { os: "macOS", store: "Mac App Store", needs: "macOS 14 or later", engine: "WKWebView" },
-          { os: "Windows", store: "Microsoft Store", needs: "Windows 10 (1809) or later", engine: "WebView2" },
+          { os: "Windows", store: "Microsoft Store", needs: "Windows 10 (2004) or later", engine: "WebView2", url: MSSTORE },
           { os: "Linux", store: ".deb and AppImage", needs: "Ubuntu 22.04 or later, or WebKitGTK 4.1", engine: "WebKitGTK" },
         ],
       },
@@ -756,7 +756,7 @@ const id: Record<PageId, TopicCopy> = {
       before: "Satu browser, ",
       accent: "di setiap perangkat",
       after: ".",
-      lead: "CTBrowser dibuat untuk Android, iOS, macOS, Windows dan Linux. Versi Android sudah ada di Google Play. Halaman ini akan menautkan versi lain begitu terbit.",
+      lead: "CTBrowser dibuat untuk Android, iOS, macOS, Windows dan Linux. Versi Android sudah ada di Google Play dan versi Windows di Microsoft Store. Halaman ini akan menautkan versi lain begitu terbit.",
       facts: ["Tanpa akun", "13 bahasa", "Di bawah 3 MB di Android"],
     },
     blocks: [
@@ -765,12 +765,12 @@ const id: Record<PageId, TopicCopy> = {
         id: "platforms",
         title: "Pilih perangkat Anda",
         intro: "Tiap versi memakai mesin halaman yang sudah ada di sistem Anda, jadi CTBrowser sendiri tetap kecil.",
-        labels: { store: "Toko", needs: "Butuh", engine: "Mesin halaman", status: "Status", soon: "Segera", live: "Unduh di Google Play" },
+        labels: { store: "Toko", needs: "Butuh", engine: "Mesin halaman", status: "Status", soon: "Segera", live: "Unduh di" },
         items: [
           { os: "Android", big: true, store: "Google Play", needs: "Android 7.0 atau lebih baru", engine: "Android System WebView", note: "2.926 KB untuk diunduh di ponsel ARM 64-bit, diukur 7 Desember 2026.", url: PLAY },
           { os: "iOS", big: true, store: "App Store", needs: "iOS 17 atau lebih baru, iPhone", engine: "WKWebView" },
           { os: "macOS", store: "Mac App Store", needs: "macOS 14 atau lebih baru", engine: "WKWebView" },
-          { os: "Windows", store: "Microsoft Store", needs: "Windows 10 (1809) atau lebih baru", engine: "WebView2" },
+          { os: "Windows", store: "Microsoft Store", needs: "Windows 10 (2004) atau lebih baru", engine: "WebView2", url: MSSTORE },
           { os: "Linux", store: ".deb dan AppImage", needs: "Ubuntu 22.04 atau lebih baru, atau WebKitGTK 4.1", engine: "WebKitGTK" },
         ],
       },
