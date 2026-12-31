@@ -10,6 +10,9 @@ final class SecureDnsProxy: @unchecked Sendable {
     static let userNormal = "tab"
     static let userIncognito = "incognito"
 
+    /// Why a name has no address: no DNS knows it, or (strict) the resolver had no answer.
+    enum Unfound { case missing, unanswered }
+
     private let token: String
     private let queue = DispatchQueue(label: "ct.securedns")
     private let lock = NSLock()
@@ -18,6 +21,8 @@ final class SecureDnsProxy: @unchecked Sendable {
     private var _strict = false
     private var _running = false
     private var _timing: (stagger: TimeInterval, deadline: TimeInterval) = (1, 10)
+    /// Names without an address, until the page that asked reads why it failed; the newest 32, in memory only.
+    private var unfound: [(host: String, why: Unfound)] = []
 
     init(token: String) {
         self.token = token
@@ -127,14 +132,42 @@ final class SecureDnsProxy: @unchecked Sendable {
             let addresses = await self.resolve(host, incognito: incognito)
             self.queue.async {
                 if addresses.isEmpty {
-                    if self.strict { return self.reply(client, "502 Bad Gateway") }
+                    if self.strict {
+                        self.note(host, .unanswered)
+                        return self.reply(client, "502 Bad Gateway")
+                    }
                     // Not strict: when every resolver fails, the network's own DNS (docs/09 §10.2).
-                    return self.connect([.name(host, nil)], port: port, client: client, rest: rest, failure: "502 Bad Gateway")
+                    return self.connect([.name(host, nil)], port: port, client: client, rest: rest, failure: "502 Bad Gateway") {
+                        self.note(host, .missing)
+                    }
                 }
+                _ = self.takeUnfound(host) // it has one now: a later failure has another reason
                 let hosts = addresses.sorted { ($0.contains(":") ? 1 : 0) < ($1.contains(":") ? 1 : 0) }
                     .prefix(4).map { NWEndpoint.Host($0) }
                 self.connect(Array(hosts), port: port, client: client, rest: rest, failure: "504 Gateway Timeout")
             }
+        }
+    }
+
+    /// Why the last tunnel to `host` failed, when that was for want of an address; once.
+    func takeUnfound(_ host: String) -> Unfound? {
+        let host = host.lowercased()
+        return lock.withLock {
+            guard let at = unfound.firstIndex(where: { $0.host == host }) else { return nil }
+            return unfound.remove(at: at).why
+        }
+    }
+
+    func forgetUnfound() {
+        lock.withLock { unfound = [] }
+    }
+
+    private func note(_ host: String, _ why: Unfound) {
+        let host = host.lowercased()
+        lock.withLock {
+            unfound.removeAll { $0.host == host }
+            unfound.append((host, why))
+            if unfound.count > 32 { unfound.removeFirst() }
         }
     }
 
@@ -144,12 +177,16 @@ final class SecureDnsProxy: @unchecked Sendable {
     }
 
     /// The first of `hosts` to connect, IPv4 first; then the tunnel. A dead address does not hold
-    /// up a live one (`dialTiming`); nothing within the deadline answers `failure`.
-    private func connect(_ hosts: [NWEndpoint.Host], port: UInt16, client: NWConnection, rest: Data, failure: String) {
+    /// up a live one (`dialTiming`); nothing within the deadline answers `failure`, after `lost`.
+    private func connect(_ hosts: [NWEndpoint.Host], port: UInt16, client: NWConnection, rest: Data, failure: String,
+                         lost: @escaping () -> Void = {}) {
         guard !hosts.isEmpty, let p = NWEndpoint.Port(rawValue: port) else { return reply(client, failure) }
         let timing = dialTiming
         Dialer(hosts, port: p, queue: queue, stagger: timing.stagger) { [weak self] winner in
-            guard let winner else { return self?.reply(client, failure) ?? client.cancel() }
+            guard let winner else {
+                lost()
+                return self?.reply(client, failure) ?? client.cancel()
+            }
             guard let self else { return winner.cancel() }
             self.tunnel(client, winner, rest: rest)
         }.start(deadline: timing.deadline)

@@ -545,10 +545,14 @@ final class TabWebViews: NSObject, WKNavigationDelegate, WKUIDelegate {
         if e.domain == "WebKitErrorDomain", e.code == 102 || e.code == 204 { return }
         guard tab.error == nil else { return }
         let url = (e.userInfo[NSURLErrorFailingURLStringErrorKey] as? String) ?? failing?.absoluteString ?? tab.url
-        if tab.httpsTry != nil, Self.sameHost(tab.httpsTry, URL(string: url)) { return httpsFailed(tab, webView) }
         let host = URL(string: url)?.host() ?? ""
-        let lookup = SecureDns.shared.active && host != "localhost" && !SecureDnsProxy.isIPLiteral(host) && Self.lookupFailure(e)
-        let failure = PageError.network(url: url, code: e.code, lookup: lookup, domain: e.domain)
+        // Through Secure DNS WebKit says "connection lost" for every failed tunnel; the proxy knows why.
+        let unfound = SecureDns.shared.takeUnfound(host)
+        let failure = unfound == .missing ? PageError.network(url: url, code: NSURLErrorCannotFindHost, lookup: false)
+            : PageError.network(url: url, code: e.code, lookup: unfound == .unanswered, domain: e.domain)
+        // A name that was not found, or no network, says nothing about the site's https (Android, desktop).
+        if tab.httpsTry != nil, Self.sameHost(tab.httpsTry, URL(string: url)),
+           ![.offline, .notFound, .secureDns].contains(PageProblem.of(failure)) { return httpsFailed(tab, webView) }
         tab.error = failure
         tab.errorOffline = PageProblem.offline(failure, anyNetwork: NetworkPath.shared.anyNetwork)
         tab.url = url
@@ -625,11 +629,6 @@ final class TabWebViews: NSObject, WKNavigationDelegate, WKUIDelegate {
     static func dnsBlockLike(_ e: NSError) -> Bool {
         e.domain == NSURLErrorDomain && [NSURLErrorCannotFindHost, NSURLErrorDNSLookupFailed, NSURLErrorCannotConnectToHost,
                                          NSURLErrorNetworkConnectionLost, NSURLErrorTimedOut].contains(e.code)
-    }
-
-    /// The Secure DNS proxy refused the tunnel: its lookup failed.
-    private static func lookupFailure(_ e: NSError) -> Bool {
-        dnsBlockLike(e) || e.domain == kCFErrorDomainCFNetwork as String
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {

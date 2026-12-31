@@ -15,6 +15,7 @@ final class AdblockScreenTests: XCTestCase {
         server = try LocalServer(routes: [
             "/ad.html": .text(#"<script>document.write('<img src="/bi-ab-ad.png?'+Math.random()+'">')</script>"#,
                               type: "text/html"),
+            "/plain.html": .text("<title>Plain</title>plain", type: "text/html"),
             "/bi-ab-ad.png": .png,
         ])
         base = "http://localhost:\(server.port)"
@@ -57,6 +58,24 @@ final class AdblockScreenTests: XCTestCase {
         browser.reload(tab)
         try await waitUntil { tab.blocked >= 1 }
         XCTAssertEqual(adRequests(), 1, "blocked again once on")
+    }
+
+    /// Ad block test pages ask with `no-cors`, where any answer counts as "not blocked": a blocked
+    /// request must fail. It is asked long after the page loaded, and the badge still counts it.
+    func testABlockedRequestFailsAndCountsAfterThePageLoaded() async throws {
+        let browser = try await Harness.browser()
+        let tab = try await Harness.load(browser, base + "/plain.html")
+        let web = try XCTUnwrap(tab.web)
+        try await waitLoaded(web)
+        try await Task.sleep(for: .seconds(1))
+        let before = tab.blocked
+        let answer = try await web.callAsyncJavaScript("""
+            const ask = (u) => fetch(u, { mode: 'no-cors' }).then(() => 'answered', () => 'failed');
+            return await ask('/bi-ab-ad.png?late') + ' ' + await ask('/plain.html?late');
+            """, contentWorld: .page) as? String
+        XCTAssertEqual(answer, "failed answered")
+        XCTAssertEqual(adRequests(), 0)
+        try await waitUntil { tab.blocked == before + 1 }
     }
 
     func testRowsFollowAndroid() {

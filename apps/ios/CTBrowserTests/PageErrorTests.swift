@@ -122,6 +122,68 @@ final class PageErrorTests: XCTestCase {
         _ = tab
     }
 
+    /// Secure DNS is on by default: a name no DNS knows is a missing site, not a failure of Secure DNS.
+    func testMissingSiteWithSecureDnsIsNotFound() async throws {
+        try await secureDns([:])
+        let vc = screen()
+        let tab = try await failed(vc, "https://ct-missing.invalid/")
+        XCTAssertEqual(vc.errorView.titleText, L("can_t_find_x", "ct-missing.invalid"))
+        XCTAssertNotEqual(vc.errorView.bodyText, L("secure_dns_couldn_t_look_up_this_site"))
+        XCTAssertEqual(vc.errorView.codeText, "NSURLErrorDomain \(NSURLErrorCannotFindHost)")
+        XCTAssertEqual(vc.errorView.buttonTitles, [L("try_again")], "Secure DNS is already on")
+        XCTAssertEqual(tab.url, "https://ct-missing.invalid/")
+    }
+
+    /// The name has an address and nobody answers there: the lookup worked.
+    func testDeadSiteWithSecureDnsIsNotALookupFailure() async throws {
+        let gone = try LocalServer(routes: [:])
+        gone.stop()
+        try await secureDns(["dead.example": ["127.0.0.1"]])
+        let vc = screen()
+        let tab = try await failed(vc, "https://dead.example:\(gone.port)/")
+        guard case .network(_, _, let lookup, _) = tab.error else { return XCTFail("\(String(describing: tab.error))") }
+        XCTAssertFalse(lookup)
+        XCTAssertEqual(vc.errorView.titleText, L("x_refused_to_connect", "dead.example"))
+    }
+
+    /// A missing name says nothing about https (Android and desktop do the same).
+    func testMissingSiteIsNotASiteWithoutHttps() async throws {
+        for on in [false, true] {
+            if on { try await secureDns([:]) }
+            let vc = screen()
+            let tab = try XCTUnwrap(vc.browser.active)
+            let original = URL(string: "http://ct-missing.invalid/")!
+            vc.browser.loadTryingHttps(original: original, https: URL(string: "https://ct-missing.invalid/")!, in: tab)
+            try await waitUntil(20) { tab.error != nil }
+            XCTAssertEqual(vc.errorView.titleText, L("can_t_find_x", "ct-missing.invalid"), "Secure DNS \(on)")
+        }
+    }
+
+    /// The warning is for the page itself: a picture or a frame with a wrong certificate only fails.
+    func testCertificateOfSomethingInThePageLeavesThePage() async throws {
+        let bad = "https://127.0.0.1:\(tls.port)/page.html"
+        let html = LocalServer.Response.text("""
+            <title>Wait</title><iframe src="\(bad)"></iframe>
+            <script>fetch('\(bad)', { mode: 'no-cors' }).then(() => document.title = 'answered', () => document.title = 'failed')</script>
+            """, type: "text/html")
+        let server = try LocalServer(routes: ["/": html])
+        defer { server.stop() }
+        let vc = screen()
+        vc.browser.open("http://127.0.0.1:\(server.port)/")
+        let tab = try XCTUnwrap(vc.browser.active)
+        try await waitUntil(20) { tab.web?.title == "failed" }
+        try await Task.sleep(for: .milliseconds(500))
+        XCTAssertNil(tab.error)
+        XCTAssertTrue(vc.errorView.isHidden)
+    }
+
+    private func secureDns(_ names: [String: [String]]) async throws {
+        dns.makeResolver = { _ in FakeResolver(names) }
+        AppSettings.set("secure_dns", "off")
+        AppSettings.set("secure_dns", "cloudflare")
+        try await waitUntil(10) { self.dns.ready && self.dns.active }
+    }
+
     func testStrictLookupFailure() async throws {
         dns.makeResolver = { _ in FakeResolver([:]) }
         AppSettings.set("secure_dns_strict", true)

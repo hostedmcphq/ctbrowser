@@ -83,7 +83,13 @@ final class SecureDns {
         store.proxyConfigurations = active ? [configuration(user: incognito ? SecureDnsProxy.userIncognito : SecureDnsProxy.userNormal)] : []
     }
 
+    /// Why the proxy failed the tunnel to `host`, when it found no address; once.
+    func takeUnfound(_ host: String) -> SecureDnsProxy.Unfound? {
+        active ? proxy?.takeUnfound(host) : nil
+    }
+
     func clearIncognito() {
+        proxy?.forgetUnfound()
         resolver?.clearIncognito()
     }
 
