@@ -169,6 +169,14 @@ class Release(unittest.TestCase):
                 self.assertIn("actions/setup-node@", body, job)
                 self.assertIn("node-version: 26", body, job)
 
+    def test_the_mac_store_build_puts_its_keychain_on_the_search_list(self):
+        # codesign looks an identity up there, `--keychain` or not (macOS 26: "no identity found");
+        # find-identity, which gets the path, finds it either way.
+        text = (ROOT / "tool/build_mas.sh").read_text(encoding="utf-8")
+        listed = text.find('security list-keychains -d user -s "$KC"')
+        self.assertGreater(listed, text.find('security create-keychain -p "" "$KC"'))
+        self.assertLess(listed, text.find('codesign --force --sign "$app_id"'))
+
     def test_no_environment_passed_whole_into_root_builds(self):
         self.assertNotIn("sudo -E", TEXT)
 

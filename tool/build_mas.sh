@@ -6,7 +6,7 @@
 #   tool/build_mas.sh <version> <build-number> --unsigned  # the universal .app only, MAS_APP=<path>
 #
 # Signing identities come from two .p12 files, imported into a throwaway keychain that is deleted
-# on every exit; the login keychain and the keychain search list are left as they were.
+# on every exit; the login keychain stays as it was, and so does the search list after the build.
 #   MAS_APP_P12, MAS_APP_P12_PASSWORD              (default ~/.appstoreconnect/ctbrowser-mas/app.p12)
 #   MAS_INSTALLER_P12, MAS_INSTALLER_P12_PASSWORD  (default .../installer.p12)
 # The profile comes from App Store Connect (tool/asc_mac.py mas-profile). CARGO_TARGET_DIR defaults
@@ -60,6 +60,11 @@ else
   security import "$app_p12" -k "$KC" -P "$app_pw" -A -T /usr/bin/codesign >/dev/null
   security import "$inst_p12" -k "$KC" -P "$inst_pw" -A -T /usr/bin/productbuild >/dev/null
   security set-key-partition-list -S apple-tool:,apple: -s -k "" "$KC" >/dev/null 2>&1
+  # codesign looks an identity up on the search list, `--keychain` or not (macOS 26: "no identity
+  # found"); cleanup puts the list back.
+  saved=()
+  while IFS= read -r k; do [ -n "$k" ] && saved+=("$k"); done <<<"$SAVED_LIST"
+  security list-keychains -d user -s "$KC" ${saved[@]+"${saved[@]}"}
   app_id=$(security find-identity -v "$KC" | awk '/"3rd Party Mac Developer Application: /{print $2; exit}')
   inst_id=$(security find-identity -v "$KC" | awk '/"3rd Party Mac Developer Installer: /{print $2; exit}')
   [ -n "$app_id" ] && [ -n "$inst_id" ] || { echo "the .p12 files hold no Mac App or Mac Installer identity" >&2; exit 1; }
