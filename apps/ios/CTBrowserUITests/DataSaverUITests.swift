@@ -70,6 +70,13 @@ final class DataSaverUITests: XCTestCase {
                 setInterval(() => { for (let i = 0; i < 40; i++) new Uint8Array(1 << 20).fill(i); }, 25);</script>
                 """),
             "/measured.mp4": slow,
+            // Held images: one lies free where the films lie, one is a link where the button lies.
+            "/images": Self.page("images", """
+                <img style="position:absolute;top:40px;left:0" width=320 height=240 alt="A quiet harbour" src="/free.png">
+                <a href="/linked"><img style="position:absolute;top:300px;left:0" width=160 height=60 src="/inlink.png"></a>
+                """),
+            "/linked": Self.page("linked", ""),
+            "/free.png": .png, "/inlink.png": .png,
             "/own.mp4": .clip, "/cover.mp4": .clip, "/framed.mp4": .clip, "/hidden.mp4": .clip, "/stack.mp4": .clip,
             "/unseen.mp4": .clip, "/touch.mp4": .clip, "/swipe.mp4": .clip, "/slides.mp4": .clip, "/next.mp4": .clip,
         ])
@@ -137,6 +144,14 @@ final class DataSaverUITests: XCTestCase {
             XCTAssertTrue(asked("/stays-\(name)", within: 10), "\(name) plays")
         }
         XCTAssertFalse(server.requested.contains("/stays-unseen"), "only the film in sight")
+        // A held image comes with a tap on its box, alone; in a link the tap stays the link's.
+        let images = open("images", film: "free")
+        XCTAssertFalse(asked("/free.png", within: 1), "the image waits")
+        tap(film, from: images)
+        XCTAssertTrue(asked("/free.png", within: 10), "the tapped image")
+        tap(button, from: images)
+        XCTAssertTrue(asked("/linked", within: 10), "the link")
+        XCTAssertFalse(server.requested.contains("/inlink.png"), "the image in the link")
         // What is no tap on a film: a place beside the carousel, and a finger that scrolls.
         tap(CGVector(dx: 260, dy: 120), from: open("slides", film: "slides"))
         XCTAssertFalse(asked("/next.mp4", within: 2), "the next slide")

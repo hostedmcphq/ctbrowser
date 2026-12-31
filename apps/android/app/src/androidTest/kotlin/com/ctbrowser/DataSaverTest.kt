@@ -52,6 +52,10 @@ class DataSaverTest {
     private fun server() = FixtureServer { path ->
         when {
             path == "/fed" -> "text/html; charset=utf-8" to FED.toByteArray()
+            path == "/boxes" -> "text/html; charset=utf-8" to BOXES.toByteArray()
+            path == "/worker" -> "text/html; charset=utf-8" to WORKER_PAGE.toByteArray()
+            path == "/worker.js" -> "text/javascript" to WORKER.toByteArray()
+            path == "/gone.png" -> null
             path.endsWith(".png") -> "image/png" to PIC
             path.endsWith(".mp4") -> "video/mp4" to CLIP
             path.count { it == '/' } == 1 && path.length > 1 && '.' !in path -> "text/html; charset=utf-8" to
@@ -150,6 +154,78 @@ class DataSaverTest {
                 }
             } finally {
                 app.graph.core.call("sites.resetSiteSettings", JSONObject().put("url_or_host", web.base))
+            }
+        }
+    }
+
+    /**
+     * Each held image is a box in its shape with its words. A tap loads the one it is on; in a link
+     * the tap stays the link's, and a long press has Load image
+     * (docs/superpowers/specs/2026-12-31-image-boxes-design.md).
+     */
+    @Test
+    fun aHeldImageIsABoxUntilItIsLetThrough() {
+        server().use { web ->
+            set("data_saver", "mobile")
+            ActivityScenario.launch(BrowserActivity::class.java).use { s ->
+                waitFor(s, "the tab session") { it.graph.tabs.active != null }
+                fun network(metered: Boolean) = s.onActivity { it.webviews.metered = { metered }; it.webviews.networkChanged() }
+                network(metered = true)
+                open(s, web, "/boxes")
+                until(s, "the boxes", "[a, b, g].every(box) && lost === 0")
+                SystemClock.sleep(1500)
+                for (file in listOf("/a.png", "/b.png", "/gone.png")) assertTrue("$file stays on the server", !web.asked(file))
+                assertEquals("\"300 × 150\"", js(s, "a.getBoundingClientRect().width + ' × ' + a.getBoundingClientRect().height"))
+                until(s, "its description", "decodeURIComponent(a.style.content).includes('Boats &amp; &lt;gulls>')")
+
+                tap(s, 150f, 75f)
+                until(s, "the tapped image", "a.naturalWidth > 0 && !box(a) && a.style.height === 'auto'")
+                assertTrue(!web.asked("/b.png"))
+
+                // The box in the link: a long press, then its row.
+                s.onActivity { a -> press(a, 100f, 200f) }
+                waitFor(s, "the image's menu") { a -> shown(a, R.string.load_image) != null && shown(a, R.string.open_in_new_tab) != null }
+                s.onActivity { a -> click(shown(a, R.string.load_image)!!) }
+                until(s, "the image in the link", "b.naturalWidth > 0 && !box(b)")
+                assertTrue(!web.asked("/gone.png"))
+                waitFor(s, "the closed menu") { a -> shown(a, R.string.open_in_new_tab) == null }
+
+                tap(s, 100f, 300f)
+                until(s, "an image that is not there", "lost === 1 && !box(g)")
+
+                // On Wi-Fi all that wait come at once; the next page waits for nothing.
+                js(s, "var late = new Image(); late.src = '/late.png'; document.body.append(late); 1")
+                until(s, "the late box", "box(late)")
+                assertTrue(!web.asked("/late.png"))
+                network(metered = false)
+                until(s, "the late image", "late.naturalWidth > 0 && !box(late)")
+
+                network(metered = true)
+                open(s, web, "/boxes")
+                until(s, "the boxes again", "[a, b, g].every(box)")
+                tap(s, 100f, 200f)
+                waitFor(s, "the link") { a -> a.graph.tabs.active!!.title == "page /next" }
+                s.onActivity { it.graph.tabs.closeAll(incognito = false) }
+            }
+        }
+    }
+
+    /** A site whose service worker fetches its images: they come past the page's own requests. */
+    @Test
+    fun imagesOfAServiceWorkerWaitToo() {
+        server().use { web ->
+            set("data_saver", "always")
+            ActivityScenario.launch(BrowserActivity::class.java).use { s ->
+                waitFor(s, "the tab session") { it.graph.tabs.active != null }
+                open(s, web, "/worker")
+                until(s, "the service worker", "!!navigator.serviceWorker.controller")
+                js(s, "var p = new Image(); p.src = '/through.png'; document.body.append(p); 1")
+                until(s, "the box", "box(p)")
+                assertTrue("/through.png stays on the server", !web.asked("/through.png"))
+                s.onActivity { a -> a.webviews.showImage(a.graph.tabs.active!!, web.base + "through.png") }
+                until(s, "the image", "p.naturalWidth > 0 && !box(p)")
+                js(s, "navigator.serviceWorker.getRegistrations().then(all => all.forEach(r => r.unregister())); 1")
+                s.onActivity { it.graph.tabs.closeAll(incognito = false) }
             }
         }
     }
@@ -304,6 +380,24 @@ class DataSaverTest {
         }
     }
 
+    private fun until(s: ActivityScenario<BrowserActivity>, what: String, source: String) {
+        val deadline = SystemClock.uptimeMillis() + 20_000
+        while (js(s, source) != "true") {
+            check(SystemClock.uptimeMillis() < deadline) { "timed out waiting for $what: " + js(s, "[...document.images].map(i => i.outerHTML.slice(0, 160)).join()") }
+            SystemClock.sleep(150)
+        }
+    }
+
+    /** A long press on the page: the finger stays until the page has its menu. */
+    private fun press(a: BrowserActivity, cssX: Float, cssY: Float) {
+        val web = a.graph.tabs.active!!.web!!
+        val scale = web.resources.displayMetrics.density
+        val down = SystemClock.uptimeMillis()
+        fun send(action: Int) = web.dispatchTouchEvent(MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, cssX * scale, cssY * scale, 0))
+        send(MotionEvent.ACTION_DOWN)
+        web.postDelayed({ send(MotionEvent.ACTION_UP) }, 1200)
+    }
+
     private fun shown(a: BrowserActivity, label: Int): View? = find(a.window.decorView) { it is TextView && it.text.toString() == a.getString(label) }
 
     private fun click(v: View) {
@@ -338,6 +432,17 @@ class DataSaverTest {
         private val STORY = "<!doctype html><title>Story</title><body><article><h1>Story</h1>" +
             (1..6).joinToString("") { "<p>$it. The quiet harbour wakes before the town does, and boats knock against the pier while the first gulls circle the fish market, as they have done every morning since the ferry came.</p>" } +
             "<img src='/story.png' width=600 height=400><video autoplay muted loop playsinline preload=auto width=600 src='/story.mp4'></video></article></body>"
+
+        private const val BOX = "<script>var lost = 0, box = (i) => i.style.content.startsWith('url(\"data:image/svg+xml');</script>"
+
+        /** Images of a known shape: `a` drawn at half its size, `b` in a link, `g` not on the server; `lost` counts what the page hears. */
+        private const val BOXES = "<!doctype html><title>page /boxes</title><meta name=viewport content='width=device-width'><body style='margin:0'>" + BOX +
+            "<style>img{display:block}</style><img id=a width=600 height=300 style='width:300px;height:auto' alt='Boats &amp; <gulls>' src='/a.png'>" +
+            "<a href='/next'><img id=b width=200 height=100 src='/b.png'></a><img id=g width=200 height=100 onerror='lost++' src='/gone.png'>"
+
+        private const val WORKER_PAGE = "<!doctype html><title>page /worker</title><body>" + BOX + "<script>navigator.serviceWorker.register('/worker.js')</script>"
+        private const val WORKER = "addEventListener('install', () => skipWaiting()); addEventListener('activate', e => e.waitUntil(clients.claim()));" +
+            "addEventListener('fetch', e => { if (e.request.destination === 'image') e.respondWith(fetch(e.request)); });"
 
         /** As the big sites play: `v` fetches its film itself once its source has opened, `w` starts only once it has data. */
         private val FED = """<!doctype html><title>page /fed</title><meta name=viewport content='width=device-width'><body style='margin:0'>

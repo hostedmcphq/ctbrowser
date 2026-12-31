@@ -298,6 +298,7 @@ Settings → Hemat data: Mati (bawaan), Saat memakai data seluler, Selalu. Selam
 |---|---|---|
 | Menahan sekarang | `TabWebViews.savesData`, jaringan dari `MeteredWatch` | `DataSaver.holds`, jaringan dari `NetworkCost` |
 | Menu › Tampilkan semua di situs ini (hanya selama halaman ditahan; pesan dengan Undo) | `BrowserActivity.showEverything` | `BrowserViewController.showEverything` |
+| Kotak gambar yang ditahan: ketukan memuat gambar itu saja (`ctImage`), tekan lama › Muat gambar | `TabWebViews.applyImages`, `showImage`, `FastInterceptor.hold` | `TabWebViews.showImage`, `ImageTaps` |
 | Gambar | `applyImages` → `blockNetworkImage`; gambar yang ditahan muncul sendiri begitu jaringan atau pilihan berubah | daftar WebKit `images-v1`; gambar yang ditahan muncul saat halaman dimuat lagi |
 | Video | skrip core lewat `addDocumentStartJavaScript` (`applyPrefs`) | skrip core lewat `WKUserScript` (`PrivacyScripts.current(metered:)`) |
 | List filter | `FilterUpdateCoordinator` mengirim `metered` ke `filters.planUpdate` | `FilterUpdater` sama; bertanya ke sistem dengan `NetworkCost.now()`, karena update latar mulai sebelum sistem menyebut jaringannya. Bila dibatalkan sebelum ada jawaban, jaringan dianggap berbayar |

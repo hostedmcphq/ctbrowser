@@ -127,6 +127,20 @@ fn shared_origin(href: &str, shown: Option<&str>) -> Option<String> {
     site(href).filter(|o| shown.and_then(site).as_ref() == Some(o))
 }
 
+/// An address from the network, within its limits.
+fn web_address(url: String) -> Option<String> {
+    let web = url.starts_with("http://") || url.starts_with("https://");
+    (web && url.len() <= MAX_URL).then_some(url)
+}
+
+/// Tells the page's data saver script that the image at `url` may load now (`images.js`).
+pub fn image_event(url: &str) -> String {
+    format!(
+        "dispatchEvent(new CustomEvent('ct-image',{{detail:{}}}))",
+        js_string(url)
+    )
+}
+
 fn js_string(s: &str) -> String {
     serde_json::to_string(s).unwrap_or_else(|_| "\"\"".into())
 }
@@ -396,6 +410,8 @@ pub enum Reply {
     Guarded,
     /// A right click on a link, an image or selected text: the page's own menu.
     Menu(crate::page_menu::PageMenu),
+    /// A tap on the box of an image that the data saver holds (`images.js`): its address.
+    Image(String),
     /// Block element: what the picker chose (picker.rs checks the token).
     Picked {
         token: String,
@@ -430,6 +446,9 @@ struct Message {
     x: Option<f64>,
     #[serde(default)]
     y: Option<f64>,
+    /// The menu's image has not loaded.
+    #[serde(default)]
+    w: bool,
     /// Block element: the session's token, the selector and its matches.
     #[serde(default)]
     token: Option<String>,
@@ -497,6 +516,7 @@ fn menu(msg: Message) -> Option<crate::page_menu::PageMenu> {
         text: href.as_ref().and(clip(msg.t, MAX_LINK_TEXT)),
         href,
         src: address(msg.s),
+        waits: msg.w,
         selection: clip(msg.q, MAX_SELECTION),
         x: point(msg.x)?,
         y: point(msg.y)?,
@@ -570,6 +590,7 @@ pub fn on_message(tab_id: u32, body: &str) -> Option<Reply> {
         "audible" => msg.a.map(Reply::Audible),
         "guard" => Some(Reply::Guarded),
         "menu" => menu(msg).map(Reply::Menu),
+        "image" => web_address(msg.s?).map(Reply::Image),
         "picker" => Some(Reply::Picked {
             token: msg.token?,
             selector: msg.selector?,
@@ -742,6 +763,21 @@ mod tests {
             panic!("a menu");
         };
         assert_eq!((m.x, m.y), (0.0, 100_000.0));
+    }
+
+    #[test]
+    fn an_image_message_names_a_web_address() {
+        let of = |s: &str| on_message(1, &serde_json::json!({"k": "image", "s": s}).to_string());
+        let url = "https://a.example/i.png?a='b'";
+        assert_eq!(of(url), Some(Reply::Image(url.into())));
+        assert_eq!(of("data:image/png;base64,AA=="), None);
+        assert_eq!(of("file:///etc/hosts"), None);
+        assert_eq!(
+            of(&format!("https://a.example/{}", "x".repeat(MAX_URL))),
+            None
+        );
+        assert_eq!(on_message(1, r#"{"k":"image"}"#), None);
+        assert!(image_event(url).ends_with(r#"{detail:"https://a.example/i.png?a='b'"}))"#));
     }
 
     #[test]

@@ -372,6 +372,27 @@ impl CtNavigation {
         self.ivars().images_held.set(hold_images);
     }
 
+    /// Runs `js`, which gives a held image its address again, with the image list off. WebKit asks
+    /// its lists in that moment and takes these calls in order, so no other image comes with it.
+    pub unsafe fn show_image(&self, web_view: &WKWebView, js: &str) {
+        let controller = unsafe { web_view.configuration().userContentController() };
+        let images = self.ivars().images.lock().unwrap();
+        let held = if self.ivars().images_held.get() {
+            &images.0[..]
+        } else {
+            &[]
+        };
+        unsafe {
+            for list in held {
+                controller.removeContentRuleList(list);
+            }
+            web_view.evaluateJavaScript_completionHandler(&NSString::from_str(js), None);
+            for list in held {
+                controller.addContentRuleList(list);
+            }
+        }
+    }
+
     unsafe fn decide(
         &self,
         web_view: &WKWebView,

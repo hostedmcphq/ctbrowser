@@ -26,6 +26,8 @@ type Filters = Arc<Mutex<Vec<usize>>>;
 #[derive(Default)]
 pub struct LinuxEngine {
     filters: Filters,
+    /// The filter that holds network images back (`hold_images`).
+    images: Filters,
     /// Bumped when a load or refresh has every filter in; tabs put the set on again at their next
     /// main-frame document (nav.rs).
     generation: Arc<AtomicU64>,
@@ -126,6 +128,47 @@ unsafe extern "C" fn saved(
     job.done();
 }
 
+/// Every image from the network, as macOS's list: a `data:` image still shows. Its name has no
+/// `ct-`, so the sweep of older filters leaves it.
+const IMAGES_ID: &str = "images-v1";
+const IMAGES_RULES: &str = r#"[{"trigger":{"url-filter":"^https?://","resource-type":["image"]},"action":{"type":"block"}}]"#;
+/// On a manager that has the image filter.
+const IMAGES_HELD: &str = "ct-images-held";
+
+/// Whether `manager` holds images back.
+fn holds_images(manager: &webkit2gtk::UserContentManager) -> bool {
+    use glib::prelude::ObjectExt;
+    unsafe { manager.data::<()>(IMAGES_HELD) }.is_some()
+}
+
+/// Puts the image filter on `manager` or takes it off. WebKitGTK's own setting (auto-load-images)
+/// lets all images go or none.
+fn hold_images(manager: &webkit2gtk::UserContentManager, images: &Filters, on: bool) {
+    use glib::prelude::ObjectExt;
+    // One that is not compiled yet goes on with the next page.
+    if on == holds_images(manager) || images.lock().unwrap().is_empty() {
+        return;
+    }
+    let raw: *mut wk::WebKitUserContentManager = manager.to_glib_none().0;
+    for f in images.lock().unwrap().iter() {
+        let filter = *f as *mut wk::WebKitUserContentFilter;
+        unsafe {
+            if on {
+                wk::webkit_user_content_manager_add_filter(raw, filter);
+            } else {
+                wk::webkit_user_content_manager_remove_filter(raw, filter);
+            }
+        }
+    }
+    unsafe {
+        if on {
+            manager.set_data(IMAGES_HELD, ());
+        } else {
+            let _ = manager.steal_data::<()>(IMAGES_HELD);
+        }
+    }
+}
+
 /// Puts every ready filter on `manager`.
 fn add_filters(manager: &webkit2gtk::UserContentManager, filters: &Filters) {
     let raw: *mut wk::WebKitUserContentManager = manager.to_glib_none().0;
@@ -209,14 +252,23 @@ impl Engine for LinuxEngine {
                 Box::into_raw(Box::new(wanted)) as _,
             )
         };
-        for (id, path) in files {
+        let mut files: Vec<_> = files
+            .into_iter()
+            .map(|(id, path)| (id, path, &self.filters))
+            .collect();
+        if self.images.lock().unwrap().is_empty() {
+            let path = core_dir.join(IMAGES_ID).with_extension("json");
+            std::fs::write(&path, IMAGES_RULES).map_err(|e| e.to_string())?;
+            files.push((IMAGES_ID.into(), path, &self.images));
+        }
+        for (id, path, filters) in files {
             let id = CString::new(id).map_err(|e| e.to_string())?;
             self.pending.fetch_add(1, Ordering::SeqCst);
             let job = Box::new(Job {
                 store: store as usize,
                 id,
                 path,
-                filters: self.filters.clone(),
+                filters: filters.clone(),
                 pending: self.pending.clone(),
                 compiled: self.compiled.clone(),
                 generation: self.generation.clone(),
@@ -244,7 +296,11 @@ impl Engine for LinuxEngine {
     }
 
     fn install(&self, webview: &tauri::Webview, tab: u32) -> Result<(), String> {
-        let (filters, generation) = (self.filters.clone(), self.generation.clone());
+        let (filters, images, generation) = (
+            self.filters.clone(),
+            self.images.clone(),
+            self.generation.clone(),
+        );
         webview
             .with_webview(move |platform| {
                 let view = platform.inner();
@@ -272,7 +328,7 @@ impl Engine for LinuxEngine {
                     );
                 }
                 add_filters(&manager, &filters);
-                nav::attach(&view, &manager, tab, filters, generation);
+                nav::attach(&view, &manager, tab, filters, images, generation);
             })
             .map_err(|e| e.to_string())
     }
@@ -324,15 +380,34 @@ impl Engine for LinuxEngine {
         let (html, base) = (html.to_string(), base_url.to_string());
         // No network answer comes for this document (nav.rs sets images there): its images as the
         // page's site and the data saver say now.
-        let images = crate::site_policy::for_url(&base).images;
+        let held = !crate::site_policy::for_url(&base).images;
+        let images = self.images.clone();
         webview
             .with_webview(move |platform| {
-                use webkit2gtk::SettingsExt;
                 let view = platform.inner();
-                if let Some(settings) = WebViewExt::settings(&view) {
-                    settings.set_auto_load_images(images);
+                if let Some(manager) = view.user_content_manager() {
+                    hold_images(&manager, &images, held);
                 }
                 view.load_alternate_html(&html, &base, Some(&base));
+            })
+            .map_err(|e| e.to_string())
+    }
+
+    /// The page's script gives the image its address again while the filter is off. WebKit asks its
+    /// filters in that moment and takes these calls in order, so no other image comes with it.
+    fn show_image(&self, webview: &tauri::Webview, _tab: u32, url: &str) -> Result<(), String> {
+        let (js, images) = (pagekit::image_event(url), self.images.clone());
+        webview
+            .with_webview(move |platform| {
+                let view = platform.inner();
+                let Some(manager) = view.user_content_manager() else {
+                    return;
+                };
+                let held = holds_images(&manager);
+                hold_images(&manager, &images, false);
+                let none = None::<&webkit2gtk::gio::Cancellable>;
+                view.evaluate_javascript(&js, None, None, none, |_| {});
+                hold_images(&manager, &images, held);
             })
             .map_err(|e| e.to_string())
     }

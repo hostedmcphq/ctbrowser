@@ -115,6 +115,8 @@ final class TabWebViews: NSObject, WKNavigationDelegate, WKUIDelegate {
         cosmetics.attach(controller, metered: expensive())
         controller.add(ShieldHandler(tab: tab) { [weak self] in self?.delegate?.tabDidChange($0) },
                        contentWorld: .page, name: "ctRes")
+        controller.add(ImageTaps { [weak self, weak tab] src in tab.map { self?.showImage(src, on: $0) } },
+                       contentWorld: .page, name: "ctImage")
         let web = PageWebView(frame: .zero, configuration: config)
         web.onSearch = { [weak self] in self?.onSearchSelection?() }
         web.allowsBackForwardNavigationGestures = true
@@ -291,6 +293,19 @@ final class TabWebViews: NSObject, WKNavigationDelegate, WKUIDelegate {
         if images, let imageList { controller.add(imageList) }
         applied[key] = (rulesVersion, on, images)
         return true
+    }
+
+    /// The image at `src`, which the data saver holds on the page of `tab`, loads now: a tap on its
+    /// box, or Load image. WebKit asks its lists in the moment the page's script gives the image its
+    /// address again and takes these calls in order, so no other image comes with it
+    /// (docs/superpowers/specs/2026-12-31-image-boxes-design.md).
+    func showImage(_ src: String, on tab: Tab) {
+        guard let web = tab.web, let url = try? JSONEncoder().encode(src) else { return }
+        let controller = web.configuration.userContentController
+        let list = applied[ObjectIdentifier(controller)]?.images == true ? imageList : nil
+        if let list { controller.remove(list) }
+        web.evaluateJavaScript("dispatchEvent(new CustomEvent('ct-image',{detail:\(String(decoding: url, as: UTF8.self))}));1")
+        if let list { controller.add(list) }
     }
 
     /// The list that holds images back, where the site of `url` shows none now (the simplified view).

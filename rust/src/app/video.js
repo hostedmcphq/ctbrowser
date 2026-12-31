@@ -346,6 +346,7 @@
     root.querySelectorAll('video,audio').forEach(hold);
     root.addEventListener('play', started, true);
     root.addEventListener('pointerup', touched, true);
+    images(root);
     new MutationObserver(function (records) {
       records.forEach(function (r) {
         var el = r.target;
@@ -423,6 +424,7 @@
     watch(root);
     return root;
   };
+  // images.js: the boxes for held images. build.rs puts it here.
   watch(document);
   if (up !== window) up.postMessage(ASK, '*');
 })([]);

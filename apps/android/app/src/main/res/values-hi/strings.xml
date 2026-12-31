@@ -401,6 +401,7 @@
     <string name="text_copied">टेक्स्ट कॉपी किया गया</string>
     <string name="download_link">लिंक डाउनलोड करें</string>
     <string name="share_link">लिंक शेयर करें</string>
+    <string name="load_image">इमेज लोड करें</string>
     <string name="open_image_in_new_tab">इमेज नए टैब में खोलें</string>
     <string name="download_image">इमेज डाउनलोड करें</string>
     <string name="copy_image">इमेज कॉपी करें</string>

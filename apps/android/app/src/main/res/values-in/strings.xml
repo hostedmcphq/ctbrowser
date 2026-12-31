@@ -397,6 +397,7 @@
     <string name="text_copied">Teks disalin</string>
     <string name="download_link">Download link</string>
     <string name="share_link">Bagikan link</string>
+    <string name="load_image">Muat gambar</string>
     <string name="open_image_in_new_tab">Buka gambar di tab baru</string>
     <string name="download_image">Download gambar</string>
     <string name="copy_image">Salin gambar</string>

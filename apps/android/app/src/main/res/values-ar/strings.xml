@@ -410,6 +410,7 @@
     <string name="text_copied">تم نسخ النص</string>
     <string name="download_link">تنزيل الرابط</string>
     <string name="share_link">مشاركة الرابط</string>
+    <string name="load_image">إظهار الصورة</string>
     <string name="open_image_in_new_tab">فتح الصورة في علامة تبويب جديدة</string>
     <string name="download_image">تنزيل الصورة</string>
     <string name="copy_image">نسخ الصورة</string>

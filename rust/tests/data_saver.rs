@@ -220,8 +220,14 @@ fn the_video_script_stands_alone() {
 fn the_video_script_goes_out_without_its_comments() {
     let script = video_script(&[]);
     let out: Vec<&str> = script.lines().collect();
-    let code: Vec<&str> = include_str!("../src/app/video.js")
+    // images.js has its place before the last lines of video.js.
+    let (before, after) = include_str!("../src/app/video.js")
+        .split_once("  // images.js:")
+        .unwrap();
+    let code: Vec<&str> = before
         .lines()
+        .chain(include_str!("../src/app/images.js").lines())
+        .chain(after.lines().skip(1))
         .map(str::trim)
         .filter(|line| !line.is_empty() && !line.starts_with("//"))
         .collect();

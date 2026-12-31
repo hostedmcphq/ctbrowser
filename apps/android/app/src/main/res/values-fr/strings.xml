@@ -403,6 +403,7 @@
     <string name="text_copied">Texte copié</string>
     <string name="download_link">Télécharger le lien</string>
     <string name="share_link">Partager le lien</string>
+    <string name="load_image">Charger l’image</string>
     <string name="open_image_in_new_tab">Ouvrir l’image dans un nouvel onglet</string>
     <string name="download_image">Télécharger l’image</string>
     <string name="copy_image">Copier l’image</string>

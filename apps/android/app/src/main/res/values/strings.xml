@@ -400,6 +400,7 @@
     <string name="text_copied">Text copied</string>
     <string name="download_link">Download link</string>
     <string name="share_link">Share link</string>
+    <string name="load_image">Load image</string>
     <string name="open_image_in_new_tab">Open image in new tab</string>
     <string name="download_image">Download image</string>
     <string name="copy_image">Copy image</string>

@@ -355,6 +355,7 @@ Dòng %1$@ không phải quy tắc: %2$@
 CTBrowser tải các danh sách này từ tác giả và kiểm tra bản cập nhật vài ngày một lần. Mỗi danh sách có giấy phép riêng; nhấn vào danh sách để xem.
 Đang nghe…
 Danh sách bạn đã thêm
+Hiện hình ảnh
 Đang tải trình chặn quảng cáo…
 Bộ nhớ cục bộ
 Vị trí

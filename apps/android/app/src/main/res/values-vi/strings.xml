@@ -399,6 +399,7 @@
     <string name="text_copied">Đã sao chép văn bản</string>
     <string name="download_link">Tải xuống đường liên kết</string>
     <string name="share_link">Chia sẻ đường liên kết</string>
+    <string name="load_image">Hiện hình ảnh</string>
     <string name="open_image_in_new_tab">Mở hình ảnh trong thẻ mới</string>
     <string name="download_image">Tải hình ảnh xuống</string>
     <string name="copy_image">Sao chép hình ảnh</string>

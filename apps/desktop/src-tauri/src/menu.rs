@@ -810,6 +810,9 @@ pub fn page_context_menu(app: &AppHandle, n: u32, id: u32, menu: PageMenu) {
     let Some(tab) = tabs.tab(id) else {
         return;
     };
+    let mut menu = menu;
+    menu.waits &=
+        ct_core::api::settings::saves_data(crate::network_cost::expensive(), Some(tab.url.clone()));
     let engine = ct_core::api::settings::get_settings()
         .map(|s| s.search_engine)
         .unwrap_or_default();
@@ -989,6 +992,7 @@ fn page_action(
             let url = ct_core::api::omnibox::search_url(selection);
             open_behind(app, n, id, &url)?;
         }
+        LoadImage => tabs.show_image(app, id, menu.src.as_deref().unwrap_or_default()),
         OpenImage => open_behind(app, n, id, menu.src.as_deref().unwrap_or_default())?,
         SearchImage(url) => open_behind(app, n, id, &url)?,
         BlockDomain(host) => block(app, n, crate::page_menu::rule_domain(&host))?,

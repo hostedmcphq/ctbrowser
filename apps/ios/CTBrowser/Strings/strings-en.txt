@@ -355,6 +355,7 @@ Links from other apps open here, without ads
 CTBrowser downloads these lists from their authors and checks them for updates every few days. Each list keeps its own licence. Tap a list to see it.
 Listening…
 Lists you added
+Load image
 Loading ad blocking…
 Local storage
 Location

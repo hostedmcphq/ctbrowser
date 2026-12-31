@@ -84,6 +84,10 @@ const _: () = {
 #[derive(Default)]
 pub struct WinEngine;
 
+/// The held images that a tab's page may load all the same (`show_image`), as `image_key`s, until
+/// its next page.
+static SHOWN: Mutex<BTreeMap<u32, Vec<String>>> = Mutex::new(BTreeMap::new());
+
 /// Tabs whose next navigation is the simplified view's document (`load_html`), which
 /// `pagekit::decide` would not know, with the address of the page it shows.
 static READER_NEXT: Mutex<BTreeMap<u32, String>> = Mutex::new(BTreeMap::new());
@@ -484,6 +488,12 @@ fn no_fragment(url: &str) -> &str {
     url.split('#').next().unwrap_or(url)
 }
 
+/// An image's address as `SHOWN` keeps it. WebView2 asks for a page's http image over https.
+fn image_key(url: &str) -> &str {
+    let url = no_fragment(url);
+    url.split_once("://").map_or(url, |(_, rest)| rest)
+}
+
 /// WebView2 runs document-created scripts in frames too; these are the main frame's.
 fn top_only(script: &str) -> String {
     format!("if(window===window.top){{\n{script}\n}}")
@@ -594,6 +604,20 @@ impl Engine for WinEngine {
         HELD.lock().unwrap().retain(|(id, _), _| *id != tab);
         LOAD_HEADERS.lock().unwrap().remove(&tab);
         READER_NEXT.lock().unwrap().remove(&tab);
+        SHOWN.lock().unwrap().remove(&tab);
+    }
+
+    fn show_image(&self, webview: &tauri::Webview, tab: u32, url: &str) -> Result<(), String> {
+        let key = image_key(url).to_string();
+        {
+            let mut shown = SHOWN.lock().unwrap();
+            let shown = shown.entry(tab).or_default();
+            // A page can post addresses without end.
+            if shown.len() < 1000 {
+                shown.push(key);
+            }
+        }
+        super::run(webview, pagekit::image_event(url))
     }
 
     fn scripts_settled(&self) -> bool {
@@ -802,6 +826,7 @@ impl Engine for WinEngine {
                         args.Uri(&mut uri)?;
                         let url = take_pwstr(uri);
                         nav.error_page.store(false, Ordering::Relaxed);
+                        SHOWN.lock().unwrap().remove(&nav.id);
                         let reads = READER_NEXT.lock().unwrap().remove(&nav.id);
                         if let Some(page) = reads {
                             // Its images wait as the page's would if it loaded now.
@@ -1265,6 +1290,11 @@ impl Engine for WinEngine {
                     if held
                         && context == COREWEBVIEW2_WEB_RESOURCE_CONTEXT_IMAGE
                         && url.starts_with("http")
+                        && !SHOWN
+                            .lock()
+                            .unwrap()
+                            .get(&tab.id)
+                            .is_some_and(|shown| shown.iter().any(|s| s == image_key(&url)))
                     {
                         return refuse();
                     }
@@ -1318,6 +1348,14 @@ mod tests {
         ] {
             assert_eq!(refusal(context), (302, "Blocked", "Location: data:,"));
         }
+    }
+
+    #[test]
+    fn an_image_is_known_with_either_scheme_and_without_its_fragment() {
+        let key = image_key("https://a.example/i.svg?s=1#icon");
+        assert_eq!(key, "a.example/i.svg?s=1");
+        assert_eq!(image_key("http://a.example/i.svg?s=1"), key);
+        assert_ne!(image_key("https://a.example/i.svg?s=2"), key);
     }
 
     #[test]

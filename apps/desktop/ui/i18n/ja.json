@@ -265,6 +265,7 @@
 "links_from_other_apps_open_here": "他のアプリのリンクを広告なしでここで開きます",
 "list_credits_note": "CTBrowser はこれらのリストを作成者からダウンロードし、数日おきに更新を確認します。各リストにはそれぞれのライセンスがあります。リストをタップすると表示されます。",
 "lists_you_added": "追加したリスト",
+"load_image": "画像を読み込む",
 "loading": "読み込み中",
 "loading_ad_blocking": "広告ブロックを読み込んでいます…",
 "local_storage": "ローカル ストレージ",

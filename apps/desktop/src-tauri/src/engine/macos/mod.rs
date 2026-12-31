@@ -374,6 +374,20 @@ impl Engine for MacEngine {
         }
     }
 
+    fn show_image(&self, webview: &tauri::Webview, tab: u32, url: &str) -> Result<(), String> {
+        let js = crate::pagekit::image_event(url);
+        webview
+            .with_webview(move |platform| unsafe {
+                let web_view: &WKWebView = &*platform.inner().cast();
+                PROXIES.with(|p| {
+                    if let Some(proxy) = p.borrow().get(&tab) {
+                        proxy.show_image(web_view, &js);
+                    }
+                });
+            })
+            .map_err(|e| e.to_string())
+    }
+
     fn hold(&self, shot: &crate::page_shot::Shot) -> Result<(), String> {
         shot::hold(shot)
     }

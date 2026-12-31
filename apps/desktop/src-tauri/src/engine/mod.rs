@@ -57,6 +57,11 @@ pub trait Engine: Send + Sync {
     fn hold(&self, _shot: &Shot) -> Result<(), String> {
         Ok(())
     }
+    /// The image at `url` on `webview`'s page, which the data saver holds, loads now and no other
+    /// (docs/superpowers/specs/2026-12-31-image-boxes-design.md).
+    fn show_image(&self, _webview: &tauri::Webview, _tab: u32, _url: &str) -> Result<(), String> {
+        Ok(())
+    }
     /// The whole page, once it was scrolled through.
     fn picture(&self, _shot: &Shot) -> Result<Picture, String> {
         Err("no pictures here".into())

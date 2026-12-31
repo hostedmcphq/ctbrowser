@@ -204,6 +204,10 @@ class TabWebViews(
             WebViewCompat.addWebMessageListener(web, "ctPicker", setOf("*")) { view, message, _, mainFrame, _ ->
                 message.data?.let { onPickerMessage?.invoke(view, it, mainFrame) }
             }
+            // A tap on the box of a held image (`images.js` in the core), with its address.
+            WebViewCompat.addWebMessageListener(web, "ctImage", setOf("*")) { _, message, _, mainFrame, _ ->
+                message.data?.takeIf { mainFrame && it.length <= 4096 && it.startsWith("http") }?.let { showImage(tab, it) }
+            }
         }
         if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
             runCatching { WebViewCompat.addDocumentStartJavaScript(web, DOWNLOAD_NAMES_JS, setOf("*")) }
@@ -459,18 +463,53 @@ class TabWebViews(
         if (WebViewFeature.isFeatureSupported(WebViewFeature.MUTE_AUDIO)) {
             WebViewCompat.setAudioMuted(web, SitePolicy.state(url, SitePermission.Sound) == PermissionState.Block)
         }
-        applyImages(web, url)
         holdVideos(web)
+        applyImages(web, url)
         return uaChanged
     }
 
     /**
      * Images for the page (docs/decisions/2026-12-07-setelan-via.md §5.5). `data:` images use no
      * network and stay; held images load by themselves once allowed again.
+     *
+     * The data saver holds each image on its own, for its script gives each a box that a tap opens
+     * (docs/superpowers/specs/2026-12-31-image-boxes-design.md). WebView's switch, all or none, is
+     * for what has no such script: scripts off, the simplified view, no data saver, and a page that
+     * was [open] before it.
      */
-    fun applyImages(web: WebView, url: String) {
+    fun applyImages(web: WebView, url: String, open: Boolean = false) {
         val block = ImagePolicy.blocks(SitePolicy.state(url, SitePermission.Images), metered())
-        if (web.settings.blockNetworkImage != block) web.settings.blockNetworkImage = block
+        val was = FastInterceptor.holds(web)
+        val boxes = block && if (open) was
+            else heldVideo[web] != null && web.settings.javaScriptEnabled && savesData(url) &&
+                WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)
+        if (boxes && !was) watchWorkers(web)
+        FastInterceptor.hold(web, boxes)
+        val all = block && !boxes
+        if (web.settings.blockNetworkImage != all) web.settings.blockNetworkImage = all
+        if (open && was && !boxes) showImages(web, "*")
+    }
+
+    /** The held image at [url] on the page of [tab] loads: a tap on its box, or Load image. */
+    fun showImage(tab: Tab, url: String) {
+        val web = tab.web ?: return
+        FastInterceptor.show(web, url)
+        showImages(web, url)
+    }
+
+    /** The page's script asks for the image at [url] again, or with `*` for all that wait. */
+    private fun showImages(web: WebView, url: String) =
+        web.evaluateJavascript("dispatchEvent(new CustomEvent('ct-image',{detail:${JSONObject.quote(url)}}))", null)
+
+    /** What a site's service worker fetches for its pages never comes to their WebView. */
+    private fun watchWorkers(web: WebView) {
+        runCatching {
+            val workers = if (WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) WebViewCompat.getProfile(web).serviceWorkerController
+                else android.webkit.ServiceWorkerController.getInstance()
+            workers.setServiceWorkerClient(object : android.webkit.ServiceWorkerClient() {
+                override fun shouldInterceptRequest(request: WebResourceRequest) = FastInterceptor.interceptWorker(request)
+            })
+        }
     }
 
     /** The network changed: images follow at once, videos from the next page on. */
@@ -484,11 +523,11 @@ class TabWebViews(
 
     /** The network or the images setting changed: open pages follow without loading again. */
     fun imagesChanged() {
-        reader?.let { (web, url) -> applyImages(web, url) }
+        reader?.let { (web, url) -> applyImages(web, url, open = true) }
         for (tab in store.tabs) {
             val web = tab.web ?: continue
             val url = web.url ?: tab.url ?: continue
-            if (url.startsWith("http")) applyImages(web, url)
+            if (url.startsWith("http")) applyImages(web, url, open = true)
         }
     }
 
@@ -603,7 +642,7 @@ class TabWebViews(
             tab.httpsTry?.let { if (!sameHost(it, url)) tab.httpsTry = null }
             applySite(tab, view, url) // back, forward and redirects do not pass shouldOverrideUrlLoading
             offlineAccess(view, url)
-            if (!FastInterceptor.pageStarted(view)) CtCore.resetTab(tab.runtimeId)
+            if (!FastInterceptor.pageStarted(view, url)) CtCore.resetTab(tab.runtimeId)
             tab.url = url
             tab.loading = true
             tab.progress = 0

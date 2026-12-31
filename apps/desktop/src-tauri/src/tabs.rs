@@ -489,6 +489,7 @@ pub fn page_message(id: u32, body: String) {
                             crate::menu::page_context_menu(a, w, id, menu);
                         }
                     }),
+                    Some(Reply::Image(url)) => on_app(move |a| tabs(a).show_image(a, id, &url)),
                     Some(Reply::Picked {
                         token,
                         selector,
@@ -2235,6 +2236,20 @@ impl Tabs {
             crate::favicons::remember(&host, &data, tab.incognito);
         }
         self.set(app, id, |t| t.favicon = data);
+    }
+
+    /// The held image at `url` on the page of tab `id` loads: a tap on its box, or Load image.
+    pub fn show_image(&self, app: &AppHandle, id: u32, url: &str) {
+        let Some(webview) = app.get_webview(&label(id)) else {
+            return;
+        };
+        if let Err(e) = app
+            .state::<crate::Shell>()
+            .engine
+            .show_image(&webview, id, url)
+        {
+            eprintln!("image: {e}");
+        }
     }
 
     /// A site's settings changed (P3 Task 3; Android `siteSettingsChanged`): its pages load again,

@@ -123,6 +123,9 @@ class PageActions(private val activity: BrowserActivity) {
         if (image != null) {
             if (href != null) sheet.divider()
             val fetchable = image.startsWith("http")
+            if (fetchable && tab.web?.let { FastInterceptor.waits(it, image) } == true) sheet.row(R.drawable.ic_image, t(R.string.load_image)) {
+                activity.webviews.showImage(tab, image)
+            }
             if (fetchable) sheet.row(R.drawable.ic_image, t(R.string.open_image_in_new_tab)) { openBehind(tab, image) }
             if (fetchable || image.startsWith("data:")) sheet.row(R.drawable.ic_download, t(R.string.download_image)) { activity.download(tab, image) }
             if (fetchable) {

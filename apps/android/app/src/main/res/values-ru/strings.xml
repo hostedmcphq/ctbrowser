@@ -405,6 +405,7 @@
     <string name="text_copied">Текст скопирован</string>
     <string name="download_link">Скачать по ссылке</string>
     <string name="share_link">Поделиться ссылкой</string>
+    <string name="load_image">Показать изображение</string>
     <string name="open_image_in_new_tab">Открыть изображение в новой вкладке</string>
     <string name="download_image">Скачать изображение</string>
     <string name="copy_image">Копировать изображение</string>

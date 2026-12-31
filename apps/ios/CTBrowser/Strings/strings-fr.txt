@@ -355,6 +355,7 @@ Les liens des autres apps s’ouvrent ici, sans pub
 CTBrowser télécharge ces listes auprès de leurs auteurs et vérifie les mises à jour tous les quelques jours. Chaque liste garde sa propre licence. Appuyez sur une liste pour la voir.
 Écoute…
 Listes que vous avez ajoutées
+Charger l’image
 Chargement du blocage des pubs…
 Stockage local
 Position

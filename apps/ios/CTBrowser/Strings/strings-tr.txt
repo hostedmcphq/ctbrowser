@@ -355,6 +355,7 @@ Diğer uygulamalardaki bağlantılar burada reklamsız açılır
 CTBrowser bu listeleri yazarlarından indirir ve birkaç günde bir güncellemeleri kontrol eder. Her liste kendi lisansını korur. Görmek için bir listeye dokunun.
 Dinleniyor…
 Eklediğiniz listeler
+Resmi yükle
 Reklam engelleme yükleniyor…
 Yerel depolama
 Konum

@@ -14,7 +14,8 @@ While it holds things back:
 
 1. Images from the network do not load. A site set to Images › Allow is let through, its videos too:
    the menu's "Show everything on this site" sets that (2026-12-31-show-everything-design.md).
-   `data:` images stay. Site settings › Images says
+   Each held image shows as a box in its shape, and a tap loads that one
+   (2026-12-31-image-boxes-design.md). `data:` images stay. Site settings › Images says
    "Held back by Data saver", because "Always" would look broken there.
 2. Videos do not start by themselves, muted ones included, and do not load ahead. A tap plays them
    as always.
@@ -41,7 +42,7 @@ It never compresses pages through a server: pages go from the site to the device
   asked for plans only the lists that were never fetched.
 - **Core, videos:** one script, `rust/src/app/video.js`, over the bridge `settings.videoScript`. It
   names the sites let through and does nothing on their pages, so it changes only with them.
-  `rust/build.rs` takes its comments out, so the apps carry 13.5 KB of it (4.6 KB compressed). Every
+  `rust/build.rs` takes its comments out, so the apps carry 19.5 KB of it (6.8 KB compressed). Every
   frame gets it before the page's own scripts, from the next page on:
   Android `addDocumentStartJavaScript`, iOS and macOS `WKUserScript`, Linux and Windows with their
   other page scripts. The engines' own autoplay setting is not enough: muted videos start whatever
@@ -54,7 +55,8 @@ It never compresses pages through a server: pages go from the site to the device
 
 ## How videos wait
 
-The script runs in the page's world and has no channel to the app. The sites let through are the one
+The script runs in the page's world. All it ever tells the app is the address of a held image that
+was tapped. The sites let through are the one
 thing in it that a page must not learn: no function a page could have changed ever gets them.
 
 - An element that the page adds, or gives an address, loses `autoplay` and gets `preload="none"`.
@@ -126,7 +128,8 @@ alive until it has its data, at most five minutes: WebKit forgot such a one half
 - Videos that a script writes as HTML and never puts on the page load in full.
 - The three texts for frames are no secret. A frame made for this browser could learn from them that
   the page around it was tapped, and start its video then.
-- On iOS and the desktop, held images come when the page loads again. Android shows them at once.
+- On iOS and the desktop, held images come when the page loads again or when they are tapped. Android
+  shows them at once.
 - A site can see that its videos wait, as it can in a browser that forbids autoplay.
 
 ## Not in this version

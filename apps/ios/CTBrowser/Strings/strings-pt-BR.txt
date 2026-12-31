@@ -355,6 +355,7 @@ Links de outros apps abrem aqui, sem anúncios
 O CTBrowser baixa estas listas dos autores e procura atualizações a cada poucos dias. Cada lista mantém sua própria licença. Toque em uma lista para vê-la.
 Ouvindo…
 Listas que você adicionou
+Carregar imagem
 Carregando o bloqueio de anúncios…
 Armazenamento local
 Localização

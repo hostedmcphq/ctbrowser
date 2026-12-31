@@ -1,4 +1,5 @@
 import Foundation
+import WebKit
 
 /// The data saver (docs/superpowers/specs/2026-12-19-data-saver-design.md): images and videos wait,
 /// filter lists stay as they are. When it holds, and what, is the core's rule.
@@ -14,4 +15,17 @@ enum DataSaver {
     /// For every frame: a video waits for a tap, which WebKit alone asks only of those with sound.
     /// It names the sites let through, so it is asked for at each navigation.
     static var videoScript: String { (try? CtCore.call("settings.videoScript")) as? String ?? "" }
+}
+
+/// `ctImage` of one tab: a tap on the box of a held image (`images.js` in the core), with its address.
+@MainActor
+final class ImageTaps: NSObject, WKScriptMessageHandler {
+    private let show: (String) -> Void
+
+    init(show: @escaping (String) -> Void) { self.show = show }
+
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard message.frameInfo.isMainFrame, let src = message.body as? String, src.count <= 4096, src.hasPrefix("http") else { return }
+        show(src)
+    }
 }

@@ -401,6 +401,7 @@
     <string name="text_copied">Text kopiert</string>
     <string name="download_link">Link herunterladen</string>
     <string name="share_link">Link teilen</string>
+    <string name="load_image">Bild laden</string>
     <string name="open_image_in_new_tab">Bild in neuem Tab öffnen</string>
     <string name="download_image">Bild herunterladen</string>
     <string name="copy_image">Bild kopieren</string>

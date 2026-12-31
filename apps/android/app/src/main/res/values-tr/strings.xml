@@ -401,6 +401,7 @@
     <string name="text_copied">Metin kopyalandı</string>
     <string name="download_link">Bağlantıyı indir</string>
     <string name="share_link">Bağlantıyı paylaş</string>
+    <string name="load_image">Resmi yükle</string>
     <string name="open_image_in_new_tab">Resmi yeni sekmede aç</string>
     <string name="download_image">Resmi indir</string>
     <string name="copy_image">Resmi kopyala</string>

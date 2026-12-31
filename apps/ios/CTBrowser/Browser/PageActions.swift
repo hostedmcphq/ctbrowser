@@ -9,6 +9,8 @@ struct TouchedElement: Equatable {
     var href: String?
     var text: String?
     var src: String?
+    /// The image has not loaded: the data saver may hold it.
+    var waits = false
 }
 
 /// The long-press menu for links and images (Android `PageActions.kt`,
@@ -36,6 +38,7 @@ final class PageActions {
               href,
               text: href ? (a.innerText || a.textContent || '').replace(/\\s+/g, ' ').trim().slice(0, 200) : null,
               src: img ? (img.currentSrc || img.src || null) : null,
+              waits: !!img && !img.naturalWidth,
               at: Date.now(),
             };
           }, {capture: true, passive: true});
@@ -47,7 +50,7 @@ final class PageActions {
     private static let readScript = """
         const r = typeof __ctTouched === 'function' ? __ctTouched() : null;
         if (!r || Date.now() - r.at > 3000) return null;
-        return {href: r.href || '', text: r.text || '', src: r.src || ''};
+        return {href: r.href || '', text: r.text || '', src: r.src || '', waits: r.waits};
         """
 
     private static let maxImageBytes: Int64 = 10 << 20
@@ -75,7 +78,7 @@ final class PageActions {
         guard let value = try? await web.callAsyncJavaScript(Self.readScript, contentWorld: .defaultClient),
               let o = value as? [String: Any] else { return nil }
         func field(_ key: String) -> String? { (o[key] as? String).flatMap { $0.isEmpty ? nil : $0 } }
-        return TouchedElement(href: field("href"), text: field("text"), src: field("src"))
+        return TouchedElement(href: field("href"), text: field("text"), src: field("src"), waits: o["waits"] as? Bool == true)
     }
 
     func menu(for tab: Tab, link: URL?, touched: TouchedElement?) -> UIMenu {
@@ -100,7 +103,7 @@ final class PageActions {
         let image = record?.src
         var groups: [[Item]] = []
         if let href { groups.append(linkItems(tab, href, text: record?.text, image: image != nil)) }
-        if let image, let items = imageItems(tab, image), !items.isEmpty { groups.append(items) }
+        if let image, let items = imageItems(tab, image, waits: record?.waits == true), !items.isEmpty { groups.append(items) }
         let block = blockItems(tab, link: href, image: image)
         if !block.isEmpty { groups.append(block) }
         return groups
@@ -161,10 +164,13 @@ final class PageActions {
         return items
     }
 
-    private func imageItems(_ tab: Tab, _ src: String) -> [Item]? {
+    private func imageItems(_ tab: Tab, _ src: String, waits: Bool) -> [Item]? {
         guard let url = URL(string: src) else { return nil }
         let fetchable = Self.isWeb(url)
         var items: [Item] = []
+        if fetchable, waits, browser.webViews.savesData(on: URL(string: tab.url)) {
+            items.append(Item(title: L("load_image"), icon: "photo.badge.arrow.down") { [weak self] in self?.browser.webViews.showImage(src, on: tab) })
+        }
         if fetchable {
             items.append(Item(title: L("open_image_in_new_tab"), icon: "photo") { [weak self] in self?.openBehind(tab, url) })
         }

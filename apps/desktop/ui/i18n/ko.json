@@ -265,6 +265,7 @@
 "links_from_other_apps_open_here": "다른 앱의 링크를 광고 없이 여기에서 엽니다",
 "list_credits_note": "CTBrowser는 이 목록을 작성자에게서 다운로드하며 며칠마다 업데이트를 확인합니다. 각 목록에는 고유한 라이선스가 있으며, 목록을 탭하면 볼 수 있습니다.",
 "lists_you_added": "추가한 목록",
+"load_image": "이미지 불러오기",
 "loading": "로드 중",
 "loading_ad_blocking": "광고 차단을 로드하는 중…",
 "local_storage": "로컬 저장공간",

@@ -73,6 +73,15 @@ final class DataSaverTests: XCTestCase {
             </script>
             """, type: "text/html")
         routes["/chosen.mp4"] = .clip
+        // Images of a known shape: `a` drawn at half its size, `b` in a link, `g` not there; `lost` counts the errors the page hears.
+        routes["/boxes"] = .text("""
+            <title>boxes</title><meta name=viewport content="width=device-width"><body style="margin:0"><script>var lost = 0;</script>
+            <img id=a width=600 height=300 style="width:300px;height:auto" alt="Boats &amp; <gulls>" src="/boxes-a.png">
+            <a href="/next"><img id=b width=200 height=100 src="/boxes-b.png"></a>
+            <img id=g width=200 height=100 onerror="lost++" src="/gone.png">
+            """, type: "text/html")
+        routes["/boxes-a.png"] = .png
+        routes["/boxes-b.png"] = .png
         routes["/fed.mp4"] = .clip
         routes["/fed-ahead.mp4"] = .clip
         let lines = (1...6).map { "<p>\($0). The quiet harbour wakes before the town does, and boats knock against the pier while the first gulls circle the fish market, as they have done every morning since the ferry came.</p>" }
@@ -200,6 +209,47 @@ final class DataSaverTests: XCTestCase {
         }
     }
 
+    /// Each held image is a box in its shape with its words, and comes alone
+    /// (docs/superpowers/specs/2026-12-31-image-boxes-design.md).
+    func testAHeldImageIsABoxUntilItIsLetThrough() async throws {
+        AppSettings.set("data_saver", "always")
+        let browser = try await browser()
+        let web = try await open("/boxes", in: browser)
+        try await assertHeld("boxes", ["/boxes-a.png", "/boxes-b.png", "/gone.png"])
+        let isBox = "(i => i.style.content.startsWith('url(\"data:image/svg+xml'))"
+        try await waitJs(web, "the boxes", "[a, b, g].every\(isBox)")
+        let shape = try await js(web, "const r = a.getBoundingClientRect(); return r.width + ' × ' + r.height") as? String
+        XCTAssertEqual(shape, "300 × 150", "the shape of the image")
+        try await waitJs(web, "its description", "decodeURIComponent(a.style.content).includes('Boats &amp; &lt;gulls>')")
+        let before = try await js(web, "return lost") as? Int
+        XCTAssertEqual(before, 0, "to the page the image is still on its way")
+
+        // What a tap on the box sends.
+        _ = try await js(web, "webkit.messageHandlers.ctImage.postMessage(a.src)")
+        try await waitJs(web, "the tapped image", "a.naturalWidth > 0 && !a.style.content && a.style.height === 'auto'")
+        XCTAssertTrue(asked("/boxes-a.png"))
+
+        // The row for an image whose tap belongs to a link.
+        let tab = try XCTUnwrap(browser.active)
+        let actions = PageActions(browser: browser, snack: { _, _, _ in }, present: { _ in })
+        func row(_ name: String, waits: Bool) -> PageActions.Item? {
+            actions.groups(for: tab, link: nil, touched: TouchedElement(src: base + name, waits: waits)).joined().first { $0.title == L("load_image") }
+        }
+        XCTAssertNil(row("/boxes-a.png", waits: false), "it is there")
+        try XCTUnwrap(row("/gone.png", waits: true)).run()
+        try await waitJs(web, "an image that is not there", "lost === 1 && !g.style.content")
+        try await assertHeld("boxes", ["/boxes-b.png"])
+        try XCTUnwrap(row("/boxes-b.png", waits: true)).run()
+        try await waitJs(web, "the image in the link", "b.naturalWidth > 0 && !b.hasAttribute('style')")
+
+        // One the page adds afterwards waits as before.
+        _ = try await js(web, "const i = new Image(); i.id = 'late'; i.src = '/held.png'; document.body.append(i)")
+        try await waitJs(web, "the late box", "[late].every\(isBox)")
+        XCTAssertFalse(asked("/held.png"))
+        AppSettings.set("data_saver", "off")
+        XCTAssertNil(row("/held.png", waits: true), "nothing is held")
+    }
+
     func testFramesHoldTheirsToo() async throws {
         AppSettings.set("data_saver", "always")
         _ = try await open("/outer", in: try await browser())
@@ -232,7 +282,7 @@ final class DataSaverTests: XCTestCase {
         let web = try await visit("allowed")
         try await assertHeld("allowed")
         try tapRow()
-        try await waitJs(web, "the page in full", "!v.paused && v.currentTime > 0 && p.naturalWidth > 0")
+        try await waitJs(web, "the page in full", "!v.paused && v.currentTime > 0 && p.naturalWidth > 0 && !p.style.content")
         XCTAssertTrue(asked("/allowed-ahead.mp4"))
         XCTAssertNil(row(), "nothing is held here now")
         XCTAssertEqual(vc.snackButton.configuration?.title, L("undo"))

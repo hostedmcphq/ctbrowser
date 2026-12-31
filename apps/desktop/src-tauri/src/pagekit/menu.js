@@ -28,7 +28,10 @@
       const t = (link.innerText || "").trim();
       if (t) m.t = t.slice(0, 300);
     }
-    if (img && (img.currentSrc || img.src)) m.s = img.currentSrc || img.src;
+    if (img && (img.currentSrc || img.src)) {
+      m.s = img.currentSrc || img.src;
+      m.w = !img.naturalWidth;
+    }
     if (!link && !img) {
       const q = selected(e);
       if (q) m.q = q.slice(0, 1000);

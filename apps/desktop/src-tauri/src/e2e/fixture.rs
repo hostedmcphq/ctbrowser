@@ -194,6 +194,19 @@ const DATASAVER_HTML: &str = r#"<!doctype html><title>Data saver</title>
 window.__sound = new Audio('/clip.mp4?n-{x}');
 document.getElementById('s').play().then(() => { window.__own = 'plays'; }, (e) => { window.__own = e.name; });
 </script>"#;
+/// Images for their boxes (`imagebox`), each asked for under its own letter: `a` free, with words;
+/// `l` in a link; `g` not on the server (`__lost` counts what the page hears of it); `s` a picture's
+/// source; `w` shown at a third of its size; `d` in a shadow root.
+const IMAGEBOX_HTML: &str = r#"<!doctype html><title>Boxes</title><style>
+body { margin: 0; height: 100vh } body > * { position: fixed; left: 20px }</style><script>window.__lost = 0;</script>
+<img id="a" style="top:20px" width="300" height="200" alt="Boats &amp; <gulls>" src="/ok.png?a-{x}">
+<a href="/page.html?left" style="top:240px"><img id="l" width="120" height="80" src="/ok.png?l-{x}"></a>
+<img id="g" style="top:340px" width="120" height="60" onerror="window.__lost++" src="/gone.png?g-{x}">
+<picture style="left:340px;top:20px"><source srcset="/ok.png?s-{x}"><img id="s" width="100" height="60" src="/ok.png?z-{x}"></picture>
+<img id="w" style="left:340px;top:100px;width:200px;height:auto" width="600" height="300" src="/ok.png?w-{x}">
+<div id="d" style="left:340px;top:240px"></div><script>
+document.getElementById('d').attachShadow({ mode: 'open' }).innerHTML = '<img width="80" height="60" src="/ok.png?d-{x}">';
+</script>"#;
 /// Players as the big sites have them: `f` fetches its film itself once its media source has opened
 /// (`__opened` times), `l` starts only once it has data.
 const DATASAVER_FED_HTML: &str = r#"<!doctype html><title>Players</title>
@@ -458,6 +471,7 @@ pub fn serve() -> (u16, Log) {
             "/article.html" => ("200 OK", "text/html", "", ARTICLE_HTML.as_bytes().to_vec()),
             "/video.html" => ("200 OK", "text/html", "", br#"<!doctype html><title>Video</title><video id=v width=320 height=180 muted playsinline></video><canvas id=c width=32 height=18></canvas><script>const c = document.getElementById('c'), x = c.getContext('2d'); let n = 0; setInterval(() => { x.fillStyle = n++ % 2 ? '#0F1A2B' : '#F5B301'; x.fillRect(0, 0, 32, 18); }, 100); const v = document.getElementById('v'); v.srcObject = c.captureStream(10); v.addEventListener('loadedmetadata', () => { window.__ct_ready = true; }); v.play().catch(() => {});</script>"#.to_vec()),
             "/datasaver.html" => ("200 OK", "text/html", "", DATASAVER_HTML.replace("{x}", query).into_bytes()),
+            "/imagebox.html" => ("200 OK", "text/html", "", IMAGEBOX_HTML.replace("{x}", query).into_bytes()),
             "/datasaver-pieces.html" => ("200 OK", "text/html", "", pieces.concat().into_bytes()),
             "/datasaver-fed.html" => ("200 OK", "text/html", "", DATASAVER_FED_HTML.replace("{x}", query).into_bytes()),
             "/datasaver-taps.html" => {

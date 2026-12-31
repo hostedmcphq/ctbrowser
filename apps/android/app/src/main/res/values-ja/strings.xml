@@ -399,6 +399,7 @@
     <string name="text_copied">テキストをコピーしました</string>
     <string name="download_link">リンク先をダウンロード</string>
     <string name="share_link">リンクを共有</string>
+    <string name="load_image">画像を読み込む</string>
     <string name="open_image_in_new_tab">画像を新しいタブで開く</string>
     <string name="download_image">画像をダウンロード</string>
     <string name="copy_image">画像をコピー</string>

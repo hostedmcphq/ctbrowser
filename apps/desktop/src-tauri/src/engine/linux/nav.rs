@@ -85,6 +85,7 @@ pub fn attach(
     manager: &UserContentManager,
     tab: u32,
     filters: Filters,
+    images: Filters,
     generation: Arc<AtomicU64>,
 ) {
     manager.register_script_message_handler("ct");
@@ -109,7 +110,15 @@ pub fn attach(
         let fresh = generation.load(Ordering::SeqCst);
         let stale = seen.replace(fresh) != fresh;
         kind == PolicyDecisionType::Response
-            && answered(tab, &filters, &rules_on, stale, &own_agent, view, decision)
+            && answered(
+                tab,
+                (&filters, &images),
+                &rules_on,
+                stale,
+                &own_agent,
+                view,
+                decision,
+            )
     });
     // True: the status page shows in place of WebKitGTK's own error page.
     webview.connect_load_failed(move |_, _, uri, error| {
@@ -249,7 +258,7 @@ fn gerror_code(error: &glib::Error) -> i32 {
 /// The main frame's document answers. True when this handler took the decision.
 fn answered(
     tab: u32,
-    filters: &Filters,
+    (filters, images): (&Filters, &Filters),
     rules_on: &Cell<bool>,
     stale: bool,
     own_agent: &str,
@@ -336,6 +345,7 @@ fn answered(
             if rules != rules_on.get() || (rules && stale) {
                 // The page's own requests start after this answer, so they meet the new filters;
                 // no second load (it would add a history entry on Back).
+                super::hold_images(&manager, images, false);
                 manager.remove_all_filters();
                 if rules {
                     super::add_filters(&manager, filters);
@@ -345,12 +355,11 @@ fn answered(
             // Site settings for the document about to be read (Android `applySite`).
             let policy = crate::site_policy::for_url(&url);
             view.set_is_muted(!policy.sound);
+            super::hold_images(&manager, images, !policy.images);
             if let Some(settings) = WebViewExt::settings(view) {
                 // The page's scripts only: the app's own (its evals, its user scripts) still run.
                 settings.set_enable_javascript_markup(policy.javascript);
                 settings.set_javascript_can_open_windows_automatically(policy.popups);
-                // Off holds images from the network back; a `data:` image still shows.
-                settings.set_auto_load_images(policy.images);
                 let wanted = policy.user_agent.as_deref().unwrap_or(own_agent);
                 if settings.user_agent().as_deref() != Some(wanted) {
                     settings.set_user_agent(Some(wanted));

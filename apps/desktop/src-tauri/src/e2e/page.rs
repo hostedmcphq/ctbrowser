@@ -29,6 +29,7 @@ pub fn run(app: &AppHandle, mode: &str, base: &str, log: &fixture::Log) -> Optio
         "sitemedia" => sitemedia(app, base),
         "datasaver" => datasaver(app, base, log),
         "savertaps" => savertaps(app, base, log),
+        "imagebox" => imagebox(app, base, log),
         "httpsfirst" => httpsfirst(app, base),
         "privacysignals" => privacysignals(app, base),
         "privacyreport" => privacyreport(app, base, log),
@@ -2105,6 +2106,123 @@ fn savertaps(app: &AppHandle, base: &str, log: &fixture::Log) -> bool {
         "cover": cover, "button": button, "frame": frame, "sound": sound, "link": link,
         "hidden": hidden, "waiting": waiting, "stack": stack, "slides": slides, "press": press,
         "measured": measured, "restored": restored,
+    }));
+    pass
+}
+
+/// The boxes of the images the data saver holds: each in the shape of its image with its words, and
+/// none of them asked for. A click loads the one it is on and no other; in a link the click stays
+/// the link's, and the menu's Load image brings the image. One that is not there loses its box, and
+/// the page hears of it. No boxes without the saver or on a site that shows everything.
+/// Linux has no click here: the menu's row stands in for it.
+fn imagebox(app: &AppHandle, base: &str, log: &fixture::Log) -> bool {
+    use crate::page_menu::Action;
+    use ct_core::api::{settings, sites};
+    let a = reset(app);
+    let w = super::first(app);
+    let before = settings::get_settings().unwrap_or_default();
+    let save = |choice: &str| {
+        let ok = settings::get_settings()
+            .and_then(|mut s| {
+                s.images = "always".into();
+                s.data_saver = choice.into();
+                settings::save_settings(s)
+            })
+            .is_ok();
+        super::applied(app);
+        ok
+    };
+    let here = format!("{base}/imagebox.html");
+    let go = |x: &str| navigate(app, a, format!("{here}?{x}")) && loaded(app, a, &format!("?{x}"));
+    // The letters of the images that page `x` asked for.
+    let asked = |x: &str| -> String {
+        ["a", "l", "g", "s", "z", "w", "d"]
+            .into_iter()
+            .filter(|n| {
+                let file = if *n == "g" { "gone" } else { "ok" };
+                seen(log, &format!("/{file}.png?{n}-{x} ")) > 0
+            })
+            .collect()
+    };
+    let is = |js: &str| {
+        let js = format!(
+            "(() => {{ const e = (n) => document.getElementById(n), all = () => [...'algsw'].map(e).concat(e('d').shadowRoot.firstChild), \
+             box = (i) => i.style.content.startsWith('url(\"data:image/svg+xml'), there = (n) => e(n).naturalWidth > 0 && !box(e(n)); return !!({js}); }})()"
+        );
+        poll(|| tab_eval(app, a, &js) == "true")
+    };
+    let settled = || std::thread::sleep(std::time::Duration::from_millis(1200));
+    // A right click on `selector`: whether its menu has Load image, which is picked then.
+    let load = |selector: &str| {
+        after_gate();
+        let count = menus().len();
+        right_click(app, a, selector);
+        let offered = poll(|| menus().len() > count)
+            && menus()
+                .last()
+                .is_some_and(|m| m.split('|').any(|row| row == "LoadImage"));
+        if offered {
+            page_action(app, w, a, Action::LoadImage);
+        }
+        offered
+    };
+    super::network(app, Some(false));
+
+    let off = save("off")
+        && go("off")
+        && poll(|| asked("off") == "algswd")
+        && is("!all().some(box) && window.__lost === 1");
+
+    let on = save("always") && go("on") && is("all().every(box) && window.__lost === 0");
+    settled();
+    let held = on && asked("on").is_empty();
+    let shape = is(
+        "[e('a'), e('w')].map((i) => i.getBoundingClientRect()).map((r) => r.width + 'x' + r.height).join() === '300x200,200x100'",
+    );
+    let words = is("decodeURIComponent(e('a').style.content).includes('Boats &amp; &lt;gulls>')");
+
+    let clicks = !cfg!(target_os = "linux");
+    let tapped = held
+        && if clicks {
+            click(app, a, (170.0, 120.0))
+        } else {
+            load("#a")
+        };
+    let tapped = tapped && is("there('a') && e('a').getAttribute('style') === 'top:20px'");
+    settled();
+    let alone = tapped && asked("on") == "a";
+    let shadow = !clicks
+        || (click(app, a, (380.0, 270.0)) && poll(|| asked("on") == "ad") && {
+            is("!box(e('d').shadowRoot.firstChild)")
+        });
+    let link = !clicks
+        || (click(app, a, (80.0, 280.0))
+            && loaded(app, a, "/page.html?left")
+            && !asked("on").contains('l'));
+
+    let row = go("row") && is("box(e('l'))") && load("#l") && is("there('l')");
+    let once = row && !load("#l") && asked("row") == "l";
+    let gone = once && load("#g") && is("window.__lost === 1 && !box(e('g'))");
+    let source = gone && load("#s") && is("there('s')") && asked("row") == "lgs";
+
+    menu(app, "show-everything");
+    let site = source
+        && poll(|| asked("row") == "algswd")
+        && go("site")
+        && poll(|| asked("site") == "algswd")
+        && is("!all().some(box)");
+    let _ = sites::reset_site_settings(here.clone());
+
+    let restored = settings::save_settings(before).is_ok();
+    super::applied(app);
+    super::network(app, None);
+    let pass = off && held && shape && words && alone && shadow && link && site && restored;
+    report(json!({
+        "mode": "imagebox", "pass": pass, "clicks": clicks, "off": off, "on": on, "held": held,
+        "shape": shape, "words": words, "tapped": tapped, "alone": alone, "shadow": shadow,
+        "link": link, "row": row, "once": once, "gone": gone, "source": source, "site": site,
+        "restored": restored,
+        "asked": { "off": asked("off"), "on": asked("on"), "row": asked("row"), "site": asked("site") },
     }));
     pass
 }

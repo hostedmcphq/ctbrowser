@@ -13,6 +13,8 @@ pub struct PageMenu {
     pub href: Option<String>,
     pub text: Option<String>,
     pub src: Option<String>,
+    /// The image is held by the data saver: Load image (menu.rs asks whether the saver holds now).
+    pub waits: bool,
     pub selection: Option<String>,
     /// The pointer in the page's CSS pixels.
     pub x: f64,
@@ -30,6 +32,7 @@ pub enum Action {
     CopyLinkText,
     DownloadLink,
     ShareLink,
+    LoadImage,
     OpenImage,
     DownloadImage,
     CopyImage,
@@ -149,6 +152,9 @@ pub fn items(
             rows.push(Row::Separator);
         }
         let fetchable = web(src);
+        if fetchable && menu.waits {
+            rows.push(item(Action::LoadImage, tr("load_image")));
+        }
         if fetchable {
             rows.push(item(Action::OpenImage, tr("open_image_in_new_tab")));
         }
@@ -413,6 +419,13 @@ mod tests {
         )));
         want.push(BlockDomain("cdn.example".into()));
         assert_eq!(actions(&items(&img, PAGE, false, "google", false)), want);
+        // Held by the data saver: Load image comes first.
+        let held = PageMenu {
+            waits: true,
+            ..img.clone()
+        };
+        want.insert(0, LoadImage);
+        assert_eq!(actions(&items(&held, PAGE, false, "google", false)), want);
         let bing = actions(&items(&img, PAGE, false, "bing", false));
         assert!(bing.contains(&SearchImage(format!(
             "https://www.bing.com/images/search?view=detailv2&iss=sbi&q=imgurl:{q}"
