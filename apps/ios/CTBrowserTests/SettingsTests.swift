@@ -81,8 +81,12 @@ final class SettingsTests: XCTestCase {
 
     func testMenuOpensSettings() throws {
         let (vc, nav) = screen()
-        let titles = vc.menuElements().flatMap { ($0 as? UIMenu)?.children ?? [$0] }.map(\.title)
-        XCTAssertTrue(titles.contains(L("settings")))
+        let menus = vc.menuElements()
+        // Settings beside Share in the icon row, in reach without scrolling (owner, 28 December 2026).
+        let row = try XCTUnwrap(menus.first as? UIMenu)
+        XCTAssertEqual(row.children.suffix(2).map(\.title), [L("share"), L("settings")])
+        let titles = menus.flatMap { ($0 as? UIMenu)?.children ?? [$0] }.map(\.title)
+        XCTAssertEqual(titles.filter { $0 == L("settings") }.count, 1, "once")
         vc.show(.settings)
         XCTAssertTrue(nav.topViewController is SettingsScreen)
     }

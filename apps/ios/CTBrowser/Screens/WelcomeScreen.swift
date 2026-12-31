@@ -5,22 +5,35 @@ import UIKit
 /// the browser. Shown once, full screen; a tap outside does not close it. Revised 7 December 2026
 /// (owner: "more modern, not just buttons"): the mark beside the wordmark, the level as two ways in
 /// one capsule with what the chosen one blocks under it, the engines as tiles like the new tab
-/// page's sites.
+/// page's sites. The address bar's place joined them on 28 December 2026 (owner, after a review asked
+/// for it at the bottom: the setting was there, under Settings › Appearance, but nobody found it).
 @MainActor
 final class WelcomeScreen: UIViewController {
     private(set) var preset: String
     private(set) var engine: String
+    private(set) var barAtBottom: Bool
     let titleLabel = UILabel()
     /// The two ways of the level capsule: Standard, Maximum.
-    private(set) var presetCards: [UIControl] = []
+    var presetCards: [UIControl] { level.ways }
     /// What the chosen level blocks, under the capsule.
     let levelNote = UILabel()
+    /// The two places for the address bar, Top and Bottom: each a small phone with the bar drawn
+    /// where it goes, its name under it.
+    private(set) var barCards: [UIControl] = []
+    private var barPictures: [UIImageView] = []
+    private var barRings: [UIView] = []
+    private var barLabels: [UILabel] = []
+    /// The phone drawn on each address bar card, in points.
+    static let phoneSize = CGSize(width: 60, height: 100)
     private(set) var engineChips: [UIButton] = []
     let startButton = UIButton(type: .system)
-    private let capsule = UIView()
-    private let thumb = UIView()
-    private var thumbAt: NSLayoutConstraint?
-    private var wayLabels: [UILabel] = []
+    private lazy var level = TwoWay(
+        names: Self.levels.map { L($0.1) },
+        spoken: Self.levels.map { L($0.1) + ". " + L($0.2) }
+    ) { [weak self] i in
+        self?.preset = Self.levels[i].0
+        self?.render(animated: true)
+    }
     private weak var adblock: AdblockService?
     private let onDone: () -> Void
 
@@ -34,6 +47,7 @@ final class WelcomeScreen: UIViewController {
         let s = AppSettings.all
         preset = s["filter_preset"] as? String == "maksimal" ? "maksimal" : "standar"
         engine = s["search_engine"] as? String ?? "duckduckgo"
+        barAtBottom = s["address_bar_bottom"] as? Bool ?? false
         self.adblock = adblock
         self.onDone = onDone
         super.init(nibName: nil, bundle: nil)
@@ -60,15 +74,20 @@ final class WelcomeScreen: UIViewController {
         let subtitle = label(L("ads_and_trackers_are_blocked_with"), Theme.font(.body), Theme.color(.inkMuted))
         let levelHeading = label(L("blocking_level"), Theme.font(.label, size: 16), Theme.color(.ink))
         levelHeading.accessibilityTraits = .header
+        let barHeading = label(L("address_bar"), Theme.font(.label, size: 16), Theme.color(.ink))
+        barHeading.accessibilityTraits = .header
         let engineHeading = label(L("search_engine"), Theme.font(.label, size: 16), Theme.color(.ink))
         engineHeading.accessibilityTraits = .header
         levelNote.font = Theme.font(.caption, size: 14)
         levelNote.textColor = Theme.color(.inkMuted)
         levelNote.numberOfLines = 0
 
-        buildCapsule()
         engineChips = searchEngines.map(tile)
-        Haptics.feel(.select, presetCards + engineChips)
+        barCards = [barCard(bottom: false), barCard(bottom: true)]
+        let bar = UIStackView(arrangedSubviews: barCards)
+        bar.distribution = .fillEqually
+        bar.spacing = 12
+        Haptics.feel(.select, presetCards + barCards + engineChips)
         let grid = UIStackView()
         grid.axis = .vertical
         grid.spacing = 12
@@ -79,13 +98,14 @@ final class WelcomeScreen: UIViewController {
             grid.addArrangedSubview(line)
         }
 
-        let stack = UIStackView(arrangedSubviews: [brand, titleLabel, subtitle, levelHeading, capsule, levelNote, engineHeading, grid])
+        let stack = UIStackView(arrangedSubviews: [brand, titleLabel, subtitle, levelHeading, level, levelNote, barHeading, bar, engineHeading, grid])
         stack.axis = .vertical
         stack.spacing = 12
         stack.setCustomSpacing(32, after: brand)
         stack.setCustomSpacing(36, after: subtitle)
-        stack.setCustomSpacing(10, after: capsule)
+        stack.setCustomSpacing(10, after: level)
         stack.setCustomSpacing(28, after: levelNote)
+        stack.setCustomSpacing(28, after: bar)
         stack.setCustomSpacing(14, after: engineHeading)
         stack.translatesAutoresizingMaskIntoConstraints = false
         let scroll = UIScrollView()
@@ -112,7 +132,7 @@ final class WelcomeScreen: UIViewController {
         NSLayoutConstraint.activate([
             mark.widthAnchor.constraint(equalToConstant: 40),
             mark.heightAnchor.constraint(equalToConstant: 40),
-            capsule.heightAnchor.constraint(equalToConstant: 52),
+            level.heightAnchor.constraint(equalToConstant: 52),
             scroll.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
             scroll.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             scroll.trailingAnchor.constraint(equalTo: view.trailingAnchor),
@@ -140,51 +160,76 @@ final class WelcomeScreen: UIViewController {
         return l
     }
 
-    /// Two ways in a `field` capsule; an `accent` thumb under the chosen one slides 180 ms
-    /// (DESIGN.md §5, like the switcher's normal and incognito pill).
-    private func buildCapsule() {
-        capsule.layer.cornerRadius = 26
-        capsule.layer.cornerCurve = .continuous
-        thumb.layer.cornerRadius = 22
-        thumb.layer.cornerCurve = .continuous
-        thumb.isUserInteractionEnabled = false
-        thumb.translatesAutoresizingMaskIntoConstraints = false
-        capsule.addSubview(thumb)
-        let row = UIStackView()
-        row.distribution = .fillEqually
-        row.translatesAutoresizingMaskIntoConstraints = false
-        capsule.addSubview(row)
-        for (id, name, body) in Self.levels {
-            let way = UIControl()
-            way.isAccessibilityElement = true
-            way.accessibilityLabel = L(name) + ". " + L(body)
-            let text = label(L(name), Theme.font(.label, size: 15), Theme.color(.ink))
-            text.textAlignment = .center
-            text.isUserInteractionEnabled = false
-            text.translatesAutoresizingMaskIntoConstraints = false
-            way.addSubview(text)
-            NSLayoutConstraint.activate([
-                text.centerXAnchor.constraint(equalTo: way.centerXAnchor),
-                text.centerYAnchor.constraint(equalTo: way.centerYAnchor),
-                text.leadingAnchor.constraint(greaterThanOrEqualTo: way.leadingAnchor, constant: 8),
-            ])
-            way.addAction(UIAction { [weak self] _ in
-                self?.preset = id
-                self?.render(animated: true)
-            }, for: .touchUpInside)
-            wayLabels.append(text)
-            presetCards.append(way)
-            row.addArrangedSubview(way)
+    /// One place for the address bar: the phone in a ring that marks the chosen one, its name under it.
+    private func barCard(bottom: Bool) -> UIControl {
+        let card = UIControl()
+        card.isAccessibilityElement = true
+        card.accessibilityLabel = bottom ? L("bottom_within_thumb_reach") : L("top")
+        let ring = UIView()
+        ring.layer.cornerRadius = 17
+        ring.layer.cornerCurve = .continuous
+        let picture = UIImageView()
+        let name = label(bottom ? L("bottom") : L("top"), Theme.font(.caption, size: 14), Theme.color(.inkMuted))
+        name.textAlignment = .center
+        for part in [ring, picture, name] as [UIView] {
+            part.translatesAutoresizingMaskIntoConstraints = false
+            part.isUserInteractionEnabled = false
         }
+        ring.addSubview(picture)
+        card.addSubview(ring)
+        card.addSubview(name)
         NSLayoutConstraint.activate([
-            row.topAnchor.constraint(equalTo: capsule.topAnchor, constant: 4),
-            row.bottomAnchor.constraint(equalTo: capsule.bottomAnchor, constant: -4),
-            row.leadingAnchor.constraint(equalTo: capsule.leadingAnchor, constant: 4),
-            row.trailingAnchor.constraint(equalTo: capsule.trailingAnchor, constant: -4),
-            thumb.topAnchor.constraint(equalTo: row.topAnchor),
-            thumb.bottomAnchor.constraint(equalTo: row.bottomAnchor),
-            thumb.widthAnchor.constraint(equalTo: row.widthAnchor, multiplier: 1 / CGFloat(Self.levels.count)),
+            picture.widthAnchor.constraint(equalToConstant: Self.phoneSize.width),
+            picture.heightAnchor.constraint(equalToConstant: Self.phoneSize.height),
+            picture.topAnchor.constraint(equalTo: ring.topAnchor, constant: 5),
+            picture.bottomAnchor.constraint(equalTo: ring.bottomAnchor, constant: -5),
+            picture.leadingAnchor.constraint(equalTo: ring.leadingAnchor, constant: 5),
+            picture.trailingAnchor.constraint(equalTo: ring.trailingAnchor, constant: -5),
+            ring.topAnchor.constraint(equalTo: card.topAnchor, constant: 4),
+            ring.centerXAnchor.constraint(equalTo: card.centerXAnchor),
+            name.topAnchor.constraint(equalTo: ring.bottomAnchor, constant: 6),
+            name.leadingAnchor.constraint(equalTo: card.leadingAnchor),
+            name.trailingAnchor.constraint(equalTo: card.trailingAnchor),
+            name.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -4),
         ])
+        card.addAction(UIAction { [weak self] _ in
+            self?.barAtBottom = bottom
+            self?.render(animated: false)
+        }, for: .touchUpInside)
+        barPictures.append(picture)
+        barRings.append(ring)
+        barLabels.append(name)
+        return card
+    }
+
+    /// A phone in outline with its address bar, in `accent`, at the top or the bottom, and lines of
+    /// a page between (the same drawing as Android's `PhoneSketch`).
+    private func phoneImage(bottom: Bool) -> UIImage {
+        let size = Self.phoneSize
+        let traits = traitCollection
+        func color(_ c: Theme.Token) -> UIColor { Theme.color(c).resolvedColor(with: traits) }
+        return UIGraphicsImageRenderer(size: size).image { _ in
+            let stroke: CGFloat = 1.5
+            let body = UIBezierPath(roundedRect: CGRect(origin: .zero, size: size).insetBy(dx: stroke / 2, dy: stroke / 2), cornerRadius: 12)
+            color(.paper).setFill()
+            body.fill()
+            color(.inkMuted).setStroke()
+            body.lineWidth = stroke
+            body.stroke()
+            let inset: CGFloat = 6
+            let barHeight: CGFloat = 14
+            let top = bottom ? size.height - inset - barHeight : inset
+            color(.accent).setFill()
+            UIBezierPath(roundedRect: CGRect(x: inset, y: top, width: size.width - 2 * inset, height: barHeight), cornerRadius: barHeight / 2).fill()
+            color(.onAccent).setFill()
+            UIBezierPath(roundedRect: CGRect(x: inset + 6, y: top + 5, width: size.width - 2 * inset - 12, height: 4), cornerRadius: 2).fill()
+            color(.line).setFill()
+            var y = bottom ? inset + 6 : inset + barHeight + 9
+            for share: CGFloat in [1, 0.8, 1, 0.6, 0.9] {
+                UIBezierPath(roundedRect: CGRect(x: inset + 3, y: y, width: (size.width - 2 * inset - 6) * share, height: 4), cornerRadius: 2).fill()
+                y += 10
+            }
+        }.withRenderingMode(.alwaysOriginal)
     }
 
     /// One engine: its mark on a tile over its name.
@@ -225,21 +270,18 @@ final class WelcomeScreen: UIViewController {
     }
 
     private func render(animated: Bool) {
-        capsule.backgroundColor = Theme.color(.field)
-        thumb.backgroundColor = Theme.color(.accent)
         let chosen = Self.levels.firstIndex { $0.0 == preset } ?? 0
-        for (i, way) in presetCards.enumerated() {
-            let on = i == chosen
-            way.isSelected = on
-            way.accessibilityTraits = on ? [.button, .selected] : .button
-            wayLabels[i].textColor = Theme.color(on ? .onAccent : .ink)
-        }
+        level.show(chosen, animated: animated)
         levelNote.text = L(Self.levels[chosen].2)
-        thumbAt?.isActive = false
-        thumbAt = thumb.leadingAnchor.constraint(equalTo: presetCards[chosen].leadingAnchor)
-        thumbAt?.isActive = true
-        if animated, view.window != nil, !UIAccessibility.isReduceMotionEnabled {
-            UIView.animate(withDuration: 0.18, delay: 0, options: .curveEaseOut) { self.capsule.layoutIfNeeded() }
+        for (i, card) in barCards.enumerated() {
+            let on = (i == 1) == barAtBottom
+            card.isSelected = on
+            card.accessibilityTraits = on ? [.button, .selected] : .button
+            barPictures[i].image = phoneImage(bottom: i == 1)
+            barRings[i].layer.borderWidth = on ? 2 : 0
+            barRings[i].layer.borderColor = Theme.color(.accent).resolvedColor(with: traitCollection).cgColor
+            barLabels[i].textColor = Theme.color(on ? .ink : .inkMuted)
+            barLabels[i].font = Theme.font(on ? .label : .caption, size: 14)
         }
         for (chip, item) in zip(engineChips, searchEngines) {
             let on = engine == item.0
@@ -255,7 +297,7 @@ final class WelcomeScreen: UIViewController {
         }
     }
 
-    /// Start browsing: saves both choices; the lists for a new level download as after a
+    /// Start browsing: saves the choices; the lists for a new level download as after a
     /// change in Settings.
     private func start() {
         guard startButton.isEnabled else { return }
@@ -266,9 +308,93 @@ final class WelcomeScreen: UIViewController {
 
     private func save() async {
         AppSettings.set("search_engine", engine)
+        AppSettings.set("address_bar_bottom", barAtBottom)
         let current = AppSettings.all["filter_preset"] as? String ?? "standar"
         if preset != current { await adblock?.setPreset(preset) }
         AppSettings.set("onboarding_done", true)
         onDone()
+    }
+}
+
+/// Two ways in a `field` capsule; an `accent` thumb under the chosen one slides 180 ms
+/// (DESIGN.md §5, like the switcher's normal and incognito pill). VoiceOver reads each way as a
+/// button with its `spoken` text, the chosen one selected.
+@MainActor
+private final class TwoWay: UIView {
+    let ways: [UIControl]
+    private let labels: [UILabel]
+    private let thumb = UIView()
+    private var thumbAt: NSLayoutConstraint?
+
+    init(names: [String], spoken: [String], onPick: @escaping (Int) -> Void) {
+        labels = names.map { name in
+            let text = UILabel()
+            text.text = name
+            text.font = Theme.font(.label, size: 15)
+            text.textColor = Theme.color(.ink)
+            text.numberOfLines = 0
+            text.textAlignment = .center
+            text.isUserInteractionEnabled = false
+            text.translatesAutoresizingMaskIntoConstraints = false
+            return text
+        }
+        ways = spoken.map { words in
+            let way = UIControl()
+            way.isAccessibilityElement = true
+            way.accessibilityLabel = words
+            return way
+        }
+        super.init(frame: .zero)
+        layer.cornerRadius = 26
+        layer.cornerCurve = .continuous
+        thumb.layer.cornerRadius = 22
+        thumb.layer.cornerCurve = .continuous
+        thumb.isUserInteractionEnabled = false
+        thumb.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(thumb)
+        let row = UIStackView(arrangedSubviews: ways)
+        row.distribution = .fillEqually
+        row.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(row)
+        for (i, way) in ways.enumerated() {
+            let text = labels[i]
+            way.addSubview(text)
+            NSLayoutConstraint.activate([
+                text.centerXAnchor.constraint(equalTo: way.centerXAnchor),
+                text.centerYAnchor.constraint(equalTo: way.centerYAnchor),
+                text.leadingAnchor.constraint(greaterThanOrEqualTo: way.leadingAnchor, constant: 8),
+            ])
+            way.addAction(UIAction { _ in onPick(i) }, for: .touchUpInside)
+        }
+        NSLayoutConstraint.activate([
+            row.topAnchor.constraint(equalTo: topAnchor, constant: 4),
+            row.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -4),
+            row.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 4),
+            row.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -4),
+            thumb.topAnchor.constraint(equalTo: row.topAnchor),
+            thumb.bottomAnchor.constraint(equalTo: row.bottomAnchor),
+            thumb.widthAnchor.constraint(equalTo: row.widthAnchor, multiplier: 1 / CGFloat(ways.count)),
+        ])
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+    /// Puts the thumb under way `chosen`; the colours again too, for a change of theme.
+    func show(_ chosen: Int, animated: Bool) {
+        backgroundColor = Theme.color(.field)
+        thumb.backgroundColor = Theme.color(.accent)
+        for (i, way) in ways.enumerated() {
+            let on = i == chosen
+            way.isSelected = on
+            way.accessibilityTraits = on ? [.button, .selected] : .button
+            labels[i].textColor = Theme.color(on ? .onAccent : .ink)
+        }
+        thumbAt?.isActive = false
+        thumbAt = thumb.leadingAnchor.constraint(equalTo: ways[chosen].leadingAnchor)
+        thumbAt?.isActive = true
+        if animated, window != nil, !UIAccessibility.isReduceMotionEnabled {
+            UIView.animate(withDuration: 0.18, delay: 0, options: .curveEaseOut) { self.layoutIfNeeded() }
+        }
     }
 }

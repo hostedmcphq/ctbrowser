@@ -14,6 +14,7 @@ final class WelcomeTests: XCTestCase {
         try Harness.useList("! nothing\n")
         saved = AppSettings.all
         AppSettings.set("search_engine", "duckduckgo")
+        AppSettings.set("address_bar_bottom", false)
         DefaultBrowser.override = true  // the default browser prompt only where a test asks for it
         // Other suites may leave Maximum on: start from the default level.
         _ = try CtCore.call("filters.setPreset", ["preset": "Standar"])
@@ -28,6 +29,7 @@ final class WelcomeTests: XCTestCase {
         for key in ["onboarding_done", "search_engine"] {
             if let value = saved[key] { AppSettings.set(key, value) }
         }
+        AppSettings.set("address_bar_bottom", saved["address_bar_bottom"] as? Bool ?? false)
         _ = try? CtCore.call("filters.setPreset", ["preset": "Standar"])
     }
 
@@ -110,6 +112,43 @@ final class WelcomeTests: XCTestCase {
         XCTAssertEqual(welcome.levelNote.text, L("also_social_widgets_pop_ups_newsletter"))
     }
 
+    /// The intro asks where the address bar goes (owner, 28 December 2026, after a review asked
+    /// for it at the bottom: the setting was there, under Settings › Appearance, but nobody found it).
+    func testAsksWhereTheAddressBarGoes() throws {
+        let welcome = WelcomeScreen(adblock: nil) {}
+        welcome.loadViewIfNeeded()
+        XCTAssertNotNil(firstView(in: welcome.view) { ($0 as? UILabel)?.text == L("address_bar") }, "the heading")
+        XCTAssertFalse(welcome.barAtBottom, "top is the default")
+        XCTAssertEqual(welcome.barCards.map(\.accessibilityLabel), [L("top"), L("bottom_within_thumb_reach")])
+        XCTAssertEqual(welcome.barCards.map(\.isSelected), [true, false])
+        XCTAssertTrue(welcome.barCards.allSatisfy { Haptics.kind(for: $0) == .select }, "a choice ticks")
+        // Each way is a small phone with the bar drawn where it goes (owner, 28 December 2026:
+        // "so people know what it is").
+        XCTAssertEqual(welcome.barCards.map { (firstView(in: $0) { $0 is UILabel } as? UILabel)?.text }, [L("top"), L("bottom")])
+        for (card, onTop) in zip(welcome.barCards, [true, false]) {
+            let picture = try XCTUnwrap((firstView(in: card) { $0 is UIImageView } as? UIImageView)?.image)
+            XCTAssertEqual(picture.size, WelcomeScreen.phoneSize)
+            let accent = Theme.color(.accent).resolvedColor(with: welcome.traitCollection)
+            XCTAssertEqual(color(in: picture, x: 9, y: 13) == accent.rgb, onTop, "\(onTop ? "Top" : "Bottom"): the bar at the top")
+            XCTAssertEqual(color(in: picture, x: 9, y: picture.size.height - 13) == accent.rgb, !onTop, "\(onTop ? "Top" : "Bottom"): the bar at the bottom")
+        }
+        welcome.barCards[1].sendActions(for: .touchUpInside)
+        XCTAssertTrue(welcome.barAtBottom)
+        XCTAssertEqual(welcome.barCards.map(\.isSelected), [false, true])
+        XCTAssertEqual(welcome.presetCards.map(\.isSelected), [true, false], "the level is a choice of its own")
+    }
+
+    /// The colour at a point of `image`, in points, as 0–255 red, green, blue.
+    private func color(in image: UIImage, x: CGFloat, y: CGFloat) -> [Int] {
+        let scale = image.scale
+        var pixel = [UInt8](repeating: 0, count: 4)
+        let context = CGContext(data: &pixel, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+                                space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+        context.translateBy(x: -x * scale, y: -(image.size.height - y) * scale)
+        context.draw(image.cgImage!, in: CGRect(x: 0, y: 0, width: image.size.width * scale, height: image.size.height * scale))
+        return [Int(pixel[0]), Int(pixel[1]), Int(pixel[2])]
+    }
+
     private func firstView(in view: UIView, where match: (UIView) -> Bool) -> UIView? {
         if match(view) { return view }
         for sub in view.subviews { if let hit = firstView(in: sub, where: match) { return hit } }
@@ -150,6 +189,7 @@ final class WelcomeTests: XCTestCase {
 
         welcome.presetCards[1].sendActions(for: .touchUpInside)
         welcome.engineChips[3].sendActions(for: .touchUpInside)
+        welcome.barCards[1].sendActions(for: .touchUpInside)
         welcome.startButton.sendActions(for: .touchUpInside)
         XCTAssertFalse(welcome.startButton.isEnabled)
         XCTAssertEqual(welcome.startButton.configuration?.title, L("saving"))
@@ -157,6 +197,7 @@ final class WelcomeTests: XCTestCase {
         XCTAssertTrue(AppSettings.bool("onboarding_done"))
         XCTAssertEqual(AppSettings.string("search_engine"), "startpage")
         XCTAssertEqual(AppSettings.string("filter_preset"), "maksimal")
+        XCTAssertTrue(AppSettings.bool("address_bar_bottom"))
         XCTAssertFalse(vc.holdsLinks)
         XCTAssertTrue(vc.heldLinks.isEmpty)
         XCTAssertEqual(vc.browser.active?.url, url.absoluteString)
@@ -177,5 +218,14 @@ final class WelcomeTests: XCTestCase {
         let deadline = Date().addingTimeInterval(5)
         while opened.isEmpty, Date() < deadline { RunLoop.main.run(until: Date().addingTimeInterval(0.05)) }
         XCTAssertEqual(opened, [URL(string: UIApplication.openSettingsURLString)!])
+    }
+}
+
+private extension UIColor {
+    /// 0–255 red, green, blue.
+    var rgb: [Int] {
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        getRed(&r, green: &g, blue: &b, alpha: &a)
+        return [r, g, b].map { Int(($0 * 255).rounded()) }
     }
 }

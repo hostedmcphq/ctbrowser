@@ -1172,7 +1172,7 @@ final class BrowserViewController: UIViewController, ScreenHost {
 
     // MARK: Menus
 
-    /// The ⋯ menu (DESIGN.md §5): an icon row, then tab actions, then the page's own switch.
+    /// The ⋯ menu (DESIGN.md §5): an icon row ending in Settings, then tab actions, then the page's own switch.
     func menuElements() -> [UIMenuElement] {
         guard let tab = browser.active else { return [] }
         let web = tab.web
@@ -1195,7 +1195,9 @@ final class BrowserViewController: UIViewController, ScreenHost {
         let saved = page && (try? CtCore.call("bookmarks.isBookmarked", ["url": tab.url]) as? Bool) == true
         let star = UIAction(title: L(saved ? "edit_bookmark" : "bookmark_this_page"), image: UIImage(systemName: saved ? "star.fill" : "star"),
                             attributes: page ? [] : .disabled) { [weak self] _ in self?.bookmarkStar() }
-        let row = UIMenu(title: "", options: [.displayInline, .displayAsPalette], children: [back, forward, reload, star, share])
+        // Settings beside Share, in reach without scrolling (owner, 28 December 2026, after a review).
+        let settings = UIAction(title: L("settings"), image: UIImage(systemName: "gearshape")) { [weak self] _ in self?.show(.settings) }
+        let row = UIMenu(title: "", options: [.displayInline, .displayAsPalette], children: [back, forward, reload, star, share, settings])
         let tabs = UIMenu(title: "", options: .displayInline, children: [
             UIAction(title: L("new_tab"), image: UIImage(systemName: "plus.square")) { [weak self] _ in self?.newTab(incognito: false) },
             UIAction(title: L("new_incognito_tab"), image: UIImage(systemName: "theatermasks")) { [weak self] _ in self?.newTab(incognito: true) },
@@ -1250,7 +1252,6 @@ final class BrowserViewController: UIViewController, ScreenHost {
             UIAction(title: L("block_element"), image: UIImage(systemName: "xmark.shield"),
                      attributes: page && tab.url.hasPrefix("http") ? [] : .disabled) { [weak self] _ in self?.picker.start(tab) },
             UIAction(title: L("ad_blocking"), image: UIImage(systemName: "shield")) { [weak self] _ in self?.show(.adblock) },
-            UIAction(title: L("settings"), image: UIImage(systemName: "gearshape")) { [weak self] _ in self?.show(.settings) },
         ])
         return [row, tabs, UIMenu(title: "", options: .displayInline, children: pageItems), screens]
     }
