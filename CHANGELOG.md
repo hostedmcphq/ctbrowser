@@ -82,6 +82,8 @@ Notable changes per release. Dates are UTC. The format follows
   It says that the site can't be found now, and without a network that you are offline.
 - Fixed, on Windows: some ad and tracking scripts, Google's among them, still loaded. Filter lists
   replace these with an empty script so that sites keep working, and the page gets that script now.
+- Fixed, on Linux: opening CTBrowser again while it runs could end that second start with a crash,
+  after it had handed its link over.
 - Fixed: changing the profile while a window was closing could close the app, or leave the profile's
   tabs behind.
 
