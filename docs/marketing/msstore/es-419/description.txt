@@ -19,6 +19,7 @@ Navegador privado
 • Configuración por sitio para JavaScript, ventanas emergentes, imágenes, sonido, cámara, micrófono y el agente de usuario
 
 Navegación diaria
+• Ahorro de datos: si lo activas, las imágenes y los videos esperan a que hagas clic en ellos
 • Pestañas y grupos de pestañas, búsqueda de pestañas en todas las ventanas y perfiles que separan trabajo y vida personal
 • Favoritos con importación y exportación HTML, barra de favoritos, historial y lista de lectura
 • Vista simplificada para leer, buscar en la página, zoom e imagen en imagen

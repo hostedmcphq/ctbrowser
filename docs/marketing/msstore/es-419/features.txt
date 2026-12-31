@@ -8,6 +8,7 @@ DNS seguro (DNS sobre HTTPS) con el proveedor que elijas
 DuckDuckGo de forma predeterminada, o Google, Bing y otros
 Sin cuenta ni analíticas: tus datos se quedan en tu computadora
 Configuración por sitio para JavaScript, ventanas emergentes, imágenes, sonido, cámara y micrófono
+Ahorro de datos: si lo activas, las imágenes y los videos esperan a que hagas clic en ellos
 Grupos de pestañas, búsqueda de pestañas y perfiles
 Barra de favoritos, importación y exportación HTML, lista de lectura
 Vista simplificada, buscar en la página, zoom e imagen en imagen

@@ -19,6 +19,7 @@ Private browser
 • Site settings for JavaScript, pop-ups, images, sound, camera, microphone and the user agent
 
 Everyday browsing
+• Data saver: turn it on, and images and videos wait until you click them
 • Tabs and tab groups, tab search across windows, and profiles that keep work and personal browsing apart
 • Bookmarks with HTML import and export, a bookmarks bar, history and a reading list
 • Simplified view for reading, find in page, zoom and picture-in-picture

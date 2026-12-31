@@ -19,6 +19,7 @@ Privater Browser
 • Website-Einstellungen für JavaScript, Pop-ups, Bilder, Ton, Kamera, Mikrofon und den User-Agent
 
 Alltägliches Surfen
+• Datensparmodus: Ist er eingeschaltet, warten Bilder und Videos, bis du sie anklickst
 • Tabs und Tab-Gruppen, Tab-Suche über alle Fenster und Profile, die Arbeit und Privates trennen
 • Lesezeichen mit HTML-Import und -Export, Lesezeichenleiste, Verlauf und Leseliste
 • Vereinfachte Ansicht zum Lesen, Suche auf der Seite, Zoom und Bild-im-Bild

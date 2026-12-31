@@ -19,6 +19,7 @@ Trình duyệt riêng tư
 • Cài đặt trang cho JavaScript, cửa sổ bật lên, hình ảnh, âm thanh, máy ảnh, micrô và user agent
 
 Duyệt web hằng ngày
+• Tiết kiệm dữ liệu: khi bật, hình ảnh và video chờ đến khi bạn nhấp vào
 • Thẻ và nhóm thẻ, tìm thẻ trong mọi cửa sổ, và hồ sơ tách riêng công việc với cá nhân
 • Dấu trang với nhập và xuất HTML, thanh dấu trang, lịch sử và danh sách đọc
 • Chế độ đọc giản lược, tìm trong trang, thu phóng và hình trong hình

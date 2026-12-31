@@ -19,6 +19,7 @@ Navegador privado
 • Configurações por site para JavaScript, pop-ups, imagens, som, câmera, microfone e o user agent
 
 Navegação do dia a dia
+• Economia de dados: quando ativada, imagens e vídeos esperam até você clicar neles
 • Abas e grupos de abas, busca de abas em todas as janelas e perfis que separam trabalho e vida pessoal
 • Favoritos com importação e exportação HTML, barra de favoritos, histórico e lista de leitura
 • Visualização simplificada para leitura, localizar na página, zoom e picture-in-picture

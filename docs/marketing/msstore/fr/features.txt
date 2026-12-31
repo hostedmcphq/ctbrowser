@@ -8,6 +8,7 @@ DNS sécurisé (DNS over HTTPS) avec le fournisseur de votre choix
 DuckDuckGo par défaut, ou Google, Bing et d’autres
 Pas de compte, pas de statistiques : vos données restent sur votre ordinateur
 Réglages par site pour JavaScript, pop-ups, images, son, caméra et micro
+Économiseur de données : une fois activé, les images et les vidéos attendent que vous cliquiez dessus
 Groupes d’onglets, recherche d’onglets et profils
 Barre de favoris, import et export HTML, liste de lecture
 Vue simplifiée, recherche dans la page, zoom et image dans l’image

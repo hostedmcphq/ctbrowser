@@ -19,6 +19,7 @@ Browser privat
 • Setelan situs untuk JavaScript, pop-up, gambar, suara, kamera, mikrofon, dan user agent
 
 Penjelajahan sehari-hari
+• Hemat data: jika dinyalakan, gambar dan video menunggu sampai Anda mengekliknya
 • Tab dan grup tab, cari tab di semua jendela, dan profil untuk memisahkan kerja dan pribadi
 • Bookmark dengan impor dan ekspor HTML, bilah bookmark, riwayat, dan daftar bacaan
 • Tampilan sederhana untuk membaca, cari di halaman, zoom, dan gambar-dalam-gambar

@@ -19,6 +19,7 @@ Gizli tarayıcı
 • JavaScript, açılır pencereler, görseller, ses, kamera, mikrofon ve kullanıcı aracısı için site ayarları
 
 Günlük gezinme
+• Veri tasarrufu: açtığınızda görseller ve videolar siz tıklayana kadar bekler
 • Sekmeler ve sekme grupları, tüm pencerelerde sekme arama ve işi kişisel gezinmeden ayıran profiller
 • HTML içe ve dışa aktarmalı yer imleri, yer imleri çubuğu, geçmiş ve okuma listesi
 • Okumak için sade görünüm, sayfada bul, yakınlaştırma ve resim içinde resim

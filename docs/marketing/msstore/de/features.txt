@@ -8,6 +8,7 @@ Secure DNS (DNS über HTTPS) mit dem Anbieter deiner Wahl
 Standardmäßig DuckDuckGo, oder Google, Bing und andere
 Kein Konto, keine Analyse: deine Daten bleiben auf deinem Computer
 Website-Einstellungen für JavaScript, Pop-ups, Bilder, Ton, Kamera und Mikrofon
+Datensparmodus: Ist er eingeschaltet, warten Bilder und Videos, bis du sie anklickst
 Tab-Gruppen, Tab-Suche und Profile
 Lesezeichenleiste, HTML-Import und -Export, Leseliste
 Vereinfachte Ansicht, Suche auf der Seite, Zoom und Bild-im-Bild

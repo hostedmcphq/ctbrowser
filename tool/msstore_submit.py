@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Sends CTBrowser for Windows to the Microsoft Store and submits it, with the
-release notes of docs/marketing/msstore/whats-new.json, through the Store
-submission API (docs/superpowers/specs/2026-12-26-desktop-msstore-snap-design.md;
+release notes of docs/marketing/msstore/whats-new.json and the description and
+features of docs/marketing/msstore/<lang>/, through the Store submission API (docs/superpowers/specs/2026-12-26-desktop-msstore-snap-design.md;
 BIShare's store/msstore_submit.py, the same account).
 
     python3 tool/msstore_submit.py <store.msix> --version <x.y.z> [--dry-run] [--no-commit]
@@ -13,8 +13,8 @@ app added to Partner Center with the Manager role) and MSSTORE_PRODUCT_ID
 
 What it does: a new submission (a copy of the last published one, so the
 first submission is made by hand in Partner Center), the old packages out and
-<store.msix> in, the release notes of every listing language, then the
-commit; it waits for the Store to accept the package. --dry-run only reads
+<store.msix> in, the release notes, description and features of every listing
+language (what was typed in Partner Center for these is replaced), then the commit; it waits for the Store to accept the package. --dry-run only reads
 and prints. --no-commit leaves the submission as a draft in Partner Center.
 A submission the Store is still working on is never replaced; a draft is. When
 the Store is not ready for a new one (still working on one, or nothing
@@ -34,6 +34,9 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import zipfile
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import msstore_listing as listing  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 WHATS_NEW = ROOT / "docs/marketing/msstore/whats-new.json"
@@ -69,6 +72,30 @@ def notes_for(listing_langs: list[str], version: str, whats_new: dict) -> dict[s
     if missing:
         sys.exit(f"no release notes for {', '.join(missing)}: add them to whats-new.json")
     return out
+
+
+def put_texts(listings: dict) -> list[str]:
+    """The repository's description and features on each Store listing, a language's own or those of
+    the same base; the languages that changed. Exits before anything is written when one has none
+    or Partner Center would refuse it."""
+    folders = {p.name: p for p in listing.LISTING.iterdir() if p.is_dir()}
+    found = {}
+    for lang in listings:
+        name = listing.column_for(lang.lower(), sorted(folders))
+        if name is None:
+            sys.exit(f"no listing texts for {lang}: add {listing.LISTING.name}/{lang}/")
+        problems = listing.check(folders[name])
+        if problems:
+            sys.exit(f"{name}: {'; '.join(problems)}")
+        found[lang] = listing.read(folders[name])
+    changed = []
+    for lang, texts in found.items():
+        base = listings[lang]["baseListing"]
+        have = (base.get("description") or "").replace("\r\n", "\n").strip(), base.get("features")
+        if have != (texts["description"], texts["features"]):
+            base.update(description=texts["description"], features=texts["features"])
+            changed.append(lang)
+    return changed
 
 
 def pending_to_commit(app: dict, status: str | None, packages: list[dict], version: str) -> str:
@@ -181,6 +208,7 @@ def main(argv: list[str]) -> int:
         return NOT_READY
     published = call(tok, "GET", f"{app_id}/submissions/{app['lastPublishedApplicationSubmission']['id']}")
     notes = notes_for(list(published.get("listings", {})), version, whats_new)
+    put_texts(json.loads(json.dumps(published.get("listings", {}))))  # stops here when a text is missing
     if pending:
         print(f"draft submission {pending['id']} ({status}) is replaced")
         if not dry:
@@ -190,9 +218,10 @@ def main(argv: list[str]) -> int:
     for p in sub.get("applicationPackages", []):
         p["fileStatus"] = "PendingDelete"
     sub.setdefault("applicationPackages", []).append({"fileName": msix.name, "fileStatus": "PendingUpload"})
-    for lang, listing in sub.get("listings", {}).items():
-        listing["baseListing"]["releaseNotes"] = notes[lang]
+    for lang, entry in sub.get("listings", {}).items():
+        entry["baseListing"]["releaseNotes"] = notes[lang]
     print(f"release notes for {len(notes)} listings")
+    print(f"new description or features: {', '.join(put_texts(sub.get('listings', {}))) or 'none'}")
     print(f"package: {msix.name} ({msix.stat().st_size // 1024} KB), replacing {len(sub['applicationPackages']) - 1}")
     if dry:
         print("dry run: nothing sent")

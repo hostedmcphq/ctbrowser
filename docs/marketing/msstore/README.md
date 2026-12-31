@@ -29,6 +29,9 @@ Setiap klaim dicek terhadap app desktop, bukan Android:
 
 ## Impor
 
+Tag `desktop-v*` mengirim deskripsi, fitur dan catatan rilis dari folder ini bersama paketnya (`tool/msstore_submit.py`,
+sejak 31 Desember 2026), jadi suntingan tangan di Partner Center untuk tiga isi itu tertimpa. Sisanya lewat CSV:
+
 Partner Center › Store listings › Import and export: ekspor CSV, lalu
 `python3 tool/msstore_listing.py <ekspor.csv> <impor.csv> --version <x.y.z>`, lalu impor. Sel lain (screenshot,
 logo, hak cipta) tidak diubah. URL privasi `https://ctbrowser.com/privacy` dan dukungan `https://ctbrowser.com`

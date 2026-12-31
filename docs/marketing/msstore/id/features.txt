@@ -8,6 +8,7 @@ DNS Aman (DNS over HTTPS) dengan penyedia pilihan Anda
 DuckDuckGo secara bawaan, atau Google, Bing, dan lainnya
 Tanpa akun, tanpa analitik: data Anda tetap di komputer Anda
 Setelan situs untuk JavaScript, pop-up, gambar, suara, kamera, dan mikrofon
+Hemat data: jika dinyalakan, gambar dan video menunggu sampai Anda mengekliknya
 Grup tab, pencarian tab, dan profil
 Bilah bookmark, impor dan ekspor HTML, daftar bacaan
 Tampilan sederhana, cari di halaman, zoom, dan gambar-dalam-gambar

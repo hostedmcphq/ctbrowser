@@ -28,6 +28,20 @@ class Notes(unittest.TestCase):
         with self.assertRaises(SystemExit):
             m.notes_for(["en-us", "nl"], "1.0.0", whats_new())
 
+    def test_the_listing_texts_go_with_the_package(self):
+        listings = {lang: {"baseListing": {"title": "CTBrowser", "description": "old", "features": ["old"], "keywords": ["k"]}}
+                    for lang in ["en-us", "es-mx"]}
+        self.assertEqual(m.put_texts(listings), ["en-us", "es-mx"])
+        for lang, folder in [("en-us", "en-us"), ("es-mx", "es-419")]:
+            want, got = m.listing.read(m.listing.LISTING / folder), listings[lang]["baseListing"]
+            self.assertEqual((got["description"], got["features"]), (want["description"], want["features"]), lang)
+            self.assertEqual((got["title"], got["keywords"]), ("CTBrowser", ["k"]), lang)
+        # The Store keeps Windows line ends: the same text again is no change.
+        listings["en-us"]["baseListing"]["description"] = listings["en-us"]["baseListing"]["description"].replace("\n", "\r\n")
+        self.assertEqual(m.put_texts(listings), [])
+        with self.assertRaises(SystemExit):
+            m.put_texts({"nl": {"baseListing": {}}})
+
     def test_notes_have_a_limit(self):
         with self.assertRaises(SystemExit):
             m.notes_for(["en-us"], "1.0.0", whats_new(**{"en-us": "x" * 1501}))

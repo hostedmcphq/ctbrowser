@@ -8,6 +8,7 @@ DNS bảo mật (DNS qua HTTPS) với nhà cung cấp bạn chọn
 Mặc định DuckDuckGo, hoặc Google, Bing và các công cụ khác
 Không tài khoản, không phân tích: dữ liệu nằm trên máy tính của bạn
 Cài đặt trang cho JavaScript, cửa sổ bật lên, hình ảnh, âm thanh, máy ảnh và micrô
+Tiết kiệm dữ liệu: khi bật, hình ảnh và video chờ đến khi bạn nhấp vào
 Nhóm thẻ, tìm thẻ và hồ sơ
 Thanh dấu trang, nhập và xuất HTML, danh sách đọc
 Chế độ đọc giản lược, tìm trong trang, thu phóng và hình trong hình
